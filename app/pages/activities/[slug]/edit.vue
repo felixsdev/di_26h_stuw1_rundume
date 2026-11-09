@@ -13,6 +13,16 @@ const { data: activity, error: loadError } = await useFetch(
 // Show the form only to the owner (the API checks this again)
 const isOwner = computed(() => !!activity.value?.isOwner);
 
+// The form works with category ids, the API sends whole categories
+const initial = computed(() =>
+	activity.value
+		? {
+				...activity.value,
+				categoryIds: activity.value.categories.map((c) => c.id),
+			}
+		: undefined,
+);
+
 const saveActivity = async (values: ActivityInput) => {
 	await $fetch(`/api/activities/${route.params.slug}`, {
 		method: "PATCH",
@@ -38,7 +48,7 @@ const saveActivity = async (values: ActivityInput) => {
 
 		<ActivityForm
 			v-else
-			:initial="activity"
+			:initial="initial"
 			color="orange"
 			submit-label="Save changes"
 			loading-label="Saving..."
