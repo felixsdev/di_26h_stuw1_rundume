@@ -37,7 +37,7 @@ const signUp = async () => {
 </script>
 
 <template>
-	<div class="space-y-4 px-4 py-6">
+	<div class="space-y-4">
 		<NavHeader title="Register" />
 
 		<UiAlert v-if="emailSent">

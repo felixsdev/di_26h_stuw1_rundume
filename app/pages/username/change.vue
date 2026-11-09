@@ -28,7 +28,7 @@ const changeUsername = async () => {
 </script>
 
 <template>
-	<main class="space-y-4 px-4 py-6">
+	<div class="space-y-4">
 		<NavHeader title="Change username" back="/profile" />
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
@@ -57,5 +57,5 @@ const changeUsername = async () => {
 				{{ loading ? "Saving..." : "Save new username" }}
 			</UiButton>
 		</template>
-	</main>
+	</div>
 </template>

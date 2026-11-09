@@ -31,7 +31,7 @@ const updateUserPassword = async () => {
 </script>
 
 <template>
-	<main class="space-y-4 px-4 py-6">
+	<div class="space-y-4">
 		<NavHeader title="Set new password" :back="user ? '/profile' : '/login'" />
 		<UiAlert v-if="updated">
 			Your password has been updated.
@@ -64,5 +64,5 @@ const updateUserPassword = async () => {
 				{{ loading ? "Saving..." : "Save new password" }}
 			</UiButton>
 		</template>
-	</main>
+	</div>
 </template>

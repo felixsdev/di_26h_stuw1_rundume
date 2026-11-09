@@ -7,7 +7,7 @@ const { data: activities, error } = await useFetch("/api/calendar");
 </script>
 
 <template>
-	<main class="space-y-4 px-4 py-6">
+	<div class="space-y-4">
 		<NavHeader title="Calendar" />
 
 		<UiAlert v-if="error" type="error">
@@ -24,5 +24,5 @@ const { data: activities, error } = await useFetch("/api/calendar");
 				</li>
 			</ul>
 		</template>
-	</main>
+	</div>
 </template>

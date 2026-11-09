@@ -57,7 +57,7 @@ const createActivity = async () => {
 </script>
 
 <template>
-	<main class="space-y-4 px-4 py-6">
+	<div class="space-y-4">
 		<NavHeader title="New activity" back="/calendar" />
 
 		<form class="space-y-8" @submit.prevent="createActivity">
@@ -117,5 +117,5 @@ const createActivity = async () => {
 				</UiButton>
 			</div>
 		</form>
-	</main>
+	</div>
 </template>

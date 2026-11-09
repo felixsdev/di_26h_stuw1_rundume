@@ -16,7 +16,7 @@ useHead({
 </script>
 
 <template>
-	<main class="space-y-4 px-4 py-6">
+	<div class="space-y-4">
 		<NavHeader :title="activity?.name" back="/categories" />
 
 		<UiAlert v-if="error" type="error">
@@ -57,5 +57,5 @@ useHead({
 				Edit activity
 			</UiButton>
 		</template>
-	</main>
+	</div>
 </template>

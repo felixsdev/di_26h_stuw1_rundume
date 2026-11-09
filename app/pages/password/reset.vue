@@ -28,7 +28,7 @@ const requestResetPassword = async () => {
 </script>
 
 <template>
-	<main class="space-y-4 px-4 py-6">
+	<div class="space-y-4">
 		<NavHeader title="Reset password" :back="user ? '/profile' : '/login'" />
 		<UiAlert v-if="sent">
 			Check your inbox: we sent a link to {{ email }} to set a new password.
@@ -53,5 +53,5 @@ const requestResetPassword = async () => {
 				{{ loading ? "Sending..." : "Send reset link" }}
 			</UiButton>
 		</template>
-	</main>
+	</div>
 </template>
