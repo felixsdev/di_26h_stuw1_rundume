@@ -62,8 +62,8 @@ const saveActivity = async () => {
 			},
 		});
 		return navigateTo(`/activities/${route.params.slug}`);
-	} catch (error: any) {
-		errorMessage.value = error.statusMessage || error.message;
+	} catch (error) {
+		errorMessage.value = apiErrorMessage(error);
 	} finally {
 		loading.value = false;
 	}
@@ -78,7 +78,7 @@ const saveActivity = async () => {
 			v-if="loadError"
 			class="border border-gray-200 bg-gray-100 p-4 text-base"
 		>
-			{{ loadError.statusMessage || loadError.message }}
+			{{ apiErrorMessage(loadError) }}
 		</p>
 
 		<p

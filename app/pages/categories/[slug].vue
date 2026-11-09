@@ -21,7 +21,7 @@ useHead({
 		/>
 
 		<p v-if="error" class="border border-gray-200 bg-gray-100 p-4 text-base">
-			{{ error.statusMessage || error.message }}
+			{{ apiErrorMessage(error) }}
 		</p>
 
 		<template v-else-if="category">

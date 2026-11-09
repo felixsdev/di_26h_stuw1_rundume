@@ -52,8 +52,8 @@ const createActivity = async () => {
 			},
 		});
 		return navigateTo("/calendar");
-	} catch (error: any) {
-		errorMessage.value = error.statusMessage || error.message;
+	} catch (error) {
+		errorMessage.value = apiErrorMessage(error);
 	} finally {
 		loading.value = false;
 	}

@@ -19,9 +19,8 @@ const changeUsername = async () => {
 			body: { username: username.value },
 		});
 		updated.value = true;
-	} catch (error: any) {
-		errorMessage.value =
-			error?.data?.statusMessage ?? "Could not change username.";
+	} catch (error) {
+		errorMessage.value = apiErrorMessage(error);
 	} finally {
 		loading.value = false;
 	}
