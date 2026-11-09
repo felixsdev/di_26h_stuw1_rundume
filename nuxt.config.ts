@@ -1,16 +1,33 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
-import tailwindcss from '@tailwindcss/vite'
-
+import tailwindcss from "@tailwindcss/vite";
 export default defineNuxtConfig({
-	compatibilityDate: '2025-07-15',
-	devtools: { enabled: true },
-	css: ['~/assets/css/main.css'],
-	// Private (server-only) config — filled from NUXT_SUPABASE_URL / NUXT_SUPABASE_KEY in .env
-	runtimeConfig: {
-		supabaseUrl: '',
-		supabaseKey: '',
+	compatibilityDate: "2025-07-15",
+	devtools: {
+		enabled: true,
+	},
+	modules: ["@nuxtjs/supabase", "@nuxt/icon"],
+	css: ["~/assets/css/main.css"],
+	icon: {
+		fallbackToApi: false,
+		cssLayer: "base",
+		clientBundle: { scan: true },
+	},
+	supabase: {
+		types: "~/types/database.types.ts",
+		redirectOptions: {
+			login: "/login",
+			callback: "/confirm",
+			exclude: [
+				"/",
+				"/register",
+				"/categories",
+				"/categories/*",
+				"/password/reset",
+				"/password/update",
+			],
+		},
 	},
 	vite: {
 		plugins: [tailwindcss()],
 	},
-})
+});
