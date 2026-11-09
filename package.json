@@ -10,12 +10,15 @@
 		"postinstall": "nuxt prepare"
 	},
 	"dependencies": {
-		"@supabase/supabase-js": "^2.118.0",
+		"@nuxt/icon": "^2.6.2",
+		"@nuxtjs/supabase": "^2.1.0",
+		"@supabase/supabase-js": "^2.119.0",
 		"nuxt": "^4.6.4",
 		"vue": "^3.5.44",
 		"vue-router": "^5.4.0"
 	},
 	"devDependencies": {
+		"@iconify-json/lucide": "^1.2.151",
 		"@tailwindcss/vite": "^4.3.3",
 		"prettier-plugin-tailwindcss": "^0.8.1",
 		"tailwindcss": "^4.3.3"
