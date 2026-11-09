@@ -16,7 +16,7 @@ const goHome = () => clearError({ redirect: "/" });
 
 <template>
 	<div class="min-h-dvh bg-gray-50 text-gray-950">
-		<div class="space-y-4 px-4 py-6">
+		<main class="space-y-4 px-4 py-6">
 			<p class="text-sm text-gray-500">Error {{ error.status }}</p>
 
 			<template v-if="isNotFound">
@@ -39,6 +39,6 @@ const goHome = () => clearError({ redirect: "/" });
 			>
 				Back to Discover
 			</UiButton>
-		</div>
+		</main>
 	</div>
 </template>

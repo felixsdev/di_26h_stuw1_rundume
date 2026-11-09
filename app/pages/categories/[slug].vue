@@ -13,7 +13,7 @@ useHead({
 </script>
 
 <template>
-	<main class="space-y-4 px-4 py-6">
+	<div class="space-y-4">
 		<NavHeader
 			:title="category?.name"
 			:icon="category?.icon ? `lucide:${category.icon}` : undefined"
@@ -34,5 +34,5 @@ useHead({
 				</li>
 			</ul>
 		</template>
-	</main>
+	</div>
 </template>

@@ -74,7 +74,7 @@ const saveActivity = async () => {
 </script>
 
 <template>
-	<main class="space-y-4 px-4 py-6">
+	<div class="space-y-4">
 		<NavHeader title="Edit activity" :back="`/activities/${route.params.slug}`" />
 
 		<UiAlert v-if="loadError" type="error">
@@ -142,5 +142,5 @@ const saveActivity = async () => {
 				</UiButton>
 			</div>
 		</form>
-	</main>
+	</div>
 </template>

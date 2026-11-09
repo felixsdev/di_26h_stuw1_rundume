@@ -32,7 +32,7 @@ const changeEmail = async () => {
 </script>
 
 <template>
-	<main class="space-y-4 px-4 py-6">
+	<div class="space-y-4">
 		<NavHeader title="Change email" back="/profile" />
 		<UiAlert v-if="sent">
 			Check your inbox: we sent a link to {{ newEmail }} to confirm your new
@@ -60,5 +60,5 @@ const changeEmail = async () => {
 				{{ loading ? "Sending..." : "Send confirmation link" }}
 			</UiButton>
 		</template>
-	</main>
+	</div>
 </template>

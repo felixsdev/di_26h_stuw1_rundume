@@ -9,7 +9,7 @@ const { data: profile, error } = await useFetch("/api/profile");
 </script>
 
 <template>
-	<main class="space-y-4 px-4 py-6">
+	<div class="space-y-4">
 		<NavHeader title="Profile" />
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
@@ -43,5 +43,5 @@ const { data: profile, error } = await useFetch("/api/profile");
 			</li>
 		</ul>
 		<AuthLogoutButton />
-	</main>
+	</div>
 </template>
