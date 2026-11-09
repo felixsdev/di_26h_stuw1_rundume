@@ -2,9 +2,7 @@
 
 import { serverSupabaseServiceRole } from "#supabase/server";
 
-type Category = Pick<Tables<"categories">, "id" | "name" | "slug" | "icon">;
-
-export default defineEventHandler(async (event): Promise<Category[]> => {
+export default defineEventHandler(async (event): Promise<CategorySummary[]> => {
 	// Secret key: skips RLS, so only select public columns here
 	const supabase = serverSupabaseServiceRole(event);
 	const { data, error } = await supabase
