@@ -32,7 +32,7 @@ const changeUsername = async () => {
 		<NavHeader title="Change username" back="/profile" />
 		<p
 			v-if="loadError"
-			class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
+			class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
 		>
 			{{ apiErrorMessage(loadError) }}
 		</p>
@@ -54,7 +54,7 @@ const changeUsername = async () => {
 			/>
 			<div
 				v-if="errorMessage"
-				class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
+				class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
 			>
 				{{ errorMessage }}
 			</div>

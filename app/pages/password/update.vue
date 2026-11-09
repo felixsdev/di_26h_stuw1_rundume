@@ -41,7 +41,7 @@ const updateUserPassword = async () => {
 		</div>
 		<template v-else-if="!user">
 			<p
-				class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
+				class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
 			>
 				This link has expired, request a new one.
 			</p>
@@ -60,7 +60,7 @@ const updateUserPassword = async () => {
 			<PasswordRules :password="newPassword" />
 			<div
 				v-if="errorMessage"
-				class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
+				class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
 			>
 				{{ errorMessage }}
 			</div>

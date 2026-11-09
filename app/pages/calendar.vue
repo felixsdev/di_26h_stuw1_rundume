@@ -12,7 +12,7 @@ const { data: activities, error } = await useFetch("/api/calendar");
 
 		<p
 			v-if="error"
-			class="border border-gray-200 bg-gray-100 p-4 text-base"
+			class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
 		>
 			{{ apiErrorMessage(error) }}
 		</p>
