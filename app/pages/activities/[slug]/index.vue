@@ -30,7 +30,8 @@ useHead({
 				<MoodScale
 					v-for="field in MOOD_FIELDS"
 					:key="field.key"
-					:value="activity[field.key]"
+					readonly
+					:model-value="activity[field.key]"
 					:label="field.label"
 				/>
 			</section>
