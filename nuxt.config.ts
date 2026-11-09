@@ -24,6 +24,7 @@ export default defineNuxtConfig({
 				"/activities/*/edit",
 				"/calendar",
 				"/profile",
+				"/email/change",
 				"/password/change",
 				"/username/change",
 			],
