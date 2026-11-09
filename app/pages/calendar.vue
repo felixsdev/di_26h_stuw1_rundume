@@ -3,10 +3,7 @@ useHead({
 	title: "Calendar",
 });
 
-// Forward the auth cookie so the server route knows the user during SSR
-const { data: activities, error } = await useFetch("/api/calendar", {
-	headers: useRequestHeaders(["cookie"]),
-});
+const { data: activities, error } = await useFetch("/api/calendar");
 </script>
 
 <template>
