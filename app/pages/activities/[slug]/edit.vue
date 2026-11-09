@@ -5,6 +5,7 @@ useHead({
 
 const route = useRoute();
 const router = useRouter();
+const previousPath = usePreviousPath();
 
 const { data: activity, error: loadError } = await useFetch(
 	() => `/api/activities/${route.params.slug}`,
@@ -31,7 +32,7 @@ const saveActivity = async (values: ActivityInput) => {
 	// Go back instead of adding the detail page again, so its back button
 	// doesn't return to this form
 	const detailPath = `/activities/${route.params.slug}`;
-	if (router.options.history.state.back === detailPath) return router.back();
+	if (previousPath() === detailPath) return router.back();
 	return navigateTo(detailPath, { replace: true });
 };
 </script>
