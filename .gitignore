@@ -25,4 +25,6 @@ logs
 
 # Local tooling
 .claude/
-CHEATSHEET.md
+CLAUDE.md
+docs/
+supabase/.temp/
