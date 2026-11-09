@@ -1,12 +1,9 @@
 // GET /api/activities → all activities
 
 import { serverSupabaseServiceRole } from "#supabase/server";
+import type { Tables } from "~~/app/types/database.types";
 
-type Activity = {
-	id: string;
-	name: string;
-	slug: string;
-};
+type Activity = Pick<Tables<"activities">, "id" | "name" | "slug">;
 
 export default defineEventHandler(async (event): Promise<Activity[]> => {
 	// Secret key: skips RLS, so only select public columns here
