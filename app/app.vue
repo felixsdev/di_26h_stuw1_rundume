@@ -1,7 +1,7 @@
 <template>
-	<div class="min-h-dvh bg-sand-100 pb-20 text-sand-950">
+	<div class="min-h-dvh bg-gray-50 pb-20 text-gray-950">
 		<NuxtRouteAnnouncer />
 		<NuxtPage />
-		<BottomNav />
+		<NavBottom />
 	</div>
 </template>

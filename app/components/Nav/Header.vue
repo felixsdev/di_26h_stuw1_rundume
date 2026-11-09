@@ -1,0 +1,16 @@
+<script setup lang="ts">
+// Top of every page: optional back button, optional icon, page title, profile button on the right
+defineProps<{ title?: string; back?: string; icon?: string }>();
+</script>
+
+<template>
+	<header class="flex items-center gap-4">
+		<ButtonBack v-if="back" :to="back" class="shrink-0" />
+		<!-- Long titles stay on one line and end in "…"; the full text shows on hover -->
+		<h1 v-if="title" :title="title" class="flex min-w-0 items-center gap-2 text-2xl font-semibold">
+			<Icon v-if="icon" :name="icon" class="size-6 shrink-0" />
+			<span class="truncate">{{ title }}</span>
+		</h1>
+		<ButtonProfile class="ml-auto shrink-0" />
+	</header>
+</template>
