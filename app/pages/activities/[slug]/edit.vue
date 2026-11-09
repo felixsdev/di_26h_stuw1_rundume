@@ -45,6 +45,11 @@ const loading = ref(false);
 const errorMessage = ref("");
 
 const saveActivity = async () => {
+	// Checked here for a quick message, the API checks it again
+	if (categoryIds.value.length < ACTIVITY_CATEGORIES_MIN) {
+		errorMessage.value = "Choose at least one category";
+		return;
+	}
 	loading.value = true;
 	errorMessage.value = "";
 	try {
@@ -114,6 +119,7 @@ const saveActivity = async () => {
 			</fieldset>
 			<fieldset class="space-y-2">
 				<legend class="pb-2 text-lg font-semibold">Categories</legend>
+				<p class="text-sm text-gray-500">Choose at least one</p>
 				<div class="flex flex-wrap gap-2">
 					<ButtonApp
 						v-for="category in categories"
