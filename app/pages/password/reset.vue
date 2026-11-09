@@ -15,15 +15,18 @@ const { origin } = useRequestURL();
 const requestResetPassword = async () => {
 	loading.value = true;
 	errorMessage.value = "";
-	const { error } = await supabase.auth.resetPasswordForEmail(email.value, {
-		redirectTo: `${origin}/password/update`,
-	});
-	loading.value = false;
-	if (error) {
-		errorMessage.value = error.message;
-		return;
+	try {
+		const { error } = await supabase.auth.resetPasswordForEmail(email.value, {
+			redirectTo: `${origin}/password/update`,
+		});
+		if (error) {
+			errorMessage.value = error.message;
+			return;
+		}
+		sent.value = true;
+	} finally {
+		loading.value = false;
 	}
-	sent.value = true;
 };
 </script>
 
