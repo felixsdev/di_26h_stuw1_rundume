@@ -26,6 +26,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 
 	const supabase = serverSupabaseServiceRole(event);
 	const slug = getRouterParam(event, "slug");
+	if (!slug) throw createError({ statusCode: 400, statusMessage: "Missing slug" });
 	const { categoryIds, ...fields } = await validateActivity(
 		supabase,
 		await readBody(event),
@@ -35,7 +36,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 	const { data: existing, error: findError } = await supabase
 		.from("activities")
 		.select("id, user_id")
-		.eq("slug", slug!)
+		.eq("slug", slug)
 		.maybeSingle();
 
 	if (findError) throw dbError(findError);
