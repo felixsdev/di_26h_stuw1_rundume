@@ -28,3 +28,4 @@ logs
 CLAUDE.md
 docs/
 supabase/.temp/
+.vscode
