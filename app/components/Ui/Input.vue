@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Text field from the styleguide. Attributes (type, placeholder, required,
+// Shared text field style. Attributes (type, placeholder, required,
 // maxlength, autocomplete, …) are passed through to the <input>
 const model = defineModel<string>({ required: true });
 </script>

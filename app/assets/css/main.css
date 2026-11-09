@@ -17,7 +17,7 @@
 	--radius-*: initial;
 }
 
-/* Hover from the styleguide: lift with a drop shadow, never a color change.
+/* Hover style for the whole app: lift with a drop shadow, never a color change.
    Used by buttons, cards and link rows; disabled buttons don't lift */
 @utility hover-lift {
 	@apply transition-shadow duration-300 not-disabled:hover:shadow-lg;
