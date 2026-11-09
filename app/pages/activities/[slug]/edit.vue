@@ -28,11 +28,6 @@ const moods = reactive({
 	mood_social: activity.value?.mood_social ?? 3,
 	mood_adventure: activity.value?.mood_adventure ?? 3,
 });
-const moodFields = [
-	{ key: "mood_energy", label: "Energy" },
-	{ key: "mood_social", label: "Social" },
-	{ key: "mood_adventure", label: "Adventure" },
-] as const;
 
 // Show the form only to the owner (the API checks this again)
 const isOwner = computed(() => !!activity.value?.isOwner);
@@ -113,7 +108,7 @@ const saveActivity = async () => {
 			<fieldset class="space-y-4">
 				<legend class="pb-2 text-lg font-semibold">Mood</legend>
 				<MoodScale
-					v-for="field in moodFields"
+					v-for="field in MOOD_FIELDS"
 					:key="field.key"
 					v-model="moods[field.key]"
 					:label="field.label"

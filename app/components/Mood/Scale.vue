@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // Mood scale drawn as filled segments, same look when viewing and editing.
 // With v-model it's an input (tap a segment, arrow keys via hidden radios); with `value` it only shows it.
-// The 1–max range matches the check in server/api/activities/index.post.ts and [slug].patch.ts
+// The range comes from shared/utils/limits.ts, the same values the API checks
 const props = withDefaults(
 	defineProps<{ label: string; value?: number; max?: number }>(),
-	{ value: undefined, max: 5 },
+	{ value: undefined, max: MOOD_MAX },
 );
 const model = defineModel<number>();
 
