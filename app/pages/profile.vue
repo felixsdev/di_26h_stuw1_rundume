@@ -5,12 +5,19 @@ useHead({
 
 // Not in redirectOptions.exclude, so logged-out visitors are sent to /login
 const user = useSupabaseUser();
-const { data: profile } = await useFetch("/api/profile");</script>
+const { data: profile, error } = await useFetch("/api/profile");
+</script>
 
 <template>
 	<main class="space-y-4 px-4 py-6">
 		<NavHeader title="Profile" />
-		<section class="border border-gray-200 bg-gray-100 p-4">
+		<p
+			v-if="error"
+			class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
+		>
+			{{ apiErrorMessage(error) }}
+		</p>
+		<section v-else class="border border-gray-200 bg-gray-100 p-4">
 			<div class="min-w-0 space-y-1">
 				<p class="truncate text-lg font-semibold text-gray-950">
 					{{ profile?.username ?? "No username yet" }}

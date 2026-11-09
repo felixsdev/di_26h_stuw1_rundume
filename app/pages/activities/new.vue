@@ -3,7 +3,8 @@ useHead({
 	title: "New activity",
 });
 
-const { data: categories } = await useFetch("/api/categories");
+const { data: categories, error: categoriesError } =
+	await useFetch("/api/categories");
 
 const name = ref("");
 const description = ref("");
@@ -94,7 +95,13 @@ const createActivity = async () => {
 			</fieldset>
 			<fieldset class="space-y-2">
 				<legend class="pb-2 text-lg font-semibold">Categories</legend>
-				<p class="text-sm text-gray-500">Choose at least one</p>
+				<p
+					v-if="categoriesError"
+					class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
+				>
+					{{ apiErrorMessage(categoriesError) }}
+				</p>
+				<p v-else class="text-sm text-gray-500">Choose at least one</p>
 				<div class="flex flex-wrap gap-2">
 					<ButtonApp
 						v-for="category in categories"
