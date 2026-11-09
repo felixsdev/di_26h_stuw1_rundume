@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Message box for the four states in the styleguide
+// Message box for the four states: info, success, warning, error
 type Type = "info" | "success" | "warning" | "error";
 
 withDefaults(defineProps<{ type?: Type }>(), { type: "info" });
