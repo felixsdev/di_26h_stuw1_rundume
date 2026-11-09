@@ -11,7 +11,8 @@
 //
 // RedirectTo is the full URL from `emailRedirectTo` (register.vue → /confirm,
 // email/change.vue → /profile) or `redirectTo` (password/reset.vue →
-// /password/update). Only its path is kept.
+// /password/update). Only its path is kept, and only the reset link follows
+// it. The other links end on /confirm, signed out.
 
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { serverSupabaseClient } from "#supabase/server";
@@ -35,9 +36,15 @@ export default defineEventHandler(async (event) => {
 		});
 
 		if (!error) {
-			// Tells the confirm page to show the success message (signup only)
-			const confirmed = type === "email" ? "?confirmed=true" : "";
-			return sendRedirect(event, `${redirectPath}${confirmed}`);
+			// Password reset: keep the session so /password/update can save the
+			// new password (that page signs out afterwards)
+			if (type === "recovery") {
+				return sendRedirect(event, redirectPath);
+			}
+			// Other links: sign out again. Sessions from email links skip the
+			// "require current password" check, so only password logins stay
+			await supabase.auth.signOut({ scope: "local" });
+			return sendRedirect(event, "/confirm?confirmed=true");
 		}
 	}
 

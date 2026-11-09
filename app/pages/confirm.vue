@@ -3,7 +3,7 @@ const user = useSupabaseUser();
 const redirectInfo = useSupabaseCookieRedirect();
 const route = useRoute();
 
-// Set by /auth/confirm after the email link was verified
+// Set by /auth/confirm after the email link was verified (signed out again)
 const isConfirmed = computed(() => route.query.confirmed === "true");
 // Set by /auth/confirm when the email link is invalid or expired
 const hasError = computed(() => route.query.error === "invalid-link");
@@ -21,12 +21,11 @@ useHead({
 // Get redirect path, and clear it from the cookie
 const continueToApp = () => navigateTo(redirectInfo.pluck() || "/");
 
+// After a login, go on right away
 watch(
 	user,
 	() => {
-		// After a normal login, go on right away.
-		// After an email confirmation, wait so the user sees the message.
-		if (user.value && !isConfirmed.value) {
+		if (user.value) {
 			return continueToApp();
 		}
 	},
@@ -40,13 +39,14 @@ watch(
 
 		<template v-if="isConfirmed">
 			<p class="text-base text-gray-950">
-				Your email address is confirmed and you are signed in.
+				Your email address is confirmed. Sign in with your password to
+				continue.
 			</p>
 			<UiButton
+				to="/login"
 				class="w-full"
-				@click="continueToApp"
 			>
-				Continue
+				Sign In
 			</UiButton>
 		</template>
 
