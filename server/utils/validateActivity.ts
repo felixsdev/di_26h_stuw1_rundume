@@ -56,7 +56,7 @@ export const validateActivity = async (
 		moods[mood] = value;
 	}
 
-	// Optional, but if sent it must be a list of existing category ids
+	// Required: a list of existing category ids, at least one
 	const rawIds = body?.categoryIds ?? [];
 	if (
 		!Array.isArray(rawIds) ||
@@ -65,22 +65,23 @@ export const validateActivity = async (
 		throw badRequest("categoryIds must be a list of category ids");
 	}
 	const categoryIds = [...new Set(rawIds as string[])];
+	if (categoryIds.length < ACTIVITY_CATEGORIES_MIN) {
+		throw badRequest("Choose at least one category");
+	}
 	if (categoryIds.length > ACTIVITY_CATEGORIES_MAX) {
 		throw badRequest(
 			`Choose at most ${ACTIVITY_CATEGORIES_MAX} categories`,
 		);
 	}
 
-	// Checked before writing anything, so a bad id can't leave half-saved data
-	if (categoryIds.length > 0) {
-		const { data, error } = await supabase
-			.from("categories")
-			.select("id")
-			.in("id", categoryIds);
-		if (error) throw dbError(error);
-		if (data.length !== categoryIds.length) {
-			throw badRequest("One of the chosen categories does not exist");
-		}
+	// Checked before writing, so the user gets a 400 instead of a 500
+	const { data, error } = await supabase
+		.from("categories")
+		.select("id")
+		.in("id", categoryIds);
+	if (error) throw dbError(error);
+	if (data.length !== categoryIds.length) {
+		throw badRequest("One of the chosen categories does not exist");
 	}
 
 	return { name, description, ...moods, categoryIds };

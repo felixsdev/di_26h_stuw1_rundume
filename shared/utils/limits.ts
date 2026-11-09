@@ -2,6 +2,7 @@
 
 export const ACTIVITY_NAME_MAX = 80;
 export const ACTIVITY_DESCRIPTION_MAX = 2000;
+export const ACTIVITY_CATEGORIES_MIN = 1;
 export const ACTIVITY_CATEGORIES_MAX = 10;
 
 export const MOOD_MIN = 1;

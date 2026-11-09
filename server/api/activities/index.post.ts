@@ -1,5 +1,5 @@
 // POST /api/activities → create an activity for the logged-in user
-// Body: { name, description, mood_energy, mood_social, mood_adventure, categoryIds? }
+// Body: { name, description, mood_energy, mood_social, mood_adventure, categoryIds } (at least one category)
 // The checks live in server/utils/validateActivity.ts (shared with PATCH)
 
 import { serverSupabaseServiceRole, serverSupabaseUser } from "#supabase/server";
