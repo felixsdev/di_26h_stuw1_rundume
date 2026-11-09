@@ -34,7 +34,7 @@ const changeEmail = async () => {
 <template>
 	<div class="space-y-4">
 		<NavHeader title="Change email" back="/profile" />
-		<UiAlert v-if="sent">
+		<UiAlert v-if="sent" type="success">
 			Check your inbox: we sent a link to {{ newEmail }} to confirm your new
 			email.
 		</UiAlert>

@@ -33,7 +33,7 @@ const changePassword = async () => {
 <template>
 	<div class="space-y-4">
 		<NavHeader title="Change password" back="/profile" />
-		<UiAlert v-if="updated">
+		<UiAlert v-if="updated" type="success">
 			Your password has been updated.
 		</UiAlert>
 		<form v-else class="space-y-4" @submit.prevent="changePassword">

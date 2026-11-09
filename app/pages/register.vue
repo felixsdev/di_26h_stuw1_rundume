@@ -40,7 +40,7 @@ const signUp = async () => {
 	<div class="space-y-4">
 		<NavHeader title="Register" />
 
-		<UiAlert v-if="emailSent">
+		<UiAlert v-if="emailSent" type="success">
 			Check your email and click the link to confirm your account.
 		</UiAlert>
 
