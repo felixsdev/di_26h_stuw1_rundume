@@ -36,7 +36,7 @@ const changeUsername = async () => {
 		<UiAlert v-else-if="updated">
 			Your username has been updated.
 		</UiAlert>
-		<template v-else>
+		<form v-else class="space-y-4" @submit.prevent="changeUsername">
 			<UiInput
 				v-model="username"
 				type="text"
@@ -52,10 +52,10 @@ const changeUsername = async () => {
 				color="orange"
 				class="w-full"
 				:disabled="loading || !username.trim()"
-				@click="changeUsername"
+				type="submit"
 			>
 				{{ loading ? "Saving..." : "Save new username" }}
 			</UiButton>
-		</template>
+		</form>
 	</div>
 </template>
