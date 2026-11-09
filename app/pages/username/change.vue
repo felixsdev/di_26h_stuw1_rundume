@@ -4,7 +4,7 @@ useHead({
 });
 
 // Logged-in only: not in redirectOptions.exclude
-const { data: profile } = await useFetch("/api/profile");
+const { data: profile, error: loadError } = await useFetch("/api/profile");
 const username = ref(profile.value?.username ?? "");
 const loading = ref(false);
 const errorMessage = ref("");
@@ -30,8 +30,14 @@ const changeUsername = async () => {
 <template>
 	<main class="space-y-4 px-4 py-6">
 		<NavHeader title="Change username" back="/profile" />
+		<p
+			v-if="loadError"
+			class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
+		>
+			{{ apiErrorMessage(loadError) }}
+		</p>
 		<div
-			v-if="updated"
+			v-else-if="updated"
 			class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
 		>
 			Your username has been updated.
