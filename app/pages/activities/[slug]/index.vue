@@ -42,6 +42,19 @@ useHead({
 				/>
 			</section>
 
+			<section v-if="activity.categories.length" class="space-y-2">
+				<h2 class="pb-2 text-lg font-semibold">Categories</h2>
+				<ul class="space-y-2">
+					<li v-for="category in activity.categories" :key="category.id">
+						<CardCategory
+							:name="category.name"
+							:slug="category.slug"
+							:icon="category.icon"
+						/>
+					</li>
+				</ul>
+			</section>
+
 			<ButtonApp
 				v-if="isOwner"
 				color="orange"
