@@ -18,8 +18,15 @@ useHead({
 	title,
 });
 
-// Get redirect path, and clear it from the cookie
-const continueToApp = () => navigateTo(redirectInfo.pluck() || "/");
+// Get redirect path, and clear it from the cookie. Only once: `user` is set
+// again (page:start) while the next page loads, and a second pluck() would
+// return null and send the user to "/" instead
+let continued = false;
+const continueToApp = () => {
+	if (continued) return;
+	continued = true;
+	return navigateTo(redirectInfo.pluck() || "/");
+};
 
 // After a login, go on right away
 watch(

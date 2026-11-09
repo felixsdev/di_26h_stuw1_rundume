@@ -25,6 +25,8 @@ export default defineNuxtConfig({
 		redirectOptions: {
 			login: "/login",
 			callback: "/confirm",
+			// Remember the protected page, /confirm sends the user back to it
+			saveRedirectToCookie: true,
 			// Only these pages need a login, every other page is public.
 			// Add new protected pages here.
 			include: [
