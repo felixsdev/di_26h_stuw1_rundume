@@ -7,6 +7,8 @@ useHead({
 // Logged-in users change their password on /password/change instead.
 
 const supabase = useSupabaseClient();
+// Set by /auth/confirm after the reset link was verified
+const user = useSupabaseUser();
 const newPassword = ref("");
 const loading = ref(false);
 const errorMessage = ref("");
@@ -37,6 +39,16 @@ const updateUserPassword = async () => {
 		>
 			Your password has been updated.
 		</div>
+		<template v-else-if="!user">
+			<p
+				class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
+			>
+				This link has expired, request a new one.
+			</p>
+			<ButtonApp to="/password/reset" class="w-full">
+				Request new link
+			</ButtonApp>
+		</template>
 		<template v-else>
 			<input
 				v-model="newPassword"
