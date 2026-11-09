@@ -1,5 +1,8 @@
 <script setup lang="ts">
 const user = useSupabaseUser();
+// Set as soon as the login finishes (the user follows a moment later), so the
+// empty state checks the session to know if someone is signing in
+const session = useSupabaseSession();
 const redirectInfo = useSupabaseCookieRedirect();
 const route = useRoute();
 
@@ -92,6 +95,16 @@ watch(
 			</UiButton>
 		</template>
 
-		<p v-else class="text-base text-gray-500">Signing you in...</p>
+		<p v-else-if="session" class="text-base text-gray-500">Signing you in...</p>
+
+		<template v-else>
+			<p class="text-base text-gray-950">You are not signed in.</p>
+			<UiButton
+				to="/login"
+				class="w-full"
+			>
+				Sign In
+			</UiButton>
+		</template>
 	</div>
 </template>
