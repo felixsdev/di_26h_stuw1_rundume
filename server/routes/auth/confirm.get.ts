@@ -1,5 +1,14 @@
-// GET /auth/confirm → link from the confirmation email
+// GET /auth/confirm → link from the signup and password reset emails
 // Docs: https://supabase.com/docs/guides/auth/server-side/email-based-auth-with-pkce-flow-for-ssr
+//
+// Email template links (Supabase dashboard → Auth → Email Templates):
+// - Confirm signup:
+//   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}
+// - Reset password:
+//   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next={{ .RedirectTo }}
+//
+// RedirectTo is the full URL from `emailRedirectTo` (register.vue → /confirm)
+// or `redirectTo` (password/reset.vue → /password/update). Only its path is kept.
 
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { serverSupabaseClient } from "#supabase/server";
