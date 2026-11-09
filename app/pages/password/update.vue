@@ -38,7 +38,7 @@ const updateUserPassword = async () => {
 	<div class="space-y-4">
 		<NavHeader title="Set new password" :back="user ? '/profile' : '/login'" />
 		<template v-if="updated">
-			<UiAlert>
+			<UiAlert type="success">
 				Your password has been updated. Sign in with your new password.
 			</UiAlert>
 			<UiButton to="/login" class="w-full">

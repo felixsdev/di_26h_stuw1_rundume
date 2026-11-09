@@ -33,7 +33,7 @@ const changeUsername = async () => {
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>
-		<UiAlert v-else-if="updated">
+		<UiAlert v-else-if="updated" type="success">
 			Your username has been updated.
 		</UiAlert>
 		<form v-else class="space-y-4" @submit.prevent="changeUsername">

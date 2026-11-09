@@ -71,10 +71,10 @@ watch(
 		<NavHeader :title="title" />
 
 		<template v-if="isConfirmed">
-			<p class="text-base text-gray-950">
+			<UiAlert type="success">
 				Your email address is confirmed. Sign in with your password to
 				continue.
-			</p>
+			</UiAlert>
 			<UiButton
 				to="/login"
 				class="w-full"
