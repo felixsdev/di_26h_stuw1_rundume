@@ -3,9 +3,9 @@ useHead({
 	title: "Change email",
 });
 
-// Logged-in only. Supabase sends a link to the new address (and to the
-// current one if "Secure email change" is on). The email changes only after
-// the link(s) are opened, see /auth/confirm (type=email_change).
+// Logged-in only. Supabase sends a link to the new address only
+// ("Secure email change" is off in the dashboard). The email changes once
+// that link is opened, see /auth/confirm (type=email_change).
 const supabase = useSupabaseClient();
 const user = useSupabaseUser();
 const newEmail = ref("");
@@ -38,8 +38,8 @@ const changeEmail = async () => {
 			v-if="sent"
 			class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
 		>
-			Check your inbox: we sent a link to {{ newEmail }}. If you also get a
-			link at {{ user?.email }}, open both to finish the change.
+			Check your inbox: we sent a link to {{ newEmail }} to confirm your new
+			email.
 		</div>
 		<template v-else>
 			<p class="text-sm text-gray-500">
