@@ -22,6 +22,10 @@ export default defineNuxtConfig({
 				"/register",
 				"/categories",
 				"/categories/*",
+				// Also matches /activities/new and /activities/*/edit, which the
+				// logged-in middleware protects
+				"/activities/*",
+				"/community",
 				"/password/reset",
 				"/password/update",
 			],
