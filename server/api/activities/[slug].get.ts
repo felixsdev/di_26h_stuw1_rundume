@@ -19,8 +19,6 @@ type Activity = Pick<
 	// True if the logged-in user created it (the owner id itself is not sent)
 	isOwner: boolean;
 	categories: Category[];
-	// Kept for the edit form, which only needs the ids
-	categoryIds: string[];
 };
 
 export default defineEventHandler(async (event): Promise<Activity> => {
@@ -46,14 +44,10 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 
 	// The join table wraps each category: [{ categories: {...} }] → [{...}]
 	const { activities_has_categories, user_id, ...activity } = data;
-	// Each join row points to exactly one category (many-to-one)
-	const categories = activities_has_categories.map(
-		(row) => row.categories,
-	);
 	return {
 		...activity,
 		isOwner: !!user && user.sub === user_id,
-		categories,
-		categoryIds: categories.map((category) => category.id),
+		// Each join row points to exactly one category (many-to-one)
+		categories: activities_has_categories.map((row) => row.categories),
 	};
 });
