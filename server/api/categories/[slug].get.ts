@@ -1,18 +1,11 @@
 // GET /api/categories/:slug → one category, with all its activities
 
 import { serverSupabaseServiceRole } from "#supabase/server";
+import type { Tables } from "~~/app/types/database.types";
 
-type Activity = {
-	id: string;
-	name: string;
-	slug: string;
-};
+type Activity = Pick<Tables<"activities">, "id" | "name" | "slug">;
 
-type Category = {
-	id: string;
-	name: string;
-	slug: string;
-	icon: string | null;
+type Category = Pick<Tables<"categories">, "id" | "name" | "slug" | "icon"> & {
 	activities: Activity[];
 };
 
@@ -26,7 +19,7 @@ export default defineEventHandler(async (event): Promise<Category> => {
 		.select(
 			"id, name, slug, icon, activities_has_categories(activities(id, name, slug))",
 		)
-		.eq("slug", slug)
+		.eq("slug", slug!)
 		.maybeSingle();
 
 	if (error) throw dbError(error);
@@ -43,7 +36,7 @@ export default defineEventHandler(async (event): Promise<Category> => {
 		icon: data.icon,
 		// Each join row points to exactly one activity (many-to-one)
 		activities: data.activities_has_categories.map(
-			(row) => row.activities as unknown as Activity,
+			(row) => row.activities,
 		),
 	};
 });

@@ -1,10 +1,9 @@
 // GET /api/profile → profile of the logged-in user
 
 import { serverSupabaseServiceRole, serverSupabaseUser } from "#supabase/server";
+import type { Tables } from "~~/app/types/database.types";
 
-type Profile = {
-	username: string;
-};
+type Profile = Pick<Tables<"profiles">, "username">;
 
 export default defineEventHandler(async (event): Promise<Profile> => {
 	// The secret key skips RLS, so only ever read the logged-in user's own row

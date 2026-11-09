@@ -1,12 +1,9 @@
 // GET /api/calendar → activities created by the logged-in user
 
 import { serverSupabaseServiceRole, serverSupabaseUser } from "#supabase/server";
+import type { Tables } from "~~/app/types/database.types";
 
-type Activity = {
-	id: string;
-	name: string;
-	slug: string;
-};
+type Activity = Pick<Tables<"activities">, "id" | "name" | "slug">;
 
 export default defineEventHandler(async (event): Promise<Activity[]> => {
 	// v2 of the module returns JWT claims: the user id is `sub`

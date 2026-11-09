@@ -1,23 +1,21 @@
 // GET /api/activities/:slug → one activity, with its owner, moods and categories
 
 import { serverSupabaseServiceRole, serverSupabaseUser } from "#supabase/server";
+import type { Tables } from "~~/app/types/database.types";
 
-type Category = {
-	id: string;
-	name: string;
-	slug: string;
-	icon: string | null;
-};
+type Category = Pick<Tables<"categories">, "id" | "name" | "slug" | "icon">;
 
-type Activity = {
-	id: string;
-	name: string;
-	slug: string;
-	description: string;
-	mood_energy: number;
-	mood_social: number;
-	mood_adventure: number;
-	created_at: string;
+type Activity = Pick<
+	Tables<"activities">,
+	| "id"
+	| "name"
+	| "slug"
+	| "description"
+	| "mood_energy"
+	| "mood_social"
+	| "mood_adventure"
+	| "created_at"
+> & {
 	// True if the logged-in user created it (the owner id itself is not sent)
 	isOwner: boolean;
 	categories: Category[];
@@ -36,7 +34,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		.select(
 			"id, name, slug, description, mood_energy, mood_social, mood_adventure, created_at, user_id, activities_has_categories(categories(id, name, slug, icon))",
 		)
-		.eq("slug", slug)
+		.eq("slug", slug!)
 		.maybeSingle();
 
 	if (error) throw dbError(error);
@@ -49,7 +47,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 	const { activities_has_categories, user_id, ...activity } = data;
 	// Each join row points to exactly one category (many-to-one)
 	const categories = activities_has_categories.map(
-		(row) => row.categories as unknown as Category,
+		(row) => row.categories,
 	);
 	return {
 		...activity,
