@@ -22,10 +22,16 @@ export default defineEventHandler(async (event) => {
 	const tokenHash = query.token_hash as string | undefined;
 	const type = query.type as EmailOtpType | undefined;
 
-	// Only follow `next` if it points to this app, never to another site
+	// Only follow `next` if it points to this app, never to another site.
+	// A malformed `next` (e.g. "http://") makes new URL() throw, so use "/"
 	const origin = getRequestURL(event).origin;
-	const next = new URL((query.next as string) || "/", origin);
-	const redirectPath = next.origin === origin ? next.pathname : "/";
+	let redirectPath = "/";
+	try {
+		const next = new URL((query.next as string) || "/", origin);
+		if (next.origin === origin) redirectPath = next.pathname;
+	} catch {
+		// Keep "/"
+	}
 
 	if (tokenHash && type) {
 		// Uses the login cookies, so a successful verify logs the user in
