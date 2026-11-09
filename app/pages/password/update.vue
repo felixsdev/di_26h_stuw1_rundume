@@ -20,22 +20,31 @@ const updateUserPassword = async () => {
 	const { error } = await supabase.auth.updateUser({
 		password: newPassword.value,
 	});
-	loading.value = false;
 	if (error) {
+		loading.value = false;
 		errorMessage.value = error.message;
 		return;
 	}
+	// Set first, so the "link expired" state doesn't flash after sign-out
 	newPassword.value = "";
 	updated.value = true;
+	// End the reset session: it skips the "require current password" check
+	await supabase.auth.signOut({ scope: "local" });
+	loading.value = false;
 };
 </script>
 
 <template>
 	<div class="space-y-4">
 		<NavHeader title="Set new password" :back="user ? '/profile' : '/login'" />
-		<UiAlert v-if="updated">
-			Your password has been updated.
-		</UiAlert>
+		<template v-if="updated">
+			<UiAlert>
+				Your password has been updated. Sign in with your new password.
+			</UiAlert>
+			<UiButton to="/login" class="w-full">
+				Sign In
+			</UiButton>
+		</template>
 		<template v-else-if="!user">
 			<UiAlert type="error">
 				This link has expired, request a new one.
