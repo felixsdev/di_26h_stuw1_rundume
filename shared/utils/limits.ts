@@ -7,6 +7,8 @@ export const ACTIVITY_CATEGORIES_MAX = 10;
 
 export const MOOD_MIN = 1;
 export const MOOD_MAX = 5;
+// Starting value of each mood on the new activity form
+export const MOOD_DEFAULT = 3;
 
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 30;
