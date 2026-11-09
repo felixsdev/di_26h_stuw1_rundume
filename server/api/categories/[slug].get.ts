@@ -11,7 +11,7 @@ type Category = Pick<Tables<"categories">, "id" | "name" | "slug" | "icon"> & {
 
 export default defineEventHandler(async (event): Promise<Category> => {
 	const slug = getRouterParam(event, "slug");
-	if (!slug) throw createError({ statusCode: 400, statusMessage: "Missing slug" });
+	if (!slug) throw badRequest("Missing slug");
 
 	// Secret key: skips RLS, so only select public columns here
 	const supabase = serverSupabaseServiceRole(event);

@@ -2,7 +2,7 @@
 // Body: { name, description, mood_energy, mood_social, mood_adventure, categoryIds } (at least one category)
 // The checks live in server/utils/validateActivity.ts (shared with PATCH)
 
-import { serverSupabaseServiceRole, serverSupabaseUser } from "#supabase/server";
+import { serverSupabaseServiceRole } from "#supabase/server";
 import type { Tables } from "~~/app/types/database.types";
 
 type Activity = Pick<
@@ -17,11 +17,7 @@ type Activity = Pick<
 >;
 
 export default defineEventHandler(async (event): Promise<Activity> => {
-	// v2 of the module returns JWT claims: the user id is `sub`
-	const user = await serverSupabaseUser(event);
-	if (!user) {
-		throw createError({ statusCode: 401, statusMessage: "Please log in" });
-	}
+	const user = await requireUser(event);
 
 	// The secret key skips RLS: only write rows for the logged-in user
 	const supabase = serverSupabaseServiceRole(event);
