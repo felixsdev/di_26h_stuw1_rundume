@@ -6,8 +6,8 @@ defineProps<{ name: string; slug: string }>();
 <template>
 	<NuxtLink
 		:to="`/activities/${slug}`"
-		class="block space-y-1 border border-l-4 border-gray-200 border-l-gray-950 bg-gray-50 p-4 hover-lift"
+		class="block border border-l-4 border-gray-200 border-l-gray-950 bg-gray-50 p-4 text-base hover-lift"
 	>
-		<span class="block text-base">{{ name }}</span>
+		{{ name }}
 	</NuxtLink>
 </template>
