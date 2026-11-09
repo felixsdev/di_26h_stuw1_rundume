@@ -29,6 +29,9 @@ const { data: profile } = await useFetch("/api/profile");</script>
 				<ButtonLink to="/username/change">Change username</ButtonLink>
 			</li>
 			<li>
+				<ButtonLink to="/email/change">Change email</ButtonLink>
+			</li>
+			<li>
 				<ButtonLink to="/password/change">Change password</ButtonLink>
 			</li>
 			<li>
