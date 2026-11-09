@@ -25,6 +25,7 @@ type Activity = Pick<
 
 export default defineEventHandler(async (event): Promise<Activity> => {
 	const slug = getRouterParam(event, "slug");
+	if (!slug) throw createError({ statusCode: 400, statusMessage: "Missing slug" });
 
 	// Secret key: skips RLS, so only select public columns here
 	const supabase = serverSupabaseServiceRole(event);
@@ -34,7 +35,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		.select(
 			"id, name, slug, description, mood_energy, mood_social, mood_adventure, created_at, user_id, activities_has_categories(categories(id, name, slug, icon))",
 		)
-		.eq("slug", slug!)
+		.eq("slug", slug)
 		.maybeSingle();
 
 	if (error) throw dbError(error);
