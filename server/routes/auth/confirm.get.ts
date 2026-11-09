@@ -1,0 +1,32 @@
+// GET /auth/confirm → link from the confirmation email
+// Docs: https://supabase.com/docs/guides/auth/server-side/email-based-auth-with-pkce-flow-for-ssr
+
+import type { EmailOtpType } from "@supabase/supabase-js";
+import { serverSupabaseClient } from "#supabase/server";
+
+export default defineEventHandler(async (event) => {
+	const query = getQuery(event);
+	const tokenHash = query.token_hash as string | undefined;
+	const type = query.type as EmailOtpType | undefined;
+
+	// Only follow `next` if it points to this app, never to another site
+	const origin = getRequestURL(event).origin;
+	const next = new URL((query.next as string) || "/", origin);
+	const redirectPath = next.origin === origin ? next.pathname : "/";
+
+	if (tokenHash && type) {
+		// Uses the login cookies, so a successful verify logs the user in
+		const supabase = await serverSupabaseClient(event);
+		const { error } = await supabase.auth.verifyOtp({
+			token_hash: tokenHash,
+			type,
+		});
+
+		if (!error) {
+			// Tells the confirm page to show the success message
+			return sendRedirect(event, `${redirectPath}?confirmed=true`);
+		}
+	}
+
+	return sendRedirect(event, "/confirm?error=invalid-link");
+});
