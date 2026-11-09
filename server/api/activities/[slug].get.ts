@@ -6,6 +6,7 @@ type Category = {
 	id: string;
 	name: string;
 	slug: string;
+	icon: string | null;
 };
 
 type Activity = {
@@ -33,7 +34,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 	const { data, error } = await supabase
 		.from("activities")
 		.select(
-			"id, name, slug, description, mood_energy, mood_social, mood_adventure, created_at, user_id, activities_has_categories(categories(id, name, slug))",
+			"id, name, slug, description, mood_energy, mood_social, mood_adventure, created_at, user_id, activities_has_categories(categories(id, name, slug, icon))",
 		)
 		.eq("slug", slug)
 		.maybeSingle();
