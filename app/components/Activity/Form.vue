@@ -20,11 +20,12 @@ const categoryIds = ref<string[]>(props.initial?.categoryIds ?? []);
 watch(name, (value) => (name.value = removeEmoji(value)));
 watch(description, (value) => (description.value = removeEmoji(value)));
 
-const moods = reactive({
-	mood_energy: props.initial?.mood_energy ?? 3,
-	mood_social: props.initial?.mood_social ?? 3,
-	mood_adventure: props.initial?.mood_adventure ?? 3,
-});
+// One value per entry in MOOD_FIELDS, so a new mood shows up here too
+const moods = reactive(
+	Object.fromEntries(
+		MOOD_FIELDS.map(({ key }) => [key, props.initial?.[key] ?? MOOD_DEFAULT]),
+	) as Record<MoodKey, number>,
+);
 
 // Tap a category to select it, tap again to deselect
 const toggleCategory = (id: string) => {
