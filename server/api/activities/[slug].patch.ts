@@ -1,5 +1,5 @@
 // PATCH /api/activities/:slug → update an activity the logged-in user owns
-// Body: { name, description, mood_energy, mood_social, mood_adventure, categoryIds? }
+// Body: { name, description, mood_energy, mood_social, mood_adventure, categoryIds } (at least one category)
 // The checks live in server/utils/validateActivity.ts (shared with POST)
 // The slug stays the same so existing links keep working
 
