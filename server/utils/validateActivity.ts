@@ -1,9 +1,7 @@
 // Checks the body of POST /api/activities and PATCH /api/activities/:slug
 // Runs on the server because requests can skip the frontend
 // Returns clean values or throws a 400 with a message for the form
-
-import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database } from "~~/app/types/database.types";
+// Whether the categories exist is checked by the database (activityDbError.ts)
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -18,8 +16,7 @@ const cleanText = (value: unknown, control: RegExp) =>
 		? removeEmoji(value).replace(control, "").replace(INVISIBLE, "").trim()
 		: "";
 
-export const validateActivity = async (
-	supabase: SupabaseClient<Database>,
+export const validateActivity = (
 	body: Record<string, unknown> | null | undefined,
 ) => {
 	const name = cleanText(body?.name, CONTROL);
@@ -52,7 +49,7 @@ export const validateActivity = async (
 		moods[mood] = value;
 	}
 
-	// Required: a list of existing category ids, at least one
+	// Required: a list of category ids, at least one
 	const rawIds = body?.categoryIds ?? [];
 	if (
 		!Array.isArray(rawIds) ||
@@ -68,16 +65,6 @@ export const validateActivity = async (
 		throw badRequest(
 			`Choose at most ${ACTIVITY_CATEGORIES_MAX} categories`,
 		);
-	}
-
-	// Checked before writing, so the user gets a 400 instead of a 500
-	const { data, error } = await supabase
-		.from("categories")
-		.select("id")
-		.in("id", categoryIds);
-	if (error) throw dbError(error);
-	if (data.length !== categoryIds.length) {
-		throw badRequest("One of the chosen categories does not exist");
 	}
 
 	return { name, description, ...moods, categoryIds };
