@@ -59,6 +59,7 @@ const updateUserPassword = async () => {
 				type="password"
 				placeholder="New password"
 				autocomplete="new-password"
+				required
 			/>
 			<AuthPasswordRules :password="newPassword" />
 			<UiAlert v-if="errorMessage" type="error">

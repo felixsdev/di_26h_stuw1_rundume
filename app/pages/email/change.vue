@@ -47,6 +47,7 @@ const changeEmail = async () => {
 				type="email"
 				placeholder="New email"
 				autocomplete="email"
+				required
 			/>
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
@@ -54,7 +55,7 @@ const changeEmail = async () => {
 			<UiButton
 				color="orange"
 				class="w-full"
-				:disabled="loading || !newEmail"
+				:disabled="loading"
 				type="submit"
 			>
 				{{ loading ? "Sending..." : "Send confirmation link" }}

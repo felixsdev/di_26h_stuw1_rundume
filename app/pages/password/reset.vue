@@ -41,13 +41,14 @@ const requestResetPassword = async () => {
 				v-model="email"
 				type="email"
 				placeholder="Email"
+				required
 			/>
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
 			<UiButton
 				class="w-full"
-				:disabled="loading || !email"
+				:disabled="loading"
 				type="submit"
 			>
 				{{ loading ? "Sending..." : "Send reset link" }}
