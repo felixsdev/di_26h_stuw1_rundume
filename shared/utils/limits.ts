@@ -20,11 +20,17 @@ export const USERNAME_PATTERN = /^[\p{L}\p{N}_.-]+$/u;
 export const PASSWORD_MIN = 8;
 // Symbols Supabase accepts: !@#$%^&*()_+-=[]{};'\:"|<>?,./`~
 export const PASSWORD_RULES = [
-	{ label: `At least ${PASSWORD_MIN} characters`, test: (p: string) => p.length >= PASSWORD_MIN },
+	{
+		label: `At least ${PASSWORD_MIN} characters`,
+		test: (p: string) => p.length >= PASSWORD_MIN,
+	},
 	{ label: "A lowercase letter", test: (p: string) => /[a-z]/.test(p) },
 	{ label: "An uppercase letter", test: (p: string) => /[A-Z]/.test(p) },
 	{ label: "A digit", test: (p: string) => /[0-9]/.test(p) },
-	{ label: "A symbol", test: (p: string) => /[!@#$%^&*()_+\-=[\]{};'\\:"|<>?,./`~]/.test(p) },
+	{
+		label: "A symbol",
+		test: (p: string) => /[!@#$%^&*()_+\-=[\]{};'\\:"|<>?,./`~]/.test(p),
+	},
 ];
 
 export const isStrongPassword = (p: string) =>

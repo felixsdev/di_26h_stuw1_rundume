@@ -14,7 +14,11 @@ useHead({
 
 <template>
 	<div class="space-y-4">
-		<NavHeader :title="category?.name" :icon="category?.icon" back="/categories" />
+		<NavHeader
+			:title="category?.name"
+			:icon="category?.icon"
+			back="/categories"
+		/>
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}

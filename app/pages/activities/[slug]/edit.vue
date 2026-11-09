@@ -36,14 +36,19 @@ const saveActivity = async (values: ActivityInput) => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Edit activity" :back="`/activities/${route.params.slug}`" />
+		<NavHeader
+			title="Edit activity"
+			:back="`/activities/${route.params.slug}`"
+		/>
 
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>
 
 		<!-- Show the form only to the owner (the API checks this again) -->
-		<UiAlert v-else-if="!activity?.isOwner">You can only edit your own activities</UiAlert>
+		<UiAlert v-else-if="!activity?.isOwner"
+			>You can only edit your own activities</UiAlert
+		>
 
 		<ActivityForm
 			v-else

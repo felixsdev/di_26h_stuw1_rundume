@@ -40,20 +40,11 @@ const requestResetPassword = async () => {
 			<p class="text-sm text-gray-500">
 				Enter your email and we will send you a link to set a new password.
 			</p>
-			<UiInput
-				v-model="email"
-				type="email"
-				placeholder="Email"
-				required
-			/>
+			<UiInput v-model="email" type="email" placeholder="Email" required />
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
-			<UiButton
-				class="w-full"
-				:disabled="loading"
-				type="submit"
-			>
+			<UiButton class="w-full" :disabled="loading" type="submit">
 				{{ loading ? "Sending..." : "Send reset link" }}
 			</UiButton>
 		</form>

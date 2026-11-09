@@ -72,25 +72,16 @@ watch(
 
 		<template v-if="isConfirmed">
 			<UiAlert type="success">
-				Your email address is confirmed. Sign in with your password to
-				continue.
+				Your email address is confirmed. Sign in with your password to continue.
 			</UiAlert>
-			<UiButton
-				to="/login"
-				class="w-full"
-			>
-				Sign In
-			</UiButton>
+			<UiButton to="/login" class="w-full"> Sign In </UiButton>
 		</template>
 
 		<template v-else-if="hasError">
 			<UiAlert type="error">
 				{{ linkError.text }}
 			</UiAlert>
-			<UiButton
-				:to="linkError.to"
-				class="w-full"
-			>
+			<UiButton :to="linkError.to" class="w-full">
 				{{ linkError.button }}
 			</UiButton>
 		</template>
@@ -99,12 +90,7 @@ watch(
 
 		<template v-else>
 			<p class="text-base text-gray-950">You are not signed in.</p>
-			<UiButton
-				to="/login"
-				class="w-full"
-			>
-				Sign In
-			</UiButton>
+			<UiButton to="/login" class="w-full"> Sign In </UiButton>
 		</template>
 	</div>
 </template>

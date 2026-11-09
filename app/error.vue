@@ -35,12 +35,7 @@ const goHome = () => clearError({ redirect: "/" });
 				</UiAlert>
 			</template>
 
-			<UiButton
-				class="w-full"
-				@click="goHome"
-			>
-				Back to Discover
-			</UiButton>
+			<UiButton class="w-full" @click="goHome"> Back to Discover </UiButton>
 		</main>
 	</div>
 </template>

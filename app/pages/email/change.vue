@@ -42,9 +42,7 @@ const changeEmail = async () => {
 			email.
 		</UiAlert>
 		<form v-else class="space-y-4" @submit.prevent="changeEmail">
-			<p class="text-sm text-gray-500">
-				Current email: {{ user?.email }}
-			</p>
+			<p class="text-sm text-gray-500">Current email: {{ user?.email }}</p>
 			<UiInput
 				v-model="newEmail"
 				type="email"
@@ -55,12 +53,7 @@ const changeEmail = async () => {
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
-			<UiButton
-				color="orange"
-				class="w-full"
-				:disabled="loading"
-				type="submit"
-			>
+			<UiButton color="orange" class="w-full" :disabled="loading" type="submit">
 				{{ loading ? "Sending..." : "Send confirmation link" }}
 			</UiButton>
 		</form>

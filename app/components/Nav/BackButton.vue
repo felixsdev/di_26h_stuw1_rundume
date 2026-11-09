@@ -16,7 +16,10 @@ onMounted(() => {
 </script>
 
 <template>
-	<UiButton :to="canGoBack ? undefined : to" @click="canGoBack && router.back()">
+	<UiButton
+		:to="canGoBack ? undefined : to"
+		@click="canGoBack && router.back()"
+	>
 		<Icon name="lucide:arrow-left" class="size-4" />
 		<span>Back</span>
 	</UiButton>

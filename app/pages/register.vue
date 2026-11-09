@@ -78,7 +78,9 @@ const signUp = async () => {
 
 		<p class="text-sm text-gray-500">
 			Already have an account?
-			<NuxtLink to="/login" class="font-semibold text-gray-950">Sign in</NuxtLink>
+			<NuxtLink to="/login" class="font-semibold text-gray-950"
+				>Sign in</NuxtLink
+			>
 		</p>
 	</div>
 </template>

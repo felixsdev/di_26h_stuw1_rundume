@@ -49,12 +49,7 @@ const changeUsername = async () => {
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
-			<UiButton
-				color="orange"
-				class="w-full"
-				:disabled="loading"
-				type="submit"
-			>
+			<UiButton color="orange" class="w-full" :disabled="loading" type="submit">
 				{{ loading ? "Saving..." : "Save new username" }}
 			</UiButton>
 		</form>

@@ -33,8 +33,6 @@ export default defineEventHandler(async (event): Promise<Category> => {
 		slug: data.slug,
 		icon: data.icon,
 		// Each join row points to exactly one activity (many-to-one)
-		activities: data.activities_has_categories.map(
-			(row) => row.activities,
-		),
+		activities: data.activities_has_categories.map((row) => row.activities),
 	};
 });

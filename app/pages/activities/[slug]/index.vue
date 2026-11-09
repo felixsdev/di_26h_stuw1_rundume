@@ -21,7 +21,7 @@ useHead({
 		</UiAlert>
 
 		<template v-else-if="activity">
-			<p class="whitespace-pre-line text-base">{{ activity.description }}</p>
+			<p class="text-base whitespace-pre-line">{{ activity.description }}</p>
 
 			<section class="space-y-4">
 				<MoodScale
