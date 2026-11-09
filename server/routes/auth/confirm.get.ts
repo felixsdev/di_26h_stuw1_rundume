@@ -23,8 +23,9 @@ export default defineEventHandler(async (event) => {
 		});
 
 		if (!error) {
-			// Tells the confirm page to show the success message
-			return sendRedirect(event, `${redirectPath}?confirmed=true`);
+			// Tells the confirm page to show the success message (signup only)
+			const confirmed = type === "email" ? "?confirmed=true" : "";
+			return sendRedirect(event, `${redirectPath}${confirmed}`);
 		}
 	}
 
