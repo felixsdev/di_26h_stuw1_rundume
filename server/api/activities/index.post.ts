@@ -3,7 +3,6 @@
 // The checks live in server/utils/validateActivity.ts (shared with PATCH)
 
 import { serverSupabaseServiceRole } from "#supabase/server";
-import type { Tables } from "~~/app/types/database.types";
 
 type Activity = Pick<
 	Tables<"activities">,

@@ -4,7 +4,6 @@
 // The slug stays the same so existing links keep working
 
 import { serverSupabaseServiceRole } from "#supabase/server";
-import type { Tables } from "~~/app/types/database.types";
 
 type Activity = Pick<
 	Tables<"activities">,

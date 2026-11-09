@@ -1,7 +1,6 @@
 // GET /api/calendar → activities created by the logged-in user
 
 import { serverSupabaseServiceRole } from "#supabase/server";
-import type { Tables } from "~~/app/types/database.types";
 
 type Activity = Pick<Tables<"activities">, "id" | "name" | "slug">;
 
