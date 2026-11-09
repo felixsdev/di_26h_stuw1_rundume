@@ -5,23 +5,32 @@ const route = useRoute();
 const { data: category, error } = await useFetch(
 	() => `/api/categories/${route.params.slug}`,
 );
+
+// Getter so the title updates once the data has loaded
+useHead({
+	title: () => category.value?.name,
+});
 </script>
 
 <template>
-	<main class="p-6">
-		<NuxtLink to="/categories" class="text-sm text-sand-500">← All categories</NuxtLink>
+	<main class="space-y-4 px-4 py-6">
+		<NavHeader
+			:title="category?.name"
+			:icon="category?.icon ? `lucide:${category.icon}` : undefined"
+			back="/categories"
+		/>
 
-		<p v-if="error" class="mt-4 text-red-600">{{ error.statusMessage || error.message }}</p>
+		<p v-if="error" class="border border-gray-200 bg-gray-100 p-4 text-base">
+			{{ error.statusMessage || error.message }}
+		</p>
 
 		<template v-else-if="category">
-			<h1 class="mt-2 text-3xl font-bold">{{ category.name }}</h1>
-
-			<p v-if="category.activities.length === 0" class="mt-4 text-sand-500">
+			<p v-if="category.activities.length === 0" class="text-sm text-gray-500">
 				No activities in this category yet.
 			</p>
-			<ul v-else class="mt-4 space-y-2">
+			<ul v-else class="space-y-2">
 				<li v-for="activity in category.activities" :key="activity.id">
-					{{ activity.name }}
+					<CardActivity :name="activity.name" :slug="activity.slug" />
 				</li>
 			</ul>
 		</template>

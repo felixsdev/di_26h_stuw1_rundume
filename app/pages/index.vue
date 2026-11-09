@@ -1,5 +1,11 @@
+<script setup lang="ts">
+useHead({
+	title: "Discover",
+});
+</script>
+
 <template>
-	<main class="p-6">
-		<h1 class="text-3xl font-bold">Discover</h1>
+	<main class="space-y-4 px-4 py-6">
+		<NavHeader title="Discover" />
 	</main>
 </template>
