@@ -1,7 +1,10 @@
 // PATCH /api/profile → change the logged-in user's username
 // Body: { username }
 
-import { serverSupabaseServiceRole, serverSupabaseUser } from "#supabase/server";
+import {
+	serverSupabaseServiceRole,
+	serverSupabaseUser,
+} from "#supabase/server";
 import type { Tables } from "~~/app/types/database.types";
 
 type Profile = Pick<Tables<"profiles">, "username">;
@@ -19,9 +22,7 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 	const body = await readBody(event);
 	// Checked here too, because requests can skip the frontend
 	const username =
-		typeof body?.username === "string"
-			? removeEmoji(body.username).trim()
-			: "";
+		typeof body?.username === "string" ? removeEmoji(body.username).trim() : "";
 	if (!username) throw badRequest("Username is required");
 	if (username.length < USERNAME_MIN || username.length > USERNAME_MAX) {
 		throw badRequest(
@@ -29,9 +30,7 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 		);
 	}
 	if (!USERNAME_PATTERN.test(username)) {
-		throw badRequest(
-			"Username can only contain letters, numbers and _ . -",
-		);
+		throw badRequest("Username can only contain letters, numbers and _ . -");
 	}
 
 	const supabase = serverSupabaseServiceRole(event);
