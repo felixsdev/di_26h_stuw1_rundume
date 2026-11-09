@@ -1,6 +1,5 @@
 <script setup lang="ts">
 const supabase = useSupabaseClient();
-const user = useSupabaseUser();
 const loading = ref(false);
 
 const signOut = async () => {
@@ -19,7 +18,6 @@ const signOut = async () => {
 
 <template>
 	<UiButton
-		v-if="user"
 		color="red"
 		class="w-full"
 		:disabled="loading"
