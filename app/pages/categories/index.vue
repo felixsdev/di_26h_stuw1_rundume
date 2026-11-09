@@ -18,7 +18,7 @@ useHead({
 		</p>
 		<ul v-else class="space-y-2">
 			<li v-for="category in categories" :key="category.id">
-				<CardCategory
+				<CategoryCard
 					:name="category.name"
 					:slug="category.slug"
 					:icon="category.icon"

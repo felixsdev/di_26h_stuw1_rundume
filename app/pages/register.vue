@@ -61,21 +61,21 @@ const signUp = async () => {
 				autocomplete="new-password"
 				class="block w-full border border-gray-200 border-b-gray-950 bg-gray-100 p-4 text-base text-gray-950 placeholder:text-gray-500 transition-colors duration-300 focus:border-gray-950 focus:bg-gray-50 focus:outline-gray-950"
 			/>
-			<PasswordRules :password="password" />
+			<AuthPasswordRules :password="password" />
 			<div
 				v-if="errorMessage"
 				class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
 			>
 				{{ errorMessage }}
 			</div>
-			<ButtonApp
+			<UiButton
 				color="green"
 				class="w-full"
 				:disabled="loading || !email || !isStrongPassword(password)"
 				@click="signUp"
 			>
 				{{ loading ? "Creating account..." : "Create Account" }}
-			</ButtonApp>
+			</UiButton>
 		</template>
 
 		<p class="text-sm text-gray-500">

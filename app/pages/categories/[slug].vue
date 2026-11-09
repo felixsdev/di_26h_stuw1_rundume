@@ -30,7 +30,7 @@ useHead({
 			</p>
 			<ul v-else class="space-y-2">
 				<li v-for="activity in category.activities" :key="activity.id">
-					<CardActivity :name="activity.name" :slug="activity.slug" />
+					<ActivityCard :name="activity.name" :slug="activity.slug" />
 				</li>
 			</ul>
 		</template>

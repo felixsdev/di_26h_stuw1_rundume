@@ -129,14 +129,14 @@ const saveActivity = async () => {
 				</p>
 				<p v-else class="text-sm text-gray-500">Choose at least one</p>
 				<div class="flex flex-wrap gap-2">
-					<ButtonApp
+					<UiButton
 						v-for="category in categories"
 						:key="category.id"
 						:pressed="categoryIds.includes(category.id)"
 						@click="toggleCategory(category.id)"
 					>
 						{{ category.name }}
-					</ButtonApp>
+					</UiButton>
 				</div>
 			</fieldset>
 			<div class="space-y-4">
@@ -146,14 +146,14 @@ const saveActivity = async () => {
 				>
 					{{ errorMessage }}
 				</div>
-				<ButtonApp
+				<UiButton
 					color="orange"
 					class="w-full"
 					type="submit"
 					:disabled="loading"
 				>
 					{{ loading ? "Saving..." : "Save changes" }}
-				</ButtonApp>
+				</UiButton>
 			</div>
 		</form>
 	</main>

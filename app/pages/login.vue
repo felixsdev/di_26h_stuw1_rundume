@@ -46,13 +46,13 @@ const signInWithPassword = async () => {
 		>
 			{{ errorMessage }}
 		</div>
-		<ButtonApp
+		<UiButton
 			class="w-full"
 			:disabled="loading"
 			@click="signInWithPassword"
 		>
 			{{ loading ? "Signing in..." : "Sign In" }}
-		</ButtonApp>
+		</UiButton>
 		<p class="text-sm text-gray-500">
 			No account yet?
 			<NuxtLink to="/register" class="font-semibold text-gray-950">

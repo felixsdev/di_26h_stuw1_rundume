@@ -42,12 +42,12 @@ watch(
 			<p class="text-base text-gray-950">
 				Your email address is confirmed and you are signed in.
 			</p>
-			<ButtonApp
+			<UiButton
 				class="w-full"
 				@click="continueToApp"
 			>
 				Continue
-			</ButtonApp>
+			</UiButton>
 		</template>
 
 		<template v-else-if="hasError">
@@ -57,12 +57,12 @@ watch(
 				This confirmation link is invalid or has expired. Sign in, or register
 				again to get a new link.
 			</p>
-			<ButtonApp
+			<UiButton
 				to="/login"
 				class="w-full"
 			>
 				Sign In
-			</ButtonApp>
+			</UiButton>
 		</template>
 
 		<p v-else class="text-base text-gray-500">Signing you in...</p>

@@ -16,9 +16,9 @@ const items = [
 			<li v-for="item in items" :key="item.to">
 				<!-- Primary action: button in the middle -->
 				<div v-if="item.primary" class="flex justify-center">
-					<ButtonApp :to="item.to" color="gray">
+					<UiButton :to="item.to" color="gray">
 						<Icon name="lucide:plus" class="size-4" />
-					</ButtonApp>
+					</UiButton>
 				</div>
 				<NuxtLink
 					v-else
