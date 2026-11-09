@@ -3,7 +3,7 @@ useHead({
 	title: "Change username",
 });
 
-// Logged-in only: not in redirectOptions.exclude
+// Listed in redirectOptions.include (nuxt.config.ts), so logged-out visitors are sent to /login
 const { data: profile, error: loadError } = await useFetch("/api/profile");
 const username = ref(profile.value?.username ?? "");
 const loading = ref(false);

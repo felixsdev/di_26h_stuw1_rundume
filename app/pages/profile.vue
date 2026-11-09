@@ -3,7 +3,7 @@ useHead({
 	title: "Profile",
 });
 
-// Not in redirectOptions.exclude, so logged-out visitors are sent to /login
+// Listed in redirectOptions.include (nuxt.config.ts), so logged-out visitors are sent to /login
 const user = useSupabaseUser();
 const { data: profile, error } = await useFetch("/api/profile");
 </script>
