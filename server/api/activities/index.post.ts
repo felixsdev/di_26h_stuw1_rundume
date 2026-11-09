@@ -21,10 +21,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 
 	// The secret key skips RLS: only write rows for the logged-in user
 	const supabase = serverSupabaseServiceRole(event);
-	const { categoryIds, ...fields } = await validateActivity(
-		supabase,
-		await readBody(event),
-	);
+	const { categoryIds, ...fields } = validateActivity(await readBody(event));
 
 	// Database function (Supabase project): inserts the activity and its category
 	// links in one transaction, so a failure leaves nothing behind
@@ -42,7 +39,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		.select("id, name, slug, description, mood_energy, mood_social, mood_adventure")
 		.single();
 
-	if (error) throw dbError(error);
+	if (error) throw activityDbError(error);
 
 	return activity;
 });

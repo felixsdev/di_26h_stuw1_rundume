@@ -43,10 +43,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		});
 	}
 
-	const { categoryIds, ...fields } = await validateActivity(
-		supabase,
-		await readBody(event),
-	);
+	const { categoryIds, ...fields } = validateActivity(await readBody(event));
 
 	// Database function (Supabase project): updates the row and replaces the
 	// category links in one transaction, so a failure changes nothing
@@ -63,7 +60,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		.select("id, name, slug, description, mood_energy, mood_social, mood_adventure")
 		.single();
 
-	if (error) throw dbError(error);
+	if (error) throw activityDbError(error);
 
 	return activity;
 });
