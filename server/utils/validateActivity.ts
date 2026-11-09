@@ -5,7 +5,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "~~/app/types/database.types";
 
-const MOODS = ["mood_energy", "mood_social", "mood_adventure"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Control characters (except line breaks/tabs in the description) and invisible
@@ -40,8 +39,8 @@ export const validateActivity = async (
 		);
 	}
 
-	const moods = {} as Record<(typeof MOODS)[number], number>;
-	for (const mood of MOODS) {
+	const moods = {} as Record<(typeof MOOD_FIELDS)[number]["key"], number>;
+	for (const { key: mood } of MOOD_FIELDS) {
 		const value = body?.[mood];
 		if (
 			typeof value !== "number" ||

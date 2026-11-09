@@ -19,11 +19,6 @@ const moods = reactive({
 	mood_social: 3,
 	mood_adventure: 3,
 });
-const moodFields = [
-	{ key: "mood_energy", label: "Energy" },
-	{ key: "mood_social", label: "Social" },
-	{ key: "mood_adventure", label: "Adventure" },
-] as const;
 
 // Tap a category to select it, tap again to deselect
 const toggleCategory = (id: string) => {
@@ -87,7 +82,7 @@ const createActivity = async () => {
 			<fieldset class="space-y-4">
 				<legend class="pb-2 text-lg font-semibold">Mood</legend>
 				<MoodScale
-					v-for="field in moodFields"
+					v-for="field in MOOD_FIELDS"
 					:key="field.key"
 					v-model="moods[field.key]"
 					:label="field.label"
