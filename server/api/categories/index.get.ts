@@ -1,22 +1,23 @@
 // GET /api/categories → all categories
 
-import { supabase } from "~~/server/utils/supabase.js";
+import { serverSupabaseServiceRole } from "#supabase/server";
 
 type Category = {
-	id: number;
+	id: string;
 	name: string;
 	slug: string;
+	icon: string | null;
 };
 
-export default defineEventHandler(async (): Promise<Category[]> => {
+export default defineEventHandler(async (event): Promise<Category[]> => {
+	// Secret key: skips RLS, so only select public columns here
+	const supabase = serverSupabaseServiceRole(event);
 	const { data, error } = await supabase
 		.from("categories")
-		.select("id, name, slug")
+		.select("id, name, slug, icon")
 		.order("name");
 
-	if (error) {
-		throw createError({ statusCode: 500, statusMessage: error.message });
-	}
+	if (error) throw dbError(error);
 
 	return data ?? [];
 });

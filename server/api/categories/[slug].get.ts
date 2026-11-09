@@ -1,34 +1,35 @@
 // GET /api/categories/:slug → one category, with all its activities
 
-import { supabase } from "~~/server/utils/supabase.js";
+import { serverSupabaseServiceRole } from "#supabase/server";
 
 type Activity = {
-	id: number;
+	id: string;
 	name: string;
 	slug: string;
 };
 
 type Category = {
-	id: number;
+	id: string;
 	name: string;
 	slug: string;
+	icon: string | null;
 	activities: Activity[];
 };
 
 export default defineEventHandler(async (event): Promise<Category> => {
 	const slug = getRouterParam(event, "slug");
 
+	// Secret key: skips RLS, so only select public columns here
+	const supabase = serverSupabaseServiceRole(event);
 	const { data, error } = await supabase
 		.from("categories")
 		.select(
-			"id, name, slug, activities_has_categories(activities(id, name, slug))",
+			"id, name, slug, icon, activities_has_categories(activities(id, name, slug))",
 		)
 		.eq("slug", slug)
 		.maybeSingle();
 
-	if (error) {
-		throw createError({ statusCode: 500, statusMessage: error.message });
-	}
+	if (error) throw dbError(error);
 
 	if (!data) {
 		throw createError({ statusCode: 404, statusMessage: "Category not found" });
@@ -39,6 +40,7 @@ export default defineEventHandler(async (event): Promise<Category> => {
 		id: data.id,
 		name: data.name,
 		slug: data.slug,
+		icon: data.icon,
 		// Each join row points to exactly one activity (many-to-one)
 		activities: data.activities_has_categories.map(
 			(row) => row.activities as unknown as Activity,
