@@ -4,6 +4,7 @@ useHead({
 });
 
 const route = useRoute();
+const router = useRouter();
 
 const [
 	{ data: activity, error: loadError },
@@ -59,7 +60,11 @@ const saveActivity = async () => {
 				categoryIds: categoryIds.value,
 			},
 		});
-		return navigateTo(`/activities/${route.params.slug}`);
+		// Go back instead of adding the detail page again, so its back button
+		// doesn't return to this form
+		const detailPath = `/activities/${route.params.slug}`;
+		if (router.options.history.state.back === detailPath) return router.back();
+		return navigateTo(detailPath, { replace: true });
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
 	} finally {
