@@ -6,9 +6,12 @@
 //   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}
 // - Reset password:
 //   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next={{ .RedirectTo }}
+// - Change email address:
+//   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change&next={{ .RedirectTo }}
 //
-// RedirectTo is the full URL from `emailRedirectTo` (register.vue → /confirm)
-// or `redirectTo` (password/reset.vue → /password/update). Only its path is kept.
+// RedirectTo is the full URL from `emailRedirectTo` (register.vue → /confirm,
+// email/change.vue → /profile) or `redirectTo` (password/reset.vue →
+// /password/update). Only its path is kept.
 
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { serverSupabaseClient } from "#supabase/server";
