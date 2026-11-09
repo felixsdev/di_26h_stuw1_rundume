@@ -3,11 +3,6 @@ useHead({
 	title: "New activity",
 });
 
-// /activities/* is public, so the logged-in middleware sends logged-out visitors to /login
-definePageMeta({
-	middleware: "logged-in",
-});
-
 const { data: categories } = await useFetch("/api/categories");
 
 const name = ref("");
