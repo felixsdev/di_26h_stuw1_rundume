@@ -8,8 +8,14 @@ const isConfirmed = computed(() => route.query.confirmed === "true");
 // Set by /auth/confirm when the email link is invalid or expired
 const hasError = computed(() => route.query.error === "invalid-link");
 
+const title = computed(() => {
+	if (isConfirmed.value) return "Successfully confirmed!";
+	if (hasError.value) return "Link not valid";
+	return "Confirm";
+});
+
 useHead({
-	title: "Confirm",
+	title,
 });
 
 // Get redirect path, and clear it from the cookie
@@ -30,8 +36,9 @@ watch(
 
 <template>
 	<div class="space-y-4 px-4 py-6">
+		<NavHeader :title="title" />
+
 		<template v-if="isConfirmed">
-			<h1 class="text-2xl font-semibold">Successfully confirmed!</h1>
 			<p class="text-base text-gray-950">
 				Your email address is confirmed and you are signed in.
 			</p>
@@ -44,7 +51,6 @@ watch(
 		</template>
 
 		<template v-else-if="hasError">
-			<h1 class="text-2xl font-semibold">Link not valid</h1>
 			<p
 				class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
 			>
