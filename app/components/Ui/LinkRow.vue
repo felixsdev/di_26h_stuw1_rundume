@@ -6,7 +6,7 @@ defineProps<{ to: string }>();
 <template>
 	<NuxtLink
 		:to="to"
-		class="flex items-center justify-between border border-gray-200 p-4 text-base transition-shadow duration-300 hover:shadow-lg"
+		class="flex items-center justify-between border border-gray-200 p-4 text-base hover-lift"
 	>
 		<span><slot /></span>
 		<span aria-hidden="true">→</span>

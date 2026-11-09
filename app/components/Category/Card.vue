@@ -6,7 +6,7 @@ defineProps<{ name: string; slug: string; icon: string }>();
 <template>
 	<NuxtLink
 		:to="`/categories/${slug}`"
-		class="flex items-center justify-start gap-2 border border-gray-200 p-4 text-base font-semibold transition-shadow duration-300 hover:shadow-lg"
+		class="flex items-center justify-start gap-2 border border-gray-200 p-4 text-base font-semibold hover-lift"
 	>
 		<Icon :name="`lucide:${icon}`" class="size-6" />
 		<span>{{ name }}</span>

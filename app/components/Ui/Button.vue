@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// Every button and button-styled link. Hover lift (hover-lift in main.css),
+// except on a link to the current page
 type Color = "gray" | "green" | "orange" | "red";
 
 const props = withDefaults(
@@ -33,8 +35,6 @@ const styles: Record<Color, { light: string; dark: string }> = {
 	},
 };
 
-// Hover lifts with a drop shadow, colors stay. A link to the current page has no hover.
-const hover = "transition-shadow duration-300 hover:shadow-lg disabled:shadow-none";
 </script>
 
 <template>
@@ -44,7 +44,7 @@ const hover = "transition-shadow duration-300 hover:shadow-lg disabled:shadow-no
 		:type="to ? undefined : 'button'"
 		:aria-pressed="pressed"
 		class="inline-flex cursor-pointer items-center justify-center gap-2 border px-4 disabled:cursor-default py-2 text-center text-sm font-semibold disabled:border-gray-200 disabled:bg-gray-200 disabled:text-gray-500"
-		:class="[dark ? styles[color].dark : styles[color].light, !current && hover]"
+		:class="[dark ? styles[color].dark : styles[color].light, !current && 'hover-lift']"
 	>
 		<slot />
 	</component>
