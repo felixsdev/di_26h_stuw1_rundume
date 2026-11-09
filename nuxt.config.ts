@@ -17,17 +17,15 @@ export default defineNuxtConfig({
 		redirectOptions: {
 			login: "/login",
 			callback: "/confirm",
-			exclude: [
-				"/",
-				"/register",
-				"/categories",
-				"/categories/*",
-				// Also matches /activities/new and /activities/*/edit, which the
-				// logged-in middleware protects
-				"/activities/*",
-				"/community",
-				"/password/reset",
-				"/password/update",
+			// Only these pages need a login, every other page is public.
+			// Add new protected pages here.
+			include: [
+				"/activities/new",
+				"/activities/*/edit",
+				"/calendar",
+				"/profile",
+				"/password/change",
+				"/username/change",
 			],
 		},
 	},

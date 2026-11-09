@@ -3,11 +3,6 @@ useHead({
 	title: "Edit activity",
 });
 
-// /activities/* is public, so the logged-in middleware sends logged-out visitors to /login
-definePageMeta({
-	middleware: "logged-in",
-});
-
 const route = useRoute();
 
 const [{ data: activity, error: loadError }, { data: categories }] =
