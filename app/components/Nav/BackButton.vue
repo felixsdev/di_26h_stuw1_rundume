@@ -5,21 +5,18 @@
 defineProps<{ to: string }>();
 
 const router = useRouter();
+const previousPath = usePreviousPath();
 
-// Vue Router keeps the previous in-app path in history.state.back (null on the
-// first page). Only readable in the browser, so the server renders the link
+// Only known in the browser, so the server renders the link. Without `to`,
+// UiButton renders a button and the click goes back
 const canGoBack = ref(false);
 onMounted(() => {
-	canGoBack.value = !!router.options.history.state.back;
+	canGoBack.value = !!previousPath();
 });
 </script>
 
 <template>
-	<UiButton v-if="canGoBack" @click="router.back()">
-		<Icon name="lucide:arrow-left" class="size-4" />
-		<span>Back</span>
-	</UiButton>
-	<UiButton v-else :to="to">
+	<UiButton :to="canGoBack ? undefined : to" @click="canGoBack && router.back()">
 		<Icon name="lucide:arrow-left" class="size-4" />
 		<span>Back</span>
 	</UiButton>
