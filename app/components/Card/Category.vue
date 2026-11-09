@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Grey tile with a bold label: categories are navigation, not content
-defineProps<{ name: string; slug: string; icon: string | null }>();
+defineProps<{ name: string; slug: string; icon: string }>();
 </script>
 
 <template>
