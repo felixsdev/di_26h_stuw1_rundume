@@ -15,7 +15,7 @@ const items = [
 				<!-- Primary action: button in the middle -->
 				<div v-if="item.primary" class="flex justify-center">
 					<!-- Icon only, so the label goes into aria-label for screen readers -->
-					<UiButton :to="item.to" color="gray" :aria-label="item.label">
+					<UiButton :to="item.to" :aria-label="item.label">
 						<Icon name="lucide:plus" class="size-4" />
 					</UiButton>
 				</div>

@@ -6,9 +6,6 @@ const { data: activity, error } = await useFetch(
 	() => `/api/activities/${route.params.slug}`,
 );
 
-// Only the owner sees the edit link (the API checks this again)
-const isOwner = computed(() => !!activity.value?.isOwner);
-
 // Getter so the title updates once the data has loaded
 useHead({
 	title: () => activity.value?.name,
@@ -49,8 +46,9 @@ useHead({
 				</ul>
 			</section>
 
+			<!-- Only the owner sees the edit link (the API checks this again) -->
 			<UiButton
-				v-if="isOwner"
+				v-if="activity.isOwner"
 				color="orange"
 				:to="`/activities/${activity.slug}/edit`"
 				class="w-full"

@@ -11,9 +11,6 @@ const { data: activity, error: loadError } = await useFetch(
 	() => `/api/activities/${route.params.slug}`,
 );
 
-// Show the form only to the owner (the API checks this again)
-const isOwner = computed(() => !!activity.value?.isOwner);
-
 // The form works with category ids, the API sends whole categories
 const initial = computed(() =>
 	activity.value
@@ -45,7 +42,8 @@ const saveActivity = async (values: ActivityInput) => {
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>
 
-		<UiAlert v-else-if="!isOwner">You can only edit your own activities</UiAlert>
+		<!-- Show the form only to the owner (the API checks this again) -->
+		<UiAlert v-else-if="!activity?.isOwner">You can only edit your own activities</UiAlert>
 
 		<ActivityForm
 			v-else
