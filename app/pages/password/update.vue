@@ -57,6 +57,7 @@ const updateUserPassword = async () => {
 				autocomplete="new-password"
 				class="block w-full border border-gray-200 border-b-gray-950 bg-gray-100 p-4 text-base text-gray-950 placeholder:text-gray-500 transition-colors duration-300 focus:border-gray-950 focus:bg-gray-50 focus:outline-gray-950"
 			/>
+			<PasswordRules :password="newPassword" />
 			<div
 				v-if="errorMessage"
 				class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
@@ -66,7 +67,7 @@ const updateUserPassword = async () => {
 			<ButtonApp
 				color="orange"
 				class="w-full"
-				:disabled="loading || !newPassword"
+				:disabled="loading || !isStrongPassword(newPassword)"
 				@click="updateUserPassword"
 			>
 				{{ loading ? "Saving..." : "Save new password" }}
