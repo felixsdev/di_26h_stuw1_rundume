@@ -6,8 +6,9 @@ const props = defineProps<{ error: NuxtError }>();
 
 const isNotFound = computed(() => props.error.status === 404);
 
+// Getter so the title follows the error, like on every other page
 useHead({
-	title: isNotFound.value ? "Page not found" : "Error",
+	title: () => (isNotFound.value ? "Page not found" : "Error"),
 });
 
 // Clear the error state and leave the error page
@@ -16,6 +17,7 @@ const goHome = () => clearError({ redirect: "/" });
 
 <template>
 	<div class="min-h-dvh bg-gray-50 text-gray-950">
+		<!-- Shell copied from app.vue (Nuxt renders this file instead), keep in sync -->
 		<main class="space-y-4 px-4 py-6">
 			<p class="text-sm text-gray-500">Error {{ error.status }}</p>
 
