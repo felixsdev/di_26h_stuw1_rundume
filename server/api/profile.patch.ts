@@ -11,9 +11,10 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 	const user = await requireUser(event);
 
 	const body = await readBody(event);
-	// Checked here too, because requests can skip the frontend
+	// Checked here too, because requests can skip the frontend. Emoji are not
+	// removed but rejected by USERNAME_PATTERN, so nothing changes silently
 	const username =
-		typeof body?.username === "string" ? removeEmoji(body.username).trim() : "";
+		typeof body?.username === "string" ? body.username.trim() : "";
 	if (!username) throw badRequest("Username is required");
 	if (username.length < USERNAME_MIN || username.length > USERNAME_MAX) {
 		throw badRequest(
