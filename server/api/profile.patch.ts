@@ -43,7 +43,7 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 		.maybeSingle();
 
 	if (error) {
-		// 23505 = unique violation (see the unique index in docs/RLS.sql)
+		// 23505 = unique index on profiles.username (Supabase project)
 		if (error.code === "23505") {
 			throw createError({
 				statusCode: 409,
