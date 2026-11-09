@@ -52,13 +52,13 @@ const requestResetPassword = async () => {
 			>
 				{{ errorMessage }}
 			</div>
-			<ButtonApp
+			<UiButton
 				class="w-full"
 				:disabled="loading || !email"
 				@click="requestResetPassword"
 			>
 				{{ loading ? "Sending..." : "Send reset link" }}
-			</ButtonApp>
+			</UiButton>
 		</template>
 	</main>
 </template>

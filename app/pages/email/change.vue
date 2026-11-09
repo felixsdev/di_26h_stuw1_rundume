@@ -58,14 +58,14 @@ const changeEmail = async () => {
 			>
 				{{ errorMessage }}
 			</div>
-			<ButtonApp
+			<UiButton
 				color="orange"
 				class="w-full"
 				:disabled="loading || !newEmail"
 				@click="changeEmail"
 			>
 				{{ loading ? "Sending..." : "Send confirmation link" }}
-			</ButtonApp>
+			</UiButton>
 		</template>
 	</main>
 </template>

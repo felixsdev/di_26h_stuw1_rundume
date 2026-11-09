@@ -33,18 +33,18 @@ const { data: profile, error } = await useFetch("/api/profile");
 		</section>
 		<ul class="space-y-2">
 			<li>
-				<ButtonLink to="/username/change">Change username</ButtonLink>
+				<UiLinkRow to="/username/change">Change username</UiLinkRow>
 			</li>
 			<li>
-				<ButtonLink to="/email/change">Change email</ButtonLink>
+				<UiLinkRow to="/email/change">Change email</UiLinkRow>
 			</li>
 			<li>
-				<ButtonLink to="/password/change">Change password</ButtonLink>
+				<UiLinkRow to="/password/change">Change password</UiLinkRow>
 			</li>
 			<li>
-				<ButtonLink to="/password/reset">Reset password via email</ButtonLink>
+				<UiLinkRow to="/password/reset">Reset password via email</UiLinkRow>
 			</li>
 		</ul>
-		<ButtonLogout />
+		<AuthLogoutButton />
 	</main>
 </template>

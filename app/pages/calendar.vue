@@ -23,7 +23,7 @@ const { data: activities, error } = await useFetch("/api/calendar");
 			</p>
 			<ul v-else class="space-y-2">
 				<li v-for="activity in activities" :key="activity.id">
-					<CardActivity :name="activity.name" :slug="activity.slug" />
+					<ActivityCard :name="activity.name" :slug="activity.slug" />
 				</li>
 			</ul>
 		</template>

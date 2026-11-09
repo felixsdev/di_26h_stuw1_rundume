@@ -39,7 +39,7 @@ useHead({
 				<h2 class="pb-2 text-lg font-semibold">Categories</h2>
 				<ul class="space-y-2">
 					<li v-for="category in activity.categories" :key="category.id">
-						<CardCategory
+						<CategoryCard
 							:name="category.name"
 							:slug="category.slug"
 							:icon="category.icon"
@@ -48,14 +48,14 @@ useHead({
 				</ul>
 			</section>
 
-			<ButtonApp
+			<UiButton
 				v-if="isOwner"
 				color="orange"
 				:to="`/activities/${activity.slug}/edit`"
 				class="w-full"
 			>
 				Edit activity
-			</ButtonApp>
+			</UiButton>
 		</template>
 	</main>
 </template>

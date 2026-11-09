@@ -58,14 +58,14 @@ const changeUsername = async () => {
 			>
 				{{ errorMessage }}
 			</div>
-			<ButtonApp
+			<UiButton
 				color="orange"
 				class="w-full"
 				:disabled="loading || !username.trim()"
 				@click="changeUsername"
 			>
 				{{ loading ? "Saving..." : "Save new username" }}
-			</ButtonApp>
+			</UiButton>
 		</template>
 	</main>
 </template>

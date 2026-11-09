@@ -98,7 +98,7 @@ const createActivity = async () => {
 				</p>
 				<p v-else class="text-sm text-gray-500">Choose at least one</p>
 				<div class="flex flex-wrap gap-2">
-					<ButtonApp
+					<UiButton
 						v-for="category in categories"
 						:key="category.id"
 						:pressed="categoryIds.includes(category.id)"
@@ -110,7 +110,7 @@ const createActivity = async () => {
 							class="size-4"
 						/>
 						<span>{{ category.name }}</span>
-					</ButtonApp>
+					</UiButton>
 				</div>
 			</fieldset>
 			<div class="space-y-4">
@@ -120,9 +120,9 @@ const createActivity = async () => {
 				>
 					{{ errorMessage }}
 				</div>
-				<ButtonApp color="green" class="w-full" type="submit" :disabled="loading">
+				<UiButton color="green" class="w-full" type="submit" :disabled="loading">
 					{{ loading ? "Creating..." : "Create activity" }}
-				</ButtonApp>
+				</UiButton>
 			</div>
 		</form>
 	</main>

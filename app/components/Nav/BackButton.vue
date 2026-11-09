@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Back button: goes back in history when the previous page belongs to the app,
 // otherwise (page opened directly, e.g. from a link or a reload) links to `to`.
-// Styling comes from ButtonApp
+// Styling comes from UiButton
 defineProps<{ to: string }>();
 
 const router = useRouter();
@@ -15,12 +15,12 @@ onMounted(() => {
 </script>
 
 <template>
-	<ButtonApp v-if="canGoBack" @click="router.back()">
+	<UiButton v-if="canGoBack" @click="router.back()">
 		<Icon name="lucide:arrow-left" class="size-4" />
 		<span>Back</span>
-	</ButtonApp>
-	<ButtonApp v-else :to="to">
+	</UiButton>
+	<UiButton v-else :to="to">
 		<Icon name="lucide:arrow-left" class="size-4" />
 		<span>Back</span>
-	</ButtonApp>
+	</UiButton>
 </template>

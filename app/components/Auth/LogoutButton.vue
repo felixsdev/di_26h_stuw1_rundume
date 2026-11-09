@@ -15,7 +15,7 @@ const signOut = async () => {
 </script>
 
 <template>
-	<ButtonApp
+	<UiButton
 		v-if="user"
 		color="red"
 		class="w-full"
@@ -23,5 +23,5 @@ const signOut = async () => {
 		@click="signOut"
 	>
 		{{ loading ? "Logging out..." : "Logout" }}
-	</ButtonApp>
+	</UiButton>
 </template>
