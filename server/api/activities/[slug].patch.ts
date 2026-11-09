@@ -49,35 +49,22 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		});
 	}
 
+	// Database function (Supabase project): updates the row and replaces the
+	// category links in one transaction, so a failure changes nothing
 	const { data: activity, error } = await supabase
-		.from("activities")
-		.update(fields)
-		.eq("id", existing.id)
+		.rpc("update_activity", {
+			p_id: existing.id,
+			p_name: fields.name,
+			p_description: fields.description,
+			p_mood_energy: fields.mood_energy,
+			p_mood_social: fields.mood_social,
+			p_mood_adventure: fields.mood_adventure,
+			p_category_ids: categoryIds,
+		})
 		.select("id, name, slug, description, mood_energy, mood_social, mood_adventure")
 		.single();
 
 	if (error) throw dbError(error);
-
-	// Replace the category links: remove all, then add the selected ones
-	const { error: unlinkError } = await supabase
-		.from("activities_has_categories")
-		.delete()
-		.eq("activity_id", activity.id);
-
-	if (unlinkError) throw dbError(unlinkError);
-
-	if (categoryIds.length > 0) {
-		const { error: linkError } = await supabase
-			.from("activities_has_categories")
-			.insert(
-				categoryIds.map((categoryId) => ({
-					activity_id: activity.id,
-					category_id: categoryId,
-				})),
-			);
-
-		if (linkError) throw dbError(linkError);
-	}
 
 	return activity;
 });
