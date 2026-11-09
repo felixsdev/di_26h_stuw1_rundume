@@ -17,7 +17,7 @@ const { data: profile, error } = await useFetch("/api/profile");
 		<section v-else class="border border-gray-200 bg-gray-100 p-4">
 			<div class="min-w-0 space-y-1">
 				<p class="truncate text-lg font-semibold text-gray-950">
-					{{ profile?.username ?? "No username yet" }}
+					{{ profile?.username }}
 				</p>
 				<p
 					v-if="user?.email"
