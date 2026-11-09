@@ -133,7 +133,63 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_activity: {
+        Args: {
+          p_category_ids?: string[]
+          p_description: string
+          p_mood_adventure: number
+          p_mood_energy: number
+          p_mood_social: number
+          p_name: string
+          p_slug: string
+          p_user_id: string
+        }
+        Returns: {
+          created_at: string
+          description: string
+          id: string
+          mood_adventure: number
+          mood_energy: number
+          mood_social: number
+          name: string
+          slug: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "activities"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      update_activity: {
+        Args: {
+          p_category_ids?: string[]
+          p_description: string
+          p_id: string
+          p_mood_adventure: number
+          p_mood_energy: number
+          p_mood_social: number
+          p_name: string
+        }
+        Returns: {
+          created_at: string
+          description: string
+          id: string
+          mood_adventure: number
+          mood_energy: number
+          mood_social: number
+          name: string
+          slug: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "activities"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       [_ in never]: never
