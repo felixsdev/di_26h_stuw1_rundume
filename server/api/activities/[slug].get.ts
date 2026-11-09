@@ -1,6 +1,9 @@
 // GET /api/activities/:slug → one activity, with its owner, moods and categories
 
-import { serverSupabaseServiceRole, serverSupabaseUser } from "#supabase/server";
+import {
+	serverSupabaseServiceRole,
+	serverSupabaseUser,
+} from "#supabase/server";
 
 type Activity = ActivityFields &
 	Pick<Tables<"activities">, "created_at"> & {

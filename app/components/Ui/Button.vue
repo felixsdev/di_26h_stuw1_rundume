@@ -34,7 +34,6 @@ const styles: Record<Color, { light: string; dark: string }> = {
 		dark: "border-red-700 bg-red-700 text-gray-50",
 	},
 };
-
 </script>
 
 <template>
@@ -43,8 +42,11 @@ const styles: Record<Color, { light: string; dark: string }> = {
 		:to="to"
 		:type="to ? undefined : 'button'"
 		:aria-pressed="pressed"
-		class="inline-flex cursor-pointer items-center justify-center gap-2 border px-4 disabled:cursor-default py-2 text-center text-sm font-semibold disabled:border-gray-200 disabled:bg-gray-200 disabled:text-gray-500"
-		:class="[dark ? styles[color].dark : styles[color].light, !current && 'hover-lift']"
+		class="inline-flex cursor-pointer items-center justify-center gap-2 border px-4 py-2 text-center text-sm font-semibold disabled:cursor-default disabled:border-gray-200 disabled:bg-gray-200 disabled:text-gray-500"
+		:class="[
+			dark ? styles[color].dark : styles[color].light,
+			!current && 'hover-lift',
+		]"
 	>
 		<slot />
 	</component>

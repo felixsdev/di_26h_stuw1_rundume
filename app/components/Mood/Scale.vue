@@ -34,7 +34,13 @@ const id = useId();
 				:key="step"
 				class="flex-1 cursor-pointer py-3 has-focus-visible:outline-2 has-focus-visible:outline-gray-950"
 			>
-				<input v-model="model" type="radio" :name="id" :value="step" class="sr-only" />
+				<input
+					v-model="model"
+					type="radio"
+					:name="id"
+					:value="step"
+					class="sr-only"
+				/>
 				<span
 					class="block h-2 transition-colors duration-300"
 					:class="step <= model ? 'bg-gray-950' : 'bg-gray-200'"

@@ -62,9 +62,7 @@ export const validateActivity = (
 		throw badRequest("Choose at least one category");
 	}
 	if (categoryIds.length > ACTIVITY_CATEGORIES_MAX) {
-		throw badRequest(
-			`Choose at most ${ACTIVITY_CATEGORIES_MAX} categories`,
-		);
+		throw badRequest(`Choose at most ${ACTIVITY_CATEGORIES_MAX} categories`);
 	}
 
 	return { name, description, ...moods, categoryIds };

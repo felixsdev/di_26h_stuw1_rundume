@@ -49,11 +49,7 @@ const signInWithPassword = async () => {
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
-			<UiButton
-				class="w-full"
-				:disabled="loading"
-				type="submit"
-			>
+			<UiButton class="w-full" :disabled="loading" type="submit">
 				{{ loading ? "Signing in..." : "Sign In" }}
 			</UiButton>
 		</form>

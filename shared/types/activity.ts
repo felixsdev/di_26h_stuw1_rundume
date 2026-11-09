@@ -22,4 +22,7 @@ export type ActivityFields = Pick<
 >;
 
 // An activity in a list: /api/calendar, /api/categories/:slug
-export type ActivitySummary = Pick<Tables<"activities">, "id" | "name" | "slug">;
+export type ActivitySummary = Pick<
+	Tables<"activities">,
+	"id" | "name" | "slug"
+>;
