@@ -23,12 +23,9 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 	const supabase = serverSupabaseServiceRole(event);
 	const slug = getRouterParam(event, "slug");
 	if (!slug) throw badRequest("Missing slug");
-	const { categoryIds, ...fields } = await validateActivity(
-		supabase,
-		await readBody(event),
-	);
 
-	// The secret key skips RLS, so the ownership check has to happen here
+	// The secret key skips RLS, so the ownership check has to happen here.
+	// Before the body check, so a non-owner gets a 403 and never a 400
 	const { data: existing, error: findError } = await supabase
 		.from("activities")
 		.select("id, user_id")
@@ -45,6 +42,11 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 			statusMessage: "You can only edit your own activities",
 		});
 	}
+
+	const { categoryIds, ...fields } = await validateActivity(
+		supabase,
+		await readBody(event),
+	);
 
 	// Database function (Supabase project): updates the row and replaces the
 	// category links in one transaction, so a failure changes nothing
