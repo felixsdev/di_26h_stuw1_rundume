@@ -44,11 +44,12 @@ const signUp = async () => {
 			Check your email and click the link to confirm your account.
 		</UiAlert>
 
-		<template v-else>
+		<form v-else class="space-y-4" @submit.prevent="signUp">
 			<UiInput
 				v-model="email"
 				type="email"
 				placeholder="Email"
+				autocomplete="email"
 			/>
 			<UiInput
 				v-model="password"
@@ -64,11 +65,11 @@ const signUp = async () => {
 				color="green"
 				class="w-full"
 				:disabled="loading || !email || !isStrongPassword(password)"
-				@click="signUp"
+				type="submit"
 			>
 				{{ loading ? "Creating account..." : "Create Account" }}
 			</UiButton>
-		</template>
+		</form>
 
 		<p class="text-sm text-gray-500">
 			Already have an account?

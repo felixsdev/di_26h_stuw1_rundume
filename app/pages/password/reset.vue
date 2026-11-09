@@ -33,7 +33,7 @@ const requestResetPassword = async () => {
 		<UiAlert v-if="sent">
 			Check your inbox: we sent a link to {{ email }} to set a new password.
 		</UiAlert>
-		<template v-else>
+		<form v-else class="space-y-4" @submit.prevent="requestResetPassword">
 			<p class="text-sm text-gray-500">
 				Enter your email and we will send you a link to set a new password.
 			</p>
@@ -48,10 +48,10 @@ const requestResetPassword = async () => {
 			<UiButton
 				class="w-full"
 				:disabled="loading || !email"
-				@click="requestResetPassword"
+				type="submit"
 			>
 				{{ loading ? "Sending..." : "Send reset link" }}
 			</UiButton>
-		</template>
+		</form>
 	</div>
 </template>

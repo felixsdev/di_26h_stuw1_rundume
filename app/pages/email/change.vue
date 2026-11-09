@@ -38,7 +38,7 @@ const changeEmail = async () => {
 			Check your inbox: we sent a link to {{ newEmail }} to confirm your new
 			email.
 		</UiAlert>
-		<template v-else>
+		<form v-else class="space-y-4" @submit.prevent="changeEmail">
 			<p class="text-sm text-gray-500">
 				Current email: {{ user?.email }}
 			</p>
@@ -55,10 +55,10 @@ const changeEmail = async () => {
 				color="orange"
 				class="w-full"
 				:disabled="loading || !newEmail"
-				@click="changeEmail"
+				type="submit"
 			>
 				{{ loading ? "Sending..." : "Send confirmation link" }}
 			</UiButton>
-		</template>
+		</form>
 	</div>
 </template>

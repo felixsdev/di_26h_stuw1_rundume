@@ -28,26 +28,32 @@ const signInWithPassword = async () => {
 	<div class="space-y-4">
 		<NavHeader title="Sign in" />
 
-		<UiInput
-			v-model="email"
-			type="email"
-			placeholder="Email"
-		/>
-		<UiInput
-			v-model="password"
-			type="password"
-			placeholder="Password"
-		/>
-		<UiAlert v-if="errorMessage" type="error">
-			{{ errorMessage }}
-		</UiAlert>
-		<UiButton
-			class="w-full"
-			:disabled="loading"
-			@click="signInWithPassword"
-		>
-			{{ loading ? "Signing in..." : "Sign In" }}
-		</UiButton>
+		<form class="space-y-4" @submit.prevent="signInWithPassword">
+			<UiInput
+				v-model="email"
+				type="email"
+				placeholder="Email"
+				autocomplete="email"
+				required
+			/>
+			<UiInput
+				v-model="password"
+				type="password"
+				placeholder="Password"
+				autocomplete="current-password"
+				required
+			/>
+			<UiAlert v-if="errorMessage" type="error">
+				{{ errorMessage }}
+			</UiAlert>
+			<UiButton
+				class="w-full"
+				:disabled="loading"
+				type="submit"
+			>
+				{{ loading ? "Signing in..." : "Sign In" }}
+			</UiButton>
+		</form>
 		<p class="text-sm text-gray-500">
 			No account yet?
 			<NuxtLink to="/register" class="font-semibold text-gray-950">

@@ -55,7 +55,7 @@ const changePassword = async () => {
 		<UiAlert v-if="updated">
 			Your password has been updated.
 		</UiAlert>
-		<template v-else>
+		<form v-else class="space-y-4" @submit.prevent="changePassword">
 			<UiInput
 				v-model="currentPassword"
 				type="password"
@@ -76,10 +76,10 @@ const changePassword = async () => {
 				color="orange"
 				class="w-full"
 				:disabled="loading || !currentPassword || !isStrongPassword(newPassword)"
-				@click="changePassword"
+				type="submit"
 			>
 				{{ loading ? "Saving..." : "Save new password" }}
 			</UiButton>
-		</template>
+		</form>
 	</div>
 </template>

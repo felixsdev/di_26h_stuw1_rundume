@@ -44,7 +44,7 @@ const updateUserPassword = async () => {
 				Request new link
 			</UiButton>
 		</template>
-		<template v-else>
+		<form v-else class="space-y-4" @submit.prevent="updateUserPassword">
 			<UiInput
 				v-model="newPassword"
 				type="password"
@@ -59,10 +59,10 @@ const updateUserPassword = async () => {
 				color="orange"
 				class="w-full"
 				:disabled="loading || !isStrongPassword(newPassword)"
-				@click="updateUserPassword"
+				type="submit"
 			>
 				{{ loading ? "Saving..." : "Save new password" }}
 			</UiButton>
-		</template>
+		</form>
 	</div>
 </template>
