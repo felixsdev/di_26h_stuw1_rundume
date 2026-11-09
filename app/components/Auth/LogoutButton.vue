@@ -5,11 +5,14 @@ const loading = ref(false);
 
 const signOut = async () => {
 	loading.value = true;
-	const { error } = await supabase.auth.signOut({ scope: "local" });
-	loading.value = false;
-	// With scope "local" the session is cleared even on error (only revoking the
-	// refresh token on the server failed), so the user is logged out either way
-	if (error) console.error(error);
+	try {
+		const { error } = await supabase.auth.signOut({ scope: "local" });
+		// With scope "local" the session is cleared even on error (only revoking the
+		// refresh token on the server failed), so the user is logged out either way
+		if (error) console.error(error);
+	} finally {
+		loading.value = false;
+	}
 	return navigateTo("/login");
 };
 </script>

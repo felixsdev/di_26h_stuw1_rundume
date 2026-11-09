@@ -14,25 +14,28 @@ useHead({
 const signUp = async () => {
 	loading.value = true;
 	errorMessage.value = "";
-	const { data, error } = await supabase.auth.signUp({
-		email: email.value,
-		password: password.value,
-		options: {
-			// The link in the confirmation email leads back to /confirm
-			emailRedirectTo: `${requestURL.origin}/confirm`,
-		},
-	});
-	loading.value = false;
-	if (error) {
-		errorMessage.value = error.message;
-		return;
+	try {
+		const { data, error } = await supabase.auth.signUp({
+			email: email.value,
+			password: password.value,
+			options: {
+				// The link in the confirmation email leads back to /confirm
+				emailRedirectTo: `${requestURL.origin}/confirm`,
+			},
+		});
+		if (error) {
+			errorMessage.value = error.message;
+			return;
+		}
+		// No session yet means Supabase sent a confirmation email first
+		if (!data.session) {
+			emailSent.value = true;
+			return;
+		}
+		return navigateTo("/confirm");
+	} finally {
+		loading.value = false;
 	}
-	// No session yet means Supabase sent a confirmation email first
-	if (!data.session) {
-		emailSent.value = true;
-		return;
-	}
-	return navigateTo("/confirm");
 };
 </script>
 

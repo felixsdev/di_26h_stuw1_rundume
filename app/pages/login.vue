@@ -12,16 +12,19 @@ useHead({
 const signInWithPassword = async () => {
 	loading.value = true;
 	errorMessage.value = "";
-	const { error } = await supabase.auth.signInWithPassword({
-		email: email.value,
-		password: password.value,
-	});
-	loading.value = false;
-	if (error) {
-		errorMessage.value = error.message;
-		return;
+	try {
+		const { error } = await supabase.auth.signInWithPassword({
+			email: email.value,
+			password: password.value,
+		});
+		if (error) {
+			errorMessage.value = error.message;
+			return;
+		}
+		return navigateTo("/confirm");
+	} finally {
+		loading.value = false;
 	}
-	return navigateTo("/confirm");
 };
 </script>
 <template>

@@ -15,18 +15,21 @@ const updated = ref(false);
 const changePassword = async () => {
 	loading.value = true;
 	errorMessage.value = "";
-	const { error } = await supabase.auth.updateUser({
-		password: newPassword.value,
-		current_password: currentPassword.value,
-	});
-	loading.value = false;
-	if (error) {
-		errorMessage.value = error.message;
-		return;
+	try {
+		const { error } = await supabase.auth.updateUser({
+			password: newPassword.value,
+			current_password: currentPassword.value,
+		});
+		if (error) {
+			errorMessage.value = error.message;
+			return;
+		}
+		currentPassword.value = "";
+		newPassword.value = "";
+		updated.value = true;
+	} finally {
+		loading.value = false;
 	}
-	currentPassword.value = "";
-	newPassword.value = "";
-	updated.value = true;
 };
 </script>
 

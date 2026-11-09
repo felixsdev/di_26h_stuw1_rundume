@@ -18,16 +18,19 @@ const { origin } = useRequestURL();
 const changeEmail = async () => {
 	loading.value = true;
 	errorMessage.value = "";
-	const { error } = await supabase.auth.updateUser(
-		{ email: newEmail.value },
-		{ emailRedirectTo: `${origin}/profile` },
-	);
-	loading.value = false;
-	if (error) {
-		errorMessage.value = error.message;
-		return;
+	try {
+		const { error } = await supabase.auth.updateUser(
+			{ email: newEmail.value },
+			{ emailRedirectTo: `${origin}/profile` },
+		);
+		if (error) {
+			errorMessage.value = error.message;
+			return;
+		}
+		sent.value = true;
+	} finally {
+		loading.value = false;
 	}
-	sent.value = true;
 };
 </script>
 
