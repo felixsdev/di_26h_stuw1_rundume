@@ -16,3 +16,9 @@
 	--color-red-700: oklch(50.5% 0.213 27.518);
 	--radius-*: initial;
 }
+
+/* Hover from the styleguide: lift with a drop shadow, never a color change.
+   Used by buttons, cards and link rows; disabled buttons don't lift */
+@utility hover-lift {
+	@apply transition-shadow duration-300 not-disabled:hover:shadow-lg;
+}
