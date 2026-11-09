@@ -9,9 +9,7 @@ const items = [
 </script>
 
 <template>
-	<nav
-		class="fixed inset-x-0 bottom-0 border-t border-gray-200 bg-gray-50 pb-[env(safe-area-inset-bottom)]"
-	>
+	<nav class="fixed inset-x-0 bottom-0 border-t border-gray-200 bg-gray-50">
 		<ul class="grid grid-cols-5 items-center">
 			<li v-for="item in items" :key="item.to">
 				<!-- Primary action: button in the middle -->
