@@ -26,7 +26,7 @@ useHead({
 	<main class="space-y-4 px-4 py-6">
 		<NavHeader :title="activity?.name" back="/categories" />
 
-		<p v-if="error" class="border border-gray-200 bg-gray-100 p-4 text-base">
+		<p v-if="error" class="border border-red-700 bg-red-100 p-4 text-base text-red-700">
 			{{ apiErrorMessage(error) }}
 		</p>
 

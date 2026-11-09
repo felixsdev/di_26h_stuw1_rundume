@@ -29,7 +29,7 @@ const goHome = () => clearError({ redirect: "/" });
 			<template v-else>
 				<h1 class="text-2xl font-semibold">Something went wrong</h1>
 				<p
-					class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
+					class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
 				>
 					An unexpected error occurred. Please try again later.
 				</p>

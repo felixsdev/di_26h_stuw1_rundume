@@ -79,7 +79,7 @@ const saveActivity = async () => {
 
 		<p
 			v-if="loadError"
-			class="border border-gray-200 bg-gray-100 p-4 text-base"
+			class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
 		>
 			{{ apiErrorMessage(loadError) }}
 		</p>
@@ -123,7 +123,7 @@ const saveActivity = async () => {
 				<legend class="pb-2 text-lg font-semibold">Categories</legend>
 				<p
 					v-if="categoriesError"
-					class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
+					class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
 				>
 					{{ apiErrorMessage(categoriesError) }}
 				</p>
@@ -142,7 +142,7 @@ const saveActivity = async () => {
 			<div class="space-y-4">
 				<div
 					v-if="errorMessage"
-					class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
+					class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
 				>
 					{{ errorMessage }}
 				</div>
