@@ -14,5 +14,5 @@ export default defineEventHandler(async (event): Promise<ActivitySummary[]> => {
 
 	if (error) throw dbError(error);
 
-	return data ?? [];
+	return data;
 });

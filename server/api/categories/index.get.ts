@@ -12,5 +12,5 @@ export default defineEventHandler(async (event): Promise<CategorySummary[]> => {
 
 	if (error) throw dbError(error);
 
-	return data ?? [];
+	return data;
 });
