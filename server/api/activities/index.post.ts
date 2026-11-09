@@ -30,27 +30,23 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		await readBody(event),
 	);
 
+	// Database function (Supabase project): inserts the activity and its category
+	// links in one transaction, so a failure leaves nothing behind
 	const { data: activity, error } = await supabase
-		.from("activities")
-		.insert({ ...fields, slug: toSlug(fields.name), user_id: user.sub })
+		.rpc("create_activity", {
+			p_user_id: user.sub,
+			p_slug: toSlug(fields.name),
+			p_name: fields.name,
+			p_description: fields.description,
+			p_mood_energy: fields.mood_energy,
+			p_mood_social: fields.mood_social,
+			p_mood_adventure: fields.mood_adventure,
+			p_category_ids: categoryIds,
+		})
 		.select("id, name, slug, description, mood_energy, mood_social, mood_adventure")
 		.single();
 
 	if (error) throw dbError(error);
-
-	// Optional: link the activity to categories so it shows up there too
-	if (categoryIds.length > 0) {
-		const { error: linkError } = await supabase
-			.from("activities_has_categories")
-			.insert(
-				categoryIds.map((categoryId) => ({
-					activity_id: activity.id,
-					category_id: categoryId,
-				})),
-			);
-
-		if (linkError) throw dbError(linkError);
-	}
 
 	return activity;
 });
