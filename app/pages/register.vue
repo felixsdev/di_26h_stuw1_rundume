@@ -50,12 +50,14 @@ const signUp = async () => {
 				type="email"
 				placeholder="Email"
 				autocomplete="email"
+				required
 			/>
 			<UiInput
 				v-model="password"
 				type="password"
 				placeholder="Password"
 				autocomplete="new-password"
+				required
 			/>
 			<AuthPasswordRules :password="password" />
 			<UiAlert v-if="errorMessage" type="error">
@@ -64,7 +66,7 @@ const signUp = async () => {
 			<UiButton
 				color="green"
 				class="w-full"
-				:disabled="loading || !email || !isStrongPassword(password)"
+				:disabled="loading || !isStrongPassword(password)"
 				type="submit"
 			>
 				{{ loading ? "Creating account..." : "Create Account" }}

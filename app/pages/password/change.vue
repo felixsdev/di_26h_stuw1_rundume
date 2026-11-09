@@ -42,12 +42,14 @@ const changePassword = async () => {
 				type="password"
 				placeholder="Current password"
 				autocomplete="current-password"
+				required
 			/>
 			<UiInput
 				v-model="newPassword"
 				type="password"
 				placeholder="New password"
 				autocomplete="new-password"
+				required
 			/>
 			<AuthPasswordRules :password="newPassword" />
 			<UiAlert v-if="errorMessage" type="error">
@@ -56,7 +58,7 @@ const changePassword = async () => {
 			<UiButton
 				color="orange"
 				class="w-full"
-				:disabled="loading || !currentPassword || !isStrongPassword(newPassword)"
+				:disabled="loading || !isStrongPassword(newPassword)"
 				type="submit"
 			>
 				{{ loading ? "Saving..." : "Save new password" }}

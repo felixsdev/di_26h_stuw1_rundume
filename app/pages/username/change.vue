@@ -44,6 +44,7 @@ const changeUsername = async () => {
 				:minlength="USERNAME_MIN"
 				:maxlength="USERNAME_MAX"
 				autocomplete="username"
+				required
 			/>
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
@@ -51,7 +52,7 @@ const changeUsername = async () => {
 			<UiButton
 				color="orange"
 				class="w-full"
-				:disabled="loading || !username.trim()"
+				:disabled="loading"
 				type="submit"
 			>
 				{{ loading ? "Saving..." : "Save new username" }}
