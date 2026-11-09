@@ -33,37 +33,28 @@ const updateUserPassword = async () => {
 <template>
 	<main class="space-y-4 px-4 py-6">
 		<NavHeader title="Set new password" :back="user ? '/profile' : '/login'" />
-		<div
-			v-if="updated"
-			class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
-		>
+		<UiAlert v-if="updated">
 			Your password has been updated.
-		</div>
+		</UiAlert>
 		<template v-else-if="!user">
-			<p
-				class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
-			>
+			<UiAlert type="error">
 				This link has expired, request a new one.
-			</p>
+			</UiAlert>
 			<UiButton to="/password/reset" class="w-full">
 				Request new link
 			</UiButton>
 		</template>
 		<template v-else>
-			<input
+			<UiInput
 				v-model="newPassword"
 				type="password"
 				placeholder="New password"
 				autocomplete="new-password"
-				class="block w-full border border-gray-200 border-b-gray-950 bg-gray-100 p-4 text-base text-gray-950 placeholder:text-gray-500 transition-colors duration-300 focus:border-gray-950 focus:bg-gray-50 focus:outline-gray-950"
 			/>
 			<AuthPasswordRules :password="newPassword" />
-			<div
-				v-if="errorMessage"
-				class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
-			>
+			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
-			</div>
+			</UiAlert>
 			<UiButton
 				color="orange"
 				class="w-full"

@@ -20,9 +20,9 @@ useHead({
 			back="/categories"
 		/>
 
-		<p v-if="error" class="border border-red-700 bg-red-100 p-4 text-base text-red-700">
+		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
-		</p>
+		</UiAlert>
 
 		<template v-else-if="category">
 			<p v-if="category.activities.length === 0" class="text-sm text-gray-500">

@@ -28,11 +28,9 @@ const goHome = () => clearError({ redirect: "/" });
 
 			<template v-else>
 				<h1 class="text-2xl font-semibold">Something went wrong</h1>
-				<p
-					class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
-				>
+				<UiAlert type="error">
 					An unexpected error occurred. Please try again later.
-				</p>
+				</UiAlert>
 			</template>
 
 			<UiButton

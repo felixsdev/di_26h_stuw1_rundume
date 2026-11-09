@@ -30,28 +30,21 @@ const requestResetPassword = async () => {
 <template>
 	<main class="space-y-4 px-4 py-6">
 		<NavHeader title="Reset password" :back="user ? '/profile' : '/login'" />
-		<div
-			v-if="sent"
-			class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
-		>
+		<UiAlert v-if="sent">
 			Check your inbox: we sent a link to {{ email }} to set a new password.
-		</div>
+		</UiAlert>
 		<template v-else>
 			<p class="text-sm text-gray-500">
 				Enter your email and we will send you a link to set a new password.
 			</p>
-			<input
+			<UiInput
 				v-model="email"
 				type="email"
 				placeholder="Email"
-				class="block w-full border border-gray-200 border-b-gray-950 bg-gray-100 p-4 text-base text-gray-950 placeholder:text-gray-500 transition-colors duration-300 focus:border-gray-950 focus:bg-gray-50 focus:outline-gray-950"
 			/>
-			<div
-				v-if="errorMessage"
-				class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
-			>
+			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
-			</div>
+			</UiAlert>
 			<UiButton
 				class="w-full"
 				:disabled="loading || !email"
