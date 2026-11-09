@@ -1,7 +1,6 @@
 // GET /api/categories → all categories
 
 import { serverSupabaseServiceRole } from "#supabase/server";
-import type { Tables } from "~~/app/types/database.types";
 
 type Category = Pick<Tables<"categories">, "id" | "name" | "slug" | "icon">;
 

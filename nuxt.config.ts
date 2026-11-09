@@ -21,7 +21,8 @@ export default defineNuxtConfig({
 		clientBundle: { scan: true },
 	},
 	supabase: {
-		types: "~/types/database.types.ts",
+		// In shared/types, so the server and shared types can use it too
+		types: "~~/shared/types/database.types.ts",
 		redirectOptions: {
 			login: "/login",
 			callback: "/confirm",

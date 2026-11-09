@@ -1,7 +1,6 @@
 // GET /api/activities/:slug → one activity, with its owner, moods and categories
 
 import { serverSupabaseServiceRole, serverSupabaseUser } from "#supabase/server";
-import type { Tables } from "~~/app/types/database.types";
 
 type Category = Pick<Tables<"categories">, "id" | "name" | "slug" | "icon">;
 

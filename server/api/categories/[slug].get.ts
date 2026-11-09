@@ -1,7 +1,6 @@
 // GET /api/categories/:slug → one category, with all its activities
 
 import { serverSupabaseServiceRole } from "#supabase/server";
-import type { Tables } from "~~/app/types/database.types";
 
 type Activity = Pick<Tables<"activities">, "id" | "name" | "slug">;
 

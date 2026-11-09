@@ -2,7 +2,6 @@
 // Body: { username }
 
 import { serverSupabaseServiceRole } from "#supabase/server";
-import type { Tables } from "~~/app/types/database.types";
 
 type Profile = Pick<Tables<"profiles">, "username">;
 
