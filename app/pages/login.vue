@@ -28,24 +28,19 @@ const signInWithPassword = async () => {
 	<div class="space-y-4 px-4 py-6">
 		<NavHeader title="Sign in" />
 
-		<input
+		<UiInput
 			v-model="email"
 			type="email"
 			placeholder="Email"
-			class="block w-full border border-gray-200 border-b-gray-950 bg-gray-100 p-4 text-base text-gray-950 placeholder:text-gray-500 transition-colors duration-300 focus:border-gray-950 focus:bg-gray-50 focus:outline-gray-950"
 		/>
-		<input
+		<UiInput
 			v-model="password"
 			type="password"
 			placeholder="Password"
-			class="block w-full border border-gray-200 border-b-gray-950 bg-gray-100 p-4 text-base text-gray-950 placeholder:text-gray-500 transition-colors duration-300 focus:border-gray-950 focus:bg-gray-50 focus:outline-gray-950"
 		/>
-		<div
-			v-if="errorMessage"
-			class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
-		>
+		<UiAlert v-if="errorMessage" type="error">
 			{{ errorMessage }}
-		</div>
+		</UiAlert>
 		<UiButton
 			class="w-full"
 			:disabled="loading"

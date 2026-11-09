@@ -51,12 +51,10 @@ watch(
 		</template>
 
 		<template v-else-if="hasError">
-			<p
-				class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
-			>
+			<UiAlert type="error">
 				This confirmation link is invalid or has expired. Sign in, or register
 				again to get a new link.
-			</p>
+			</UiAlert>
 			<UiButton
 				to="/login"
 				class="w-full"

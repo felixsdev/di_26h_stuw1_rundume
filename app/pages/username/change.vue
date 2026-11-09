@@ -30,34 +30,24 @@ const changeUsername = async () => {
 <template>
 	<main class="space-y-4 px-4 py-6">
 		<NavHeader title="Change username" back="/profile" />
-		<p
-			v-if="loadError"
-			class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
-		>
+		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
-		</p>
-		<div
-			v-else-if="updated"
-			class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
-		>
+		</UiAlert>
+		<UiAlert v-else-if="updated">
 			Your username has been updated.
-		</div>
+		</UiAlert>
 		<template v-else>
-			<input
+			<UiInput
 				v-model="username"
 				type="text"
 				placeholder="Username"
 				:minlength="USERNAME_MIN"
 				:maxlength="USERNAME_MAX"
 				autocomplete="username"
-				class="block w-full border border-gray-200 border-b-gray-950 bg-gray-100 p-4 text-base text-gray-950 placeholder:text-gray-500 transition-colors duration-300 focus:border-gray-950 focus:bg-gray-50 focus:outline-gray-950"
 			/>
-			<div
-				v-if="errorMessage"
-				class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
-			>
+			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
-			</div>
+			</UiAlert>
 			<UiButton
 				color="orange"
 				class="w-full"

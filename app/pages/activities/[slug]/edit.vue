@@ -77,37 +77,29 @@ const saveActivity = async () => {
 	<main class="space-y-4 px-4 py-6">
 		<NavHeader title="Edit activity" :back="`/activities/${route.params.slug}`" />
 
-		<p
-			v-if="loadError"
-			class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
-		>
+		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
-		</p>
+		</UiAlert>
 
-		<p
-			v-else-if="!isOwner"
-			class="border border-gray-200 bg-gray-100 p-4 text-base"
-		>
+		<UiAlert v-else-if="!isOwner">
 			You can only edit your own activities
-		</p>
+		</UiAlert>
 
 		<form v-else class="space-y-8" @submit.prevent="saveActivity">
 			<div class="space-y-4">
-				<input
+				<UiInput
 					v-model="name"
 					type="text"
 					placeholder="Name"
 					:maxlength="ACTIVITY_NAME_MAX"
 					required
-					class="block w-full border border-gray-200 border-b-gray-950 bg-gray-100 p-4 text-base text-gray-950 placeholder:text-gray-500 transition-colors duration-300 focus:border-gray-950 focus:bg-gray-50 focus:outline-gray-950"
 				/>
-				<textarea
+				<UiTextarea
 					v-model="description"
 					placeholder="Description"
 					rows="4"
 					:maxlength="ACTIVITY_DESCRIPTION_MAX"
 					required
-					class="block w-full border border-gray-200 border-b-gray-950 bg-gray-100 p-4 text-base text-gray-950 placeholder:text-gray-500 transition-colors duration-300 focus:border-gray-950 focus:bg-gray-50 focus:outline-gray-950"
 				/>
 			</div>
 			<fieldset class="space-y-4">
@@ -121,12 +113,9 @@ const saveActivity = async () => {
 			</fieldset>
 			<fieldset class="space-y-2">
 				<legend class="pb-2 text-lg font-semibold">Categories</legend>
-				<p
-					v-if="categoriesError"
-					class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
-				>
+				<UiAlert v-if="categoriesError" type="error">
 					{{ apiErrorMessage(categoriesError) }}
-				</p>
+				</UiAlert>
 				<p v-else class="text-sm text-gray-500">Choose at least one</p>
 				<div class="flex flex-wrap gap-2">
 					<UiButton
@@ -140,12 +129,9 @@ const saveActivity = async () => {
 				</div>
 			</fieldset>
 			<div class="space-y-4">
-				<div
-					v-if="errorMessage"
-					class="border border-red-700 bg-red-100 p-4 text-base text-red-700"
-				>
+				<UiAlert v-if="errorMessage" type="error">
 					{{ errorMessage }}
-				</div>
+				</UiAlert>
 				<UiButton
 					color="orange"
 					class="w-full"
