@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Back button: goes back in history when the previous page belongs to the app,
-// otherwise (page opened directly, e.g. from a link or a reload) links to `to`.
+// otherwise (first page in the tab, opened directly or from a link) links to `to`.
 // Styling comes from UiButton
 defineProps<{ to: string }>();
 
