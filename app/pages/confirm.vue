@@ -8,6 +8,29 @@ const isConfirmed = computed(() => route.query.confirmed === "true");
 // Set by /auth/confirm when the email link is invalid or expired
 const hasError = computed(() => route.query.error === "invalid-link");
 
+// Text and next step for the invalid link, per email type (`type` query)
+const linkError = computed(() => {
+	if (route.query.type === "recovery") {
+		return {
+			text: "This password reset link is invalid or has expired. Request a new one.",
+			button: "Request new link",
+			to: "/password/reset",
+		};
+	}
+	if (route.query.type === "email_change") {
+		return {
+			text: "This email change link is invalid or has expired. Change your email again to get a new link.",
+			button: "Change email",
+			to: "/email/change",
+		};
+	}
+	return {
+		text: "This confirmation link is invalid or has expired. Sign in, or register again to get a new link.",
+		button: "Sign In",
+		to: "/login",
+	};
+});
+
 const title = computed(() => {
 	if (isConfirmed.value) return "Successfully confirmed!";
 	if (hasError.value) return "Link not valid";
@@ -28,11 +51,11 @@ const continueToApp = () => {
 	return navigateTo(redirectInfo.pluck() || "/");
 };
 
-// After a login, go on right away
+// After a login, go on right away. A link error stays, so it can be read
 watch(
 	user,
 	() => {
-		if (user.value) {
+		if (user.value && !hasError.value) {
 			return continueToApp();
 		}
 	},
@@ -59,14 +82,13 @@ watch(
 
 		<template v-else-if="hasError">
 			<UiAlert type="error">
-				This confirmation link is invalid or has expired. Sign in, or register
-				again to get a new link.
+				{{ linkError.text }}
 			</UiAlert>
 			<UiButton
-				to="/login"
+				:to="linkError.to"
 				class="w-full"
 			>
-				Sign In
+				{{ linkError.button }}
 			</UiButton>
 		</template>
 

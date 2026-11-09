@@ -54,5 +54,7 @@ export default defineEventHandler(async (event) => {
 		}
 	}
 
-	return sendRedirect(event, "/confirm?error=invalid-link");
+	// Pass the type on, so /confirm can show the next step for that email
+	const typeParam = type ? `&type=${encodeURIComponent(type)}` : "";
+	return sendRedirect(event, `/confirm?error=invalid-link${typeParam}`);
 });
