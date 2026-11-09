@@ -13,9 +13,6 @@ const INVISIBLE = /\p{Cf}/gu;
 const CONTROL = /\p{Cc}/gu;
 const CONTROL_EXCEPT_NEWLINE = /[^\P{Cc}\n\t]/gu;
 
-const badRequest = (statusMessage: string) =>
-	createError({ statusCode: 400, statusMessage });
-
 const cleanText = (value: unknown, control: RegExp) =>
 	typeof value === "string"
 		? removeEmoji(value).replace(control, "").replace(INVISIBLE, "").trim()

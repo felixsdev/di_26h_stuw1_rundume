@@ -1,23 +1,14 @@
 // PATCH /api/profile → change the logged-in user's username
 // Body: { username }
 
-import {
-	serverSupabaseServiceRole,
-	serverSupabaseUser,
-} from "#supabase/server";
+import { serverSupabaseServiceRole } from "#supabase/server";
 import type { Tables } from "~~/app/types/database.types";
 
 type Profile = Pick<Tables<"profiles">, "username">;
 
-const badRequest = (statusMessage: string) =>
-	createError({ statusCode: 400, statusMessage });
-
 export default defineEventHandler(async (event): Promise<Profile> => {
 	// The secret key skips RLS, so only ever update the logged-in user's own row
-	const user = await serverSupabaseUser(event);
-	if (!user) {
-		throw createError({ statusCode: 401, statusMessage: "Please log in" });
-	}
+	const user = await requireUser(event);
 
 	const body = await readBody(event);
 	// Checked here too, because requests can skip the frontend
