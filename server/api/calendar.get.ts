@@ -2,9 +2,7 @@
 
 import { serverSupabaseServiceRole } from "#supabase/server";
 
-type Activity = Pick<Tables<"activities">, "id" | "name" | "slug">;
-
-export default defineEventHandler(async (event): Promise<Activity[]> => {
+export default defineEventHandler(async (event): Promise<ActivitySummary[]> => {
 	const user = await requireUser(event);
 
 	const supabase = serverSupabaseServiceRole(event);

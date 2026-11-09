@@ -2,23 +2,12 @@
 
 import { serverSupabaseServiceRole, serverSupabaseUser } from "#supabase/server";
 
-type Category = Pick<Tables<"categories">, "id" | "name" | "slug" | "icon">;
-
-type Activity = Pick<
-	Tables<"activities">,
-	| "id"
-	| "name"
-	| "slug"
-	| "description"
-	| "mood_energy"
-	| "mood_social"
-	| "mood_adventure"
-	| "created_at"
-> & {
-	// True if the logged-in user created it (the owner id itself is not sent)
-	isOwner: boolean;
-	categories: Category[];
-};
+type Activity = ActivityFields &
+	Pick<Tables<"activities">, "created_at"> & {
+		// True if the logged-in user created it (the owner id itself is not sent)
+		isOwner: boolean;
+		categories: CategorySummary[];
+	};
 
 export default defineEventHandler(async (event): Promise<Activity> => {
 	const slug = getRouterParam(event, "slug");

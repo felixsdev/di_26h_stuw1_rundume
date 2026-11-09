@@ -5,18 +5,7 @@
 
 import { serverSupabaseServiceRole } from "#supabase/server";
 
-type Activity = Pick<
-	Tables<"activities">,
-	| "id"
-	| "name"
-	| "slug"
-	| "description"
-	| "mood_energy"
-	| "mood_social"
-	| "mood_adventure"
->;
-
-export default defineEventHandler(async (event): Promise<Activity> => {
+export default defineEventHandler(async (event): Promise<ActivityFields> => {
 	const user = await requireUser(event);
 
 	const supabase = serverSupabaseServiceRole(event);
@@ -56,7 +45,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 			p_mood_adventure: fields.mood_adventure,
 			p_category_ids: categoryIds,
 		})
-		.select("id, name, slug, description, mood_energy, mood_social, mood_adventure")
+		.select(ACTIVITY_FIELDS_SELECT)
 		.single();
 
 	if (error) throw activityDbError(error);

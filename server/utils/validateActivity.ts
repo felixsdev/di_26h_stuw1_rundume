@@ -33,7 +33,7 @@ export const validateActivity = (
 		);
 	}
 
-	const moods = {} as Record<(typeof MOOD_FIELDS)[number]["key"], number>;
+	const moods = {} as Record<MoodKey, number>;
 	for (const { key: mood } of MOOD_FIELDS) {
 		const value = body?.[mood];
 		if (

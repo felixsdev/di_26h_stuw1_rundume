@@ -2,10 +2,8 @@
 
 import { serverSupabaseServiceRole } from "#supabase/server";
 
-type Activity = Pick<Tables<"activities">, "id" | "name" | "slug">;
-
-type Category = Pick<Tables<"categories">, "id" | "name" | "slug" | "icon"> & {
-	activities: Activity[];
+type Category = CategorySummary & {
+	activities: ActivitySummary[];
 };
 
 export default defineEventHandler(async (event): Promise<Category> => {
