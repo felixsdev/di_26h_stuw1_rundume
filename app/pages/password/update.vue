@@ -32,7 +32,7 @@ const updateUserPassword = async () => {
 
 <template>
 	<main class="space-y-4 px-4 py-6">
-		<NavHeader title="Set new password" back="/profile" />
+		<NavHeader title="Set new password" :back="user ? '/profile' : '/login'" />
 		<div
 			v-if="updated"
 			class="border border-gray-200 bg-gray-100 p-4 text-base text-gray-950"
