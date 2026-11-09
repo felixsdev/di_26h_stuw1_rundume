@@ -7,10 +7,9 @@ const signOut = async () => {
 	loading.value = true;
 	const { error } = await supabase.auth.signOut({ scope: "local" });
 	loading.value = false;
-	if (error) {
-		console.log(error);
-		return;
-	}
+	// With scope "local" the session is cleared even on error (only revoking the
+	// refresh token on the server failed), so the user is logged out either way
+	if (error) console.error(error);
 	return navigateTo("/login");
 };
 </script>
