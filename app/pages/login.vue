@@ -5,6 +5,10 @@ const password = ref("");
 const loading = ref(false);
 const errorMessage = ref("");
 
+useHead({
+	title: "Sign in",
+});
+
 const signInWithPassword = async () => {
 	loading.value = true;
 	errorMessage.value = "";
@@ -22,6 +26,8 @@ const signInWithPassword = async () => {
 </script>
 <template>
 	<div class="space-y-4 px-4 py-6">
+		<NavHeader title="Sign in" />
+
 		<input
 			v-model="email"
 			type="email"
