@@ -14,6 +14,16 @@ const loading = ref(false);
 const errorMessage = ref("");
 const updated = ref(false);
 
+// A session from an email link has "otp" in its sign-in methods (amr, either
+// strings or { method } entries). Any other session needs the current
+// password, so it goes to /password/change
+const methods = (user.value?.amr ?? []).map((entry) =>
+	typeof entry === "string" ? entry : entry.method,
+);
+if (user.value && !methods.some((m) => m === "otp" || m === "recovery")) {
+	await navigateTo("/password/change", { replace: true });
+}
+
 const updateUserPassword = async () => {
 	loading.value = true;
 	errorMessage.value = "";
