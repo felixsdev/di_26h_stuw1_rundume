@@ -10,8 +10,8 @@ export default defineEventHandler(async (event) => {
 	const user = await requireUser(event);
 
 	const supabase = serverSupabaseServiceRole(event);
-	const slug = getRouterParam(event, "slug");
-	if (!slug) throw httpError(400, "Missing slug");
+	// The router only matches this route with a slug
+	const slug = getRouterParam(event, "slug")!;
 
 	// The secret key skips RLS, so the ownership check has to happen here.
 	// Before the body check, so a non-owner gets a 403 and never a 400

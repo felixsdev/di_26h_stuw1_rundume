@@ -1,4 +1,5 @@
-// GET /api/activities/:slug → one activity, with its owner, moods and categories
+// GET /api/activities/:slug → one activity: its moods, its categories, and
+// whether the logged-in user owns it
 
 import { serverSupabaseServiceRole } from "#supabase/server";
 
@@ -12,8 +13,8 @@ type Activity = Pick<
 };
 
 export default defineEventHandler(async (event): Promise<Activity> => {
-	const slug = getRouterParam(event, "slug");
-	if (!slug) throw httpError(400, "Missing slug");
+	// The router only matches this route with a slug
+	const slug = getRouterParam(event, "slug")!;
 
 	// Secret key: skips RLS, so only select public columns here
 	const supabase = serverSupabaseServiceRole(event);

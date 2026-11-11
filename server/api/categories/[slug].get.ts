@@ -7,8 +7,8 @@ type Category = CategorySummary & {
 };
 
 export default defineEventHandler(async (event): Promise<Category> => {
-	const slug = getRouterParam(event, "slug");
-	if (!slug) throw httpError(400, "Missing slug");
+	// The router only matches this route with a slug
+	const slug = getRouterParam(event, "slug")!;
 
 	// Secret key: skips RLS, so only select public columns here
 	const supabase = serverSupabaseServiceRole(event);
