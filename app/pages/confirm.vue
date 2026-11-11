@@ -11,7 +11,14 @@ const isConfirmed = computed(() => route.query.confirmed === "true");
 // Set by /auth/confirm when the email link is invalid or expired
 const hasError = computed(() => route.query.error === "invalid-link");
 
-// Text and next step for the invalid link, per email type (`type` query)
+// Success text per email type
+const confirmedText = computed(() =>
+	route.query.type === "email_change"
+		? "Your email address has been changed. Sign in with your new email address."
+		: "Your email address is confirmed. Sign in with your password to continue.",
+);
+
+// Text and next step for the invalid link, per email type
 const linkError = computed(() => {
 	if (route.query.type === "recovery") {
 		return {
@@ -72,7 +79,7 @@ watch(
 
 		<template v-if="isConfirmed">
 			<UiAlert type="success">
-				Your email address is confirmed. Sign in with your password to continue.
+				{{ confirmedText }}
 			</UiAlert>
 			<UiButton to="/login" class="w-full"> Sign In </UiButton>
 		</template>
