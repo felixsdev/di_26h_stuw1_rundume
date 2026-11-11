@@ -14,13 +14,6 @@ export type ActivityInput = {
 	categoryIds: string[];
 } & Record<MoodKey, number>;
 
-// What POST and PATCH /api/activities send back
-// (columns: ACTIVITY_FIELDS_SELECT in server/utils/activityFields.ts)
-export type ActivityFields = Pick<
-	Tables<"activities">,
-	"id" | "name" | "slug" | "description" | MoodKey
->;
-
 // An activity in a list: /api/calendar, /api/categories/:slug
 export type ActivitySummary = Pick<
 	Tables<"activities">,
