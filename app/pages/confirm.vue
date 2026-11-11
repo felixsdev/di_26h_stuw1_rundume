@@ -1,15 +1,16 @@
 <script setup lang="ts">
-const user = useSupabaseUser();
-// Set as soon as the login finishes (the user follows a moment later), so the
-// empty state checks the session to know if someone is signing in
-const session = useSupabaseSession();
-const redirectInfo = useSupabaseCookieRedirect();
+// Landing page of the email links once /auth/confirm has checked them (signed
+// out again, except for password resets): ?confirmed=true or
+// ?error=invalid-link, plus the email `type`. Sign-in goes straight to the
+// saved page (login.vue), so without either there is nothing to show here
 const route = useRoute();
 
-// Set by /auth/confirm after the email link was verified (signed out again)
 const isConfirmed = computed(() => route.query.confirmed === "true");
-// Set by /auth/confirm when the email link is invalid or expired
 const hasError = computed(() => route.query.error === "invalid-link");
+
+if (!isConfirmed.value && !hasError.value) {
+	await navigateTo("/", { replace: true });
+}
 
 // Success text per email type
 const confirmedText = computed(() =>
@@ -41,36 +42,13 @@ const linkError = computed(() => {
 	};
 });
 
-const title = computed(() => {
-	if (isConfirmed.value) return "Successfully confirmed!";
-	if (hasError.value) return "Link not valid";
-	return "Confirm";
-});
+const title = computed(() =>
+	isConfirmed.value ? "Successfully confirmed!" : "Link not valid",
+);
 
 useHead({
 	title,
 });
-
-// Get redirect path, and clear it from the cookie. Only once: `user` is set
-// again (page:start) while the next page loads, and a second pluck() would
-// return null and send the user to "/" instead
-let continued = false;
-const continueToApp = () => {
-	if (continued) return;
-	continued = true;
-	return navigateTo(redirectInfo.pluck() || "/");
-};
-
-// After a login, go on right away. A link error stays, so it can be read
-watch(
-	user,
-	() => {
-		if (user.value && !hasError.value) {
-			return continueToApp();
-		}
-	},
-	{ immediate: true },
-);
 </script>
 
 <template>
@@ -91,13 +69,6 @@ watch(
 			<UiButton :to="linkError.to" class="w-full">
 				{{ linkError.button }}
 			</UiButton>
-		</template>
-
-		<p v-else-if="session" class="text-base text-gray-500">Signing you in...</p>
-
-		<template v-else>
-			<p class="text-base text-gray-950">You are not signed in.</p>
-			<UiButton to="/login" class="w-full"> Sign In </UiButton>
 		</template>
 	</div>
 </template>

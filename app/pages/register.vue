@@ -28,7 +28,7 @@ const signUp = async () => {
 			emailSent.value = true;
 			return;
 		}
-		return navigateTo("/confirm");
+		return navigateTo("/", { replace: true });
 	} finally {
 		loading.value = false;
 	}
