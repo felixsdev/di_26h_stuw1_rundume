@@ -16,9 +16,9 @@ const goHome = () => clearError({ redirect: "/" });
 </script>
 
 <template>
-	<div class="min-h-dvh bg-gray-50 text-gray-950">
-		<!-- Shell copied from app.vue (Nuxt renders this file instead), keep in sync -->
-		<main class="space-y-4 px-4 py-6">
+	<!-- Nuxt renders this file instead of app.vue, so it uses the layout itself -->
+	<NuxtLayout>
+		<div class="space-y-4">
 			<p class="text-sm text-gray-500">Error {{ error.status }}</p>
 
 			<template v-if="isNotFound">
@@ -36,6 +36,6 @@ const goHome = () => clearError({ redirect: "/" });
 			</template>
 
 			<UiButton class="w-full" @click="goHome"> Back to Discover </UiButton>
-		</main>
-	</div>
+		</div>
+	</NuxtLayout>
 </template>
