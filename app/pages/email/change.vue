@@ -34,7 +34,7 @@ const changeEmail = async () => {
 		<NavHeader title="Change email" back="/profile" />
 		<UiAlert v-if="sent" type="success">
 			Check your inbox: we sent a link to {{ newEmail }} to confirm your new
-			email.
+			email. After confirming, sign in with the new address.
 		</UiAlert>
 		<form v-else class="space-y-4" @submit.prevent="changeEmail">
 			<p class="text-sm text-gray-500">Current email: {{ user?.email }}</p>

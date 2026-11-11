@@ -37,7 +37,7 @@ export default defineEventHandler(async (event) => {
 			// Other links: sign out again. Sessions from email links skip the
 			// "require current password" check, so only password logins stay
 			await supabase.auth.signOut({ scope: "local" });
-			return sendRedirect(event, "/confirm?confirmed=true");
+			return sendRedirect(event, `/confirm?confirmed=true${typeParam}`);
 		}
 	}
 
