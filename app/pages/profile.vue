@@ -4,8 +4,16 @@ useHead({
 });
 
 // Listed in redirectOptions.include (nuxt.config.ts), so logged-out visitors are sent to /login
+const supabase = useSupabaseClient();
 const user = useSupabaseUser();
 const { data: profile, error } = await useFetch("/api/profile");
+
+const deleteAccount = async () => {
+	await $fetch("/api/profile", { method: "DELETE" });
+	// The login no longer exists, so only the session in this browser is left
+	await supabase.auth.signOut({ scope: "local" });
+	return navigateTo("/", { replace: true });
+};
 </script>
 
 <template>
@@ -43,5 +51,11 @@ const { data: profile, error } = await useFetch("/api/profile");
 			</li>
 		</ul>
 		<AuthLogoutButton />
+		<UiConfirmButton
+			label="Delete account"
+			question="Delete your account and all your activities? This can't be undone."
+			loading-label="Deleting..."
+			:action="deleteAccount"
+		/>
 	</div>
 </template>
