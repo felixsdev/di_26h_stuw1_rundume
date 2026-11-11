@@ -6,6 +6,15 @@ const { data: category, error } = await useFetch(
 	() => `/api/categories/${route.params.slug}`,
 );
 
+// A missing category gets the real 404 page (error.vue), like an unknown URL
+if (error.value?.status === 404) {
+	throw createError({
+		status: 404,
+		statusText: "Category not found",
+		fatal: true,
+	});
+}
+
 // Getter so the title updates once the data has loaded
 useHead({
 	title: () => category.value?.name,
