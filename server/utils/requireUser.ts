@@ -8,8 +8,6 @@ import { serverSupabaseUser } from "#supabase/server";
 
 export const requireUser = async (event: H3Event) => {
 	const user = await serverSupabaseUser(event);
-	if (!user) {
-		throw createError({ statusCode: 401, statusMessage: "Please log in" });
-	}
+	if (!user) throw httpError(401, "Please log in");
 	return user;
 };

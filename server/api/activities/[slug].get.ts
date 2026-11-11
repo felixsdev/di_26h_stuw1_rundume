@@ -14,7 +14,7 @@ type Activity = ActivityFields &
 
 export default defineEventHandler(async (event): Promise<Activity> => {
 	const slug = getRouterParam(event, "slug");
-	if (!slug) throw badRequest("Missing slug");
+	if (!slug) throw httpError(400, "Missing slug");
 
 	// Secret key: skips RLS, so only select public columns here
 	const supabase = serverSupabaseServiceRole(event);
@@ -28,10 +28,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		.maybeSingle();
 
 	if (error) throw dbError(error);
-
-	if (!data) {
-		throw createError({ statusCode: 404, statusMessage: "Activity not found" });
-	}
+	if (!data) throw httpError(404, "Activity not found");
 
 	// The join table wraps each category: [{ categories: {...} }] → [{...}]
 	const { activities_has_categories, user_id, ...activity } = data;

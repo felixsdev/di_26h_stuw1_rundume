@@ -8,7 +8,7 @@ type Category = CategorySummary & {
 
 export default defineEventHandler(async (event): Promise<Category> => {
 	const slug = getRouterParam(event, "slug");
-	if (!slug) throw badRequest("Missing slug");
+	if (!slug) throw httpError(400, "Missing slug");
 
 	// Secret key: skips RLS, so only select public columns here
 	const supabase = serverSupabaseServiceRole(event);
@@ -21,10 +21,7 @@ export default defineEventHandler(async (event): Promise<Category> => {
 		.maybeSingle();
 
 	if (error) throw dbError(error);
-
-	if (!data) {
-		throw createError({ statusCode: 404, statusMessage: "Category not found" });
-	}
+	if (!data) throw httpError(404, "Category not found");
 
 	// The join table wraps each activity: [{ activities: {...} }] → [{...}]
 	return {

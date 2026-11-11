@@ -20,15 +20,16 @@ export const validateActivity = (
 	body: Record<string, unknown> | null | undefined,
 ) => {
 	const name = cleanText(body?.name, CONTROL);
-	if (!name) throw badRequest("Name is required");
+	if (!name) throw httpError(400, "Name is required");
 	if (name.length > ACTIVITY_NAME_MAX) {
-		throw badRequest(`Name can be at most ${ACTIVITY_NAME_MAX} characters`);
+		throw httpError(400, `Name can be at most ${ACTIVITY_NAME_MAX} characters`);
 	}
 
 	const description = cleanText(body?.description, CONTROL_EXCEPT_NEWLINE);
-	if (!description) throw badRequest("Description is required");
+	if (!description) throw httpError(400, "Description is required");
 	if (description.length > ACTIVITY_DESCRIPTION_MAX) {
-		throw badRequest(
+		throw httpError(
+			400,
 			`Description can be at most ${ACTIVITY_DESCRIPTION_MAX} characters`,
 		);
 	}
@@ -42,7 +43,8 @@ export const validateActivity = (
 			value < MOOD_MIN ||
 			value > MOOD_MAX
 		) {
-			throw badRequest(
+			throw httpError(
+				400,
 				`${mood} must be a whole number from ${MOOD_MIN} to ${MOOD_MAX}`,
 			);
 		}
@@ -55,14 +57,17 @@ export const validateActivity = (
 		!Array.isArray(rawIds) ||
 		!rawIds.every((id) => typeof id === "string" && UUID.test(id))
 	) {
-		throw badRequest("categoryIds must be a list of category ids");
+		throw httpError(400, "categoryIds must be a list of category ids");
 	}
 	const categoryIds = [...new Set(rawIds as string[])];
 	if (categoryIds.length < ACTIVITY_CATEGORIES_MIN) {
-		throw badRequest("Choose at least one category");
+		throw httpError(400, "Choose at least one category");
 	}
 	if (categoryIds.length > ACTIVITY_CATEGORIES_MAX) {
-		throw badRequest(`Choose at most ${ACTIVITY_CATEGORIES_MAX} categories`);
+		throw httpError(
+			400,
+			`Choose at most ${ACTIVITY_CATEGORIES_MAX} categories`,
+		);
 	}
 
 	return { name, description, ...moods, categoryIds };
