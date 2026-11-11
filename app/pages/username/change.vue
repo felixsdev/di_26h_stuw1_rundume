@@ -37,15 +37,22 @@ const changeUsername = async () => {
 			Your username has been updated.
 		</UiAlert>
 		<form v-else class="space-y-4" @submit.prevent="changeUsername">
+			<!-- Same rules as the API (shared/utils/limits.ts) -->
 			<UiInput
 				v-model="username"
 				label="Username"
 				type="text"
 				:minlength="USERNAME_MIN"
 				:maxlength="USERNAME_MAX"
+				:pattern="`${USERNAME_CHARACTERS}+`"
+				title="Letters, numbers and _ . - only"
 				autocomplete="username"
 				required
 			/>
+			<p class="text-sm text-gray-500">
+				{{ USERNAME_MIN }} to {{ USERNAME_MAX }} characters: letters, numbers
+				and _ . -
+			</p>
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
