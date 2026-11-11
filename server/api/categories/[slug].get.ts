@@ -24,12 +24,10 @@ export default defineEventHandler(async (event): Promise<Category> => {
 	if (!data) throw httpError(404, "Category not found");
 
 	// The join table wraps each activity: [{ activities: {...} }] → [{...}]
+	const { activities_has_categories, ...category } = data;
 	return {
-		id: data.id,
-		name: data.name,
-		slug: data.slug,
-		icon: data.icon,
+		...category,
 		// Each join row points to exactly one activity (many-to-one)
-		activities: data.activities_has_categories.map((row) => row.activities),
+		activities: activities_has_categories.map((row) => row.activities),
 	};
 });
