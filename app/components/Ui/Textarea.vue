@@ -1,8 +1,14 @@
 <script setup lang="ts">
-// Multi-line text field, same look as UiInput. Attributes are passed through
+// Multi-line text field, same look and label as UiInput. Other attributes go
+// to the <textarea>
+defineOptions({ inheritAttrs: false });
+defineProps<{ label: string }>();
 const model = defineModel<string>({ required: true });
 </script>
 
 <template>
-	<textarea v-model="model" class="field" />
+	<label class="block space-y-2">
+		<span class="block text-base text-gray-950">{{ label }}</span>
+		<textarea v-model="model" v-bind="$attrs" class="field" />
+	</label>
 </template>

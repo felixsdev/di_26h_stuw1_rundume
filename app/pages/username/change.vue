@@ -39,8 +39,8 @@ const changeUsername = async () => {
 		<form v-else class="space-y-4" @submit.prevent="changeUsername">
 			<UiInput
 				v-model="username"
+				label="Username"
 				type="text"
-				placeholder="Username"
 				:minlength="USERNAME_MIN"
 				:maxlength="USERNAME_MAX"
 				autocomplete="username"

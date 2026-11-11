@@ -37,15 +37,15 @@ const signInWithPassword = async () => {
 		<form class="space-y-4" @submit.prevent="signInWithPassword">
 			<UiInput
 				v-model="email"
+				label="Email"
 				type="email"
-				placeholder="Email"
 				autocomplete="email"
 				required
 			/>
 			<UiInput
 				v-model="password"
+				label="Password"
 				type="password"
-				placeholder="Password"
 				autocomplete="current-password"
 				required
 			/>

@@ -39,8 +39,8 @@ const changeEmail = async () => {
 			<p class="text-sm text-gray-500">Current email: {{ user?.email }}</p>
 			<UiInput
 				v-model="newEmail"
+				label="New email"
 				type="email"
-				placeholder="New email"
 				autocomplete="email"
 				required
 			/>

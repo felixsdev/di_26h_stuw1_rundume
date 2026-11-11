@@ -45,15 +45,15 @@ const signUp = async () => {
 		<form v-else class="space-y-4" @submit.prevent="signUp">
 			<UiInput
 				v-model="email"
+				label="Email"
 				type="email"
-				placeholder="Email"
 				autocomplete="email"
 				required
 			/>
 			<UiInput
 				v-model="password"
+				label="Password"
 				type="password"
-				placeholder="Password"
 				autocomplete="new-password"
 				required
 			/>

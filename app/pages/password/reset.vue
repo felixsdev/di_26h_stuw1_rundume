@@ -39,8 +39,8 @@ const requestResetPassword = async () => {
 			</p>
 			<UiInput
 				v-model="email"
+				label="Email"
 				type="email"
-				placeholder="Email"
 				autocomplete="email"
 				required
 			/>

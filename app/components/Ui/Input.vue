@@ -1,9 +1,15 @@
 <script setup lang="ts">
-// Shared text field style. Attributes (type, placeholder, required,
-// maxlength, autocomplete, …) are passed through to the <input>
+// Text field with its label above (the `field` style in main.css). Other
+// attributes (type, required, maxlength, autocomplete, …) go to the <input>,
+// not to the label around it
+defineOptions({ inheritAttrs: false });
+defineProps<{ label: string }>();
 const model = defineModel<string>({ required: true });
 </script>
 
 <template>
-	<input v-model="model" class="field" />
+	<label class="block space-y-2">
+		<span class="block text-base text-gray-950">{{ label }}</span>
+		<input v-model="model" v-bind="$attrs" class="field" />
+	</label>
 </template>
