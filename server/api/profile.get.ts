@@ -2,8 +2,6 @@
 
 import { serverSupabaseServiceRole } from "#supabase/server";
 
-type Profile = Pick<Tables<"profiles">, "username">;
-
 export default defineEventHandler(async (event): Promise<Profile> => {
 	// The secret key skips RLS, so only ever read the logged-in user's own row
 	const user = await requireUser(event);
