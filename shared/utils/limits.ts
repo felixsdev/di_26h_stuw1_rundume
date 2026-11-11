@@ -12,8 +12,9 @@ export const MOOD_DEFAULT = 3;
 
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 30;
-// Letters (any language), digits, _ . - (no spaces, line breaks or invisible characters)
-export const USERNAME_PATTERN = /^[\p{L}\p{N}_.-]+$/u;
+// Letters (any language, with their accents and vowel signs: \p{M}), digits,
+// _ . - (no spaces, line breaks or invisible characters)
+export const USERNAME_PATTERN = /^[\p{L}\p{M}\p{N}_.-]+$/u;
 
 // Must match Supabase dashboard → Auth → Providers → Email (min length and
 // "Lowercase, uppercase letters, digits and symbols"). Supabase checks again.
