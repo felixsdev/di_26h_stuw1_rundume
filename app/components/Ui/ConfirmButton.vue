@@ -1,0 +1,42 @@
+<script setup lang="ts">
+// Red button for something that can't be undone. The first tap asks inside the
+// page, "Yes" runs `action`; anything it throws is shown under the question
+const props = defineProps<{
+	label: string;
+	question: string;
+	loadingLabel: string;
+	action: () => Promise<unknown>;
+}>();
+
+const asking = ref(false);
+const loading = ref(false);
+const errorMessage = ref("");
+
+const confirm = async () => {
+	loading.value = true;
+	errorMessage.value = "";
+	try {
+		await props.action();
+	} catch (error) {
+		errorMessage.value = apiErrorMessage(error);
+	} finally {
+		loading.value = false;
+	}
+};
+</script>
+
+<template>
+	<UiButton v-if="!asking" color="red" class="w-full" @click="asking = true">
+		{{ label }}
+	</UiButton>
+	<div v-else class="space-y-4">
+		<UiAlert type="warning">{{ question }}</UiAlert>
+		<UiAlert v-if="errorMessage" type="error">{{ errorMessage }}</UiAlert>
+		<div class="grid grid-cols-2 gap-2">
+			<UiButton :disabled="loading" @click="asking = false">Cancel</UiButton>
+			<UiButton color="red" :disabled="loading" @click="confirm">
+				{{ loading ? loadingLabel : `Yes, ${label.toLowerCase()}` }}
+			</UiButton>
+		</div>
+	</div>
+</template>

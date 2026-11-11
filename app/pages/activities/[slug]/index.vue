@@ -19,6 +19,12 @@ if (error.value?.status === 404) {
 useHead({
 	title: () => activity.value?.name,
 });
+
+const deleteActivity = async () => {
+	await $fetch(`/api/activities/${route.params.slug}`, { method: "DELETE" });
+	// Replace, so Back doesn't return to the deleted activity
+	return navigateTo("/calendar", { replace: true });
+};
 </script>
 
 <template>
@@ -55,15 +61,22 @@ useHead({
 				</ul>
 			</section>
 
-			<!-- Only the owner sees the edit link (the API checks this again) -->
-			<UiButton
-				v-if="activity.isOwner"
-				color="orange"
-				:to="`/activities/${activity.slug}/edit`"
-				class="w-full"
-			>
-				Edit activity
-			</UiButton>
+			<!-- Only the owner sees these (the API checks this again) -->
+			<template v-if="activity.isOwner">
+				<UiButton
+					color="orange"
+					:to="`/activities/${activity.slug}/edit`"
+					class="w-full"
+				>
+					Edit activity
+				</UiButton>
+				<UiConfirmButton
+					label="Delete activity"
+					question="Delete this activity? This can't be undone."
+					loading-label="Deleting..."
+					:action="deleteActivity"
+				/>
+			</template>
 		</template>
 	</div>
 </template>
