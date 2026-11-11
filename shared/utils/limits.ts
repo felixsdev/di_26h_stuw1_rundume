@@ -13,8 +13,11 @@ export const MOOD_DEFAULT = 3;
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 30;
 // Letters (any language, with their accents and vowel signs: \p{M}), digits,
-// _ . - (no spaces, line breaks or invisible characters)
-export const USERNAME_PATTERN = /^[\p{L}\p{M}\p{N}_.-]+$/u;
+// _ . - (no spaces, line breaks, emoji or invisible characters).
+// One source for the API check and the field's pattern attribute. Browsers
+// compile that one with the v flag, which is why the "-" is escaped
+export const USERNAME_CHARACTERS = "[\\p{L}\\p{M}\\p{N}_.\\-]";
+export const USERNAME_PATTERN = new RegExp(`^${USERNAME_CHARACTERS}+$`, "u");
 
 // Must match Supabase dashboard → Auth → Providers → Email (min length and
 // "Lowercase, uppercase letters, digits and symbols"). Supabase checks again.
