@@ -18,14 +18,17 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 
 	// Secret key: skips RLS, so only select public columns here
 	const supabase = serverSupabaseServiceRole(event);
-	const user = await currentUser(event);
-	const { data, error } = await supabase
-		.from("activities")
-		.select(
-			"name, slug, description, mood_energy, mood_social, mood_adventure, user_id, activities_has_categories(categories(id, name, slug, icon))",
-		)
-		.eq("slug", slug)
-		.maybeSingle();
+	// Independent of each other, so both run at the same time
+	const [user, { data, error }] = await Promise.all([
+		currentUser(event),
+		supabase
+			.from("activities")
+			.select(
+				"name, slug, description, mood_energy, mood_social, mood_adventure, user_id, activities_has_categories(categories(id, name, slug, icon))",
+			)
+			.eq("slug", slug)
+			.maybeSingle(),
+	]);
 
 	if (error) throw dbError(error);
 	if (!data) throw httpError(404, "Activity not found");
