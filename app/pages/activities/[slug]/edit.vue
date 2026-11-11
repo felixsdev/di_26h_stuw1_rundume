@@ -46,9 +46,9 @@ const saveActivity = async (values: ActivityInput) => {
 		</UiAlert>
 
 		<!-- Show the form only to the owner (the API checks this again) -->
-		<UiAlert v-else-if="!activity?.isOwner"
-			>You can only edit your own activities</UiAlert
-		>
+		<UiAlert v-else-if="!activity?.isOwner" type="error">
+			You can only edit your own activities
+		</UiAlert>
 
 		<ActivityForm
 			v-else

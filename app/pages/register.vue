@@ -67,7 +67,7 @@ const signUp = async () => {
 				:disabled="loading || !isStrongPassword(password)"
 				type="submit"
 			>
-				{{ loading ? "Creating account..." : "Create Account" }}
+				{{ loading ? "Creating account..." : "Create account" }}
 			</UiButton>
 		</form>
 
