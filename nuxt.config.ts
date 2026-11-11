@@ -13,6 +13,16 @@ export default defineNuxtConfig({
 			],
 		},
 	},
+	routeRules: {
+		"/**": {
+			headers: {
+				// No framing by other sites (clickjacking on Logout, Save, Delete)
+				"X-Frame-Options": "DENY",
+				"X-Content-Type-Options": "nosniff",
+				"Referrer-Policy": "strict-origin-when-cross-origin",
+			},
+		},
+	},
 	modules: ["@nuxtjs/supabase", "@nuxt/icon"],
 	css: ["~/assets/css/main.css"],
 	icon: {
