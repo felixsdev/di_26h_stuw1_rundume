@@ -7,10 +7,12 @@ import { serverSupabaseServiceRole } from "#supabase/server";
 
 export default defineEventHandler(async (event) => {
 	const user = await requireUser(event);
+	const { categoryIds, ...fields } = validateActivity(await readBody(event));
+	// So one account can't flood the public category pages
+	await rateLimit(`create-activity:${user.sub}`, 10, 60 * 60);
 
 	// The secret key skips RLS: only write rows for the logged-in user
 	const supabase = serverSupabaseServiceRole(event);
-	const { categoryIds, ...fields } = validateActivity(await readBody(event));
 
 	// Database function (Supabase project): inserts the activity and its category
 	// links in one transaction, so a failure leaves nothing behind
