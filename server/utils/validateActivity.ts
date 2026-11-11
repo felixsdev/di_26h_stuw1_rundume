@@ -11,9 +11,10 @@ const INVISIBLE = /\p{Cf}/gu;
 const CONTROL = /\p{Cc}/gu;
 const CONTROL_EXCEPT_NEWLINE = /[^\P{Cc}\n\t]/gu;
 
+// Emoji go last, so the spaces left by any removed character collapse too
 const cleanText = (value: unknown, control: RegExp) =>
 	typeof value === "string"
-		? removeEmoji(value).replace(control, "").replace(INVISIBLE, "").trim()
+		? removeEmoji(value.replace(control, "").replace(INVISIBLE, "")).trim()
 		: "";
 
 export const validateActivity = (
