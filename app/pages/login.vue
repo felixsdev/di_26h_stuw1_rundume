@@ -1,5 +1,7 @@
 <script setup lang="ts">
 const supabase = useSupabaseClient();
+// The protected page that sent the user here (saved by the module's redirect)
+const redirectInfo = useSupabaseCookieRedirect();
 const email = ref("");
 const password = ref("");
 const loading = ref(false);
@@ -21,7 +23,9 @@ const signInWithPassword = async () => {
 			errorMessage.value = error.message;
 			return;
 		}
-		return navigateTo("/confirm");
+		// Straight to the saved page (cleared from the cookie), replacing /login,
+		// so Back leads to the page before it
+		return navigateTo(redirectInfo.pluck() || "/", { replace: true });
 	} finally {
 		loading.value = false;
 	}
