@@ -17,11 +17,10 @@ const requestResetPassword = async () => {
 		// The email links to /auth/confirm (email template), which always
 		// continues to /password/update
 		const { error } = await supabase.auth.resetPasswordForEmail(email.value);
-		if (error) {
-			errorMessage.value = error.message;
-			return;
-		}
+		if (error) throw error;
 		sent.value = true;
+	} catch (error) {
+		errorMessage.value = apiErrorMessage(error);
 	} finally {
 		loading.value = false;
 	}

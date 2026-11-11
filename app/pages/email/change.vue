@@ -18,11 +18,10 @@ const changeEmail = async () => {
 	errorMessage.value = "";
 	try {
 		const { error } = await supabase.auth.updateUser({ email: newEmail.value });
-		if (error) {
-			errorMessage.value = error.message;
-			return;
-		}
+		if (error) throw error;
 		sent.value = true;
+	} catch (error) {
+		errorMessage.value = apiErrorMessage(error);
 	} finally {
 		loading.value = false;
 	}
