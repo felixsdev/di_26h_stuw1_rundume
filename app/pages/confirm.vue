@@ -37,7 +37,7 @@ const linkError = computed(() => {
 	}
 	return {
 		text: "This confirmation link is invalid or has expired. Sign in, or register again to get a new link.",
-		button: "Sign In",
+		button: "Sign in",
 		to: "/login",
 	};
 });
@@ -59,7 +59,7 @@ useHead({
 			<UiAlert type="success">
 				{{ confirmedText }}
 			</UiAlert>
-			<UiButton to="/login" class="w-full"> Sign In </UiButton>
+			<UiButton to="/login" class="w-full"> Sign in </UiButton>
 		</template>
 
 		<template v-else-if="hasError">

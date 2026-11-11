@@ -53,7 +53,7 @@ const signInWithPassword = async () => {
 				{{ errorMessage }}
 			</UiAlert>
 			<UiButton class="w-full" :disabled="loading" type="submit">
-				{{ loading ? "Signing in..." : "Sign In" }}
+				{{ loading ? "Signing in..." : "Sign in" }}
 			</UiButton>
 		</form>
 		<p class="text-sm text-gray-500">

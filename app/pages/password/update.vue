@@ -52,7 +52,7 @@ const updateUserPassword = async () => {
 			<UiAlert type="success">
 				Your password has been updated. Sign in with your new password.
 			</UiAlert>
-			<UiButton to="/login" class="w-full"> Sign In </UiButton>
+			<UiButton to="/login" class="w-full"> Sign in </UiButton>
 		</template>
 		<template v-else-if="!user">
 			<UiAlert type="error">
