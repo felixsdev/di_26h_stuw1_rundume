@@ -1,5 +1,6 @@
-// Strips emoji from text: "Run 🏃‍♂️ 🇨🇭!" → "Run  !"
-// Shared so the form fields and the API filter the same way
+// Strips emoji from text: "Run 🏃‍♂️ 🇨🇭!" → "Run !"
+// The spaces around a removed emoji collapse into one
+// Shared so every form field and the API filter the same way
 // (the API runs it again because requests can skip the frontend)
 
 const EMOJI = new RegExp(
@@ -13,4 +14,5 @@ const EMOJI = new RegExp(
 	"gu",
 );
 
-export const removeEmoji = (text: string) => text.replace(EMOJI, "");
+export const removeEmoji = (text: string) =>
+	text.replace(EMOJI, "").replace(/ {2,}/g, " ");
