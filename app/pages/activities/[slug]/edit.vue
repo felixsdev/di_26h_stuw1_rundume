@@ -11,6 +11,15 @@ const { data: activity, error: loadError } = await useFetch(
 	() => `/api/activities/${route.params.slug}`,
 );
 
+// A missing activity gets the real 404 page (error.vue), like an unknown URL
+if (loadError.value?.status === 404) {
+	throw createError({
+		status: 404,
+		statusText: "Activity not found",
+		fatal: true,
+	});
+}
+
 // The form works with category ids, the API sends whole categories
 const initial = computed(() =>
 	activity.value
