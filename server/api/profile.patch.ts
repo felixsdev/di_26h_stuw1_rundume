@@ -14,14 +14,18 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 	// removed but rejected by USERNAME_PATTERN, so nothing changes silently
 	const username =
 		typeof body?.username === "string" ? body.username.trim() : "";
-	if (!username) throw badRequest("Username is required");
+	if (!username) throw httpError(400, "Username is required");
 	if (username.length < USERNAME_MIN || username.length > USERNAME_MAX) {
-		throw badRequest(
+		throw httpError(
+			400,
 			`Username must be ${USERNAME_MIN} to ${USERNAME_MAX} characters`,
 		);
 	}
 	if (!USERNAME_PATTERN.test(username)) {
-		throw badRequest("Username can only contain letters, numbers and _ . -");
+		throw httpError(
+			400,
+			"Username can only contain letters, numbers and _ . -",
+		);
 	}
 
 	const supabase = serverSupabaseServiceRole(event);
@@ -35,17 +39,11 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 	if (error) {
 		// 23505 = unique index on profiles.username (Supabase project)
 		if (error.code === "23505") {
-			throw createError({
-				statusCode: 409,
-				statusMessage: "This username is already taken",
-			});
+			throw httpError(409, "This username is already taken");
 		}
 		throw dbError(error);
 	}
-
-	if (!data) {
-		throw createError({ statusCode: 404, statusMessage: "Profile not found" });
-	}
+	if (!data) throw httpError(404, "Profile not found");
 
 	return data;
 });

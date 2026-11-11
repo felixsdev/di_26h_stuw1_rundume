@@ -16,10 +16,7 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 		.maybeSingle();
 
 	if (error) throw dbError(error);
-
-	if (!data) {
-		throw createError({ statusCode: 404, statusMessage: "Profile not found" });
-	}
+	if (!data) throw httpError(404, "Profile not found");
 
 	return data;
 });

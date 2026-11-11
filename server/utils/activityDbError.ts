@@ -12,7 +12,7 @@ const CATEGORY_FK = "activities_has_activity_categories_category_id_fkey";
 export const activityDbError = (error: PostgrestError) => {
 	const text = [error.message, error.details].join(" ");
 	if (error.code === "23503" && text.includes(CATEGORY_FK)) {
-		return badRequest("One of the chosen categories does not exist");
+		return httpError(400, "One of the chosen categories does not exist");
 	}
 	return dbError(error);
 };

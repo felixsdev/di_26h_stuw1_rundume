@@ -10,7 +10,7 @@ export default defineEventHandler(async (event): Promise<ActivityFields> => {
 
 	const supabase = serverSupabaseServiceRole(event);
 	const slug = getRouterParam(event, "slug");
-	if (!slug) throw badRequest("Missing slug");
+	if (!slug) throw httpError(400, "Missing slug");
 
 	// The secret key skips RLS, so the ownership check has to happen here.
 	// Before the body check, so a non-owner gets a 403 and never a 400
@@ -21,14 +21,9 @@ export default defineEventHandler(async (event): Promise<ActivityFields> => {
 		.maybeSingle();
 
 	if (findError) throw dbError(findError);
-	if (!existing) {
-		throw createError({ statusCode: 404, statusMessage: "Activity not found" });
-	}
+	if (!existing) throw httpError(404, "Activity not found");
 	if (existing.user_id !== user.sub) {
-		throw createError({
-			statusCode: 403,
-			statusMessage: "You can only edit your own activities",
-		});
+		throw httpError(403, "You can only edit your own activities");
 	}
 
 	const { categoryIds, ...fields } = validateActivity(await readBody(event));

@@ -4,8 +4,5 @@
 
 export const dbError = (error: unknown) => {
 	console.error(error);
-	return createError({
-		statusCode: 500,
-		statusMessage: "Something went wrong, please try again",
-	});
+	return httpError(500, "Something went wrong, please try again");
 };
