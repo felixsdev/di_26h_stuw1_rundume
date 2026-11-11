@@ -65,14 +65,14 @@ const onSubmit = async () => {
 		<div class="space-y-4">
 			<UiInput
 				v-model="name"
+				label="Name"
 				type="text"
-				placeholder="Name"
 				:maxlength="ACTIVITY_NAME_MAX"
 				required
 			/>
 			<UiTextarea
 				v-model="description"
-				placeholder="Description"
+				label="Description"
 				rows="4"
 				:maxlength="ACTIVITY_DESCRIPTION_MAX"
 				required

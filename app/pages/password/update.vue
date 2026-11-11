@@ -65,8 +65,8 @@ const updateUserPassword = async () => {
 		<form v-else class="space-y-4" @submit.prevent="updateUserPassword">
 			<UiInput
 				v-model="newPassword"
+				label="New password"
 				type="password"
-				placeholder="New password"
 				autocomplete="new-password"
 				required
 			/>
