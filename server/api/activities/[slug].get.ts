@@ -1,9 +1,6 @@
 // GET /api/activities/:slug → one activity, with its owner, moods and categories
 
-import {
-	serverSupabaseServiceRole,
-	serverSupabaseUser,
-} from "#supabase/server";
+import { serverSupabaseServiceRole } from "#supabase/server";
 
 type Activity = ActivityFields &
 	Pick<Tables<"activities">, "created_at"> & {
@@ -18,7 +15,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 
 	// Secret key: skips RLS, so only select public columns here
 	const supabase = serverSupabaseServiceRole(event);
-	const user = await serverSupabaseUser(event);
+	const user = await currentUser(event);
 	const { data, error } = await supabase
 		.from("activities")
 		.select(
