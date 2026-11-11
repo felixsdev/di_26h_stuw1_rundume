@@ -1,6 +1,5 @@
 <script setup lang="ts">
 const supabase = useSupabaseClient();
-const requestURL = useRequestURL();
 const email = ref("");
 const password = ref("");
 const loading = ref(false);
@@ -15,13 +14,10 @@ const signUp = async () => {
 	loading.value = true;
 	errorMessage.value = "";
 	try {
+		// The confirmation email links to /auth/confirm (email template)
 		const { data, error } = await supabase.auth.signUp({
 			email: email.value,
 			password: password.value,
-			options: {
-				// The link in the confirmation email leads back to /confirm
-				emailRedirectTo: `${requestURL.origin}/confirm`,
-			},
 		});
 		if (error) {
 			errorMessage.value = error.message;
