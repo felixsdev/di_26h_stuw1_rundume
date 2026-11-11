@@ -9,16 +9,14 @@ const email = ref("");
 const loading = ref(false);
 const errorMessage = ref("");
 const sent = ref(false);
-// Own origin (works on server and client), e.g. http://localhost:3000
-const { origin } = useRequestURL();
 
 const requestResetPassword = async () => {
 	loading.value = true;
 	errorMessage.value = "";
 	try {
-		const { error } = await supabase.auth.resetPasswordForEmail(email.value, {
-			redirectTo: `${origin}/password/update`,
-		});
+		// The email links to /auth/confirm (email template), which always
+		// continues to /password/update
+		const { error } = await supabase.auth.resetPasswordForEmail(email.value);
 		if (error) {
 			errorMessage.value = error.message;
 			return;

@@ -12,17 +12,12 @@ const newEmail = ref("");
 const loading = ref(false);
 const errorMessage = ref("");
 const sent = ref(false);
-// Own origin (works on server and client), e.g. http://localhost:3000
-const { origin } = useRequestURL();
 
 const changeEmail = async () => {
 	loading.value = true;
 	errorMessage.value = "";
 	try {
-		const { error } = await supabase.auth.updateUser(
-			{ email: newEmail.value },
-			{ emailRedirectTo: `${origin}/profile` },
-		);
+		const { error } = await supabase.auth.updateUser({ email: newEmail.value });
 		if (error) {
 			errorMessage.value = error.message;
 			return;
