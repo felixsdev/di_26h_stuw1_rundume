@@ -20,13 +20,12 @@ const changePassword = async () => {
 			password: newPassword.value,
 			current_password: currentPassword.value,
 		});
-		if (error) {
-			errorMessage.value = error.message;
-			return;
-		}
+		if (error) throw error;
 		currentPassword.value = "";
 		newPassword.value = "";
 		updated.value = true;
+	} catch (error) {
+		errorMessage.value = apiErrorMessage(error);
 	} finally {
 		loading.value = false;
 	}

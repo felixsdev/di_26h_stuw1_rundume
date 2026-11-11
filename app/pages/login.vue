@@ -19,13 +19,12 @@ const signInWithPassword = async () => {
 			email: email.value,
 			password: password.value,
 		});
-		if (error) {
-			errorMessage.value = error.message;
-			return;
-		}
+		if (error) throw error;
 		// Straight to the saved page (cleared from the cookie), replacing /login,
 		// so Back leads to the page before it
 		return navigateTo(redirectInfo.pluck() || "/", { replace: true });
+	} catch (error) {
+		errorMessage.value = apiErrorMessage(error);
 	} finally {
 		loading.value = false;
 	}

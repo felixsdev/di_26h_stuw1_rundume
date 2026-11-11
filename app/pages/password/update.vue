@@ -21,15 +21,14 @@ const updateUserPassword = async () => {
 		const { error } = await supabase.auth.updateUser({
 			password: newPassword.value,
 		});
-		if (error) {
-			errorMessage.value = error.message;
-			return;
-		}
+		if (error) throw error;
 		// Set first, so the "link expired" state doesn't flash after sign-out
 		newPassword.value = "";
 		updated.value = true;
 		// End the reset session: it skips the "require current password" check
 		await supabase.auth.signOut({ scope: "local" });
+	} catch (error) {
+		errorMessage.value = apiErrorMessage(error);
 	} finally {
 		loading.value = false;
 	}

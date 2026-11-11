@@ -19,16 +19,15 @@ const signUp = async () => {
 			email: email.value,
 			password: password.value,
 		});
-		if (error) {
-			errorMessage.value = error.message;
-			return;
-		}
+		if (error) throw error;
 		// No session yet means Supabase sent a confirmation email first
 		if (!data.session) {
 			emailSent.value = true;
 			return;
 		}
 		return navigateTo("/", { replace: true });
+	} catch (error) {
+		errorMessage.value = apiErrorMessage(error);
 	} finally {
 		loading.value = false;
 	}
