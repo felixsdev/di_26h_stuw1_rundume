@@ -1,9 +1,11 @@
 <script setup lang="ts">
 // Red button for something that can't be undone. The first tap asks inside the
-// page, "Yes" runs `action`; anything it throws is shown under the question
+// page, the confirm button runs `action`; anything it throws is shown under the question
 const props = defineProps<{
 	label: string;
 	question: string;
+	cancelLabel: string;
+	confirmLabel: string;
 	loadingLabel: string;
 	action: () => Promise<unknown>;
 }>();
@@ -33,9 +35,11 @@ const confirm = async () => {
 		<UiAlert type="warning">{{ question }}</UiAlert>
 		<UiAlert v-if="errorMessage" type="error">{{ errorMessage }}</UiAlert>
 		<div class="grid grid-cols-2 gap-2">
-			<UiButton :disabled="loading" @click="asking = false">Cancel</UiButton>
+			<UiButton :disabled="loading" @click="asking = false">
+				{{ cancelLabel }}
+			</UiButton>
 			<UiButton color="red" :disabled="loading" @click="confirm">
-				{{ loading ? loadingLabel : `Yes, ${label.toLowerCase()}` }}
+				{{ loading ? loadingLabel : confirmLabel }}
 			</UiButton>
 		</div>
 	</div>

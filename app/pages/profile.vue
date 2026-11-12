@@ -72,6 +72,8 @@ const onDeleteAccount = async () => {
 		<UiConfirmButton
 			label="Delete account"
 			question="Delete your account and all your activities? This can't be undone."
+			cancel-label="Cancel"
+			confirm-label="Yes, delete account"
 			loading-label="Deleting..."
 			:action="onDeleteAccount"
 		/>
