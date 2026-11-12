@@ -11,10 +11,9 @@ const INVISIBLE = /\p{Cf}/gu;
 const CONTROL = /\p{Cc}/gu;
 const CONTROL_EXCEPT_NEWLINE = /[^\P{Cc}\n\t]/gu;
 
-// Emoji go last, so the spaces left by any removed character collapse too
 const cleanText = (value: unknown, control: RegExp) =>
 	typeof value === "string"
-		? removeEmoji(value.replace(control, "").replace(INVISIBLE, "")).trim()
+		? value.replace(control, "").replace(INVISIBLE, "").trim()
 		: "";
 
 export const validateActivity = (
@@ -22,12 +21,16 @@ export const validateActivity = (
 ) => {
 	const name = cleanText(body?.name, CONTROL);
 	if (!name) throw httpError(400, "Name is required");
+	if (EMOJI_PATTERN.test(name)) throw httpError(400, "Name can't contain emoji");
 	if (name.length > ACTIVITY_NAME_MAX) {
 		throw httpError(400, `Name can be at most ${ACTIVITY_NAME_MAX} characters`);
 	}
 
 	const description = cleanText(body?.description, CONTROL_EXCEPT_NEWLINE);
 	if (!description) throw httpError(400, "Description is required");
+	if (EMOJI_PATTERN.test(description)) {
+		throw httpError(400, "Description can't contain emoji");
+	}
 	if (description.length > ACTIVITY_DESCRIPTION_MAX) {
 		throw httpError(
 			400,

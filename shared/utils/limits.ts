@@ -10,6 +10,13 @@ export const MOOD_MAX = 5;
 // Starting value of each mood on the new activity form
 export const MOOD_DEFAULT = 3;
 
+// Emoji are not allowed in any text field. \p{Regional_Indicator} matches the
+// letter pairs that form flags (🇨🇭), which \p{Extended_Pictographic} doesn't.
+// Used by both the API validation and the name input's pattern attribute
+const EMOJI = "\\p{Extended_Pictographic}\\p{Regional_Indicator}";
+export const NO_EMOJI_CHARACTERS = `[^${EMOJI}]`;
+export const EMOJI_PATTERN = new RegExp(`[${EMOJI}]`, "u");
+
 export const USERNAME_MIN = 3;
 export const USERNAME_MAX = 30;
 // Letters (any language, with their accents and vowel signs: \p{M}), digits,

@@ -16,10 +16,6 @@ const name = ref(props.initial?.name ?? "");
 const description = ref(props.initial?.description ?? "");
 const categoryIds = ref<string[]>(props.initial?.categoryIds ?? []);
 
-// Remove emoji as soon as they're typed or pasted
-watch(name, (value) => (name.value = removeEmoji(value)));
-watch(description, (value) => (description.value = removeEmoji(value)));
-
 // One value per entry in MOOD_FIELDS, so a new mood shows up here too
 const moods = reactive(
 	Object.fromEntries(
@@ -41,6 +37,11 @@ const onSubmit = async () => {
 	// Checked here for a quick message, the API checks it again
 	if (categoryIds.value.length < ACTIVITY_CATEGORIES_MIN) {
 		errorMessage.value = "Choose at least one category";
+		return;
+	}
+	// The name input validates this with its pattern attribute, which textareas don't support
+	if (EMOJI_PATTERN.test(description.value)) {
+		errorMessage.value = "Description can't contain emoji";
 		return;
 	}
 	loading.value = true;
@@ -68,6 +69,8 @@ const onSubmit = async () => {
 				label="Name"
 				type="text"
 				:maxlength="ACTIVITY_NAME_MAX"
+				:pattern="`${NO_EMOJI_CHARACTERS}*`"
+				title="No emoji"
 				required
 			/>
 			<UiTextarea

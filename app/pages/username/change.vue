@@ -10,9 +10,6 @@ const loading = ref(false);
 const errorMessage = ref("");
 const updated = ref(false);
 
-// Remove emoji as soon as they're typed or pasted, like in the activity form
-watch(username, (value) => (username.value = removeEmoji(value)));
-
 const changeUsername = async () => {
 	loading.value = true;
 	errorMessage.value = "";
