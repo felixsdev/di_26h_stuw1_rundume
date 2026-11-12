@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Profile when signed in, otherwise Sign in (not on /login itself)
-const user = useSupabaseUser();
+const { user } = useAuth();
 const route = useRoute();
 </script>
 

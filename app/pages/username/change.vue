@@ -1,9 +1,11 @@
 <script setup lang="ts">
+// Only for logged-in users, see app/middleware/auth.ts
+definePageMeta({ middleware: "auth" });
+
 useHead({
 	title: "Change username",
 });
 
-// Listed in redirectOptions.include (nuxt.config.ts), so logged-out visitors are sent to /login
 const { data: profile, error: loadError } = await useFetch("/api/profile");
 const username = ref(profile.value?.username ?? "");
 const loading = ref(false);

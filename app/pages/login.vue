@@ -1,40 +1,28 @@
 <script setup lang="ts">
-const supabase = useSupabaseClient();
-// The protected page that sent the user here (saved by the module's redirect)
-const redirectInfo = useSupabaseCookieRedirect();
-const email = ref("");
-const password = ref("");
-const loading = ref(false);
-const errorMessage = ref("");
-
 useHead({
 	title: "Sign in",
 });
 
-const signInWithPassword = async () => {
-	loading.value = true;
+const { signIn } = useAuth();
+const email = ref("");
+const password = ref("");
+const errorMessage = ref("");
+
+async function login() {
 	errorMessage.value = "";
 	try {
-		const { error } = await supabase.auth.signInWithPassword({
-			email: email.value,
-			password: password.value,
-		});
-		if (error) throw error;
-		// Straight to the saved page (cleared from the cookie), replacing /login,
-		// so Back leads to the page before it
-		return navigateTo(redirectInfo.pluck() || "/", { replace: true });
+		await signIn(email.value, password.value);
+		await navigateTo("/");
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
 	}
-};
+}
 </script>
 <template>
 	<div class="space-y-4">
 		<NavHeader title="Sign in" />
 
-		<form class="space-y-4" @submit.prevent="signInWithPassword">
+		<form class="space-y-4" @submit.prevent="login">
 			<UiInput
 				v-model="email"
 				label="Email"
@@ -52,9 +40,7 @@ const signInWithPassword = async () => {
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
-			<UiButton class="w-full" :disabled="loading" type="submit">
-				{{ loading ? "Signing in..." : "Sign in" }}
-			</UiButton>
+			<UiButton class="w-full" type="submit">Sign in</UiButton>
 		</form>
 		<p class="text-sm text-gray-500">
 			No account yet?

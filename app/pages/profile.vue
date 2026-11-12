@@ -1,9 +1,11 @@
 <script setup lang="ts">
+// Only for logged-in users, see app/middleware/auth.ts
+definePageMeta({ middleware: "auth" });
+
 useHead({
 	title: "Profile",
 });
 
-// Listed in redirectOptions.include (nuxt.config.ts), so logged-out visitors are sent to /login
 const supabase = useSupabaseClient();
 const user = useSupabaseUser();
 const { data: profile, error } = await useFetch("/api/profile");
