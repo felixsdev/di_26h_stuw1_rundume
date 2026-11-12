@@ -1,31 +1,27 @@
 <script setup lang="ts">
+// Only for logged-in users, see app/middleware/auth.ts
+definePageMeta({ middleware: "auth" });
+
 useHead({
 	title: "Change email",
 });
 
-// Logged-in only. Supabase sends a link to the new address only
-// ("Secure email change" is off in the dashboard). The email changes once
-// that link is opened, see /auth/confirm (type=email_change).
-const supabase = useSupabaseClient();
-const user = useSupabaseUser();
+// Logged-in only. The email changes once the link sent to the new address
+// is opened (useAuth.ts)
+const { user, changeEmail } = useAuth();
 const newEmail = ref("");
-const loading = ref(false);
 const errorMessage = ref("");
 const sent = ref(false);
 
-const changeEmail = async () => {
-	loading.value = true;
+async function sendLink() {
 	errorMessage.value = "";
 	try {
-		const { error } = await supabase.auth.updateUser({ email: newEmail.value });
-		if (error) throw error;
+		await changeEmail(newEmail.value);
 		sent.value = true;
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
 	}
-};
+}
 </script>
 
 <template>
@@ -35,7 +31,7 @@ const changeEmail = async () => {
 			Check your inbox: we sent a link to {{ newEmail }} to confirm your new
 			email. After confirming, sign in with the new address.
 		</UiAlert>
-		<form v-else class="space-y-4" @submit.prevent="changeEmail">
+		<form v-else class="space-y-4" @submit.prevent="sendLink">
 			<p class="text-sm text-gray-500">Current email: {{ user?.email }}</p>
 			<UiInput
 				v-model="newEmail"
@@ -47,8 +43,8 @@ const changeEmail = async () => {
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
-			<UiButton color="orange" class="w-full" :disabled="loading" type="submit">
-				{{ loading ? "Sending..." : "Send confirmation link" }}
+			<UiButton color="orange" class="w-full" type="submit">
+				Send confirmation link
 			</UiButton>
 		</form>
 	</div>

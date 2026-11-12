@@ -1,37 +1,27 @@
 <script setup lang="ts">
-const supabase = useSupabaseClient();
-const email = ref("");
-const password = ref("");
-const loading = ref(false);
-const errorMessage = ref("");
-const emailSent = ref(false);
-
 useHead({
 	title: "Register",
 });
 
-const signUp = async () => {
-	loading.value = true;
+const { signUp } = useAuth();
+const email = ref("");
+const password = ref("");
+const errorMessage = ref("");
+const emailSent = ref(false);
+
+async function register() {
 	errorMessage.value = "";
 	try {
-		// The confirmation email links to /auth/confirm (email template)
-		const { data, error } = await supabase.auth.signUp({
-			email: email.value,
-			password: password.value,
-		});
-		if (error) throw error;
-		// No session yet means Supabase sent a confirmation email first
-		if (!data.session) {
+		// Without a session yet, Supabase sent a confirmation email first
+		if (await signUp(email.value, password.value)) {
 			emailSent.value = true;
 			return;
 		}
-		return navigateTo("/", { replace: true });
+		await navigateTo("/");
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
 	}
-};
+}
 </script>
 
 <template>
@@ -42,7 +32,7 @@ const signUp = async () => {
 			Check your email and click the link to confirm your account.
 		</UiAlert>
 
-		<form v-else class="space-y-4" @submit.prevent="signUp">
+		<form v-else class="space-y-4" @submit.prevent="register">
 			<UiInput
 				v-model="email"
 				label="Email"
@@ -64,18 +54,18 @@ const signUp = async () => {
 			<UiButton
 				color="green"
 				class="w-full"
-				:disabled="loading || !isStrongPassword(password)"
+				:disabled="!isStrongPassword(password)"
 				type="submit"
 			>
-				{{ loading ? "Creating account..." : "Create account" }}
+				Create account
 			</UiButton>
 		</form>
 
 		<p class="text-sm text-gray-500">
 			Already have an account?
-			<NuxtLink to="/login" class="font-semibold text-gray-950"
-				>Sign in</NuxtLink
-			>
+			<NuxtLink to="/login" class="font-semibold text-gray-950">
+				Sign in
+			</NuxtLink>
 		</p>
 	</div>
 </template>

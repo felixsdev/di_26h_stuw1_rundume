@@ -6,11 +6,9 @@ useHead({
 // Landing page of the reset email (recovery session, no current password).
 // Logged-in users change their password on /password/change instead.
 
-const supabase = useSupabaseClient();
-// Set by /auth/confirm after the reset link was verified
-const user = useSupabaseUser();
+// user: set by /auth/confirm after the reset link was verified
+const { user, updatePassword, signOut } = useAuth();
 const newPassword = ref("");
-const loading = ref(false);
 const errorMessage = ref("");
 const updated = ref(false);
 
@@ -24,25 +22,20 @@ if (user.value && !methods.some((m) => m === "otp" || m === "recovery")) {
 	await navigateTo("/password/change", { replace: true });
 }
 
-const updateUserPassword = async () => {
-	loading.value = true;
+async function savePassword() {
 	errorMessage.value = "";
 	try {
-		const { error } = await supabase.auth.updateUser({
-			password: newPassword.value,
-		});
-		if (error) throw error;
+		// No current password: the reset session skips that check
+		await updatePassword(newPassword.value);
 		// Set first, so the "link expired" state doesn't flash after sign-out
 		newPassword.value = "";
 		updated.value = true;
 		// End the reset session: it skips the "require current password" check
-		await supabase.auth.signOut({ scope: "local" });
+		await signOut();
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
 	}
-};
+}
 </script>
 
 <template>
@@ -62,7 +55,7 @@ const updateUserPassword = async () => {
 				Request new link
 			</UiButton>
 		</template>
-		<form v-else class="space-y-4" @submit.prevent="updateUserPassword">
+		<form v-else class="space-y-4" @submit.prevent="savePassword">
 			<UiInput
 				v-model="newPassword"
 				label="New password"
@@ -77,10 +70,10 @@ const updateUserPassword = async () => {
 			<UiButton
 				color="orange"
 				class="w-full"
-				:disabled="loading || !isStrongPassword(newPassword)"
+				:disabled="!isStrongPassword(newPassword)"
 				type="submit"
 			>
-				{{ loading ? "Saving..." : "Save new password" }}
+				Save new password
 			</UiButton>
 		</form>
 	</div>

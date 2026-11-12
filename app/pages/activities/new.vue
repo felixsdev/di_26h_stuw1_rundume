@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// Only for logged-in users, see app/middleware/auth.ts
+definePageMeta({ middleware: "auth" });
+
 useHead({
 	title: "New activity",
 });

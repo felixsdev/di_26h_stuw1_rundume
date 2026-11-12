@@ -33,25 +33,8 @@ export default defineNuxtConfig({
 		clientBundle: { scan: true },
 	},
 	supabase: {
-		// In shared/types, so the server and shared types can use it too
 		types: "~~/shared/types/database.types.ts",
-		redirectOptions: {
-			login: "/login",
-			callback: "/confirm",
-			// Remember the protected page, /confirm sends the user back to it
-			saveRedirectToCookie: true,
-			// Only these pages need a login, every other page is public.
-			// Add new protected pages here.
-			include: [
-				"/activities/new",
-				"/activities/*/edit",
-				"/calendar",
-				"/profile",
-				"/email/change",
-				"/password/change",
-				"/username/change",
-			],
-		},
+		redirect: false,
 	},
 	vite: {
 		plugins: [tailwindcss()],

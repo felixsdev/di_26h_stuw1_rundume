@@ -1,35 +1,29 @@
 <script setup lang="ts">
+// Only for logged-in users, see app/middleware/auth.ts
+definePageMeta({ middleware: "auth" });
+
 useHead({
 	title: "Change password",
 });
 
-// Logged-in only. The Auth server checks current_password, because
-// "require current password" is enabled in the Supabase project
-const supabase = useSupabaseClient();
+// Logged-in only. The Auth server checks the current password (useAuth.ts)
+const { updatePassword } = useAuth();
 const currentPassword = ref("");
 const newPassword = ref("");
-const loading = ref(false);
 const errorMessage = ref("");
 const updated = ref(false);
 
-const changePassword = async () => {
-	loading.value = true;
+async function savePassword() {
 	errorMessage.value = "";
 	try {
-		const { error } = await supabase.auth.updateUser({
-			password: newPassword.value,
-			current_password: currentPassword.value,
-		});
-		if (error) throw error;
+		await updatePassword(newPassword.value, currentPassword.value);
 		currentPassword.value = "";
 		newPassword.value = "";
 		updated.value = true;
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
 	}
-};
+}
 </script>
 
 <template>
@@ -38,7 +32,7 @@ const changePassword = async () => {
 		<UiAlert v-if="updated" type="success">
 			Your password has been updated.
 		</UiAlert>
-		<form v-else class="space-y-4" @submit.prevent="changePassword">
+		<form v-else class="space-y-4" @submit.prevent="savePassword">
 			<UiInput
 				v-model="currentPassword"
 				label="Current password"
@@ -60,10 +54,10 @@ const changePassword = async () => {
 			<UiButton
 				color="orange"
 				class="w-full"
-				:disabled="loading || !isStrongPassword(newPassword)"
+				:disabled="!isStrongPassword(newPassword)"
 				type="submit"
 			>
-				{{ loading ? "Saving..." : "Save new password" }}
+				Save new password
 			</UiButton>
 		</form>
 	</div>
