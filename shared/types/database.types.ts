@@ -19,10 +19,12 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          max_participants: number | null
           mood_adventure: number
           mood_energy: number
           mood_social: number
           name: string
+          requires_approval: boolean
           slug: string
           user_id: string
         }
@@ -30,10 +32,12 @@ export type Database = {
           created_at?: string
           description: string
           id?: string
+          max_participants?: number | null
           mood_adventure: number
           mood_energy: number
           mood_social: number
           name: string
+          requires_approval?: boolean
           slug: string
           user_id: string
         }
@@ -41,10 +45,12 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          max_participants?: number | null
           mood_adventure?: number
           mood_energy?: number
           mood_social?: number
           name?: string
+          requires_approval?: boolean
           slug?: string
           user_id?: string
         }
@@ -82,6 +88,45 @@ export type Database = {
             columns: ["category_id"]
             isOneToOne: false
             referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      activity_participants: {
+        Row: {
+          activity_id: string
+          created_at: string
+          id: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          activity_id: string
+          created_at?: string
+          id?: string
+          status: string
+          user_id: string
+        }
+        Update: {
+          activity_id?: string
+          created_at?: string
+          id?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_participants_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: false
+            referencedRelation: "activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activity_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -133,14 +178,20 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_request: {
+        Args: { p_participant_id: string }
+        Returns: undefined
+      }
       create_activity: {
         Args: {
           p_category_ids?: string[]
           p_description: string
+          p_max_participants?: number
           p_mood_adventure: number
           p_mood_energy: number
           p_mood_social: number
           p_name: string
+          p_requires_approval: boolean
           p_slug: string
           p_user_id: string
         }
@@ -148,10 +199,12 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          max_participants: number | null
           mood_adventure: number
           mood_energy: number
           mood_social: number
           name: string
+          requires_approval: boolean
           slug: string
           user_id: string
         }
@@ -162,24 +215,32 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      join_activity: {
+        Args: { p_activity_id: string; p_user_id: string }
+        Returns: string
+      }
       update_activity: {
         Args: {
           p_category_ids?: string[]
           p_description: string
           p_id: string
+          p_max_participants?: number
           p_mood_adventure: number
           p_mood_energy: number
           p_mood_social: number
           p_name: string
+          p_requires_approval: boolean
         }
         Returns: {
           created_at: string
           description: string
           id: string
+          max_participants: number | null
           mood_adventure: number
           mood_energy: number
           mood_social: number
           name: string
+          requires_approval: boolean
           slug: string
           user_id: string
         }
