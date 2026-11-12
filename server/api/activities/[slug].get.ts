@@ -1,6 +1,6 @@
-// GET /api/activities/:slug → one activity: its moods, its categories, how
-// many joined, and how the logged-in user relates to it. The owner also gets
-// the list of participants and open requests
+// GET /api/activities/:slug → one activity: its moods, its categories, who
+// takes part (creator first), and how the logged-in user relates to it.
+// Only the owner also gets the open requests
 
 type Activity = Pick<
 	Tables<"activities">,
@@ -18,7 +18,7 @@ type Activity = Pick<
 	participantCount: number;
 	// The logged-in user's own row (null when logged out, or none yet)
 	myStatus: ParticipationStatus;
-	// Only for the owner (accepted and pending), empty for everybody else
+	// Creator, then (owner only) open requests, then who joined
 	participants: Participant[];
 };
 
@@ -49,6 +49,16 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		...activity
 	} = data;
 	const isOwner = !!user && user.sub === user_id;
+
+	// activities.user_id points to auth.users, not profiles, so the creator's
+	// username can't be embedded above and needs its own query
+	const { data: creator, error: creatorError } = await supabase
+		.from("profiles")
+		.select("username")
+		.eq("id", user_id)
+		.maybeSingle();
+	if (creatorError) throw dbError(creatorError);
+
 	const accepted = activity_participants.filter(
 		(row) => row.status === "accepted",
 	);
@@ -68,14 +78,17 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		myStatus: isOwner
 			? "owner"
 			: ((own?.status as ParticipationStatus | undefined) ?? null),
-		// Only for the owner: open requests first (they need an answer), then
-		// who joined. Declined requests aren't listed
-		participants: isOwner
-			? [...pending, ...accepted].map((row) => ({
-					id: row.id,
-					username: row.profiles.username,
-					status: row.status as Participant["status"],
-				}))
-			: [],
+		// Everybody sees the creator and who joined. Open requests (first, they
+		// need an answer) only go to the owner. Declined requests aren't listed
+		participants: [
+			...(creator
+				? [{ id: null, username: creator.username, status: "owner" as const }]
+				: []),
+			...(isOwner ? pending : []).concat(accepted).map((row) => ({
+				id: row.id,
+				username: row.profiles.username,
+				status: row.status as "accepted" | "pending",
+			})),
+		],
 	};
 });
