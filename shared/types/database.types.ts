@@ -178,10 +178,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      accept_request: {
-        Args: { p_participant_id: string }
-        Returns: undefined
-      }
+      accept_request: { Args: { p_participant_id: string }; Returns: undefined }
       create_activity: {
         Args: {
           p_category_ids?: string[]
