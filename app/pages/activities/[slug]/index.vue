@@ -1,10 +1,12 @@
 <script setup lang="ts">
 const route = useRoute();
 
-// Getter URL so the data reloads when navigating between activities
-const { data: activity, error } = await useFetch(
-	() => `/api/activities/${route.params.slug}`,
-);
+// [slug] matches a single route segment, so it is always a string
+const slug = () => route.params.slug as string;
+
+// Pass a getter, so the data is refetched when the slug changes
+const { activity, error } = await useActivity(slug);
+const { deleteActivity } = useActivityActions();
 
 // A missing activity gets the real 404 page (error.vue), like an unknown URL
 if (error.value?.status === 404) {
@@ -20,8 +22,8 @@ useHead({
 	title: () => activity.value?.name,
 });
 
-const deleteActivity = async () => {
-	await $fetch(`/api/activities/${route.params.slug}`, { method: "DELETE" });
+const onDelete = async () => {
+	await deleteActivity(slug());
 	// Replace, so Back doesn't return to the deleted activity
 	return navigateTo("/calendar", { replace: true });
 };
@@ -82,7 +84,7 @@ const deleteActivity = async () => {
 					label="Delete activity"
 					question="Delete this activity? This can't be undone."
 					loading-label="Deleting..."
-					:action="deleteActivity"
+					:action="onDelete"
 				/>
 			</template>
 		</template>

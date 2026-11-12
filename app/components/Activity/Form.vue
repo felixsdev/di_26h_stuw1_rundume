@@ -9,8 +9,7 @@ const props = defineProps<{
 	save: (values: ActivityInput) => Promise<unknown>;
 }>();
 
-const { data: categories, error: categoriesError } =
-	await useFetch("/api/categories");
+const { categories, error: categoriesError } = await useCategories();
 
 const name = ref(props.initial?.name ?? "");
 const description = ref(props.initial?.description ?? "");

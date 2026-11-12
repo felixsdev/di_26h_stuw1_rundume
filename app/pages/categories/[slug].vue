@@ -1,9 +1,10 @@
 <script setup lang="ts">
 const route = useRoute();
 
-// Getter URL so the data reloads when navigating between categories
-const { data: category, error } = await useFetch(
-	() => `/api/categories/${route.params.slug}`,
+// Pass a getter, so the data is refetched when the slug changes.
+// [slug] matches a single route segment, so it is always a string
+const { category, error } = await useCategory(
+	() => route.params.slug as string,
 );
 
 // A missing category gets the real 404 page (error.vue), like an unknown URL

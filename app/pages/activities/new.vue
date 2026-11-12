@@ -6,8 +6,10 @@ useHead({
 	title: "New activity",
 });
 
-const createActivity = async (values: ActivityInput) => {
-	await $fetch("/api/activities", { method: "POST", body: values });
+const { createActivity } = useActivityActions();
+
+const onCreate = async (values: ActivityInput) => {
+	await createActivity(values);
 	return navigateTo("/calendar");
 };
 </script>
@@ -19,7 +21,7 @@ const createActivity = async (values: ActivityInput) => {
 			color="green"
 			submit-label="Create activity"
 			loading-label="Creating..."
-			:save="createActivity"
+			:save="onCreate"
 		/>
 	</div>
 </template>
