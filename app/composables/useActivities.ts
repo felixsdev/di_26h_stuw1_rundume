@@ -5,10 +5,11 @@
 //
 // Usage:
 //   const { activities, error } = await useCalendar();
-//   const { activity, error } = await useActivity(() => route.params.slug);
+//   const { activity, error, refresh } = await useActivity(() => route.params.slug);
 //   const { createActivity, updateActivity, deleteActivity } = useActivityActions();
+//   const { join, leave, removeParticipant } = useParticipationActions();
 
-// Returns the activities of the logged-in user
+// Returns the activities the logged-in user created, joined or asked to join
 export const useCalendar = async () => {
 	const { data: activities, error } = await useFetch("/api/calendar");
 	return { activities, error };
@@ -16,10 +17,13 @@ export const useCalendar = async () => {
 
 // Pass a getter, so the data is refetched when the slug changes
 export const useActivity = async (slug: MaybeRefOrGetter<string>) => {
-	const { data: activity, error } = await useFetch(
-		() => `/api/activities/${toValue(slug)}`,
-	);
-	return { activity, error };
+	const {
+		data: activity,
+		error,
+		refresh,
+	} = await useFetch(() => `/api/activities/${toValue(slug)}`);
+	// refresh: load again after joining, leaving or removing someone
+	return { activity, error, refresh };
 };
 
 // Uses $fetch instead of useFetch, since these run on user interaction.
@@ -35,4 +39,23 @@ export const useActivityActions = () => {
 		$fetch(`/api/activities/${slug}`, { method: "DELETE" });
 
 	return { createActivity, updateActivity, deleteActivity };
+};
+
+// Joining and leaving an activity, and the owner removing someone who joined.
+// Errors are thrown, as in useActivityActions
+export const useParticipationActions = () => {
+	// Joins right away, or sends a request when the owner accepts each one
+	const join = (slug: string) =>
+		$fetch(`/api/activities/${slug}/participation`, { method: "POST" });
+
+	// Leaves, or takes back a pending request
+	const leave = (slug: string) =>
+		$fetch(`/api/activities/${slug}/participation`, { method: "DELETE" });
+
+	const removeParticipant = (slug: string, participantId: string) =>
+		$fetch(`/api/activities/${slug}/participants/${participantId}`, {
+			method: "DELETE",
+		});
+
+	return { join, leave, removeParticipant };
 };

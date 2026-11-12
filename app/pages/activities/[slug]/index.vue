@@ -5,8 +5,10 @@ const route = useRoute();
 const slug = () => route.params.slug as string;
 
 // Pass a getter, so the data is refetched when the slug changes
-const { activity, error } = await useActivity(slug);
+const { activity, error, refresh } = await useActivity(slug);
 const { deleteActivity } = useActivityActions();
+const { join, leave, removeParticipant } = useParticipationActions();
+const { user } = useAuth();
 
 // A missing activity gets the real 404 page (error.vue), like an unknown URL
 if (error.value?.status === 404) {
@@ -27,6 +29,51 @@ const onDelete = async () => {
 	// Replace, so Back doesn't return to the deleted activity
 	return navigateTo("/calendar", { replace: true });
 };
+
+// "3 / 10 joined" with a limit, "3 joined" without
+const spots = computed(() => {
+	if (!activity.value) return "";
+	const { participantCount, max_participants } = activity.value;
+	return max_participants === null
+		? `${participantCount} joined`
+		: `${participantCount} / ${max_participants} joined`;
+});
+
+const full = computed(
+	() =>
+		!!activity.value &&
+		activity.value.max_participants !== null &&
+		activity.value.participantCount >= activity.value.max_participants,
+);
+
+// Join, leave and remove share one loading state and error message
+const busy = ref(false);
+const actionError = ref("");
+
+const run = async (action: () => Promise<unknown>) => {
+	busy.value = true;
+	actionError.value = "";
+	try {
+		await action();
+		await refresh();
+	} catch (error) {
+		actionError.value = apiErrorMessage(error);
+		// Someone else may have taken the last spot: show the current state
+		await refresh();
+	} finally {
+		busy.value = false;
+	}
+};
+
+const onJoin = () => run(() => join(slug()));
+const onWithdraw = () => run(() => leave(slug()));
+// UiConfirmButton shows its own error, so this one throws instead
+const onLeave = async () => {
+	await leave(slug());
+	await refresh();
+};
+const onRemove = (participantId: string) =>
+	run(() => removeParticipant(slug(), participantId));
 </script>
 
 <template>
@@ -69,6 +116,88 @@ const onDelete = async () => {
 						/>
 					</li>
 				</ul>
+			</section>
+
+			<section class="space-y-4">
+				<h2 class="pb-2 text-lg font-semibold">Participants</h2>
+				<div class="flex flex-wrap items-center gap-2">
+					<span class="text-sm text-gray-500">{{ spots }}</span>
+					<UiTag v-if="full" type="dark">Full</UiTag>
+					<UiTag v-if="activity.requires_approval">Request needed</UiTag>
+				</div>
+
+				<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
+
+				<!-- Owner: who joined, each can be removed (the API checks ownership again) -->
+				<template v-if="activity.isOwner">
+					<p
+						v-if="activity.participants.length === 0"
+						class="text-sm text-gray-500"
+					>
+						Nobody joined yet.
+					</p>
+					<ul v-else class="space-y-2">
+						<li
+							v-for="participant in activity.participants"
+							:key="participant.id"
+							class="flex items-center justify-between gap-2 border border-gray-200 p-4"
+						>
+							<span class="min-w-0 truncate text-base">
+								{{ participant.username }}
+							</span>
+							<UiButton
+								color="red"
+								:disabled="busy"
+								@click="onRemove(participant.id)"
+							>
+								Remove
+							</UiButton>
+						</li>
+					</ul>
+				</template>
+
+				<!-- Logged in, not the owner: join, request, withdraw or leave -->
+				<template v-else-if="user">
+					<template v-if="activity.myStatus === 'accepted'">
+						<UiAlert type="success">You joined this activity</UiAlert>
+						<UiConfirmButton
+							label="Leave activity"
+							question="Leave this activity? If it's full or needs a request, you may not get back in."
+							cancel-label="Stay"
+							confirm-label="Yes, leave"
+							loading-label="Leaving..."
+							:action="onLeave"
+						/>
+					</template>
+					<template v-else-if="activity.myStatus === 'pending'">
+						<UiAlert type="warning">
+							Request sent, waiting for the owner to answer
+						</UiAlert>
+						<UiButton class="w-full" :disabled="busy" @click="onWithdraw">
+							{{ busy ? "Withdrawing..." : "Withdraw request" }}
+						</UiButton>
+					</template>
+					<UiAlert v-else-if="activity.myStatus === 'declined'" type="error">
+						Your request to join was declined
+					</UiAlert>
+					<UiButton v-else-if="full" class="w-full" disabled>
+						Activity is full
+					</UiButton>
+					<UiButton
+						v-else
+						color="green"
+						class="w-full"
+						:disabled="busy"
+						@click="onJoin"
+					>
+						<template v-if="busy">
+							{{ activity.requires_approval ? "Sending..." : "Joining..." }}
+						</template>
+						<template v-else>
+							{{ activity.requires_approval ? "Request to join" : "Join" }}
+						</template>
+					</UiButton>
+				</template>
 			</section>
 
 			<!-- Only the owner sees these (the API checks this again) -->
