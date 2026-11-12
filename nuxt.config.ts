@@ -14,8 +14,6 @@ export default defineNuxtConfig({
 				"Referrer-Policy": "strict-origin-when-cross-origin",
 			},
 		},
-		// Rarely changes: cached for an hour, then refreshed in the background
-		"/api/categories": { swr: 3600 },
 	},
 	modules: ["@nuxtjs/supabase", "@nuxt/icon"],
 	css: ["~/assets/css/main.css"],
