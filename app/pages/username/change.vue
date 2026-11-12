@@ -6,27 +6,21 @@ useHead({
 	title: "Change username",
 });
 
-const { data: profile, error: loadError } = await useFetch("/api/profile");
+const { profile, error: loadError } = await useProfile();
+const { updateUsername } = useProfileActions();
 const username = ref(profile.value?.username ?? "");
-const loading = ref(false);
 const errorMessage = ref("");
 const updated = ref(false);
 
-const changeUsername = async () => {
-	loading.value = true;
+async function saveUsername() {
 	errorMessage.value = "";
 	try {
-		await $fetch("/api/profile", {
-			method: "PATCH",
-			body: { username: username.value },
-		});
+		await updateUsername(username.value);
 		updated.value = true;
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
 	}
-};
+}
 </script>
 
 <template>
@@ -38,7 +32,7 @@ const changeUsername = async () => {
 		<UiAlert v-else-if="updated" type="success">
 			Your username has been updated.
 		</UiAlert>
-		<form v-else class="space-y-4" @submit.prevent="changeUsername">
+		<form v-else class="space-y-4" @submit.prevent="saveUsername">
 			<!-- Same rules as the API (shared/utils/limits.ts) -->
 			<UiInput
 				v-model="username"
@@ -58,8 +52,8 @@ const changeUsername = async () => {
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
-			<UiButton color="orange" class="w-full" :disabled="loading" type="submit">
-				{{ loading ? "Saving..." : "Save new username" }}
+			<UiButton color="orange" class="w-full" type="submit">
+				Save new username
 			</UiButton>
 		</form>
 	</div>

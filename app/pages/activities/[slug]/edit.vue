@@ -9,9 +9,11 @@ useHead({
 const route = useRoute();
 const router = useRouter();
 
-const { data: activity, error: loadError } = await useFetch(
-	() => `/api/activities/${route.params.slug}`,
-);
+// [slug] matches a single route segment, so it is always a string
+const slug = () => route.params.slug as string;
+
+const { activity, error: loadError } = await useActivity(slug);
+const { updateActivity } = useActivityActions();
 
 // A missing activity gets the real 404 page (error.vue), like an unknown URL
 if (loadError.value?.status === 404) {
@@ -33,14 +35,11 @@ const initial = computed(() =>
 );
 
 const saveActivity = async (values: ActivityInput) => {
-	await $fetch(`/api/activities/${route.params.slug}`, {
-		method: "PATCH",
-		body: values,
-	});
+	await updateActivity(slug(), values);
 	// Go back instead of adding the detail page again, so its back button
 	// doesn't return to this form. history.state.back is the previous in-app
 	// path (Vue Router), null when there is none
-	const detailPath = `/activities/${route.params.slug}`;
+	const detailPath = `/activities/${slug()}`;
 	if (router.options.history.state.back === detailPath) return router.back();
 	return navigateTo(detailPath, { replace: true });
 };

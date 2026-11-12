@@ -6,14 +6,23 @@ useHead({
 	title: "Profile",
 });
 
-const supabase = useSupabaseClient();
-const user = useSupabaseUser();
-const { data: profile, error } = await useFetch("/api/profile");
+const { user, signOut } = useAuth();
+const { profile, error } = await useProfile();
+const { deleteAccount } = useProfileActions();
+const loggingOut = ref(false);
 
-const deleteAccount = async () => {
-	await $fetch("/api/profile", { method: "DELETE" });
-	// The login no longer exists, so only the session in this browser is left
-	await supabase.auth.signOut({ scope: "local" });
+const onLogout = async () => {
+	loggingOut.value = true;
+	try {
+		await signOut();
+	} finally {
+		loggingOut.value = false;
+	}
+	return navigateTo("/login");
+};
+
+const onDeleteAccount = async () => {
+	await deleteAccount();
 	return navigateTo("/", { replace: true });
 };
 </script>
@@ -52,12 +61,19 @@ const deleteAccount = async () => {
 				<UiLinkRow to="/password/reset">Reset password via email</UiLinkRow>
 			</li>
 		</ul>
-		<AuthLogoutButton />
+		<UiButton
+			color="red"
+			class="w-full"
+			:disabled="loggingOut"
+			@click="onLogout"
+		>
+			{{ loggingOut ? "Logging out..." : "Logout" }}
+		</UiButton>
 		<UiConfirmButton
 			label="Delete account"
 			question="Delete your account and all your activities? This can't be undone."
 			loading-label="Deleting..."
-			:action="deleteAccount"
+			:action="onDeleteAccount"
 		/>
 	</div>
 </template>

@@ -6,7 +6,7 @@ useHead({
 	title: "Calendar",
 });
 
-const { data: activities, error } = await useFetch("/api/calendar");
+const { activities, error } = await useCalendar();
 </script>
 
 <template>

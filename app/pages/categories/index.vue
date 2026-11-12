@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { data: categories, error } = await useFetch("/api/categories");
+const { categories, error } = await useCategories();
 
 useHead({
 	title: "Categories",
