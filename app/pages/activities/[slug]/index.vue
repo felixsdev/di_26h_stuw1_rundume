@@ -145,7 +145,10 @@ const onDecline = (participantId: string) =>
 							<span class="truncate text-base">
 								{{ participant.username }}
 							</span>
-							<UiTag v-if="participant.status === 'owner'">Creator</UiTag>
+							<!-- The creator sees themselves as "You", everyone else as "Creator" -->
+							<UiTag v-if="participant.status === 'owner'">
+								{{ activity.isOwner ? "You" : "Creator" }}
+							</UiTag>
 							<UiTag
 								v-else-if="participant.status === 'pending'"
 								type="warning"
