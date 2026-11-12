@@ -40,11 +40,19 @@ const deleteActivity = async () => {
 
 			<section class="space-y-4">
 				<MoodScale
-					v-for="field in MOOD_FIELDS"
-					:key="field.key"
 					readonly
-					:model-value="activity[field.key]"
-					:label="field.label"
+					:model-value="activity.mood_energy"
+					label="Energy"
+				/>
+				<MoodScale
+					readonly
+					:model-value="activity.mood_social"
+					label="Social"
+				/>
+				<MoodScale
+					readonly
+					:model-value="activity.mood_adventure"
+					label="Adventure"
 				/>
 			</section>
 
