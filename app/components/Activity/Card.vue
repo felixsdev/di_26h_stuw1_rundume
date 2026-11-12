@@ -14,7 +14,7 @@ const props = withDefaults(
 const STATUS_TAGS = {
 	owner: { label: "Yours", type: "info" },
 	accepted: { label: "Joined", type: "info" },
-	pending: { label: "Pending", type: "warning" },
+	pending: { label: "Requested", type: "warning" },
 	declined: { label: "Declined", type: "error" },
 } as const;
 
