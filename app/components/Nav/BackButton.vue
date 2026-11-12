@@ -5,13 +5,13 @@
 defineProps<{ to: string }>();
 
 const router = useRouter();
-const previousPath = usePreviousPath();
 
-// Only known in the browser, so the server renders the link. Without `to`,
-// UiButton renders a button and the click goes back
+// history.state.back is the previous in-app path (Vue Router), null on the
+// tab's first app page. Only known in the browser, so the server renders the
+// link. Without `to`, UiButton renders a button and the click goes back
 const canGoBack = ref(false);
 onMounted(() => {
-	canGoBack.value = !!previousPath();
+	canGoBack.value = typeof router.options.history.state.back === "string";
 });
 </script>
 
