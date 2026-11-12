@@ -83,6 +83,8 @@ const onDelete = async () => {
 				<UiConfirmButton
 					label="Delete activity"
 					question="Delete this activity? This can't be undone."
+					cancel-label="Cancel"
+					confirm-label="Yes, delete activity"
 					loading-label="Deleting..."
 					:action="onDelete"
 				/>
