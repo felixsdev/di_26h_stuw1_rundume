@@ -15,6 +15,12 @@ const name = ref(props.initial?.name ?? "");
 const description = ref(props.initial?.description ?? "");
 const categoryIds = ref<string[]>(props.initial?.categoryIds ?? []);
 
+// Participants: no limit or a number of spots, and whether the owner accepts
+// each request. The number field works with text, so it's converted on submit
+const limited = ref(props.initial?.max_participants != null);
+const maxParticipants = ref(String(props.initial?.max_participants ?? ""));
+const requiresApproval = ref(props.initial?.requires_approval ?? false);
+
 const moods = reactive({
 	mood_energy: props.initial?.mood_energy ?? MOOD_DEFAULT,
 	mood_social: props.initial?.mood_social ?? MOOD_DEFAULT,
@@ -42,6 +48,15 @@ const onSubmit = async () => {
 		errorMessage.value = "Description can't contain emoji";
 		return;
 	}
+	// The number field checks this with min/max/required, the API checks it again
+	const max = limited.value ? Number(maxParticipants.value) : null;
+	if (
+		max !== null &&
+		(!Number.isInteger(max) || max < PARTICIPANTS_MIN || max > PARTICIPANTS_MAX)
+	) {
+		errorMessage.value = `Participant limit must be a whole number from ${PARTICIPANTS_MIN} to ${PARTICIPANTS_MAX}`;
+		return;
+	}
 	loading.value = true;
 	errorMessage.value = "";
 	try {
@@ -49,6 +64,8 @@ const onSubmit = async () => {
 			name: name.value,
 			description: description.value,
 			...moods,
+			max_participants: max,
+			requires_approval: requiresApproval.value,
 			categoryIds: categoryIds.value,
 		});
 	} catch (error) {
@@ -84,6 +101,48 @@ const onSubmit = async () => {
 			<MoodScale v-model="moods.mood_energy" label="Energy" />
 			<MoodScale v-model="moods.mood_social" label="Social" />
 			<MoodScale v-model="moods.mood_adventure" label="Adventure" />
+		</fieldset>
+		<fieldset class="space-y-4">
+			<legend class="pb-2 text-lg font-semibold">Participants</legend>
+			<div class="space-y-2">
+				<p class="text-sm text-gray-500">How many can join (you don't count)</p>
+				<div class="grid grid-cols-2 gap-2">
+					<UiButton :pressed="!limited" @click="limited = false">
+						No limit
+					</UiButton>
+					<UiButton :pressed="limited" @click="limited = true">
+						Limited
+					</UiButton>
+				</div>
+			</div>
+			<UiInput
+				v-if="limited"
+				v-model="maxParticipants"
+				label="Number of spots"
+				type="number"
+				inputmode="numeric"
+				:min="PARTICIPANTS_MIN"
+				:max="PARTICIPANTS_MAX"
+				step="1"
+				required
+			/>
+			<div class="space-y-2">
+				<p class="text-sm text-gray-500">Who can join</p>
+				<div class="grid grid-cols-2 gap-2">
+					<UiButton
+						:pressed="!requiresApproval"
+						@click="requiresApproval = false"
+					>
+						Anyone
+					</UiButton>
+					<UiButton
+						:pressed="requiresApproval"
+						@click="requiresApproval = true"
+					>
+						After request
+					</UiButton>
+				</div>
+			</div>
 		</fieldset>
 		<fieldset class="space-y-2">
 			<legend class="pb-2 text-lg font-semibold">Categories</legend>
