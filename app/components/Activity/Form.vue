@@ -105,7 +105,9 @@ const onSubmit = async () => {
 		<fieldset class="space-y-4">
 			<legend class="pb-2 text-lg font-semibold">Participants</legend>
 			<div class="space-y-2">
-				<p class="text-sm text-gray-500">How many can join (you don't count)</p>
+				<p class="text-sm text-gray-500">
+					How many can take part, you included
+				</p>
 				<div class="grid grid-cols-2 gap-2">
 					<UiButton :pressed="!limited" @click="limited = false">
 						No limit

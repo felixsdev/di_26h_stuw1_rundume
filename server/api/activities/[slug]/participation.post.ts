@@ -4,13 +4,13 @@
 
 export default defineEventHandler(async (event) => {
 	const user = await requireUser(event);
-	const activityId = await requireActivityId(event);
+	const activity = await requireActivity(event);
 
 	// Database function (Supabase project): checks owner, duplicate and free
 	// spots while the activity row is locked, so two people can't take the
 	// last spot at once
 	const { data: status, error } = await supabase.rpc("join_activity", {
-		p_activity_id: activityId,
+		p_activity_id: activity.id,
 		p_user_id: user.sub,
 	});
 
