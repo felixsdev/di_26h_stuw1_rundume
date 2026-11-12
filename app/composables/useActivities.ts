@@ -7,7 +7,7 @@
 //   const { activities, error } = await useCalendar();
 //   const { activity, error, refresh } = await useActivity(() => route.params.slug);
 //   const { createActivity, updateActivity, deleteActivity } = useActivityActions();
-//   const { join, leave, removeParticipant } = useParticipationActions();
+//   const { join, leave, removeParticipant, acceptRequest, declineRequest } = useParticipationActions();
 
 // Returns the activities the logged-in user created, joined or asked to join
 export const useCalendar = async () => {
@@ -41,7 +41,8 @@ export const useActivityActions = () => {
 	return { createActivity, updateActivity, deleteActivity };
 };
 
-// Joining and leaving an activity, and the owner removing someone who joined.
+// Joining and leaving an activity. The owner answers requests and removes
+// someone who joined.
 // Errors are thrown, as in useActivityActions
 export const useParticipationActions = () => {
 	// Joins right away, or sends a request when the owner accepts each one
@@ -57,5 +58,13 @@ export const useParticipationActions = () => {
 			method: "DELETE",
 		});
 
-	return { join, leave, removeParticipant };
+	// participantId: a pending row from the owner's participants list
+	const acceptRequest = (participantId: string) =>
+		$fetch(`/api/requests/${participantId}/accept`, { method: "POST" });
+
+	// The row stays as declined, so the same person can't ask again
+	const declineRequest = (participantId: string) =>
+		$fetch(`/api/requests/${participantId}/decline`, { method: "POST" });
+
+	return { join, leave, removeParticipant, acceptRequest, declineRequest };
 };

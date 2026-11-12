@@ -7,7 +7,8 @@ const slug = () => route.params.slug as string;
 // Pass a getter, so the data is refetched when the slug changes
 const { activity, error, refresh } = await useActivity(slug);
 const { deleteActivity } = useActivityActions();
-const { join, leave, removeParticipant } = useParticipationActions();
+const { join, leave, removeParticipant, acceptRequest, declineRequest } =
+	useParticipationActions();
 const { user } = useAuth();
 
 // A missing activity gets the real 404 page (error.vue), like an unknown URL
@@ -74,6 +75,10 @@ const onLeave = async () => {
 };
 const onRemove = (participantId: string) =>
 	run(() => removeParticipant(slug(), participantId));
+const onAccept = (participantId: string) =>
+	run(() => acceptRequest(participantId));
+const onDecline = (participantId: string) =>
+	run(() => declineRequest(participantId));
 </script>
 
 <template>
@@ -128,7 +133,7 @@ const onRemove = (participantId: string) =>
 
 				<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
 
-				<!-- Owner: who joined, each can be removed (the API checks ownership again) -->
+				<!-- Owner: open requests to answer, and who joined (the API checks ownership again) -->
 				<template v-if="activity.isOwner">
 					<p
 						v-if="activity.participants.length === 0"
@@ -140,12 +145,34 @@ const onRemove = (participantId: string) =>
 						<li
 							v-for="participant in activity.participants"
 							:key="participant.id"
-							class="flex items-center justify-between gap-2 border border-gray-200 p-4"
+							class="flex flex-wrap items-center justify-between gap-2 border border-gray-200 p-4"
 						>
-							<span class="min-w-0 truncate text-base">
-								{{ participant.username }}
+							<span class="flex min-w-0 items-center gap-2">
+								<span class="truncate text-base">
+									{{ participant.username }}
+								</span>
+								<UiTag v-if="participant.status === 'pending'" type="warning">
+									Requested
+								</UiTag>
+							</span>
+							<span v-if="participant.status === 'pending'" class="flex gap-2">
+								<UiButton
+									color="red"
+									:disabled="busy"
+									@click="onDecline(participant.id)"
+								>
+									Decline
+								</UiButton>
+								<UiButton
+									color="green"
+									:disabled="busy || full"
+									@click="onAccept(participant.id)"
+								>
+									Accept
+								</UiButton>
 							</span>
 							<UiButton
+								v-else
 								color="red"
 								:disabled="busy"
 								@click="onRemove(participant.id)"
