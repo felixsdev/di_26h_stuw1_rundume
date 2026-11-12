@@ -1,5 +1,6 @@
 // DELETE /api/activities/:slug/participants/:id → the owner removes someone
-// who joined. :id is the row id from `participants` in GET /api/activities/:slug
+// who joined. :id is the row id from `participants` in GET /api/activities/:slug.
+// The owner's own row can't be removed, the creator always takes part
 // Response: 204, no body
 
 export default defineEventHandler(async (event) => {
@@ -16,6 +17,7 @@ export default defineEventHandler(async (event) => {
 		.eq("id", id)
 		.eq("activity_id", activity.id)
 		.eq("status", "accepted")
+		.neq("user_id", user.sub)
 		.select("id");
 
 	// 22P02: the id is not a valid uuid

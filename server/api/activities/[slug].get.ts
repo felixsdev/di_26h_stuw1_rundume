@@ -14,7 +14,7 @@ type Activity = Pick<
 	// True if the logged-in user created it (the owner id itself is not sent)
 	isOwner: boolean;
 	categories: CategorySummary[];
-	// Accepted participants, the owner not counted
+	// Accepted participants, the creator included
 	participantCount: number;
 	// The logged-in user's own row (null when logged out, or none yet)
 	myStatus: ParticipationStatus;
@@ -50,15 +50,6 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 	} = data;
 	const isOwner = !!user && user.sub === user_id;
 
-	// activities.user_id points to auth.users, not profiles, so the creator's
-	// username can't be embedded above and needs its own query
-	const { data: creator, error: creatorError } = await supabase
-		.from("profiles")
-		.select("username")
-		.eq("id", user_id)
-		.maybeSingle();
-	if (creatorError) throw dbError(creatorError);
-
 	const accepted = activity_participants.filter(
 		(row) => row.status === "accepted",
 	);
@@ -78,17 +69,19 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		myStatus: isOwner
 			? "owner"
 			: ((own?.status as ParticipationStatus | undefined) ?? null),
-		// Everybody sees the creator and who joined. Open requests (first, they
-		// need an answer) only go to the owner. Declined requests aren't listed
+		// Everybody sees the creator (first) and who joined. Open requests only
+		// go to the owner. Declined requests aren't listed
 		participants: [
-			...(creator
-				? [{ id: null, username: creator.username, status: "owner" as const }]
-				: []),
-			...(isOwner ? pending : []).concat(accepted).map((row) => ({
-				id: row.id,
-				username: row.profiles.username,
-				status: row.status as "accepted" | "pending",
-			})),
-		],
+			...accepted.filter((row) => row.user_id === user_id),
+			...(isOwner ? pending : []),
+			...accepted.filter((row) => row.user_id !== user_id),
+		].map((row) => ({
+			id: row.id,
+			username: row.profiles.username,
+			status:
+				row.user_id === user_id
+					? "owner"
+					: (row.status as "accepted" | "pending"),
+		})),
 	};
 });

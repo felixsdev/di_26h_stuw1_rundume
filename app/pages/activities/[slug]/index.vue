@@ -138,7 +138,7 @@ const onDecline = (participantId: string) =>
 				<ul class="space-y-2">
 					<li
 						v-for="participant in activity.participants"
-						:key="participant.id ?? 'owner'"
+						:key="participant.id"
 						class="flex flex-wrap items-center justify-between gap-2 border border-gray-200 p-4"
 					>
 						<span class="flex min-w-0 items-center gap-2">
@@ -153,7 +153,7 @@ const onDecline = (participantId: string) =>
 								Requested
 							</UiTag>
 						</span>
-						<template v-if="activity.isOwner && participant.id">
+						<template v-if="activity.isOwner && participant.status !== 'owner'">
 							<span v-if="participant.status === 'pending'" class="flex gap-2">
 								<UiButton
 									color="red"
