@@ -2,29 +2,39 @@
 import tailwindcss from "@tailwindcss/vite";
 export default defineNuxtConfig({
 	compatibilityDate: "2025-07-15",
-	devtools: {
-		enabled: true,
-	},
-	routeRules: {
-		"/**": {
-			headers: {
-				// No framing by other sites (clickjacking on Logout, Save, Delete)
-				"X-Frame-Options": "DENY",
-				"X-Content-Type-Options": "nosniff",
-				"Referrer-Policy": "strict-origin-when-cross-origin",
+	devtools: { enabled: true },
+	$production: {
+		routeRules: {
+			"/**": {
+				headers: {
+					"X-Frame-Options": "DENY",
+					"X-Content-Type-Options": "nosniff",
+					"Referrer-Policy": "strict-origin-when-cross-origin",
+					"Content-Security-Policy": [
+						"default-src 'self'",
+						"script-src 'self' 'unsafe-inline'",
+						"style-src 'self' 'unsafe-inline'",
+						"img-src 'self' data:",
+						"connect-src 'self' https://*.supabase.co",
+						"object-src 'none'",
+						"base-uri 'self'",
+						"form-action 'self'",
+						"frame-ancestors 'none'",
+					].join("; "),
+				},
 			},
 		},
 	},
 	modules: ["@nuxtjs/supabase", "@nuxt/icon"],
+	supabase: {
+		types: "~~/shared/types/database.types.ts",
+		redirect: false,
+	},
 	css: ["~/assets/css/main.css"],
 	icon: {
 		fallbackToApi: false,
 		cssLayer: "base",
 		clientBundle: { scan: true },
-	},
-	supabase: {
-		types: "~~/shared/types/database.types.ts",
-		redirect: false,
 	},
 	vite: {
 		plugins: [tailwindcss()],
