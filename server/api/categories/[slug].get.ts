@@ -1,7 +1,5 @@
 // GET /api/categories/:slug → one category, with all its activities
 
-import { serverSupabaseServiceRole } from "#supabase/server";
-
 type Category = CategorySummary & {
 	activities: ActivitySummary[];
 };
@@ -11,7 +9,6 @@ export default defineEventHandler(async (event): Promise<Category> => {
 	const slug = getRouterParam(event, "slug")!;
 
 	// Secret key: skips RLS, so only select public columns here
-	const supabase = serverSupabaseServiceRole(event);
 	const { data, error } = await supabase
 		.from("categories")
 		.select(
@@ -21,7 +18,7 @@ export default defineEventHandler(async (event): Promise<Category> => {
 		.maybeSingle();
 
 	if (error) throw dbError(error);
-	if (!data) throw httpError(404, "Category not found");
+	if (!data) throw createError({ status: 404, message: "Category not found" });
 
 	// The join table wraps each activity: [{ activities: {...} }] → [{...}]
 	const { activities_has_categories, ...category } = data;

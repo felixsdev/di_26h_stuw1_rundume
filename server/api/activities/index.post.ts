@@ -3,7 +3,32 @@
 // The checks live in server/utils/validateActivity.ts (shared with PATCH)
 // Response: 201, no body
 
-import { serverSupabaseServiceRole } from "#supabase/server";
+// Turns a name into a URL slug: "Zürich Straße Café!" → "zurich-strasse-cafe-x7k2q9"
+// The random suffix keeps slugs apart, so the readable part is only cosmetic
+
+const MAX_LENGTH = 60;
+const SUFFIX_LENGTH = 6;
+
+// 6 random base36 characters ≈ 2 billion combinations
+const randomSuffix = () => {
+	const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
+	const bytes = crypto.getRandomValues(new Uint8Array(SUFFIX_LENGTH));
+	return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
+};
+
+const toSlug = (name: string) => {
+	const base = name
+		.toLowerCase()
+		.normalize("NFD") // "é" splits into "e" + accent
+		.replace(/\p{M}/gu, "") // drop the accents (all combining marks)
+		.replace(/ß/g, "ss") // the one common letter that has no accent to drop
+		.replace(/[^a-z0-9]+/g, "-") // everything else (emoji, symbols, spaces) becomes a dash
+		.slice(0, MAX_LENGTH - SUFFIX_LENGTH - 1) // room for "-" + suffix
+		.replace(/^-+|-+$/g, "");
+
+	// Names with no usable letters (e.g. only symbols) still get a valid slug
+	return `${base || "activity"}-${randomSuffix()}`;
+};
 
 export default defineEventHandler(async (event) => {
 	const user = await requireUser(event);
@@ -12,7 +37,6 @@ export default defineEventHandler(async (event) => {
 	// The secret key skips RLS: only write rows for the logged-in user.
 	// Database function (Supabase project): inserts the activity and its
 	// category links in one transaction, so a failure leaves nothing behind
-	const supabase = serverSupabaseServiceRole(event);
 	const create = () =>
 		supabase.rpc("create_activity", {
 			p_user_id: user.sub,

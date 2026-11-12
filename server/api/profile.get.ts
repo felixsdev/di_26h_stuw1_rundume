@@ -1,12 +1,9 @@
 // GET /api/profile → profile of the logged-in user
 
-import { serverSupabaseServiceRole } from "#supabase/server";
-
 export default defineEventHandler(async (event): Promise<Profile> => {
 	// The secret key skips RLS, so only ever read the logged-in user's own row
 	const user = await requireUser(event);
 
-	const supabase = serverSupabaseServiceRole(event);
 	const { data, error } = await supabase
 		.from("profiles")
 		.select("username")
@@ -14,7 +11,7 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 		.maybeSingle();
 
 	if (error) throw dbError(error);
-	if (!data) throw httpError(404, "Profile not found");
+	if (!data) throw createError({ status: 404, message: "Profile not found" });
 
 	return data;
 });

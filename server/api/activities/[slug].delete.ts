@@ -3,13 +3,11 @@
 // activities_has_categories.activity_id, Supabase project)
 // Response: 204, no body
 
-import { serverSupabaseServiceRole } from "#supabase/server";
-
 export default defineEventHandler(async (event) => {
 	const user = await requireUser(event);
 	const activity = await requireOwnActivity(event, user.sub);
 
-	const { error } = await serverSupabaseServiceRole(event)
+	const { error } = await supabase
 		.from("activities")
 		.delete()
 		.eq("id", activity.id);

@@ -1,8 +1,6 @@
 // GET /api/activities/:slug → one activity: its moods, its categories, and
 // whether the logged-in user owns it
 
-import { serverSupabaseServiceRole } from "#supabase/server";
-
 type Activity = Pick<
 	Tables<"activities">,
 	"name" | "slug" | "description" | MoodKey
@@ -17,7 +15,6 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 	const slug = getRouterParam(event, "slug")!;
 
 	// Secret key: skips RLS, so only select public columns here
-	const supabase = serverSupabaseServiceRole(event);
 	// Independent of each other, so both run at the same time
 	const [user, { data, error }] = await Promise.all([
 		currentUser(event),
@@ -31,7 +28,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 	]);
 
 	if (error) throw dbError(error);
-	if (!data) throw httpError(404, "Activity not found");
+	if (!data) throw createError({ status: 404, message: "Activity not found" });
 
 	// The join table wraps each category: [{ categories: {...} }] → [{...}]
 	const { activities_has_categories, user_id, ...activity } = data;
