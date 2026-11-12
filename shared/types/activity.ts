@@ -11,10 +11,23 @@ export type ActivityInput = {
 	name: string;
 	description: string;
 	categoryIds: string[];
+	// null = no limit
+	max_participants: number | null;
+	// false: anyone joins right away, true: the owner accepts each request
+	requires_approval: boolean;
 } & Record<MoodKey, number>;
 
-// An activity in a list: /api/calendar, /api/categories/:slug
+// How the logged-in user relates to an activity. null: not at all (or logged out)
+export type ParticipationStatus =
+	"owner" | "accepted" | "pending" | "declined" | null;
+
+// An activity in a list: /api/calendar, /api/categories/:slug.
+// status and full drive the tags on ActivityCard
 export type ActivitySummary = Pick<
 	Tables<"activities">,
 	"id" | "name" | "slug"
->;
+> & {
+	status: ParticipationStatus;
+	// Has a limit and every spot is taken
+	full: boolean;
+};
