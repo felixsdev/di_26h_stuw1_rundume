@@ -133,28 +133,27 @@ const onDecline = (participantId: string) =>
 
 				<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
 
-				<!-- Owner: open requests to answer, and who joined (the API checks ownership again) -->
-				<template v-if="activity.isOwner">
-					<p
-						v-if="activity.participants.length === 0"
-						class="text-sm text-gray-500"
+				<!-- Everybody sees who takes part. Only the owner sees open requests
+				     and the buttons (the API checks ownership again) -->
+				<ul class="space-y-2">
+					<li
+						v-for="participant in activity.participants"
+						:key="participant.id ?? 'owner'"
+						class="flex flex-wrap items-center justify-between gap-2 border border-gray-200 p-4"
 					>
-						Nobody joined yet.
-					</p>
-					<ul v-else class="space-y-2">
-						<li
-							v-for="participant in activity.participants"
-							:key="participant.id"
-							class="flex flex-wrap items-center justify-between gap-2 border border-gray-200 p-4"
-						>
-							<span class="flex min-w-0 items-center gap-2">
-								<span class="truncate text-base">
-									{{ participant.username }}
-								</span>
-								<UiTag v-if="participant.status === 'pending'" type="warning">
-									Requested
-								</UiTag>
+						<span class="flex min-w-0 items-center gap-2">
+							<span class="truncate text-base">
+								{{ participant.username }}
 							</span>
+							<UiTag v-if="participant.status === 'owner'">Creator</UiTag>
+							<UiTag
+								v-else-if="participant.status === 'pending'"
+								type="warning"
+							>
+								Requested
+							</UiTag>
+						</span>
+						<template v-if="activity.isOwner && participant.id">
 							<span v-if="participant.status === 'pending'" class="flex gap-2">
 								<UiButton
 									color="red"
@@ -179,12 +178,12 @@ const onDecline = (participantId: string) =>
 							>
 								Remove
 							</UiButton>
-						</li>
-					</ul>
-				</template>
+						</template>
+					</li>
+				</ul>
 
 				<!-- Logged in, not the owner: join, request, withdraw or leave -->
-				<template v-else-if="user">
+				<template v-if="user && !activity.isOwner">
 					<template v-if="activity.myStatus === 'accepted'">
 						<UiAlert type="success">You joined this activity</UiAlert>
 						<UiConfirmButton
