@@ -1,6 +1,6 @@
 // GET /api/activities/:slug → one activity: its moods, its categories, how
 // many joined, and how the logged-in user relates to it. The owner also gets
-// the list of participants
+// the list of participants and open requests
 
 type Activity = Pick<
 	Tables<"activities">,
@@ -18,7 +18,7 @@ type Activity = Pick<
 	participantCount: number;
 	// The logged-in user's own row (null when logged out, or none yet)
 	myStatus: ParticipationStatus;
-	// Only for the owner, empty for everybody else
+	// Only for the owner (accepted and pending), empty for everybody else
 	participants: Participant[];
 };
 
@@ -52,6 +52,9 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 	const accepted = activity_participants.filter(
 		(row) => row.status === "accepted",
 	);
+	const pending = activity_participants.filter(
+		(row) => row.status === "pending",
+	);
 	const own =
 		user && activity_participants.find((row) => row.user_id === user.sub);
 
@@ -65,9 +68,14 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		myStatus: isOwner
 			? "owner"
 			: ((own?.status as ParticipationStatus | undefined) ?? null),
-		// Usernames of who joined are only for the owner
+		// Only for the owner: open requests first (they need an answer), then
+		// who joined. Declined requests aren't listed
 		participants: isOwner
-			? accepted.map((row) => ({ id: row.id, username: row.profiles.username }))
+			? [...pending, ...accepted].map((row) => ({
+					id: row.id,
+					username: row.profiles.username,
+					status: row.status as Participant["status"],
+				}))
 			: [],
 	};
 });
