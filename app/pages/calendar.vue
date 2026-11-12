@@ -23,7 +23,12 @@ const { activities, error } = await useCalendar();
 			</p>
 			<ul v-else class="space-y-2">
 				<li v-for="activity in activities" :key="activity.id">
-					<ActivityCard :name="activity.name" :slug="activity.slug" />
+					<ActivityCard
+						:name="activity.name"
+						:slug="activity.slug"
+						:status="activity.status"
+						:full="activity.full"
+					/>
 				</li>
 			</ul>
 		</template>
