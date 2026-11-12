@@ -1,5 +1,5 @@
 // PATCH /api/activities/:slug → update an activity the logged-in user owns
-// Body: { name, description, mood_energy, mood_social, mood_adventure, categoryIds } (at least one category)
+// Body: { name, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, categoryIds } (at least one category)
 // The checks live in server/utils/validateActivity.ts (shared with POST)
 // The slug stays the same so existing links keep working
 // Response: 204, no body
@@ -19,6 +19,9 @@ export default defineEventHandler(async (event) => {
 		p_mood_energy: fields.mood_energy,
 		p_mood_social: fields.mood_social,
 		p_mood_adventure: fields.mood_adventure,
+		p_requires_approval: fields.requires_approval,
+		// Left out when null, so the database uses its default (no limit)
+		p_max_participants: fields.max_participants ?? undefined,
 		p_category_ids: categoryIds,
 	});
 

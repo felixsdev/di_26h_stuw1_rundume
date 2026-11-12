@@ -1,7 +1,8 @@
 // Checks the body of POST /api/activities and PATCH /api/activities/:slug
 // Runs on the server because requests can skip the frontend
 // Returns clean values or throws a 400 with a message for the form
-// Whether the categories exist is checked by the database (activityDbError in errors.ts)
+// Whether the categories exist, and whether the participant limit still fits the
+// people who joined, is checked by the database (activityDbError in errors.ts)
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -86,5 +87,36 @@ export const validateActivity = (
 		});
 	}
 
-	return { name, description, ...moods, categoryIds };
+	// null (or left out) = no limit, otherwise a whole number of spots
+	const rawMax = body?.max_participants ?? null;
+	if (
+		rawMax !== null &&
+		(typeof rawMax !== "number" ||
+			!Number.isInteger(rawMax) ||
+			rawMax < PARTICIPANTS_MIN ||
+			rawMax > PARTICIPANTS_MAX)
+	) {
+		throw createError({
+			status: 400,
+			message: `Participant limit must be a whole number from ${PARTICIPANTS_MIN} to ${PARTICIPANTS_MAX}`,
+		});
+	}
+	const max_participants = rawMax as number | null;
+
+	const requires_approval = body?.requires_approval ?? false;
+	if (typeof requires_approval !== "boolean") {
+		throw createError({
+			status: 400,
+			message: "requires_approval must be true or false",
+		});
+	}
+
+	return {
+		name,
+		description,
+		...moods,
+		max_participants,
+		requires_approval,
+		categoryIds,
+	};
 };

@@ -1,0 +1,17 @@
+// POST /api/requests/:id/accept → the owner lets someone join their activity
+// Response: 204, no body
+
+export default defineEventHandler(async (event) => {
+	const user = await requireUser(event);
+	const request = await requireOwnRequest(event, user.sub);
+
+	// Database function (Supabase project): checks for a free spot while the
+	// activity row is locked, then accepts
+	const { error } = await supabase.rpc("accept_request", {
+		p_participant_id: request.id,
+	});
+
+	if (error) throw participationDbError(error);
+
+	return null;
+});

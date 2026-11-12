@@ -1,13 +1,25 @@
-// GET /api/activities/:slug → one activity: its moods, its categories, and
-// whether the logged-in user owns it
+// GET /api/activities/:slug → one activity: its moods, its categories, how
+// many joined, and how the logged-in user relates to it. The owner also gets
+// the list of participants
 
 type Activity = Pick<
 	Tables<"activities">,
-	"name" | "slug" | "description" | MoodKey
+	| "name"
+	| "slug"
+	| "description"
+	| "max_participants"
+	| "requires_approval"
+	| MoodKey
 > & {
 	// True if the logged-in user created it (the owner id itself is not sent)
 	isOwner: boolean;
 	categories: CategorySummary[];
+	// Accepted participants, the owner not counted
+	participantCount: number;
+	// The logged-in user's own row (null when logged out, or none yet)
+	myStatus: ParticipationStatus;
+	// Only for the owner, empty for everybody else
+	participants: Participant[];
 };
 
 export default defineEventHandler(async (event): Promise<Activity> => {
@@ -21,7 +33,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		supabase
 			.from("activities")
 			.select(
-				"name, slug, description, mood_energy, mood_social, mood_adventure, user_id, activities_has_categories(categories(id, name, slug, icon))",
+				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, user_id, activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, profiles(username))",
 			)
 			.eq("slug", slug)
 			.maybeSingle(),
@@ -30,12 +42,32 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 	if (error) throw dbError(error);
 	if (!data) throw createError({ status: 404, message: "Activity not found" });
 
-	// The join table wraps each category: [{ categories: {...} }] → [{...}]
-	const { activities_has_categories, user_id, ...activity } = data;
+	const {
+		activities_has_categories,
+		activity_participants,
+		user_id,
+		...activity
+	} = data;
+	const isOwner = !!user && user.sub === user_id;
+	const accepted = activity_participants.filter(
+		(row) => row.status === "accepted",
+	);
+	const own =
+		user && activity_participants.find((row) => row.user_id === user.sub);
+
 	return {
 		...activity,
-		isOwner: !!user && user.sub === user_id,
+		isOwner,
+		// The join table wraps each category: [{ categories: {...} }] → [{...}]
 		// Each join row points to exactly one category (many-to-one)
 		categories: activities_has_categories.map((row) => row.categories),
+		participantCount: accepted.length,
+		myStatus: isOwner
+			? "owner"
+			: ((own?.status as ParticipationStatus | undefined) ?? null),
+		// Usernames of who joined are only for the owner
+		participants: isOwner
+			? accepted.map((row) => ({ id: row.id, username: row.profiles.username }))
+			: [],
 	};
 });
