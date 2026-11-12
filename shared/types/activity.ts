@@ -1,10 +1,9 @@
 // Activity types shared by the API (server/api) and the pages
 
-import type { MOOD_FIELDS } from "#shared/utils/moods";
 import type { Tables } from "#shared/types/database.types";
 
-// Mood columns: "mood_energy" | "mood_social" | "mood_adventure"
-export type MoodKey = (typeof MOOD_FIELDS)[number]["key"];
+// Mood columns of an activity, each between MOOD_MIN and MOOD_MAX (see limits.ts)
+export type MoodKey = "mood_energy" | "mood_social" | "mood_adventure";
 
 // Fields of the activity form: the body of POST /api/activities and
 // PATCH /api/activities/:slug

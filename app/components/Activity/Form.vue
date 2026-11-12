@@ -16,12 +16,11 @@ const name = ref(props.initial?.name ?? "");
 const description = ref(props.initial?.description ?? "");
 const categoryIds = ref<string[]>(props.initial?.categoryIds ?? []);
 
-// One value per entry in MOOD_FIELDS, so a new mood shows up here too
-const moods = reactive(
-	Object.fromEntries(
-		MOOD_FIELDS.map(({ key }) => [key, props.initial?.[key] ?? MOOD_DEFAULT]),
-	) as Record<MoodKey, number>,
-);
+const moods = reactive({
+	mood_energy: props.initial?.mood_energy ?? MOOD_DEFAULT,
+	mood_social: props.initial?.mood_social ?? MOOD_DEFAULT,
+	mood_adventure: props.initial?.mood_adventure ?? MOOD_DEFAULT,
+});
 
 // Tap a category to select it, tap again to deselect
 const toggleCategory = (id: string) => {
@@ -83,12 +82,9 @@ const onSubmit = async () => {
 		</div>
 		<fieldset class="space-y-4">
 			<legend class="pb-2 text-lg font-semibold">Mood</legend>
-			<MoodScale
-				v-for="field in MOOD_FIELDS"
-				:key="field.key"
-				v-model="moods[field.key]"
-				:label="field.label"
-			/>
+			<MoodScale v-model="moods.mood_energy" label="Energy" />
+			<MoodScale v-model="moods.mood_social" label="Social" />
+			<MoodScale v-model="moods.mood_adventure" label="Adventure" />
 		</fieldset>
 		<fieldset class="space-y-2">
 			<legend class="pb-2 text-lg font-semibold">Categories</legend>
