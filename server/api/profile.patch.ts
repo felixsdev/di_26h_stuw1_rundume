@@ -1,8 +1,6 @@
 // PATCH /api/profile → change the logged-in user's username
 // Body: { username }
 
-import { serverSupabaseServiceRole } from "#supabase/server";
-
 export default defineEventHandler(async (event): Promise<Profile> => {
 	// The secret key skips RLS, so only ever update the logged-in user's own row
 	const user = await requireUser(event);
@@ -16,21 +14,20 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 		typeof body?.username === "string"
 			? body.username.normalize("NFC").trim()
 			: "";
-	if (!username) throw httpError(400, "Username is required");
+	if (!username)
+		throw createError({ status: 400, message: "Username is required" });
 	if (username.length < USERNAME_MIN || username.length > USERNAME_MAX) {
-		throw httpError(
-			400,
-			`Username must be ${USERNAME_MIN} to ${USERNAME_MAX} characters`,
-		);
+		throw createError({
+			status: 400,
+			message: `Username must be ${USERNAME_MIN} to ${USERNAME_MAX} characters`,
+		});
 	}
 	if (!USERNAME_PATTERN.test(username)) {
-		throw httpError(
-			400,
-			"Username can only contain letters, numbers and _ . -",
-		);
+		throw createError({
+			status: 400,
+			message: "Username can only contain letters, numbers and _ . -",
+		});
 	}
-
-	const supabase = serverSupabaseServiceRole(event);
 	const { data, error } = await supabase
 		.from("profiles")
 		.update({ username })
@@ -42,11 +39,14 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 		// 23505 = unique index on lower(username) (Supabase project), so
 		// "Felix" and "felix" count as the same name
 		if (error.code === "23505") {
-			throw httpError(409, "This username is already taken");
+			throw createError({
+				status: 409,
+				message: "This username is already taken",
+			});
 		}
 		throw dbError(error);
 	}
-	if (!data) throw httpError(404, "Profile not found");
+	if (!data) throw createError({ status: 404, message: "Profile not found" });
 
 	return data;
 });

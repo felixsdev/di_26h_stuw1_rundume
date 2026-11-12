@@ -16,6 +16,6 @@ export default defineEventHandler((event) => {
 	// proxy in front of the app can end https, so the request itself is http
 	const originHost = origin.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "");
 	if (originHost !== getRequestHost(event, { xForwardedHost: true })) {
-		throw httpError(403, "This request is not allowed");
+		throw createError({ status: 403, message: "This request is not allowed" });
 	}
 });

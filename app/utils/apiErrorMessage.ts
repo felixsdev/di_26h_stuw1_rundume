@@ -1,7 +1,7 @@
 // Message for an error from our API or from Supabase Auth, or a fallback.
 // - Our API: useFetch and $fetch errors keep the parsed response body in
-//   `data`, and h3 puts the createError statusMessage there
-// - Supabase Auth (useSupabaseClient().auth): our own text for the common
+//   `data`, and the createError message is in there (server/utils/errors.ts)
+// - Supabase Auth (useAuth.ts): our own text for the common
 //   error codes, otherwise the Auth server's message. Network errors aren't
 //   Auth API errors, so they get the fallback
 // Codes: https://supabase.com/docs/guides/auth/debugging/error-codes
@@ -32,7 +32,7 @@ export const apiErrorMessage = (
 		return (error.code && AUTH_MESSAGES[error.code]) || error.message;
 	}
 	return (
-		(error as { data?: { statusMessage?: string } } | null | undefined)?.data
-			?.statusMessage || fallback
+		(error as { data?: { message?: string } } | null | undefined)?.data
+			?.message || fallback
 	);
 };
