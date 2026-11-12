@@ -29,7 +29,6 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 			"Username can only contain letters, numbers and _ . -",
 		);
 	}
-	await rateLimit(`change-username:${user.sub}`, 5, 60 * 60);
 
 	const supabase = serverSupabaseServiceRole(event);
 	const { data, error } = await supabase
