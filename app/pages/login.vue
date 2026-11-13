@@ -12,6 +12,7 @@ async function login() {
 	errorMessage.value = "";
 	try {
 		await signIn(email.value, password.value);
+		// New users go on to /onboarding (onboarding.global.ts)
 		await navigateTo("/");
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);

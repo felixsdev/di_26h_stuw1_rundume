@@ -1,14 +1,19 @@
 // Wraps /api/profile for the logged-in user, so pages don't need to know the URL.
 // Fetching and mutating are split, as in useActivities.ts.
 // The login cookie goes along, so the API knows the user.
+// Explicit key, so updateProfile can refresh it (see useActivities.ts).
 //
 // Usage:
 //   const { profile, error } = await useProfile();
 //   const { profile, error } = await useUserProfile(() => route.params.username);
-//   const { updateUsername, deleteAccount } = useProfileActions();
+//   const { updateProfile, updateUsername, deleteAccount } = useProfileActions();
+
+const PROFILE_KEY = "profile";
 
 export const useProfile = async () => {
-	const { data: profile, error } = await useFetch("/api/profile");
+	const { data: profile, error } = await useFetch("/api/profile", {
+		key: PROFILE_KEY,
+	});
 	return { profile, error };
 };
 
@@ -25,10 +30,35 @@ export const useUserProfile = async (username: MaybeRefOrGetter<string>) => {
 // Uses $fetch instead of useFetch, since these run on user interaction.
 // Errors are thrown; use apiErrorMessage() to display them
 export const useProfileActions = () => {
-	const { signOut } = useAuth();
+	const { user, signOut } = useAuth();
+	// Sends the login cookie during SSR too (plain $fetch only does in the
+	// browser), so needsOnboarding works in the middleware
+	const requestFetch = useRequestFetch();
+	// Id of the user known to be onboarded, so the middleware only asks the API
+	// until the likes are saved. An id instead of true, so it doesn't carry
+	// over to the next user who signs in
+	const onboardedUser = useState<string | null>("onboarded-user", () => null);
 
-	const updateUsername = (username: string) =>
-		$fetch("/api/profile", { method: "PATCH", body: { username } });
+	// Only the fields given are changed. Refreshes the loaded profile, so the
+	// profile page shows the new values
+	const updateProfile = async (changes: Partial<Profile>) => {
+		await $fetch("/api/profile", { method: "PATCH", body: changes });
+		if (changes.likes) onboardedUser.value = user.value?.sub ?? null;
+		await refreshNuxtData(PROFILE_KEY);
+	};
+
+	const updateUsername = (username: string) => updateProfile({ username });
+
+	// True until the logged-in user has saved their likes on /onboarding.
+	// Used by app/middleware/onboarding.global.ts
+	const needsOnboarding = async () => {
+		const id = user.value?.sub;
+		if (!id || onboardedUser.value === id) return false;
+		const profile = await requestFetch("/api/profile");
+		if (profile.likes.length === 0) return true;
+		onboardedUser.value = id;
+		return false;
+	};
 
 	const deleteAccount = async () => {
 		await $fetch("/api/profile", { method: "DELETE" });
@@ -36,5 +66,5 @@ export const useProfileActions = () => {
 		await signOut();
 	};
 
-	return { updateUsername, deleteAccount };
+	return { updateProfile, updateUsername, needsOnboarding, deleteAccount };
 };
