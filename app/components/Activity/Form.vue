@@ -97,13 +97,13 @@ const onSubmit = async () => {
 			/>
 		</div>
 		<fieldset class="space-y-4">
-			<legend class="pb-2 text-lg font-semibold">Mood</legend>
+			<legend class="text-lg font-semibold">Mood</legend>
 			<MoodScale v-model="moods.mood_energy" label="Energy" />
 			<MoodScale v-model="moods.mood_social" label="Social" />
 			<MoodScale v-model="moods.mood_adventure" label="Adventure" />
 		</fieldset>
 		<fieldset class="space-y-4">
-			<legend class="pb-2 text-lg font-semibold">Participants</legend>
+			<legend class="text-lg font-semibold">Participants</legend>
 			<div class="space-y-2">
 				<p class="text-sm text-gray-500">
 					How many can take part, you included
@@ -146,22 +146,24 @@ const onSubmit = async () => {
 				</div>
 			</div>
 		</fieldset>
-		<fieldset class="space-y-2">
-			<legend class="pb-2 text-lg font-semibold">Categories</legend>
-			<UiAlert v-if="categoriesError" type="error">
-				{{ apiErrorMessage(categoriesError) }}
-			</UiAlert>
-			<p v-else class="text-sm text-gray-500">Choose at least one</p>
-			<div class="flex flex-wrap gap-2">
-				<UiButton
-					v-for="category in categories"
-					:key="category.id"
-					:pressed="categoryIds.includes(category.id)"
-					@click="toggleCategory(category.id)"
-				>
-					<Icon :name="`lucide:${category.icon}`" class="size-4" />
-					<span>{{ category.name }}</span>
-				</UiButton>
+		<fieldset class="space-y-4">
+			<legend class="text-lg font-semibold">Categories</legend>
+			<div class="space-y-2">
+				<UiAlert v-if="categoriesError" type="error">
+					{{ apiErrorMessage(categoriesError) }}
+				</UiAlert>
+				<p v-else class="text-sm text-gray-500">Choose at least one</p>
+				<div class="flex flex-wrap gap-2">
+					<UiButton
+						v-for="category in categories"
+						:key="category.id"
+						:pressed="categoryIds.includes(category.id)"
+						@click="toggleCategory(category.id)"
+					>
+						<Icon :name="`lucide:${category.icon}`" class="size-4" />
+						<span>{{ category.name }}</span>
+					</UiButton>
+				</div>
 			</div>
 		</fieldset>
 		<div class="space-y-4">
