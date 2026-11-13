@@ -111,10 +111,10 @@ const onDecline = (participantId: string) =>
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
 
-		<template v-else-if="activity">
-			<p class="text-base whitespace-pre-line">{{ activity.description }}</p>
-
+		<!-- Sections are further apart than a subtitle is from its content -->
+		<div v-else-if="activity" class="space-y-8">
 			<section class="space-y-4">
+				<p class="text-base whitespace-pre-line">{{ activity.description }}</p>
 				<MoodScale
 					readonly
 					:model-value="activity.mood_energy"
@@ -132,8 +132,8 @@ const onDecline = (participantId: string) =>
 				/>
 			</section>
 
-			<section v-if="activity.categories.length" class="space-y-2">
-				<h2 class="pb-2 text-lg font-semibold">Categories</h2>
+			<section v-if="activity.categories.length" class="space-y-4">
+				<h2 class="text-lg font-semibold">Categories</h2>
 				<ul class="space-y-2">
 					<li v-for="category in activity.categories" :key="category.id">
 						<CategoryCard
@@ -146,7 +146,7 @@ const onDecline = (participantId: string) =>
 			</section>
 
 			<section class="space-y-4">
-				<h2 class="pb-2 text-lg font-semibold">Participants</h2>
+				<h2 class="text-lg font-semibold">Participants</h2>
 				<div class="flex flex-wrap items-center gap-2">
 					<span class="text-sm text-gray-500">{{ spots }}</span>
 					<UiTag v-if="full" type="dark">Full</UiTag>
@@ -297,7 +297,7 @@ const onDecline = (participantId: string) =>
 			</section>
 
 			<!-- Only the owner sees these (the API checks this again) -->
-			<template v-if="activity.isOwner">
+			<div v-if="activity.isOwner" class="space-y-4">
 				<UiButton
 					color="orange"
 					:to="`/activities/${activity.slug}/edit`"
@@ -313,7 +313,7 @@ const onDecline = (participantId: string) =>
 					loading-label="Deleting..."
 					:action="onDelete"
 				/>
-			</template>
-		</template>
+			</div>
+		</div>
 	</div>
 </template>
