@@ -9,6 +9,10 @@ export const ACTIVITY_CATEGORIES_MAX = 10;
 export const PARTICIPANTS_MIN = 2;
 export const PARTICIPANTS_MAX = 999;
 
+// Optional message with a join request or a decline (the same check is in the
+// Supabase project)
+export const PARTICIPATION_MESSAGE_MAX = 500;
+
 export const MOOD_MIN = 1;
 export const MOOD_MAX = 5;
 // Starting value of each mood on the new activity form

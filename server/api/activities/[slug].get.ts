@@ -18,6 +18,8 @@ type Activity = Pick<
 	participantCount: number;
 	// The logged-in user's own row (null when logged out, or none yet)
 	myStatus: ParticipationStatus;
+	// What the owner wrote when declining the logged-in user's request
+	declineMessage: string | null;
 	// Creator, then (owner only) open requests, then who joined
 	participants: Participant[];
 };
@@ -33,7 +35,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		supabase
 			.from("activities")
 			.select(
-				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, user_id, activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, profiles(username))",
+				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, user_id, activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, request_message, decline_message, profiles(username))",
 			)
 			.eq("slug", slug)
 			.maybeSingle(),
@@ -69,6 +71,8 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		myStatus: isOwner
 			? "owner"
 			: ((own?.status as ParticipationStatus | undefined) ?? null),
+		declineMessage:
+			own?.status === "declined" ? (own.decline_message ?? null) : null,
 		// Everybody sees the creator (first) and who joined. Open requests only
 		// go to the owner. Declined requests aren't listed
 		participants: [
@@ -82,6 +86,9 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 				row.user_id === user_id
 					? "owner"
 					: (row.status as "accepted" | "pending"),
+			// Only pending rows are in the list for anyone but the owner, so the
+			// message never reaches other people
+			message: row.status === "pending" ? row.request_message : null,
 		})),
 	};
 });

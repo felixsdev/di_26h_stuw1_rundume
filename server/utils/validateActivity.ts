@@ -17,6 +17,11 @@ const cleanText = (value: unknown, control: RegExp) =>
 		? value.replace(control, "").replace(INVISIBLE, "").trim()
 		: "";
 
+// For text that may span lines, like the description (also used by
+// validateMessage)
+export const cleanMultilineText = (value: unknown) =>
+	cleanText(value, CONTROL_EXCEPT_NEWLINE);
+
 export const validateActivity = (
 	body: Record<string, unknown> | null | undefined,
 ) => {
@@ -31,7 +36,7 @@ export const validateActivity = (
 		});
 	}
 
-	const description = cleanText(body?.description, CONTROL_EXCEPT_NEWLINE);
+	const description = cleanMultilineText(body?.description);
 	if (!description)
 		throw createError({ status: 400, message: "Description is required" });
 	if (EMOJI_PATTERN.test(description)) {
