@@ -17,6 +17,7 @@ async function register() {
 			emailSent.value = true;
 			return;
 		}
+		// New users go on to /onboarding (onboarding.global.ts)
 		await navigateTo("/");
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
