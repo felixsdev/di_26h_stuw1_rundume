@@ -7,6 +7,8 @@ export type Participant = {
 	id: string;
 	username: string;
 	status: "owner" | "accepted" | "pending";
+	// True for the logged-in user's own row (the user id itself is not sent)
+	isMe: boolean;
 	// What they wrote with their request (only on pending rows, so only the
 	// owner sees it)
 	message: string | null;
