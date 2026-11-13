@@ -45,9 +45,13 @@ export const useActivityActions = () => {
 // someone who joined.
 // Errors are thrown, as in useActivityActions
 export const useParticipationActions = () => {
-	// Joins right away, or sends a request when the owner accepts each one
-	const join = (slug: string) =>
-		$fetch(`/api/activities/${slug}/participation`, { method: "POST" });
+	// Joins right away, or sends a request when the owner accepts each one.
+	// The optional message only goes with a request
+	const join = (slug: string, message?: string) =>
+		$fetch(`/api/activities/${slug}/participation`, {
+			method: "POST",
+			body: { message },
+		});
 
 	// Leaves, or takes back a pending request
 	const leave = (slug: string) =>
@@ -62,9 +66,13 @@ export const useParticipationActions = () => {
 	const acceptRequest = (participantId: string) =>
 		$fetch(`/api/requests/${participantId}/accept`, { method: "POST" });
 
-	// The row stays as declined, so the same person can't ask again
-	const declineRequest = (participantId: string) =>
-		$fetch(`/api/requests/${participantId}/decline`, { method: "POST" });
+	// The row stays as declined, so the same person can't ask again.
+	// The optional message is shown to the person who asked
+	const declineRequest = (participantId: string, message?: string) =>
+		$fetch(`/api/requests/${participantId}/decline`, {
+			method: "POST",
+			body: { message },
+		});
 
 	return { join, leave, removeParticipant, acceptRequest, declineRequest };
 };
