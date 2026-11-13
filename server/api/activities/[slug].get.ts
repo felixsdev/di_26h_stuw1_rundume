@@ -86,6 +86,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 				row.user_id === user_id
 					? "owner"
 					: (row.status as "accepted" | "pending"),
+			isMe: !!user && row.user_id === user.sub,
 			// Only pending rows are in the list for anyone but the owner, so the
 			// message never reaches other people
 			message: row.status === "pending" ? row.request_message : null,
