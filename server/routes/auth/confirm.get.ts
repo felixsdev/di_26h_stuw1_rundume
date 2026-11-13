@@ -12,7 +12,7 @@
 // Where the link leads is fixed per type and never read from the link, so a
 // link can't send anyone to another site
 
-import type { EmailOtpType } from "@supabase/supabase-js";
+import { createClient, type EmailOtpType } from "@supabase/supabase-js";
 import { serverSupabaseClient } from "#supabase/server";
 
 export default defineEventHandler(async (event) => {
@@ -23,19 +23,25 @@ export default defineEventHandler(async (event) => {
 	// Passed on, so /confirm can show the text and next step for that email
 	const typeParam = type ? `&type=${encodeURIComponent(type)}` : "";
 
-	if (token_hash && type) {
-		// Uses the login cookies, so a successful verify logs the user in
+	// Password reset: verify with the login cookies, so the session is kept and
+	// /password/update can save the new password (that page signs out afterwards)
+	if (token_hash && type === "recovery") {
 		const supabase = await serverSupabaseClient(event);
 		const { error } = await supabase.auth.verifyOtp({ token_hash, type });
-
+		if (!error) return sendRedirect(event, "/password/update");
+	}
+	// Other links: nobody gets logged in. Sessions from email links skip the
+	// "require current password" check, so only password logins stay.
+	// A client of its own keeps the session in memory, never in a cookie
+	// (signing out the cookie client afterwards doesn't remove a cookie set in
+	// the same response). signOut ends that session on the Auth server too
+	else if (token_hash && type) {
+		const { url, key } = useRuntimeConfig(event).public.supabase;
+		const supabase = createClient(url, key, {
+			auth: { persistSession: false, autoRefreshToken: false },
+		});
+		const { error } = await supabase.auth.verifyOtp({ token_hash, type });
 		if (!error) {
-			// Password reset: keep the session so /password/update can save the
-			// new password (that page signs out afterwards)
-			if (type === "recovery") {
-				return sendRedirect(event, "/password/update");
-			}
-			// Other links: sign out again. Sessions from email links skip the
-			// "require current password" check, so only password logins stay
 			await supabase.auth.signOut({ scope: "local" });
 			return sendRedirect(event, `/confirm?confirmed=true${typeParam}`);
 		}
