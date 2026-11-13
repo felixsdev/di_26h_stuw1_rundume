@@ -4,10 +4,21 @@
 //
 // Usage:
 //   const { profile, error } = await useProfile();
+//   const { profile, error } = await useUserProfile(() => route.params.username);
 //   const { updateUsername, deleteAccount } = useProfileActions();
 
 export const useProfile = async () => {
 	const { data: profile, error } = await useFetch("/api/profile");
+	return { profile, error };
+};
+
+// Public profile of another user (username and likes). Only for logged-in users.
+// Pass a getter, so the data is refetched when the username changes
+export const useUserProfile = async (username: MaybeRefOrGetter<string>) => {
+	const { data: profile, error } = await useFetch(
+		() => `/api/users/${encodeURIComponent(toValue(username))}`,
+		{ key: () => `user-${toValue(username)}` },
+	);
 	return { profile, error };
 };
 
