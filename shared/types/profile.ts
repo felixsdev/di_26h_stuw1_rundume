@@ -3,4 +3,4 @@
 import type { Tables } from "#shared/types/database.types";
 
 // What GET and PATCH /api/profile send back
-export type Profile = Pick<Tables<"profiles">, "username">;
+export type Profile = Pick<Tables<"profiles">, "username" | "likes">;
