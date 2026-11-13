@@ -1,18 +1,28 @@
-// PATCH /api/profile → change the logged-in user's username
-// Body: { username }
+// PATCH /api/profile → change the logged-in user's username and/or likes
+// Body: { username?, likes? } (at least one)
 
 export default defineEventHandler(async (event): Promise<Profile> => {
 	// The secret key skips RLS, so only ever update the logged-in user's own row
 	const user = await requireUser(event);
 
 	const body = await readBody(event);
-	const username = validateUsername(body?.username);
+	// Only the fields that were sent are validated and changed
+	const changes: { username?: string; likes?: string[] } = {};
+	if (body?.username !== undefined)
+		changes.username = validateUsername(body.username);
+	if (body?.likes !== undefined) changes.likes = validateLikes(body.likes);
+	if (!Object.keys(changes).length) {
+		throw createError({
+			status: 400,
+			message: "Send a username or likes to change",
+		});
+	}
 
 	const { data, error } = await supabase
 		.from("profiles")
-		.update({ username })
+		.update(changes)
 		.eq("id", user.sub)
-		.select("username")
+		.select("username, likes")
 		.maybeSingle();
 
 	if (error) {

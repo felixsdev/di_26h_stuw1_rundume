@@ -34,6 +34,15 @@ export const USERNAME_MAX = 30;
 export const USERNAME_CHARACTERS = "[\\p{L}\\p{M}\\p{N}_.\\-]";
 export const USERNAME_PATTERN = new RegExp(`^${USERNAME_CHARACTERS}+$`, "u");
 
+// The words on a profile that say what someone likes (onboarding). Exactly 3,
+// each a single word: letters, digits and - (no spaces, _ . or emoji).
+// The Supabase project checks the count too (0 = not onboarded yet, or 3)
+export const LIKES_COUNT = 3;
+export const LIKE_MIN = 2;
+export const LIKE_MAX = 20;
+export const LIKE_CHARACTERS = "[\\p{L}\\p{M}\\p{N}\\-]";
+export const LIKE_PATTERN = new RegExp(`^${LIKE_CHARACTERS}+$`, "u");
+
 // Must match Supabase dashboard → Auth → Providers → Email (min length and
 // "Lowercase, uppercase letters, digits and symbols"). Supabase checks again.
 export const PASSWORD_MIN = 8;
