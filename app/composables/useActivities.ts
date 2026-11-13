@@ -3,6 +3,10 @@
 // Navigation after an action is up to the page.
 // The login cookie goes along, so the API knows the user.
 //
+// Explicit keys, so actions can refresh the data after a change. Otherwise the
+// page you go back to reuses the old data: the edit page shares it and is
+// still mounted while the next page sets up, so Nuxt doesn't fetch again.
+//
 // Usage:
 //   const { activities, error } = await useCalendar();
 //   const { activity, error, refresh } = await useActivity(() => route.params.slug);
@@ -15,13 +19,17 @@ export const useCalendar = async () => {
 	return { activities, error };
 };
 
+const activityKey = (slug: string) => `activity-${slug}`;
+
 // Pass a getter, so the data is refetched when the slug changes
 export const useActivity = async (slug: MaybeRefOrGetter<string>) => {
 	const {
 		data: activity,
 		error,
 		refresh,
-	} = await useFetch(() => `/api/activities/${toValue(slug)}`);
+	} = await useFetch(() => `/api/activities/${toValue(slug)}`, {
+		key: () => activityKey(toValue(slug)),
+	});
 	// refresh: load again after joining, leaving or removing someone
 	return { activity, error, refresh };
 };
@@ -32,8 +40,11 @@ export const useActivityActions = () => {
 	const createActivity = (values: ActivityInput) =>
 		$fetch("/api/activities", { method: "POST", body: values });
 
-	const updateActivity = (slug: string, values: ActivityInput) =>
-		$fetch(`/api/activities/${slug}`, { method: "PATCH", body: values });
+	// Refreshes the loaded activity, so the detail page shows the changes
+	const updateActivity = async (slug: string, values: ActivityInput) => {
+		await $fetch(`/api/activities/${slug}`, { method: "PATCH", body: values });
+		await refreshNuxtData(activityKey(slug));
+	};
 
 	const deleteActivity = (slug: string) =>
 		$fetch(`/api/activities/${slug}`, { method: "DELETE" });
