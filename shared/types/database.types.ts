@@ -96,21 +96,27 @@ export type Database = {
         Row: {
           activity_id: string
           created_at: string
+          decline_message: string | null
           id: string
+          request_message: string | null
           status: string
           user_id: string
         }
         Insert: {
           activity_id: string
           created_at?: string
+          decline_message?: string | null
           id?: string
+          request_message?: string | null
           status: string
           user_id: string
         }
         Update: {
           activity_id?: string
           created_at?: string
+          decline_message?: string | null
           id?: string
+          request_message?: string | null
           status?: string
           user_id?: string
         }
@@ -213,7 +219,7 @@ export type Database = {
         }
       }
       join_activity: {
-        Args: { p_activity_id: string; p_user_id: string }
+        Args: { p_activity_id: string; p_message?: string; p_user_id: string }
         Returns: string
       }
       update_activity: {
