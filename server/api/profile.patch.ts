@@ -6,28 +6,8 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 	const user = await requireUser(event);
 
 	const body = await readBody(event);
-	// Validated on the server as well, since requests can bypass the frontend.
-	// USERNAME_PATTERN rejects emoji.
-	// NFC: an "é" typed as "e" + accent becomes one character, so the same
-	// visible name is always stored the same way
-	const username =
-		typeof body?.username === "string"
-			? body.username.normalize("NFC").trim()
-			: "";
-	if (!username)
-		throw createError({ status: 400, message: "Username is required" });
-	if (username.length < USERNAME_MIN || username.length > USERNAME_MAX) {
-		throw createError({
-			status: 400,
-			message: `Username must be ${USERNAME_MIN} to ${USERNAME_MAX} characters`,
-		});
-	}
-	if (!USERNAME_PATTERN.test(username)) {
-		throw createError({
-			status: 400,
-			message: "Username can only contain letters, numbers and _ . -",
-		});
-	}
+	const username = validateUsername(body?.username);
+
 	const { data, error } = await supabase
 		.from("profiles")
 		.update({ username })
