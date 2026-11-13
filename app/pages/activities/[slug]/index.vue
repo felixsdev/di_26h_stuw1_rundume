@@ -164,12 +164,26 @@ const onDecline = (participantId: string) =>
 						class="flex flex-wrap items-center justify-between gap-2 border border-gray-200 p-4"
 					>
 						<span class="flex min-w-0 items-center gap-2">
-							<span class="truncate text-base">
+							<!-- Profiles are only for logged-in users, so only they get a
+							     link. Their own row leads to their own profile page -->
+							<NuxtLink
+								v-if="user"
+								:to="
+									participant.isMe
+										? '/profile'
+										: `/users/${encodeURIComponent(participant.username)}`
+								"
+								class="truncate text-base underline"
+							>
+								{{ participant.username }}
+							</NuxtLink>
+							<span v-else class="truncate text-base">
 								{{ participant.username }}
 							</span>
-							<!-- The creator sees themselves as "You", everyone else as "Creator" -->
-							<UiTag v-if="participant.status === 'owner'">
-								{{ activity.isOwner ? "You" : "Creator" }}
+							<!-- Everyone sees their own row as "You", the creator's as "Creator" -->
+							<UiTag v-if="participant.isMe">You</UiTag>
+							<UiTag v-else-if="participant.status === 'owner'">
+								Creator
 							</UiTag>
 							<UiTag
 								v-else-if="participant.status === 'pending'"
