@@ -38,6 +38,11 @@ const onDeleteAccount = async () => {
 				<p class="truncate text-lg font-semibold text-gray-950">
 					{{ profile?.username }}
 				</p>
+				<ul v-if="profile?.likes.length" class="flex flex-wrap gap-2 py-1">
+					<li v-for="like in profile.likes" :key="like">
+						<UiTag>{{ like }}</UiTag>
+					</li>
+				</ul>
 				<p
 					v-if="user?.email"
 					class="flex items-center gap-1.5 text-sm text-gray-500"
@@ -50,6 +55,9 @@ const onDeleteAccount = async () => {
 		<ul class="space-y-2">
 			<li>
 				<UiLinkRow to="/username/change">Change username</UiLinkRow>
+			</li>
+			<li>
+				<UiLinkRow to="/likes/change">Change likes</UiLinkRow>
 			</li>
 			<li>
 				<UiLinkRow to="/email/change">Change email</UiLinkRow>
