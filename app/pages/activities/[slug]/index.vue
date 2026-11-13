@@ -66,7 +66,16 @@ const run = async (action: () => Promise<unknown>) => {
 	}
 };
 
-const onJoin = () => run(() => join(slug()));
+// Optional message for the owner, only shown when a request is needed
+const requestMessage = ref("");
+const onJoin = () =>
+	run(async () => {
+		await join(
+			slug(),
+			activity.value?.requires_approval ? requestMessage.value : undefined,
+		);
+		requestMessage.value = "";
+	});
 const onWithdraw = () => run(() => leave(slug()));
 // UiConfirmButton shows its own error, so this one throws instead
 const onLeave = async () => {
@@ -77,8 +86,21 @@ const onRemove = (participantId: string) =>
 	run(() => removeParticipant(slug(), participantId));
 const onAccept = (participantId: string) =>
 	run(() => acceptRequest(participantId));
+// Decline opens a message field under that request first, one at a time
+const decliningId = ref<string | null>(null);
+const declineMessage = ref("");
+const startDecline = (participantId: string) => {
+	decliningId.value = participantId;
+	declineMessage.value = "";
+};
+const cancelDecline = () => {
+	decliningId.value = null;
+};
 const onDecline = (participantId: string) =>
-	run(() => declineRequest(participantId));
+	run(async () => {
+		await declineRequest(participantId, declineMessage.value);
+		decliningId.value = null;
+	});
 </script>
 
 <template>
@@ -157,22 +179,53 @@ const onDecline = (participantId: string) =>
 							</UiTag>
 						</span>
 						<template v-if="activity.isOwner && participant.status !== 'owner'">
-							<span v-if="participant.status === 'pending'" class="flex gap-2">
-								<UiButton
-									color="red"
-									:disabled="busy"
-									@click="onDecline(participant.id)"
+							<template v-if="participant.status === 'pending'">
+								<span v-if="decliningId !== participant.id" class="flex gap-2">
+									<UiButton
+										color="red"
+										:disabled="busy"
+										@click="startDecline(participant.id)"
+									>
+										Decline
+									</UiButton>
+									<UiButton
+										color="green"
+										:disabled="busy || full"
+										@click="onAccept(participant.id)"
+									>
+										Accept
+									</UiButton>
+								</span>
+								<div v-if="participant.message" class="w-full space-y-1">
+									<p class="text-sm text-gray-500">Message:</p>
+									<p class="text-base whitespace-pre-line">
+										{{ participant.message }}
+									</p>
+								</div>
+								<div
+									v-if="decliningId === participant.id"
+									class="w-full space-y-4"
 								>
-									Decline
-								</UiButton>
-								<UiButton
-									color="green"
-									:disabled="busy || full"
-									@click="onAccept(participant.id)"
-								>
-									Accept
-								</UiButton>
-							</span>
+									<UiTextarea
+										v-model="declineMessage"
+										label="Message (optional)"
+										rows="3"
+										:maxlength="PARTICIPATION_MESSAGE_MAX"
+									/>
+									<div class="grid grid-cols-2 gap-2">
+										<UiButton :disabled="busy" @click="cancelDecline">
+											Cancel
+										</UiButton>
+										<UiButton
+											color="red"
+											:disabled="busy"
+											@click="onDecline(participant.id)"
+										>
+											{{ busy ? "Declining..." : "Decline request" }}
+										</UiButton>
+									</div>
+								</div>
+							</template>
 							<UiButton
 								v-else
 								color="red"
@@ -208,24 +261,38 @@ const onDecline = (participantId: string) =>
 					</template>
 					<UiAlert v-else-if="activity.myStatus === 'declined'" type="error">
 						Your request to join was declined
+						<template v-if="activity.declineMessage">
+							<span class="mt-2 block font-semibold">Message:</span>
+							<span class="block whitespace-pre-line">
+								{{ activity.declineMessage }}
+							</span>
+						</template>
 					</UiAlert>
 					<UiButton v-else-if="full" class="w-full" disabled>
 						Activity is full
 					</UiButton>
-					<UiButton
-						v-else
-						color="green"
-						class="w-full"
-						:disabled="busy"
-						@click="onJoin"
-					>
-						<template v-if="busy">
-							{{ activity.requires_approval ? "Sending..." : "Joining..." }}
-						</template>
-						<template v-else>
-							{{ activity.requires_approval ? "Request to join" : "Join" }}
-						</template>
-					</UiButton>
+					<template v-else>
+						<UiTextarea
+							v-if="activity.requires_approval"
+							v-model="requestMessage"
+							label="Message to the creator (optional)"
+							rows="3"
+							:maxlength="PARTICIPATION_MESSAGE_MAX"
+						/>
+						<UiButton
+							color="green"
+							class="w-full"
+							:disabled="busy"
+							@click="onJoin"
+						>
+							<template v-if="busy">
+								{{ activity.requires_approval ? "Sending..." : "Joining..." }}
+							</template>
+							<template v-else>
+								{{ activity.requires_approval ? "Request to join" : "Join" }}
+							</template>
+						</UiButton>
+					</template>
 				</template>
 			</section>
 
