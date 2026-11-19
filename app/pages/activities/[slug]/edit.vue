@@ -24,11 +24,16 @@ if (loadError.value?.status === 404) {
 	});
 }
 
-// The form works with category ids, the API sends whole categories
+// The form works with category ids and wall times, the API sends whole
+// categories and UTC times
 const initial = computed(() =>
 	activity.value
 		? {
 				...activity.value,
+				starts_at: isoToZurichLocal(activity.value.starts_at),
+				ends_at: activity.value.ends_at
+					? isoToZurichLocal(activity.value.ends_at)
+					: null,
 				categoryIds: activity.value.categories.map((c) => c.id),
 			}
 		: undefined,
@@ -59,6 +64,11 @@ const saveActivity = async (values: ActivityInput) => {
 		<!-- Show the form only to the owner (the API checks this again) -->
 		<UiAlert v-else-if="!activity?.isOwner" type="error">
 			You can only edit your own activities
+		</UiAlert>
+
+		<!-- Started activities are locked (the API checks this again) -->
+		<UiAlert v-else-if="activity?.isOver" type="error">
+			This activity has started and can't be edited anymore
 		</UiAlert>
 
 		<ActivityForm

@@ -21,6 +21,19 @@ const limited = ref(props.initial?.max_participants != null);
 const maxParticipants = ref(String(props.initial?.max_participants ?? ""));
 const requiresApproval = ref(props.initial?.requires_approval ?? false);
 
+// When: wall time in ACTIVITY_TIMEZONE, the value format of datetime-local
+// ("YYYY-MM-DDTHH:mm"). The end is optional
+const startsAt = ref(props.initial?.starts_at ?? "");
+const hasEnd = ref(props.initial?.ends_at != null);
+const endsAt = ref(props.initial?.ends_at ?? "");
+
+// Earliest start the picker offers. Set after mounting, so the server-rendered
+// attribute doesn't differ from the browser's (the clock moves on in between)
+const minStart = ref<string>();
+onMounted(() => {
+	minStart.value = isoToZurichLocal(new Date().toISOString());
+});
+
 const moods = reactive({
 	mood_energy: props.initial?.mood_energy ?? MOOD_DEFAULT,
 	mood_social: props.initial?.mood_social ?? MOOD_DEFAULT,
@@ -57,6 +70,22 @@ const onSubmit = async () => {
 		errorMessage.value = `Participant limit must be a whole number from ${PARTICIPANTS_MIN} to ${PARTICIPANTS_MAX}`;
 		return;
 	}
+	// Checked here for a quick message, the API checks it again
+	const start = zurichLocalToIso(startsAt.value);
+	const end = hasEnd.value ? zurichLocalToIso(endsAt.value) : null;
+	if (!start || (hasEnd.value && !end)) {
+		errorMessage.value =
+			"Enter a valid date and time (it may fall in a clock change)";
+		return;
+	}
+	if (Date.parse(start) <= Date.now()) {
+		errorMessage.value = "Start must be in the future";
+		return;
+	}
+	if (end && Date.parse(end) <= Date.parse(start)) {
+		errorMessage.value = "End must be after the start";
+		return;
+	}
 	loading.value = true;
 	errorMessage.value = "";
 	try {
@@ -66,6 +95,8 @@ const onSubmit = async () => {
 			...moods,
 			max_participants: max,
 			requires_approval: requiresApproval.value,
+			starts_at: startsAt.value,
+			ends_at: hasEnd.value ? endsAt.value : null,
 			categoryIds: categoryIds.value,
 		});
 	} catch (error) {
@@ -96,6 +127,29 @@ const onSubmit = async () => {
 				required
 			/>
 		</div>
+		<fieldset class="space-y-4">
+			<legend class="text-lg font-semibold">When</legend>
+			<p class="text-sm text-gray-500">Swiss time</p>
+			<UiInput
+				v-model="startsAt"
+				label="Start"
+				type="datetime-local"
+				:min="minStart"
+				required
+			/>
+			<div class="grid grid-cols-2 gap-2">
+				<UiButton :pressed="!hasEnd" @click="hasEnd = false">No end</UiButton>
+				<UiButton :pressed="hasEnd" @click="hasEnd = true">Ends</UiButton>
+			</div>
+			<UiInput
+				v-if="hasEnd"
+				v-model="endsAt"
+				label="End"
+				type="datetime-local"
+				:min="startsAt || minStart"
+				required
+			/>
+		</fieldset>
 		<fieldset class="space-y-4">
 			<legend class="text-lg font-semibold">Mood</legend>
 			<MoodScale v-model="moods.mood_energy" label="Energy" />
