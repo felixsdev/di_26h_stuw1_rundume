@@ -32,8 +32,21 @@ export const activityDbError = (error: PostgrestError) => {
 	return participationDbError(error);
 };
 
+const STARTED_MESSAGE = "This activity has already started";
+
+// Once an activity has started, nobody can join and the owner can't change it
+// or its participants anymore (deleting it and leaving still work).
+// The database functions check this too (MA006)
+// Usage: assertNotStarted(activity.starts_at);
+export const assertNotStarted = (startsAt: string) => {
+	if (Date.parse(startsAt) <= Date.now()) {
+		throw createError({ status: 409, message: STARTED_MESSAGE });
+	}
+};
+
 // Our own error codes, raised by the database functions join_activity,
-// accept_request and update_activity (Supabase project). Anything else is a 500
+// accept_request, create_activity and update_activity (Supabase project).
+// Anything else is a 500
 const PARTICIPATION_ERRORS: Record<
 	string,
 	{ status: number; message: string }
@@ -49,6 +62,8 @@ const PARTICIPATION_ERRORS: Record<
 		message: "The limit can't be lower than the number of people who joined",
 	},
 	MA005: { status: 404, message: "This request is no longer open" },
+	MA006: { status: 409, message: STARTED_MESSAGE },
+	MA007: { status: 400, message: "Start must be in the future" },
 };
 
 // Usage: if (error) throw participationDbError(error);

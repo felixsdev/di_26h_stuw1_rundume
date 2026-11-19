@@ -15,6 +15,10 @@ export type ActivityInput = {
 	max_participants: number | null;
 	// false: anyone joins right away, true: the owner accepts each request
 	requires_approval: boolean;
+	// Wall time in ACTIVITY_TIMEZONE, "YYYY-MM-DDTHH:mm" (see activityTime.ts)
+	starts_at: string;
+	// null = no end time
+	ends_at: string | null;
 } & Record<MoodKey, number>;
 
 // How the logged-in user relates to an activity. null: not at all (or logged out)
@@ -25,8 +29,10 @@ export type ParticipationStatus =
 // status and full drive the tags on ActivityCard
 export type ActivitySummary = Pick<
 	Tables<"activities">,
-	"id" | "name" | "slug"
+	"id" | "name" | "slug" | "starts_at" | "ends_at"
 > & {
+	// It has started: nobody can join, the owner can't change it anymore
+	isOver: boolean;
 	status: ParticipationStatus;
 	// Has a limit and every spot is taken
 	full: boolean;

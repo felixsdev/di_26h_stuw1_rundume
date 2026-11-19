@@ -11,7 +11,7 @@ export const requireOwnRequest = async (event: H3Event, userId: string) => {
 
 	const { data, error } = await supabase
 		.from("activity_participants")
-		.select("id, activities(user_id)")
+		.select("id, activities(user_id, starts_at)")
 		.eq("id", id)
 		.eq("status", "pending")
 		.maybeSingle();

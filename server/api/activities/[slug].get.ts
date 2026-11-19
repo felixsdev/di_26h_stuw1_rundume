@@ -9,8 +9,13 @@ type Activity = Pick<
 	| "description"
 	| "max_participants"
 	| "requires_approval"
+	| "starts_at"
+	| "ends_at"
 	| MoodKey
 > & {
+	// It has started: nobody can join, the owner can't change it anymore.
+	// Decided here, so the server-rendered page and the browser agree
+	isOver: boolean;
 	// True if the logged-in user created it (the owner id itself is not sent)
 	isOwner: boolean;
 	categories: CategorySummary[];
@@ -35,7 +40,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		supabase
 			.from("activities")
 			.select(
-				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, user_id, activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, request_message, decline_message, profiles(username))",
+				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, user_id, activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, request_message, decline_message, profiles(username))",
 			)
 			.eq("slug", slug)
 			.maybeSingle(),
@@ -64,6 +69,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 	return {
 		...activity,
 		isOwner,
+		isOver: Date.parse(activity.starts_at) <= Date.now(),
 		// The join table wraps each category: [{ categories: {...} }] → [{...}]
 		// Each join row points to exactly one category (many-to-one)
 		categories: activities_has_categories.map((row) => row.categories),
