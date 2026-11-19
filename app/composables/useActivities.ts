@@ -8,15 +8,18 @@
 // still mounted while the next page sets up, so Nuxt doesn't fetch again.
 //
 // Usage:
-//   const { activities, error } = await useCalendar();
+//   const { activities, now, error } = await useCalendar();
 //   const { activity, error, refresh } = await useActivity(() => route.params.slug);
 //   const { createActivity, updateActivity, deleteActivity } = useActivityActions();
 //   const { join, leave, removeParticipant, acceptRequest, declineRequest } = useParticipationActions();
 
-// Returns the activities the logged-in user created, joined or asked to join
+// Returns the activities the logged-in user created, joined or asked to join,
+// soonest first. now: the time of the request as an ISO string, taken on the
+// server and reused in the browser, so day headings like "Today" match
 export const useCalendar = async () => {
 	const { data: activities, error } = await useFetch("/api/calendar");
-	return { activities, error };
+	const now = useState("calendar-now", () => new Date().toISOString());
+	return { activities, now, error };
 };
 
 const activityKey = (slug: string) => `activity-${slug}`;
