@@ -114,6 +114,12 @@ const onDecline = (participantId: string) =>
 		<!-- Sections are further apart than a subtitle is from its content -->
 		<div v-else-if="activity" class="space-y-8">
 			<section class="space-y-4">
+				<div class="flex flex-wrap items-center gap-2">
+					<span class="text-base">
+						{{ formatActivityTime(activity.starts_at, activity.ends_at) }}
+					</span>
+					<UiTag v-if="activity.isOver" type="dark">Over</UiTag>
+				</div>
 				<p class="text-base whitespace-pre-line">{{ activity.description }}</p>
 				<MoodScale
 					readonly
@@ -192,7 +198,14 @@ const onDecline = (participantId: string) =>
 								Requested
 							</UiTag>
 						</span>
-						<template v-if="activity.isOwner && participant.status !== 'owner'">
+						<!-- Once it has started, the participants are fixed -->
+						<template
+							v-if="
+								activity.isOwner &&
+								!activity.isOver &&
+								participant.status !== 'owner'
+							"
+						>
 							<template v-if="participant.status === 'pending'">
 								<span v-if="decliningId !== participant.id" class="flex gap-2">
 									<UiButton
@@ -282,6 +295,9 @@ const onDecline = (participantId: string) =>
 							</span>
 						</template>
 					</UiAlert>
+					<UiButton v-else-if="activity.isOver" class="w-full" disabled>
+						Activity has started
+					</UiButton>
 					<UiButton v-else-if="full" class="w-full" disabled>
 						Activity is full
 					</UiButton>
@@ -310,9 +326,11 @@ const onDecline = (participantId: string) =>
 				</template>
 			</section>
 
-			<!-- Only the owner sees these (the API checks this again) -->
+			<!-- Only the owner sees these (the API checks this again). A started
+			     activity can't be edited anymore, only deleted -->
 			<div v-if="activity.isOwner" class="space-y-4">
 				<UiButton
+					v-if="!activity.isOver"
 					color="orange"
 					:to="`/activities/${activity.slug}/edit`"
 					class="w-full"

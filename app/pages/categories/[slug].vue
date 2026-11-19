@@ -36,7 +36,7 @@ useHead({
 
 		<template v-else-if="category">
 			<p v-if="category.activities.length === 0" class="text-sm text-gray-500">
-				No activities in this category yet.
+				No upcoming activities in this category.
 			</p>
 			<ul v-else class="space-y-2">
 				<li v-for="activity in category.activities" :key="activity.id">
@@ -45,6 +45,8 @@ useHead({
 						:slug="activity.slug"
 						:status="activity.status"
 						:full="activity.full"
+						:starts-at="activity.starts_at"
+						:ends-at="activity.ends_at"
 					/>
 				</li>
 			</ul>
