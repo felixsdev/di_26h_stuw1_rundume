@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           created_at: string
           description: string
+          ends_at: string | null
           id: string
           max_participants: number | null
           mood_adventure: number
@@ -26,11 +27,13 @@ export type Database = {
           name: string
           requires_approval: boolean
           slug: string
+          starts_at: string
           user_id: string
         }
         Insert: {
           created_at?: string
           description: string
+          ends_at?: string | null
           id?: string
           max_participants?: number | null
           mood_adventure: number
@@ -39,11 +42,13 @@ export type Database = {
           name: string
           requires_approval?: boolean
           slug: string
+          starts_at: string
           user_id: string
         }
         Update: {
           created_at?: string
           description?: string
+          ends_at?: string | null
           id?: string
           max_participants?: number | null
           mood_adventure?: number
@@ -52,6 +57,7 @@ export type Database = {
           name?: string
           requires_approval?: boolean
           slug?: string
+          starts_at?: string
           user_id?: string
         }
         Relationships: []
@@ -165,16 +171,19 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          likes: string[]
           username: string
         }
         Insert: {
           created_at?: string
           id?: string
+          likes?: string[]
           username?: string
         }
         Update: {
           created_at?: string
           id?: string
+          likes?: string[]
           username?: string
         }
         Relationships: []
@@ -189,6 +198,7 @@ export type Database = {
         Args: {
           p_category_ids?: string[]
           p_description: string
+          p_ends_at?: string
           p_max_participants?: number
           p_mood_adventure: number
           p_mood_energy: number
@@ -196,11 +206,13 @@ export type Database = {
           p_name: string
           p_requires_approval: boolean
           p_slug: string
+          p_starts_at: string
           p_user_id: string
         }
         Returns: {
           created_at: string
           description: string
+          ends_at: string | null
           id: string
           max_participants: number | null
           mood_adventure: number
@@ -209,6 +221,7 @@ export type Database = {
           name: string
           requires_approval: boolean
           slug: string
+          starts_at: string
           user_id: string
         }
         SetofOptions: {
@@ -226,6 +239,7 @@ export type Database = {
         Args: {
           p_category_ids?: string[]
           p_description: string
+          p_ends_at?: string
           p_id: string
           p_max_participants?: number
           p_mood_adventure: number
@@ -233,10 +247,12 @@ export type Database = {
           p_mood_social: number
           p_name: string
           p_requires_approval: boolean
+          p_starts_at: string
         }
         Returns: {
           created_at: string
           description: string
+          ends_at: string | null
           id: string
           max_participants: number | null
           mood_adventure: number
@@ -245,6 +261,7 @@ export type Database = {
           name: string
           requires_approval: boolean
           slug: string
+          starts_at: string
           user_id: string
         }
         SetofOptions: {
