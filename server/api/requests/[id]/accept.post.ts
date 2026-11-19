@@ -4,6 +4,9 @@
 export default defineEventHandler(async (event) => {
 	const user = await requireUser(event);
 	const request = await requireOwnRequest(event, user.sub);
+	// Each participant row points to exactly one activity (many-to-one).
+	// accept_request checks again with the row locked
+	assertNotStarted(request.activities.starts_at);
 
 	// Database function (Supabase project): checks for a free spot while the
 	// activity row is locked, then accepts

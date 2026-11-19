@@ -1,4 +1,5 @@
-// GET /api/categories/:slug → one category, with all its activities.
+// GET /api/categories/:slug → one category, with its activities that haven't
+// started yet, soonest first.
 // Logged in, each activity also says how the user relates to it (status tag)
 
 type Category = CategorySummary & {
@@ -17,7 +18,7 @@ export default defineEventHandler(async (event): Promise<Category> => {
 		supabase
 			.from("categories")
 			.select(
-				"id, name, slug, icon, activities_has_categories(activities(id, name, slug, user_id, max_participants))",
+				"id, name, slug, icon, activities_has_categories(activities(id, name, slug, user_id, max_participants, starts_at, ends_at))",
 			)
 			.eq("slug", slug)
 			.maybeSingle(),
@@ -28,12 +29,15 @@ export default defineEventHandler(async (event): Promise<Category> => {
 
 	// The join table wraps each activity: [{ activities: {...} }] → [{...}]
 	const { activities_has_categories, ...category } = data;
+	// Each join row points to exactly one activity (many-to-one).
+	// Filtered here rather than in the nested select, which keeps the query simple
+	const now = Date.now();
+	const upcoming = activities_has_categories
+		.map((row) => row.activities)
+		.filter((activity) => Date.parse(activity.starts_at) > now)
+		.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
 	return {
 		...category,
-		// Each join row points to exactly one activity (many-to-one)
-		activities: await withParticipation(
-			activities_has_categories.map((row) => row.activities),
-			user?.sub ?? null,
-		),
+		activities: await withParticipation(upcoming, user?.sub ?? null),
 	};
 });

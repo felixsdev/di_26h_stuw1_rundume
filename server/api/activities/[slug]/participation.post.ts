@@ -6,6 +6,8 @@
 export default defineEventHandler(async (event) => {
 	const user = await requireUser(event);
 	const activity = await requireActivity(event);
+	// For a clear message. join_activity checks again with the row locked
+	assertNotStarted(activity.starts_at);
 	const message = validateMessage(await readBody(event));
 
 	// Database function (Supabase project): checks owner, duplicate and free

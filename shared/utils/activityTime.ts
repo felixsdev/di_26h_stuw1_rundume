@@ -1,0 +1,116 @@
+// Activity times: entered and shown in ACTIVITY_TIMEZONE (limits.ts), the same
+// on the server and in the browser, so server-rendered times match.
+// Stored as timestamptz (UTC ISO strings in the API).
+// The form works with wall time "YYYY-MM-DDTHH:mm", the value format of
+// <input type="datetime-local">, which has no time zone
+// Docs: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat
+
+const LOCAL = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+
+// h23: midnight is "00", never "24"
+const parts = new Intl.DateTimeFormat("en-GB", {
+	timeZone: ACTIVITY_TIMEZONE,
+	year: "numeric",
+	month: "2-digit",
+	day: "2-digit",
+	hour: "2-digit",
+	minute: "2-digit",
+	hourCycle: "h23",
+});
+
+const words = new Intl.DateTimeFormat("en-GB", {
+	timeZone: ACTIVITY_TIMEZONE,
+	weekday: "short",
+	day: "numeric",
+	month: "short",
+	year: "numeric",
+});
+
+const pick = (formatter: Intl.DateTimeFormat, time: number) => {
+	const out: Record<string, string> = {};
+	for (const { type, value } of formatter.formatToParts(time))
+		out[type] = value;
+	return out;
+};
+
+const wall = (time: number) => {
+	const p = pick(parts, time);
+	return {
+		year: p.year!.padStart(4, "0"),
+		month: p.month!,
+		day: p.day!,
+		hour: p.hour!,
+		minute: p.minute!,
+	};
+};
+
+// The wall time of an instant: "2026-11-21T18:00"
+export const isoToZurichLocal = (iso: string) => {
+	const w = wall(Date.parse(iso));
+	return `${w.year}-${w.month}-${w.day}T${w.hour}:${w.minute}`;
+};
+
+// Wall time → UTC ISO string. null when the text isn't a valid
+// "YYYY-MM-DDTHH:mm", or the time doesn't exist (skipped by the clock change)
+export const zurichLocalToIso = (local: string): string | null => {
+	const m = LOCAL.exec(local);
+	if (!m) return null;
+	const [y, mo, d, h, mi] = m.slice(1).map(Number) as [
+		number,
+		number,
+		number,
+		number,
+		number,
+	];
+	const asUtc = Date.UTC(y, mo - 1, d, h, mi);
+	// How far the zone is ahead of UTC at a given instant
+	const offset = (time: number) => {
+		const w = wall(time);
+		return Date.UTC(+w.year, +w.month - 1, +w.day, +w.hour, +w.minute) - time;
+	};
+	// Twice, in case the first guess lands on the other side of a clock change
+	const time = asUtc - offset(asUtc - offset(asUtc));
+	if (Number.isNaN(time)) return null;
+	const iso = new Date(time).toISOString();
+	// Round trip: catches days like 31 February and times in the clock change gap
+	return isoToZurichLocal(iso) === local ? iso : null;
+};
+
+// The date in the zone, for grouping: "2026-11-21"
+export const zurichDateKey = (iso: string) =>
+	isoToZurichLocal(iso).slice(0, 10);
+
+const time = (iso: string) => isoToZurichLocal(iso).slice(11);
+
+// "Fri 21 Nov 2026" (or without the year)
+const dateWords = (iso: string, withYear = true) => {
+	const p = pick(words, Date.parse(iso));
+	return `${p.weekday} ${p.day} ${p.month}${withYear ? ` ${p.year}` : ""}`;
+};
+
+// "Fri 21 Nov 2026, 18:00", "Fri 21 Nov 2026, 18:00–21:00" or, across
+// midnight, "Fri 21 Nov 2026, 18:00 – Sat 22 Nov, 02:00"
+export const formatActivityTime = (startsAt: string, endsAt: string | null) => {
+	const start = `${dateWords(startsAt)}, ${time(startsAt)}`;
+	if (!endsAt) return start;
+	if (zurichDateKey(endsAt) === zurichDateKey(startsAt))
+		return `${start}–${time(endsAt)}`;
+	const sameYear =
+		zurichDateKey(endsAt).slice(0, 4) === zurichDateKey(startsAt).slice(0, 4);
+	return `${start} – ${dateWords(endsAt, !sameYear)}, ${time(endsAt)}`;
+};
+
+// Heading of a day in a list: "Today", "Tomorrow" or "Fri 21 Nov" (with the
+// year when it isn't this year). Pass a nowIso taken on the server (useState), so
+// the server and the browser agree on what "today" is
+export const formatDayHeading = (iso: string, nowIso: string) => {
+	const day = zurichDateKey(iso);
+	const today = zurichDateKey(nowIso);
+	if (day === today) return "Today";
+	const [y, m, d] = today.split("-").map(Number) as [number, number, number];
+	const tomorrow = new Date(Date.UTC(y, m - 1, d + 1))
+		.toISOString()
+		.slice(0, 10);
+	if (day === tomorrow) return "Tomorrow";
+	return dateWords(iso, day.slice(0, 4) !== today.slice(0, 4));
+};

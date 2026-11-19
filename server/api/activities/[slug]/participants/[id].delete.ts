@@ -6,6 +6,7 @@
 export default defineEventHandler(async (event) => {
 	const user = await requireUser(event);
 	const activity = await requireOwnActivity(event, user.sub);
+	assertNotStarted(activity.starts_at);
 	// The router only matches this route with an id
 	const id = getRouterParam(event, "id")!;
 

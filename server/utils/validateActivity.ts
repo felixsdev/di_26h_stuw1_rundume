@@ -2,7 +2,8 @@
 // Runs on the server because requests can skip the frontend
 // Returns clean values or throws a 400 with a message for the form
 // Whether the categories exist, and whether the participant limit still fits the
-// people who joined, is checked by the database (activityDbError in errors.ts)
+// people who joined, is checked by the database (activityDbError in errors.ts).
+// The database checks again that the start is in the future
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -21,6 +22,19 @@ const cleanText = (value: unknown, control: RegExp) =>
 // validateMessage)
 export const cleanMultilineText = (value: unknown) =>
 	cleanText(value, CONTROL_EXCEPT_NEWLINE);
+
+// "" or missing → null; anything else must be a time that exists
+const toInstant = (value: unknown, label: string) => {
+	if (value === undefined || value === null || value === "") return null;
+	const iso = typeof value === "string" ? zurichLocalToIso(value) : null;
+	if (!iso) {
+		throw createError({
+			status: 400,
+			message: `${label} must be a valid date and time (it may fall in a clock change)`,
+		});
+	}
+	return iso;
+};
 
 export const validateActivity = (
 	body: Record<string, unknown> | null | undefined,
@@ -116,12 +130,27 @@ export const validateActivity = (
 		});
 	}
 
+	// Wall time in ACTIVITY_TIMEZONE ("YYYY-MM-DDTHH:mm"), stored as UTC
+	const starts_at = toInstant(body?.starts_at, "Start");
+	if (!starts_at)
+		throw createError({ status: 400, message: "Start is required" });
+	if (Date.parse(starts_at) <= Date.now()) {
+		throw createError({ status: 400, message: "Start must be in the future" });
+	}
+	// null (or left out) = no end time
+	const ends_at = body?.ends_at == null ? null : toInstant(body.ends_at, "End");
+	if (ends_at && Date.parse(ends_at) <= Date.parse(starts_at)) {
+		throw createError({ status: 400, message: "End must be after the start" });
+	}
+
 	return {
 		name,
 		description,
 		...moods,
 		max_participants,
 		requires_approval,
+		starts_at,
+		ends_at,
 		categoryIds,
 	};
 };

@@ -10,7 +10,7 @@ export const requireActivity = async (event: H3Event) => {
 
 	const { data, error } = await supabase
 		.from("activities")
-		.select("id, user_id")
+		.select("id, user_id, starts_at")
 		.eq("slug", slug)
 		.maybeSingle();
 

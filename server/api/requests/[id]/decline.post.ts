@@ -6,6 +6,8 @@
 export default defineEventHandler(async (event) => {
 	const user = await requireUser(event);
 	const request = await requireOwnRequest(event, user.sub);
+	// Each participant row points to exactly one activity (many-to-one)
+	assertNotStarted(request.activities.starts_at);
 	const message = validateMessage(await readBody(event));
 
 	const { error } = await supabase

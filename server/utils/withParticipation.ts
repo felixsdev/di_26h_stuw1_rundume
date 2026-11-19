@@ -1,11 +1,18 @@
 // Turns activity rows into ActivitySummary for a list: adds how the logged-in
-// user relates to each one (status) and whether every spot is taken (full).
+// user relates to each one (status), whether every spot is taken (full) and
+// whether it has started (isOver).
 // The owner id and limit are only read here, they never reach the browser
 // Usage: return withParticipation(rows, user?.sub ?? null);
 
 type ActivityRow = Pick<
 	Tables<"activities">,
-	"id" | "name" | "slug" | "user_id" | "max_participants"
+	| "id"
+	| "name"
+	| "slug"
+	| "user_id"
+	| "max_participants"
+	| "starts_at"
+	| "ends_at"
 >;
 
 export const withParticipation = async (
@@ -42,12 +49,19 @@ export const withParticipation = async (
 		own.data.map((row) => [row.activity_id, row.status as ParticipationStatus]),
 	);
 
-	return rows.map(({ id, name, slug, user_id, max_participants }) => ({
-		id,
-		name,
-		slug,
-		status: userId && user_id === userId ? "owner" : (statuses.get(id) ?? null),
-		full:
-			max_participants !== null && (counts.get(id) ?? 0) >= max_participants,
-	}));
+	const now = Date.now();
+	return rows.map(
+		({ id, name, slug, user_id, max_participants, starts_at, ends_at }) => ({
+			id,
+			name,
+			slug,
+			starts_at,
+			ends_at,
+			isOver: Date.parse(starts_at) <= now,
+			status:
+				userId && user_id === userId ? "owner" : (statuses.get(id) ?? null),
+			full:
+				max_participants !== null && (counts.get(id) ?? 0) >= max_participants,
+		}),
+	);
 };

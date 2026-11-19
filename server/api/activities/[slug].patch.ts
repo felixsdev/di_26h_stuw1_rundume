@@ -1,5 +1,5 @@
 // PATCH /api/activities/:slug → update an activity the logged-in user owns
-// Body: { name, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, categoryIds } (at least one category)
+// Body: { name, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, categoryIds } (at least one category)
 // The checks live in server/utils/validateActivity.ts (shared with POST)
 // The slug stays the same so existing links keep working
 // Response: 204, no body
@@ -8,6 +8,9 @@ export default defineEventHandler(async (event) => {
 	const user = await requireUser(event);
 	// Before the body check, so a non-owner gets a 403 and never a 400
 	const activity = await requireOwnActivity(event, user.sub);
+	// Also before the body check: a started activity gets a 409, not a 400
+	// about its (now past) start. The database checks again
+	assertNotStarted(activity.starts_at);
 	const { categoryIds, ...fields } = validateActivity(await readBody(event));
 
 	// Database function (Supabase project): updates the row and replaces the
@@ -22,6 +25,9 @@ export default defineEventHandler(async (event) => {
 		p_requires_approval: fields.requires_approval,
 		// Left out when null, so the database uses its default (no limit)
 		p_max_participants: fields.max_participants ?? undefined,
+		p_starts_at: fields.starts_at,
+		// Left out when null, so the database stores no end
+		p_ends_at: fields.ends_at ?? undefined,
 		p_category_ids: categoryIds,
 	});
 
