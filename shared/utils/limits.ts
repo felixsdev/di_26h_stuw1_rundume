@@ -13,10 +13,15 @@ export const PARTICIPANTS_MAX = 999;
 // Supabase project)
 export const PARTICIPATION_MESSAGE_MAX = 500;
 
+// Activity times are entered and shown in this time zone, on the server and in
+// the browser alike (activityTime.ts)
+export const ACTIVITY_TIMEZONE = "Europe/Zurich";
+
+// Range of each mood scale (the same check is in the Supabase project)
 export const MOOD_MIN = 1;
-export const MOOD_MAX = 5;
+export const MOOD_MAX = 3;
 // Starting value of each mood on the new activity form
-export const MOOD_DEFAULT = 3;
+export const MOOD_DEFAULT = 2;
 
 // Emoji are not allowed in any text field. \p{Regional_Indicator} matches the
 // letter pairs that form flags (🇨🇭), which \p{Extended_Pictographic} doesn't.
