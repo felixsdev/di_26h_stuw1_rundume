@@ -28,7 +28,14 @@ export default defineNuxtConfig({
 			},
 		},
 	},
-	modules: ["@nuxtjs/supabase", "@nuxt/icon"],
+	modules: ["@nuxtjs/supabase", "@nuxt/icon", "@nuxt/fonts"],
+	fonts: {
+		// Downloaded at build time and served from our own origin (CSP stays 'self').
+		// Only the bold weight is used (font-display titles)
+		families: [
+			{ name: "Bricolage Grotesque", provider: "google", weights: [700] },
+		],
+	},
 	runtimeConfig: {
 		public: {
 			// Public Mapbox token (pk...), set with NUXT_PUBLIC_MAPBOX_TOKEN
@@ -44,9 +51,13 @@ export default defineNuxtConfig({
 		fallbackToApi: false,
 		cssLayer: "base",
 		clientBundle: { scan: true },
-		// Own category icons: app/assets/icons/categories/outdoor.svg -> "category:outdoor"
-		// (activities/ and dots/ are not registered yet)
-		customCollections: [{ prefix: "category", dir: "./app/assets/icons/categories" }],
+		// Own icons: app/assets/icons/categories/outdoor.svg -> "category:outdoor",
+		// app/assets/icons/dots/coral.svg -> "dot:coral" (blob shape, fill currentColor).
+		// (activities/ is not registered yet)
+		customCollections: [
+			{ prefix: "category", dir: "./app/assets/icons/categories" },
+			{ prefix: "dot", dir: "./app/assets/icons/dots" },
+		],
 	},
 	vite: {
 		plugins: [tailwindcss()],
