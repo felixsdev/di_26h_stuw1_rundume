@@ -7,7 +7,8 @@
 // @nuxtjs/supabase keeps the session in a cookie (needed for SSR):
 // - useSupabaseClient(): the module creates the client
 // - user is the module's state: it fills it from the cookie, on the server too.
-//   So there's no loadUser() for the middleware to call
+//   So the middleware just reads it; loadUser below is only for right after
+//   signing in
 //
 // Usage:
 //   const { user, signIn, signUp, signOut } = useAuth();
