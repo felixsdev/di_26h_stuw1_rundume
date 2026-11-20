@@ -8,9 +8,11 @@ const email = ref("");
 const password = ref("");
 const errorMessage = ref("");
 const emailSent = ref(false);
+const loading = ref(false);
 
-async function register() {
+const register = async () => {
 	errorMessage.value = "";
+	loading.value = true;
 	try {
 		// Without a session yet, Supabase sent a confirmation email first
 		if (await signUp(email.value, password.value)) {
@@ -21,8 +23,10 @@ async function register() {
 		await navigateTo("/");
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
+	} finally {
+		loading.value = false;
 	}
-}
+};
 </script>
 
 <template>
@@ -55,10 +59,10 @@ async function register() {
 			<UiButton
 				color="green"
 				class="w-full"
-				:disabled="!isStrongPassword(password)"
+				:disabled="loading || !isStrongPassword(password)"
 				type="submit"
 			>
-				Create account
+				{{ loading ? "Creating..." : "Create account" }}
 			</UiButton>
 		</form>
 

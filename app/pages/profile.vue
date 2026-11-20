@@ -11,13 +11,11 @@ const { profile, error } = await useProfile();
 const { deleteAccount } = useProfileActions();
 const loggingOut = ref(false);
 
+// signOut never throws (useAuth.ts)
 const onLogout = async () => {
 	loggingOut.value = true;
-	try {
-		await signOut();
-	} finally {
-		loggingOut.value = false;
-	}
+	await signOut();
+	loggingOut.value = false;
 	return navigateTo("/login");
 };
 
