@@ -50,7 +50,7 @@
 /* Frosted glass like iOS bars: see-through white with blur, soft shadow so it
    also stands out on white pages. Only for floating UI (bottom nav) */
 @utility glass {
-	@apply border border-gray-950/5 bg-gray-50/70 shadow-lg backdrop-blur-xl backdrop-saturate-150;
+	@apply border border-gray-950/5 bg-gray-50/40 shadow-lg backdrop-blur-xl backdrop-saturate-150;
 }
 
 /* Text field style, shared by UiInput and UiTextarea */
