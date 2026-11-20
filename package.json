@@ -11,6 +11,7 @@
 		"format": "prettier --write ."
 	},
 	"dependencies": {
+		"@nuxt/fonts": "^1.2.0",
 		"@nuxt/icon": "^2.6.2",
 		"@nuxtjs/supabase": "^2.1.0",
 		"@supabase/supabase-js": "^2.119.0",
