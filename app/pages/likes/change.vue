@@ -8,23 +8,23 @@ useHead({
 
 const { profile, error: loadError } = await useProfile();
 const { updateProfile } = useProfileActions();
-const likes = ref<string[]>(
-	profile.value?.likes.length
-		? [...profile.value.likes]
-		: Array(LIKES_COUNT).fill(""),
-);
+const likes = ref(likesToEdit(profile.value));
 const errorMessage = ref("");
 const updated = ref(false);
+const loading = ref(false);
 
-async function saveLikes() {
+const saveLikes = async () => {
 	errorMessage.value = "";
+	loading.value = true;
 	try {
 		await updateProfile({ likes: likes.value });
 		updated.value = true;
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
+	} finally {
+		loading.value = false;
 	}
-}
+};
 </script>
 
 <template>
@@ -41,8 +41,8 @@ async function saveLikes() {
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
-			<UiButton color="orange" class="w-full" type="submit">
-				Save likes
+			<UiButton color="orange" class="w-full" type="submit" :disabled="loading">
+				{{ loading ? "Saving..." : "Save likes" }}
 			</UiButton>
 		</form>
 	</div>
