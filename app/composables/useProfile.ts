@@ -6,7 +6,8 @@
 // Usage:
 //   const { profile, error } = await useProfile();
 //   const { profile, error } = await useUserProfile(() => route.params.username);
-//   const { updateProfile, updateUsername, deleteAccount } = useProfileActions();
+//   const { updateProfile, deleteAccount } = useProfileActions();
+//   const likes = ref(likesToEdit(profile.value));
 
 const PROFILE_KEY = "profile";
 
@@ -47,8 +48,6 @@ export const useProfileActions = () => {
 		await refreshNuxtData(PROFILE_KEY);
 	};
 
-	const updateUsername = (username: string) => updateProfile({ username });
-
 	// True until the logged-in user has saved their likes on /onboarding.
 	// Used by app/middleware/onboarding.global.ts
 	const needsOnboarding = async () => {
@@ -66,5 +65,12 @@ export const useProfileActions = () => {
 		await signOut();
 	};
 
-	return { updateProfile, updateUsername, needsOnboarding, deleteAccount };
+	return { updateProfile, needsOnboarding, deleteAccount };
 };
+
+// Starting value of the likes fields: a copy of the saved likes, or
+// LIKES_COUNT empty fields before onboarding
+export const likesToEdit = (profile: Profile | null | undefined) =>
+	profile?.likes.length
+		? [...profile.likes]
+		: Array<string>(LIKES_COUNT).fill("");
