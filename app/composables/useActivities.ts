@@ -31,13 +31,15 @@ export const useActivityMap = async () => {
 
 const activityKey = (slug: string) => `activity-${slug}`;
 
-// Pass a getter, so the data is refetched when the slug changes
+// Pass a getter, so the data is refetched when the slug changes.
+// Typed by hand: the URL pattern also matches /api/activities/map, so Nuxt
+// would guess the response could be either
 export const useActivity = async (slug: MaybeRefOrGetter<string>) => {
 	const {
 		data: activity,
 		error,
 		refresh,
-	} = await useFetch(() => `/api/activities/${toValue(slug)}`, {
+	} = await useFetch<ActivityDetail>(() => `/api/activities/${toValue(slug)}`, {
 		key: () => activityKey(toValue(slug)),
 	});
 	// refresh: load again after joining, leaving or removing someone
@@ -46,18 +48,22 @@ export const useActivity = async (slug: MaybeRefOrGetter<string>) => {
 
 // Uses $fetch instead of useFetch, since these run on user interaction.
 // Errors are thrown; use apiErrorMessage() to display them
+// Typed as a plain string: the URL pattern also matches the GET-only
+// /api/activities/map, so Nuxt would only allow GET on it
+const activityUrl = (slug: string): string => `/api/activities/${slug}`;
+
 export const useActivityActions = () => {
 	const createActivity = (values: ActivityInput) =>
 		$fetch("/api/activities", { method: "POST", body: values });
 
 	// Refreshes the loaded activity, so the detail page shows the changes
 	const updateActivity = async (slug: string, values: ActivityInput) => {
-		await $fetch(`/api/activities/${slug}`, { method: "PATCH", body: values });
+		await $fetch(activityUrl(slug), { method: "PATCH", body: values });
 		await refreshNuxtData(activityKey(slug));
 	};
 
 	const deleteActivity = (slug: string) =>
-		$fetch(`/api/activities/${slug}`, { method: "DELETE" });
+		$fetch(activityUrl(slug), { method: "DELETE" });
 
 	return { createActivity, updateActivity, deleteActivity };
 };

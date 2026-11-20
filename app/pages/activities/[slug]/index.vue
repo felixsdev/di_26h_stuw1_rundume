@@ -40,13 +40,6 @@ const spots = computed(() => {
 		: `${participantCount} / ${max_participants} joined`;
 });
 
-const full = computed(
-	() =>
-		!!activity.value &&
-		activity.value.max_participants !== null &&
-		activity.value.participantCount >= activity.value.max_participants,
-);
-
 // Join, leave and remove share one loading state and error message
 const busy = ref(false);
 const actionError = ref("");
@@ -147,7 +140,7 @@ const onDecline = (participantId: string) =>
 				<h2 class="text-lg font-semibold">Participants</h2>
 				<div class="flex flex-wrap items-center gap-2">
 					<span class="text-sm text-gray-500">{{ spots }}</span>
-					<UiTag v-if="full" type="dark">Full</UiTag>
+					<UiTag v-if="activity.full" type="dark">Full</UiTag>
 					<UiTag v-if="activity.requires_approval">Request needed</UiTag>
 				</div>
 
@@ -209,7 +202,7 @@ const onDecline = (participantId: string) =>
 									</UiButton>
 									<UiButton
 										color="green"
-										:disabled="busy || full"
+										:disabled="busy || activity.full"
 										@click="onAccept(participant.id)"
 									>
 										Accept
@@ -290,7 +283,7 @@ const onDecline = (participantId: string) =>
 					<UiButton v-else-if="activity.isOver" class="w-full" disabled>
 						Activity has started
 					</UiButton>
-					<UiButton v-else-if="full" class="w-full" disabled>
+					<UiButton v-else-if="activity.full" class="w-full" disabled>
 						Activity is full
 					</UiButton>
 					<template v-else>
