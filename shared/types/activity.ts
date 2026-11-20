@@ -1,6 +1,8 @@
 // Activity types shared by the API (server/api) and the pages
 
 import type { Tables } from "#shared/types/database.types";
+import type { CategorySummary } from "#shared/types/category";
+import type { Participant } from "#shared/types/participant";
 
 // Mood columns of an activity, each between MOOD_MIN and MOOD_MAX (see limits.ts)
 export type MoodKey = "mood_energy" | "mood_social" | "mood_adventure";
@@ -48,4 +50,36 @@ export type ActivitySummary = Pick<
 	status: ParticipationStatus;
 	// Has a limit and every spot is taken
 	full: boolean;
+};
+
+// One activity: GET /api/activities/:slug
+export type ActivityDetail = Pick<
+	Tables<"activities">,
+	| "name"
+	| "slug"
+	| "description"
+	| "max_participants"
+	| "requires_approval"
+	| "starts_at"
+	| "ends_at"
+	| "lat"
+	| "lng"
+	| MoodKey
+> & {
+	// It has started: nobody can join, the owner can't change it anymore.
+	// Decided on the server, so the server-rendered page and the browser agree
+	isOver: boolean;
+	// True if the logged-in user created it (the owner id itself is not sent)
+	isOwner: boolean;
+	categories: CategorySummary[];
+	// Accepted participants, the creator included
+	participantCount: number;
+	// Has a limit and every spot is taken
+	full: boolean;
+	// The logged-in user's own row (null when logged out, or none yet)
+	myStatus: ParticipationStatus;
+	// What the owner wrote when declining the logged-in user's request
+	declineMessage: string | null;
+	// Creator, then (owner only) open requests, then who joined
+	participants: Participant[];
 };

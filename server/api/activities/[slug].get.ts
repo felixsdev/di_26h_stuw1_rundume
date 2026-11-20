@@ -2,36 +2,7 @@
 // takes part (creator first), and how the logged-in user relates to it.
 // Only the owner also gets the open requests
 
-type Activity = Pick<
-	Tables<"activities">,
-	| "name"
-	| "slug"
-	| "description"
-	| "max_participants"
-	| "requires_approval"
-	| "starts_at"
-	| "ends_at"
-	| "lat"
-	| "lng"
-	| MoodKey
-> & {
-	// It has started: nobody can join, the owner can't change it anymore.
-	// Decided here, so the server-rendered page and the browser agree
-	isOver: boolean;
-	// True if the logged-in user created it (the owner id itself is not sent)
-	isOwner: boolean;
-	categories: CategorySummary[];
-	// Accepted participants, the creator included
-	participantCount: number;
-	// The logged-in user's own row (null when logged out, or none yet)
-	myStatus: ParticipationStatus;
-	// What the owner wrote when declining the logged-in user's request
-	declineMessage: string | null;
-	// Creator, then (owner only) open requests, then who joined
-	participants: Participant[];
-};
-
-export default defineEventHandler(async (event): Promise<Activity> => {
+export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 	// The router only matches this route with a slug
 	const slug = getRouterParam(event, "slug")!;
 
@@ -76,6 +47,9 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		// Each join row points to exactly one category (many-to-one)
 		categories: activities_has_categories.map((row) => row.categories),
 		participantCount: accepted.length,
+		full:
+			activity.max_participants !== null &&
+			accepted.length >= activity.max_participants,
 		myStatus: isOwner
 			? "owner"
 			: ((own?.status as ParticipationStatus | undefined) ?? null),
