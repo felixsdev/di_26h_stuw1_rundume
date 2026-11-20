@@ -13,13 +13,14 @@ useHead({
 </script>
 
 <template>
-	<!-- Shell of every page, and of the error page (app.vue and error.vue) -->
+	<!-- Shell of every page, and of the error page (app.vue and error.vue).
+	     --page-bg: the page color, used to tint the glass header (NavHeader) -->
 	<div
 		class="min-h-dvh pb-(--nav-height)"
 		:class="
 			props.background === 'brown'
-				? 'bg-brown text-cream'
-				: 'bg-gray-50 text-gray-950'
+				? 'bg-brown text-cream [--page-bg:var(--color-brown)]'
+				: 'bg-gray-50 text-gray-950 [--page-bg:var(--color-gray-50)]'
 		"
 	>
 		<NuxtRouteAnnouncer />
