@@ -7,16 +7,20 @@ const { user, requestPasswordReset } = useAuth();
 const email = ref("");
 const errorMessage = ref("");
 const sent = ref(false);
+const loading = ref(false);
 
-async function sendLink() {
+const sendLink = async () => {
 	errorMessage.value = "";
+	loading.value = true;
 	try {
 		await requestPasswordReset(email.value);
 		sent.value = true;
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
+	} finally {
+		loading.value = false;
 	}
-}
+};
 </script>
 
 <template>
@@ -39,7 +43,9 @@ async function sendLink() {
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
-			<UiButton class="w-full" type="submit">Send reset link</UiButton>
+			<UiButton class="w-full" type="submit" :disabled="loading">
+				{{ loading ? "Sending..." : "Send reset link" }}
+			</UiButton>
 		</form>
 	</div>
 </template>

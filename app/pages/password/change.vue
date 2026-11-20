@@ -12,9 +12,11 @@ const currentPassword = ref("");
 const newPassword = ref("");
 const errorMessage = ref("");
 const updated = ref(false);
+const loading = ref(false);
 
-async function savePassword() {
+const savePassword = async () => {
 	errorMessage.value = "";
+	loading.value = true;
 	try {
 		await updatePassword(newPassword.value, currentPassword.value);
 		currentPassword.value = "";
@@ -22,8 +24,10 @@ async function savePassword() {
 		updated.value = true;
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
+	} finally {
+		loading.value = false;
 	}
-}
+};
 </script>
 
 <template>
@@ -54,10 +58,10 @@ async function savePassword() {
 			<UiButton
 				color="orange"
 				class="w-full"
-				:disabled="!isStrongPassword(newPassword)"
+				:disabled="loading || !isStrongPassword(newPassword)"
 				type="submit"
 			>
-				Save new password
+				{{ loading ? "Saving..." : "Save new password" }}
 			</UiButton>
 		</form>
 	</div>

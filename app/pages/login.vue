@@ -7,17 +7,21 @@ const { signIn } = useAuth();
 const email = ref("");
 const password = ref("");
 const errorMessage = ref("");
+const loading = ref(false);
 
-async function login() {
+const login = async () => {
 	errorMessage.value = "";
+	loading.value = true;
 	try {
 		await signIn(email.value, password.value);
 		// New users go on to /onboarding (onboarding.global.ts)
 		await navigateTo("/");
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
+	} finally {
+		loading.value = false;
 	}
-}
+};
 </script>
 <template>
 	<div class="space-y-4">
@@ -41,7 +45,9 @@ async function login() {
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
-			<UiButton class="w-full" type="submit">Sign in</UiButton>
+			<UiButton class="w-full" type="submit" :disabled="loading">
+				{{ loading ? "Signing in..." : "Sign in" }}
+			</UiButton>
 		</form>
 		<p class="text-sm text-gray-500">
 			No account yet?

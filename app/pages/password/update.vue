@@ -22,8 +22,11 @@ if (user.value && !methods.some((m) => m === "otp" || m === "recovery")) {
 	await navigateTo("/password/change", { replace: true });
 }
 
-async function savePassword() {
+const loading = ref(false);
+
+const savePassword = async () => {
 	errorMessage.value = "";
+	loading.value = true;
 	try {
 		// No current password: the reset session skips that check
 		await updatePassword(newPassword.value);
@@ -34,8 +37,10 @@ async function savePassword() {
 		await signOut();
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
+	} finally {
+		loading.value = false;
 	}
-}
+};
 </script>
 
 <template>
@@ -70,10 +75,10 @@ async function savePassword() {
 			<UiButton
 				color="orange"
 				class="w-full"
-				:disabled="!isStrongPassword(newPassword)"
+				:disabled="loading || !isStrongPassword(newPassword)"
 				type="submit"
 			>
-				Save new password
+				{{ loading ? "Saving..." : "Save new password" }}
 			</UiButton>
 		</form>
 	</div>

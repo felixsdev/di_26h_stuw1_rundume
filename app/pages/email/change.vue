@@ -12,16 +12,20 @@ const { user, changeEmail } = useAuth();
 const newEmail = ref("");
 const errorMessage = ref("");
 const sent = ref(false);
+const loading = ref(false);
 
-async function sendLink() {
+const sendLink = async () => {
 	errorMessage.value = "";
+	loading.value = true;
 	try {
 		await changeEmail(newEmail.value);
 		sent.value = true;
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
+	} finally {
+		loading.value = false;
 	}
-}
+};
 </script>
 
 <template>
@@ -43,8 +47,8 @@ async function sendLink() {
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
-			<UiButton color="orange" class="w-full" type="submit">
-				Send confirmation link
+			<UiButton color="orange" class="w-full" type="submit" :disabled="loading">
+				{{ loading ? "Sending..." : "Send confirmation link" }}
 			</UiButton>
 		</form>
 	</div>
