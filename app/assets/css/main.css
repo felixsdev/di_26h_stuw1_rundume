@@ -17,6 +17,11 @@
 	--radius-*: initial;
 }
 
+/* Height of the bottom nav (NavBottom). The Discover map ends right above it */
+:root {
+	--nav-height: 3.5rem;
+}
+
 /* Hover style for the whole app: lift with a drop shadow, never a color change.
    Used by buttons, cards and link rows; disabled buttons don't lift */
 @utility hover-lift {

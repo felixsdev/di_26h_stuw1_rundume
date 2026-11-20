@@ -9,6 +9,7 @@
 //
 // Usage:
 //   const { activities, now, error } = await useCalendar();
+//   const { points, error } = await useActivityMap();
 //   const { activity, error, refresh } = await useActivity(() => route.params.slug);
 //   const { createActivity, updateActivity, deleteActivity } = useActivityActions();
 //   const { join, leave, removeParticipant, acceptRequest, declineRequest } = useParticipationActions();
@@ -20,6 +21,12 @@ export const useCalendar = async () => {
 	const { data: activities, error } = await useFetch("/api/calendar");
 	const now = useState("calendar-now", () => new Date().toISOString());
 	return { activities, now, error };
+};
+
+// Upcoming activities with a location, as pins for the Discover map
+export const useActivityMap = async () => {
+	const { data: points, error } = await useFetch("/api/activities/map");
+	return { points, error };
 };
 
 const activityKey = (slug: string) => `activity-${slug}`;
