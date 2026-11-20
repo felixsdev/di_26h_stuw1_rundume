@@ -17,21 +17,6 @@ export const dbError = (error: unknown) => {
 	});
 };
 
-// For the create_activity / update_activity database functions. A category id
-// that doesn't exist breaks a foreign key (23503): that is a 400 for the form.
-// The category ids are the only foreign keys that come from the request, the
-// user id comes from the session
-// Usage: if (error) throw activityDbError(error);
-export const activityDbError = (error: PostgrestError) => {
-	if (error.code === "23503") {
-		return createError({
-			status: 400,
-			message: "One of the chosen categories does not exist",
-		});
-	}
-	return participationDbError(error);
-};
-
 const STARTED_MESSAGE = "This activity has already started";
 
 // Once an activity has started, nobody can join and the owner can't change it
@@ -44,13 +29,16 @@ export const assertNotStarted = (startsAt: string) => {
 	}
 };
 
-// Our own error codes, raised by the database functions join_activity,
-// accept_request, create_activity and update_activity (Supabase project).
-// Anything else is a 500
-const PARTICIPATION_ERRORS: Record<
-	string,
-	{ status: number; message: string }
-> = {
+// Errors the database functions (Supabase project) raise on purpose: our own
+// MA codes from join_activity, accept_request, create_activity and
+// update_activity, and 23503 (foreign key) when a category id from the form
+// doesn't exist. The category ids are the only foreign keys that come from the
+// request, the user id comes from the session. Anything else is a 500
+const RPC_ERRORS: Record<string, { status: number; message: string }> = {
+	"23503": {
+		status: 400,
+		message: "One of the chosen categories does not exist",
+	},
 	MA001: { status: 409, message: "This activity is full" },
 	MA002: { status: 400, message: "You can't join your own activity" },
 	MA003: {
@@ -66,8 +54,8 @@ const PARTICIPATION_ERRORS: Record<
 	MA007: { status: 400, message: "Start must be in the future" },
 };
 
-// Usage: if (error) throw participationDbError(error);
-export const participationDbError = (error: PostgrestError) => {
-	const known = PARTICIPATION_ERRORS[error.code];
+// Usage: if (error) throw rpcError(error);
+export const rpcError = (error: PostgrestError) => {
+	const known = RPC_ERRORS[error.code];
 	return known ? createError(known) : dbError(error);
 };

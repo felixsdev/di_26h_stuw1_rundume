@@ -19,7 +19,7 @@ export default defineEventHandler(async (event) => {
 		p_message: message ?? undefined,
 	});
 
-	if (error) throw participationDbError(error);
+	if (error) throw rpcError(error);
 
 	setResponseStatus(event, 201);
 	return { status: status as "accepted" | "pending" };

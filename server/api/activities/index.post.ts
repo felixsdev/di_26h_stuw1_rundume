@@ -32,7 +32,7 @@ const toSlug = (name: string) => {
 
 export default defineEventHandler(async (event) => {
 	const user = await requireUser(event);
-	const { categoryIds, ...fields } = validateActivity(await readBody(event));
+	const values = validateActivity(await readBody(event));
 
 	// The secret key skips RLS: only write rows for the logged-in user.
 	// Database function (Supabase project): inserts the activity and its
@@ -40,29 +40,15 @@ export default defineEventHandler(async (event) => {
 	const create = () =>
 		supabase.rpc("create_activity", {
 			p_user_id: user.sub,
-			p_slug: toSlug(fields.name),
-			p_name: fields.name,
-			p_description: fields.description,
-			p_mood_energy: fields.mood_energy,
-			p_mood_social: fields.mood_social,
-			p_mood_adventure: fields.mood_adventure,
-			p_requires_approval: fields.requires_approval,
-			// Left out when null, so the database uses its default (no limit)
-			p_max_participants: fields.max_participants ?? undefined,
-			p_starts_at: fields.starts_at,
-			// Left out when null, so the database uses its default (no end)
-			p_ends_at: fields.ends_at ?? undefined,
-			// Left out when null, so the database stores no location
-			p_lat: fields.lat ?? undefined,
-			p_lng: fields.lng ?? undefined,
-			p_category_ids: categoryIds,
+			p_slug: toSlug(values.name),
+			...activityParams(values),
 		});
 
 	// 23505: the slug is taken (unique index on activities.slug), so try once
 	// more with a new random suffix
 	let { error } = await create();
 	if (error?.code === "23505") ({ error } = await create());
-	if (error) throw activityDbError(error);
+	if (error) throw rpcError(error);
 
 	setResponseStatus(event, 201);
 	return null;

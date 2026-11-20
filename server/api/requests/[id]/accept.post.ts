@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
 		p_participant_id: request.id,
 	});
 
-	if (error) throw participationDbError(error);
+	if (error) throw rpcError(error);
 
 	return null;
 });
