@@ -47,6 +47,11 @@ export default defineNuxtConfig({
 		redirect: false,
 	},
 	css: ["~/assets/css/main.css"],
+	experimental: {
+		// Crossfade between pages (View Transitions API, styled in main.css).
+		// true: skipped with prefers-reduced-motion, no-op in older browsers
+		viewTransition: true,
+	},
 	icon: {
 		fallbackToApi: false,
 		cssLayer: "base",

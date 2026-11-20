@@ -64,7 +64,7 @@ const onEnter = (event: PointerEvent, index: number) => {
 			<!-- Capsule: a quarter of the bar (minus the p-1 padding), moved one tab
 			     width (100% of itself) per step. Pressing a tab makes it swell too -->
 			<span
-				class="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-full bg-brown/15 transition-[translate,scale,opacity] duration-300 ease-out motion-reduce:transition-none"
+				class="nav-capsule absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-full bg-brown/15 transition-[translate,scale,opacity] duration-300 ease-out motion-reduce:transition-none"
 				:class="[shown < 0 && 'opacity-0', hovered !== null && 'scale-x-105']"
 				:style="{ translate: `${last * 100}% 0` }"
 				aria-hidden="true"
