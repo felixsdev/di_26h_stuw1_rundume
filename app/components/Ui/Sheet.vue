@@ -43,7 +43,12 @@ const onPointerMove = (event: PointerEvent) => {
 	if (drag.value === null && Math.abs(dy) < DRAG_THRESHOLD) return;
 	drag.value = Math.min(Math.max(start.offset + dy, 0), start.max);
 	const time = event.timeStamp - last.time;
-	if (time > 0) last = { y: event.clientY, time: event.timeStamp, speed: (event.clientY - last.y) / time };
+	if (time > 0)
+		last = {
+			y: event.clientY,
+			time: event.timeStamp,
+			speed: (event.clientY - last.y) / time,
+		};
 };
 
 const onPointerUp = () => {
@@ -69,7 +74,9 @@ const onClick = () => {
 
 const transform = computed(() => {
 	if (drag.value !== null) return `translateY(${drag.value}px)`;
-	return open.value ? "translateY(0)" : "translateY(calc(100% - var(--sheet-peek)))";
+	return open.value
+		? "translateY(0)"
+		: "translateY(calc(100% - var(--sheet-peek)))";
 });
 </script>
 

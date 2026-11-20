@@ -166,7 +166,10 @@ const onSubmit = async () => {
 			</p>
 			<!-- Same height as the map, so nothing jumps while it loads -->
 			<div class="h-96 bg-gray-100">
-				<MapView v-model:point="location" class="h-full border border-gray-200" />
+				<MapView
+					v-model:point="location"
+					class="h-full border border-gray-200"
+				/>
 			</div>
 			<UiButton v-if="location" class="w-full" @click="location = null">
 				Remove location

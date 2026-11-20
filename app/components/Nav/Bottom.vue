@@ -16,7 +16,10 @@ const items = [
 		<ul class="grid h-full grid-cols-5 items-center">
 			<li v-for="item in items" :key="item.to" class="h-full">
 				<!-- Primary action: button in the middle -->
-				<div v-if="item.primary" class="flex h-full items-center justify-center">
+				<div
+					v-if="item.primary"
+					class="flex h-full items-center justify-center"
+				>
 					<!-- Icon only, so the label goes into aria-label for screen readers -->
 					<UiButton :to="item.to" :aria-label="item.label">
 						<Icon name="lucide:plus" class="size-4" />

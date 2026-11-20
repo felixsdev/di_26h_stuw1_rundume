@@ -6,7 +6,9 @@ export default defineEventHandler(async (): Promise<ActivityMapPoint[]> => {
 	// Secret key: skips RLS, so only select public columns here
 	const { data, error } = await supabase
 		.from("activities")
-		.select("name, slug, starts_at, lat, lng, mood_energy, mood_social, mood_adventure")
+		.select(
+			"name, slug, starts_at, lat, lng, mood_energy, mood_social, mood_adventure",
+		)
 		.not("lat", "is", null)
 		.not("lng", "is", null)
 		// Started activities can't be joined anymore, so they stay off the map
