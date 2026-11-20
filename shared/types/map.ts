@@ -3,5 +3,5 @@
 // A spot on the map, in degrees
 export type MapPoint = { lng: number; lat: number };
 
-// A pin with a popup. With `to`, the popup links to that page
-export type MapMarker = MapPoint & { label: string; to?: string };
+// A pin with a popup that links to the page `to`
+export type MapMarker = MapPoint & { label: string; to: string };

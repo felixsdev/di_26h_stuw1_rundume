@@ -4,20 +4,18 @@
 // the Mapbox account.
 //
 // Two uses:
-//   <MapView :markers="..." />   pins with a popup that links to `to`
+//   <MapView :markers="..." />   pins with a popup that links to the activity
 //   <MapView v-model:point="..." />   tap the map to set one point (form)
 import * as mapboxgl from "mapbox-gl/esm";
 import "mapbox-gl/dist/mapbox-gl.css";
 
-const props = withDefaults(
-	defineProps<{
-		// [lng, lat], Lucerne
-		center?: [number, number];
-		zoom?: number;
-		markers?: MapMarker[];
-	}>(),
-	{ center: () => [8.3093, 47.0502], zoom: 16, markers: () => [] },
-);
+const props = withDefaults(defineProps<{ markers?: MapMarker[] }>(), {
+	markers: () => [],
+});
+
+// Where the map starts without a point: [lng, lat] of Lucerne, street level
+const CENTER: [number, number] = [8.3093, 47.0502];
+const ZOOM = 16;
 
 // Picker mode: only when v-model:point is used. null = no point yet
 const point = defineModel<MapPoint | null>("point");
@@ -31,21 +29,18 @@ let map: mapboxgl.Map | null = null;
 let markers: mapboxgl.Marker[] = [];
 let pickedMarker: mapboxgl.Marker | null = null;
 
-// Popup content built from DOM nodes: textContent never runs HTML from the
+// Popup link built from DOM nodes: textContent never runs HTML from the
 // label. The click goes through the router instead of reloading the page
 const popupContent = (marker: MapMarker) => {
-	const element = document.createElement(marker.to ? "a" : "span");
-	element.textContent = marker.label;
-	element.className = "text-base text-gray-950 underline";
-	if (marker.to && element instanceof HTMLAnchorElement) {
-		const to = marker.to;
-		element.href = to;
-		element.addEventListener("click", (event) => {
-			event.preventDefault();
-			navigateTo(to);
-		});
-	}
-	return element;
+	const link = document.createElement("a");
+	link.textContent = marker.label;
+	link.className = "text-base text-gray-950 underline";
+	link.href = marker.to;
+	link.addEventListener("click", (event) => {
+		event.preventDefault();
+		navigateTo(marker.to);
+	});
+	return link;
 };
 
 const drawMarkers = () => {
@@ -87,8 +82,8 @@ onMounted(async () => {
 		accessToken,
 		container: container.value,
 		// An existing point (edit form) is shown instead of the default center
-		center: point.value ? [point.value.lng, point.value.lat] : props.center,
-		zoom: props.zoom,
+		center: point.value ? [point.value.lng, point.value.lat] : CENTER,
+		zoom: ZOOM,
 		// Start tilted (0 = straight down, max 85) for a slight 3D view
 		pitch: 50,
 		// Replaced below by a compact one. The Mapbox logo itself must stay
