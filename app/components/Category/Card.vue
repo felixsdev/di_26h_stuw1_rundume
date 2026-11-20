@@ -31,7 +31,7 @@ const blob = computed(
 <template>
 	<NuxtLink
 		:to="`/categories/${slug}`"
-		class="block space-y-2 rounded-card bg-cream p-4 text-blue hover-lift"
+		class="block space-y-2 rounded-card bg-cream p-4 text-brown hover-lift"
 	>
 		<div class="relative aspect-square">
 			<Icon
