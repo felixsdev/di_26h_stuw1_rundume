@@ -91,7 +91,13 @@ onMounted(async () => {
 		zoom: props.zoom,
 		// Start tilted (0 = straight down, max 85) for a slight 3D view
 		pitch: 50,
+		// Replaced below by a compact one. The Mapbox logo itself must stay
+		// visible (Mapbox docs: attribution)
+		attributionControl: false,
 	});
+	// Collapsed to an (i) button that shows the full text when tapped
+	// (Mapbox docs: AttributionControl compact)
+	map.addControl(new mapboxgl.AttributionControl({ compact: true }));
 	// Bottom right: the top right is where the profile button sits on Discover
 	// Drag the compass to rotate and tilt the map; visualizePitch tilts the
 	// compass icon to show the current pitch (Mapbox docs: NavigationControl)
