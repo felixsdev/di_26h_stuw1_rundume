@@ -3,7 +3,12 @@
 // icon is a bare category icon name like in the database ("ski-gondel"), the prefix is added here.
 // profile: false hides the profile button (e.g. /onboarding, where it would lead back)
 withDefaults(
-	defineProps<{ title?: string; back?: string; icon?: string; profile?: boolean }>(),
+	defineProps<{
+		title?: string;
+		back?: string;
+		icon?: string;
+		profile?: boolean;
+	}>(),
 	{ profile: true },
 );
 </script>
