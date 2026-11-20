@@ -1,11 +1,34 @@
 <script setup lang="ts">
 // iOS-style tab bar: a floating glass pill with the tabs, and the Create
-// button as a separate glass circle next to it
+// button as a separate glass circle next to it.
+// Lucide has no filled icons, so `filled` fills the outline shapes of the
+// active tab's icon with CSS (rendered as inline SVG for that); inner details
+// that would vanish are drawn in cream instead
 const tabs = [
-	{ to: "/", label: "Discover", icon: "lucide:compass" },
-	{ to: "/categories", label: "Categories", icon: "lucide:layout-grid" },
-	{ to: "/calendar", label: "Calendar", icon: "lucide:calendar" },
-	{ to: "/community", label: "Community", icon: "lucide:users" },
+	{
+		to: "/",
+		label: "Discover",
+		icon: "lucide:compass",
+		filled: "[&_circle]:fill-current [&_path]:stroke-cream",
+	},
+	{
+		to: "/categories",
+		label: "Categories",
+		icon: "lucide:layout-grid",
+		filled: "[&_rect]:fill-current",
+	},
+	{
+		to: "/calendar",
+		label: "Calendar",
+		icon: "lucide:calendar",
+		filled: "[&_rect]:fill-current [&_path:last-child]:stroke-cream",
+	},
+	{
+		to: "/community",
+		label: "Community",
+		icon: "lucide:users",
+		filled: "[&_circle]:fill-current [&_path]:fill-current",
+	},
 ];
 
 // One capsule slides to the active tab, and with a mouse to the hovered tab
@@ -50,11 +73,16 @@ const onEnter = (event: PointerEvent, index: number) => {
 				<li v-for="(tab, index) in tabs" :key="tab.to">
 					<NuxtLink
 						:to="tab.to"
-						class="flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-xs text-gray-950 focus-visible:outline-2 focus-visible:outline-gray-950"
-						exact-active-class="font-semibold text-brown!"
+						class="flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-xs text-brown focus-visible:outline-2 focus-visible:outline-gray-950"
+						exact-active-class="font-bold"
 						@pointerenter="onEnter($event, index)"
 					>
-						<Icon :name="tab.icon" class="size-5" />
+						<Icon
+							:name="tab.icon"
+							mode="svg"
+							class="size-5"
+							:class="index === active && tab.filled"
+						/>
 						<span>{{ tab.label }}</span>
 					</NuxtLink>
 				</li>
@@ -64,7 +92,7 @@ const onEnter = (event: PointerEvent, index: number) => {
 		<NuxtLink
 			to="/activities/new"
 			aria-label="Create"
-			class="pointer-events-auto flex aspect-square h-full items-center justify-center rounded-full glass text-gray-950 transition-[scale,background-color] duration-300 ease-out hover:bg-gray-50/70 focus-visible:outline-2 focus-visible:outline-gray-950 active:scale-110 motion-reduce:transition-none"
+			class="pointer-events-auto flex aspect-square h-full items-center justify-center rounded-full glass text-brown transition-[scale,background-color] duration-300 ease-out hover:bg-gray-50/70 focus-visible:outline-2 focus-visible:outline-gray-950 active:scale-110 motion-reduce:transition-none"
 			exact-active-class="bg-brown! text-cream!"
 		>
 			<Icon name="lucide:plus" class="size-6" />
