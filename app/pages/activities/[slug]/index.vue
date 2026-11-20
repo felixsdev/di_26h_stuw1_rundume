@@ -122,23 +122,15 @@ const onDecline = (participantId: string) =>
 				</div>
 				<p class="text-base whitespace-pre-line">{{ activity.description }}</p>
 				<MoodScale
+					v-for="mood in MOODS"
+					:key="mood.key"
 					readonly
-					:model-value="activity.mood_energy"
-					label="Energy"
-				/>
-				<MoodScale
-					readonly
-					:model-value="activity.mood_social"
-					label="Social"
-				/>
-				<MoodScale
-					readonly
-					:model-value="activity.mood_adventure"
-					label="Adventure"
+					:model-value="activity[mood.key]"
+					:label="mood.label"
 				/>
 			</section>
 
-			<section v-if="activity.categories.length" class="space-y-4">
+			<section class="space-y-4">
 				<h2 class="text-lg font-semibold">Categories</h2>
 				<ul class="space-y-2">
 					<li v-for="category in activity.categories" :key="category.id">

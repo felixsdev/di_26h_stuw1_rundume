@@ -22,6 +22,17 @@ export const MOOD_MIN = 1;
 export const MOOD_MAX = 3;
 // Starting value of each mood on the new activity form
 export const MOOD_DEFAULT = 2;
+// Every level of a mood scale: [1, 2, 3]
+export const MOOD_STEPS = Array.from(
+	{ length: MOOD_MAX - MOOD_MIN + 1 },
+	(_, i) => MOOD_MIN + i,
+);
+// The moods of an activity, in the order they are shown everywhere
+export const MOODS: { key: MoodKey; label: string }[] = [
+	{ key: "mood_energy", label: "Energy" },
+	{ key: "mood_social", label: "Social" },
+	{ key: "mood_adventure", label: "Adventure" },
+];
 
 // Emoji are not allowed in any text field. \p{Regional_Indicator} matches the
 // letter pairs that form flags (🇨🇭), which \p{Extended_Pictographic} doesn't.

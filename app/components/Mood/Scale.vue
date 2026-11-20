@@ -6,11 +6,6 @@
 defineProps<{ label: string; readonly?: boolean }>();
 const model = defineModel<number>({ required: true });
 
-const steps = Array.from(
-	{ length: MOOD_MAX - MOOD_MIN + 1 },
-	(_, i) => MOOD_MIN + i,
-);
-
 // Links the label to the radio group and groups the radios by name
 const id = useId();
 </script>
@@ -30,7 +25,7 @@ const id = useId();
 			class="-my-3 flex gap-1"
 		>
 			<label
-				v-for="step in steps"
+				v-for="step in MOOD_STEPS"
 				:key="step"
 				class="flex-1 cursor-pointer py-3 has-focus-visible:outline-2 has-focus-visible:outline-gray-950"
 			>
@@ -50,7 +45,7 @@ const id = useId();
 		</div>
 		<div v-else class="flex gap-1" aria-hidden="true">
 			<span
-				v-for="step in steps"
+				v-for="step in MOOD_STEPS"
 				:key="step"
 				class="h-2 flex-1"
 				:class="step <= model ? 'bg-gray-950' : 'bg-gray-200'"

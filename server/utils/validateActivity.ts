@@ -67,8 +67,7 @@ export const validateActivity = (
 	}
 
 	const moods = {} as Record<MoodKey, number>;
-	const moodKeys: MoodKey[] = ["mood_energy", "mood_social", "mood_adventure"];
-	for (const mood of moodKeys) {
+	for (const { key: mood } of MOODS) {
 		const value = body?.[mood];
 		if (
 			typeof value !== "number" ||
