@@ -9,6 +9,10 @@ defineProps<{ to: string }>();
 		class="flex items-center justify-between border border-gray-200 p-4 text-base hover-lift"
 	>
 		<span><slot /></span>
-		<span aria-hidden="true">→</span>
+		<Icon
+			name="lucide:arrow-right"
+			class="size-4 shrink-0"
+			aria-hidden="true"
+		/>
 	</NuxtLink>
 </template>
