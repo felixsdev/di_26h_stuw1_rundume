@@ -41,7 +41,7 @@ const onEnter = (event: PointerEvent, index: number) => {
 			<!-- Capsule: a quarter of the bar (minus the p-1 padding), moved one tab
 			     width (100% of itself) per step. Pressing a tab makes it swell too -->
 			<span
-				class="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-full bg-gray-950/10 transition-[translate,scale,opacity] duration-300 ease-out motion-reduce:transition-none"
+				class="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-full bg-brown/15 transition-[translate,scale,opacity] duration-300 ease-out motion-reduce:transition-none"
 				:class="[shown < 0 && 'opacity-0', hovered !== null && 'scale-x-105']"
 				:style="{ translate: `${last * 100}% 0` }"
 				aria-hidden="true"
@@ -51,7 +51,7 @@ const onEnter = (event: PointerEvent, index: number) => {
 					<NuxtLink
 						:to="tab.to"
 						class="flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-xs text-gray-950 focus-visible:outline-2 focus-visible:outline-gray-950"
-						exact-active-class="font-semibold"
+						exact-active-class="font-semibold text-brown!"
 						@pointerenter="onEnter($event, index)"
 					>
 						<Icon :name="tab.icon" class="size-5" />
@@ -65,7 +65,7 @@ const onEnter = (event: PointerEvent, index: number) => {
 			to="/activities/new"
 			aria-label="Create"
 			class="pointer-events-auto flex aspect-square h-full items-center justify-center rounded-full glass text-gray-950 transition-[scale,background-color] duration-300 ease-out hover:bg-gray-50/70 focus-visible:outline-2 focus-visible:outline-gray-950 active:scale-110 motion-reduce:transition-none"
-			exact-active-class="bg-gray-950! text-gray-50!"
+			exact-active-class="bg-brown! text-cream!"
 		>
 			<Icon name="lucide:plus" class="size-6" />
 		</NuxtLink>
