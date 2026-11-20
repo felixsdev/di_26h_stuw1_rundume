@@ -20,6 +20,8 @@ export type Database = {
           description: string
           ends_at: string | null
           id: string
+          lat: number | null
+          lng: number | null
           max_participants: number | null
           mood_adventure: number
           mood_energy: number
@@ -35,6 +37,8 @@ export type Database = {
           description: string
           ends_at?: string | null
           id?: string
+          lat?: number | null
+          lng?: number | null
           max_participants?: number | null
           mood_adventure: number
           mood_energy: number
@@ -50,6 +54,8 @@ export type Database = {
           description?: string
           ends_at?: string | null
           id?: string
+          lat?: number | null
+          lng?: number | null
           max_participants?: number | null
           mood_adventure?: number
           mood_energy?: number
@@ -199,6 +205,8 @@ export type Database = {
           p_category_ids?: string[]
           p_description: string
           p_ends_at?: string
+          p_lat?: number
+          p_lng?: number
           p_max_participants?: number
           p_mood_adventure: number
           p_mood_energy: number
@@ -214,6 +222,8 @@ export type Database = {
           description: string
           ends_at: string | null
           id: string
+          lat: number | null
+          lng: number | null
           max_participants: number | null
           mood_adventure: number
           mood_energy: number
@@ -241,6 +251,8 @@ export type Database = {
           p_description: string
           p_ends_at?: string
           p_id: string
+          p_lat?: number
+          p_lng?: number
           p_max_participants?: number
           p_mood_adventure: number
           p_mood_energy: number
@@ -254,6 +266,8 @@ export type Database = {
           description: string
           ends_at: string | null
           id: string
+          lat: number | null
+          lng: number | null
           max_participants: number | null
           mood_adventure: number
           mood_energy: number
