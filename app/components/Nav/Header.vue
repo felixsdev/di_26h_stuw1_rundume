@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Top of every page: optional back button, optional icon, page title, profile button on the right.
-// icon is a bare Lucide name like in the database ("music"), the prefix is added here.
+// icon is a bare category icon name like in the database ("ski-gondel"), the prefix is added here.
 // profile: false hides the profile button (e.g. /onboarding, where it would lead back)
 withDefaults(
 	defineProps<{ title?: string; back?: string; icon?: string; profile?: boolean }>(),
@@ -17,7 +17,7 @@ withDefaults(
 			:title="title"
 			class="flex min-w-0 items-center gap-2 text-2xl font-semibold"
 		>
-			<Icon v-if="icon" :name="`lucide:${icon}`" class="size-6 shrink-0" />
+			<Icon v-if="icon" :name="`category:${icon}`" class="size-6 shrink-0" />
 			<span class="truncate">{{ title }}</span>
 		</h1>
 		<NavProfileButton v-if="profile" class="ml-auto shrink-0" />

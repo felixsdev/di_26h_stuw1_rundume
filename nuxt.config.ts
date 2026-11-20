@@ -35,6 +35,8 @@ export default defineNuxtConfig({
 		fallbackToApi: false,
 		cssLayer: "base",
 		clientBundle: { scan: true },
+		// Own category icons: app/assets/icons/ski-gondel.svg -> "category:ski-gondel"
+		customCollections: [{ prefix: "category", dir: "./app/assets/icons" }],
 	},
 	vite: {
 		plugins: [tailwindcss()],

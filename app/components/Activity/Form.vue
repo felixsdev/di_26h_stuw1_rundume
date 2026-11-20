@@ -214,7 +214,7 @@ const onSubmit = async () => {
 						:pressed="categoryIds.includes(category.id)"
 						@click="toggleCategory(category.id)"
 					>
-						<Icon :name="`lucide:${category.icon}`" class="size-4" />
+						<Icon :name="`category:${category.icon}`" class="size-4" />
 						<span>{{ category.name }}</span>
 					</UiButton>
 				</div>
