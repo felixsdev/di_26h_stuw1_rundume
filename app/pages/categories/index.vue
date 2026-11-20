@@ -6,6 +6,12 @@ definePageMeta({
 
 const { categories, error } = await useCategories();
 
+// Most upcoming activities first; ties stay alphabetical (the API sorts by name).
+// Sorted here, so the activity form keeps its alphabetical list
+const sorted = computed(() =>
+	[...(categories.value ?? [])].sort((a, b) => b.upcoming - a.upcoming),
+);
+
 useHead({
 	title: "Categories",
 });
@@ -27,7 +33,7 @@ const tilts = ["-rotate-2", "rotate-1", "rotate-2", "-rotate-1"];
 		<!-- Right column sits lower; pb-8 makes room for its last card -->
 		<ul v-else class="grid grid-cols-2 gap-4 pb-8">
 			<li
-				v-for="(category, index) in categories"
+				v-for="(category, index) in sorted"
 				:key="category.id"
 				class="even:translate-y-8"
 			>
