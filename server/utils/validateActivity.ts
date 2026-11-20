@@ -2,7 +2,7 @@
 // Runs on the server because requests can skip the frontend
 // Returns clean values or throws a 400 with a message for the form
 // Whether the categories exist, and whether the participant limit still fits the
-// people who joined, is checked by the database (activityDbError in errors.ts).
+// people who joined, is checked by the database (rpcError in errors.ts).
 // The database checks again that the start is in the future
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -137,7 +137,7 @@ export const validateActivity = (
 		throw createError({ status: 400, message: "Start must be in the future" });
 	}
 	// null (or left out) = no end time
-	const ends_at = body?.ends_at == null ? null : toInstant(body.ends_at, "End");
+	const ends_at = toInstant(body?.ends_at, "End");
 	if (ends_at && Date.parse(ends_at) <= Date.parse(starts_at)) {
 		throw createError({ status: 400, message: "End must be after the start" });
 	}
