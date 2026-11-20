@@ -14,7 +14,24 @@
 	--color-orange-700: oklch(55.3% 0.195 38.402);
 	--color-red-100: oklch(93.6% 0.032 17.717);
 	--color-red-700: oklch(50.5% 0.213 27.518);
+	/* Colored look (so far only /categories): brown page, cream cards, blue text */
+	--color-brown: #5e4a4a;
+	--color-cream: #f4efe1;
+	--color-blue: #1170b8;
+	/* Blob colors, the original fills of app/assets/icons/dots/ */
+	--color-coral: #f8bbaa;
+	--color-lavender: #cdbdf2;
+	--color-lilac: #ebc0e6;
+	--color-mint: #b8e6cb;
+	--color-peach: #ffcfa8;
+	--color-pink: #f7b7c8;
+	--color-sage: #c9ddb0;
+	--color-sky-blue: #aed6f1;
+	--color-vanilla: #fce7a2;
 	--radius-*: initial;
+	--radius-card: 1rem;
+	/* Self-hosted by @nuxt/fonts (nuxt.config) */
+	--font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Height of the bottom nav (NavBottom), and how much of a closed bottom sheet
