@@ -17,7 +17,7 @@ useHead({
 });
 
 // Cycles through the cards, so they look hand-placed
-const tilts = ["-rotate-2", "rotate-1", "rotate-2", "-rotate-1"];
+const tilts = ["-rotate-1", "rotate-[0.5deg]", "rotate-1", "-rotate-[0.5deg]"];
 </script>
 
 <template>
