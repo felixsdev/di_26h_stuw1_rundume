@@ -34,6 +34,13 @@ onMounted(() => {
 	minStart.value = isoToZurichLocal(new Date().toISOString());
 });
 
+// Where: optional, set by tapping the map. null = no location
+const location = ref<MapPoint | null>(
+	props.initial?.lat != null && props.initial?.lng != null
+		? { lat: props.initial.lat, lng: props.initial.lng }
+		: null,
+);
+
 const moods = reactive({
 	mood_energy: props.initial?.mood_energy ?? MOOD_DEFAULT,
 	mood_social: props.initial?.mood_social ?? MOOD_DEFAULT,
@@ -97,6 +104,8 @@ const onSubmit = async () => {
 			requires_approval: requiresApproval.value,
 			starts_at: startsAt.value,
 			ends_at: hasEnd.value ? endsAt.value : null,
+			lat: location.value?.lat ?? null,
+			lng: location.value?.lng ?? null,
 			categoryIds: categoryIds.value,
 		});
 	} catch (error) {
@@ -149,6 +158,19 @@ const onSubmit = async () => {
 				:min="startsAt || minStart"
 				required
 			/>
+		</fieldset>
+		<fieldset class="space-y-4">
+			<legend class="text-lg font-semibold">Where</legend>
+			<p class="text-sm text-gray-500">
+				Optional. Tap the map to set where it happens
+			</p>
+			<!-- Same height as the map, so nothing jumps while it loads -->
+			<div class="h-96 bg-gray-100">
+				<MapView v-model:point="location" class="h-full border border-gray-200" />
+			</div>
+			<UiButton v-if="location" class="w-full" @click="location = null">
+				Remove location
+			</UiButton>
 		</fieldset>
 		<fieldset class="space-y-4">
 			<legend class="text-lg font-semibold">Mood</legend>
