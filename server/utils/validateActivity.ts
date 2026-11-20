@@ -143,6 +143,21 @@ export const validateActivity = (
 		throw createError({ status: 400, message: "End must be after the start" });
 	}
 
+	// Location: both null (or left out) = none, otherwise both numbers in range
+	// (the same check is in the Supabase project)
+	const lat = body?.lat ?? null;
+	const lng = body?.lng ?? null;
+	const isCoordinate = (value: unknown, limit: number) =>
+		typeof value === "number" &&
+		Number.isFinite(value) &&
+		Math.abs(value) <= limit;
+	if (
+		(lat !== null || lng !== null) &&
+		!(isCoordinate(lat, 90) && isCoordinate(lng, 180))
+	) {
+		throw createError({ status: 400, message: "Choose a valid location" });
+	}
+
 	return {
 		name,
 		description,
@@ -151,6 +166,8 @@ export const validateActivity = (
 		requires_approval,
 		starts_at,
 		ends_at,
+		lat: lat as number | null,
+		lng: lng as number | null,
 		categoryIds,
 	};
 };

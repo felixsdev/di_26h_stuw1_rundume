@@ -19,6 +19,9 @@ export type ActivityInput = {
 	starts_at: string;
 	// null = no end time
 	ends_at: string | null;
+	// Where it happens, picked on the map. Both null = no location
+	lat: number | null;
+	lng: number | null;
 } & Record<MoodKey, number>;
 
 // How the logged-in user relates to an activity. null: not at all (or logged out)

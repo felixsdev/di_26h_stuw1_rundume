@@ -11,6 +11,8 @@ type Activity = Pick<
 	| "requires_approval"
 	| "starts_at"
 	| "ends_at"
+	| "lat"
+	| "lng"
 	| MoodKey
 > & {
 	// It has started: nobody can join, the owner can't change it anymore.
@@ -40,7 +42,7 @@ export default defineEventHandler(async (event): Promise<Activity> => {
 		supabase
 			.from("activities")
 			.select(
-				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, user_id, activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, request_message, decline_message, profiles(username))",
+				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, user_id, activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, request_message, decline_message, profiles(username))",
 			)
 			.eq("slug", slug)
 			.maybeSingle(),
