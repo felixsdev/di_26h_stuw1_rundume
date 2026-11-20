@@ -24,6 +24,12 @@ export type ActivityInput = {
 	lng: number | null;
 } & Record<MoodKey, number>;
 
+// A pin on the Discover map: /api/activities/map
+export type ActivityMapPoint = Pick<
+	Tables<"activities">,
+	"name" | "slug" | "starts_at"
+> & { lat: number; lng: number };
+
 // How the logged-in user relates to an activity. null: not at all (or logged out)
 export type ParticipationStatus =
 	"owner" | "accepted" | "pending" | "declined" | null;
