@@ -2,6 +2,14 @@
 // background: "brown" for pages in the colored look (so far only /categories),
 // set with definePageMeta({ layout: { name: "default", props: { background: "brown" } } })
 const props = defineProps<{ background?: "brown" }>();
+
+// Same color on <html>, so overscrolling (pulling past the top or bottom)
+// shows brown instead of the browser's white
+useHead({
+	htmlAttrs: {
+		class: computed(() => (props.background === "brown" ? "bg-brown" : "")),
+	},
+});
 </script>
 
 <template>
