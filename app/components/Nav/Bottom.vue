@@ -1,39 +1,42 @@
 <script setup lang="ts">
-const items = [
-	{ to: "/", label: "Discover" },
-	{ to: "/categories", label: "Categories" },
-	{ to: "/activities/new", label: "Create", primary: true },
-	{ to: "/calendar", label: "Calendar" },
-	{ to: "/community", label: "Community" },
+// iOS-style tab bar: a floating glass pill with the tabs, and the Create
+// button as a separate glass circle next to it
+const tabs = [
+	{ to: "/", label: "Discover", icon: "lucide:compass" },
+	{ to: "/categories", label: "Categories", icon: "lucide:layout-grid" },
+	{ to: "/calendar", label: "Calendar", icon: "lucide:calendar" },
+	{ to: "/community", label: "Community", icon: "lucide:users" },
 ];
 </script>
 
 <template>
-	<!-- Fixed height (main.css), so full-screen pages can stop right above it -->
+	<!-- Takes --nav-height (main.css) at the bottom, so full-screen pages can stop
+	     right above it. pointer-events-none: the gaps around the bar let taps through -->
 	<nav
-		class="fixed inset-x-0 bottom-0 z-10 h-(--nav-height) border-t border-gray-200 bg-gray-50"
+		class="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex h-(--nav-height) items-center gap-3 px-4 pt-2 pb-4"
 	>
-		<ul class="grid h-full grid-cols-5 items-center">
-			<li v-for="item in items" :key="item.to" class="h-full">
-				<!-- Primary action: button in the middle -->
-				<div
-					v-if="item.primary"
-					class="flex h-full items-center justify-center"
-				>
-					<!-- Icon only, so the label goes into aria-label for screen readers -->
-					<UiButton :to="item.to" :aria-label="item.label">
-						<Icon name="lucide:plus" class="size-4" />
-					</UiButton>
-				</div>
+		<ul
+			class="pointer-events-auto grid h-full flex-1 grid-cols-4 rounded-full glass p-1"
+		>
+			<li v-for="tab in tabs" :key="tab.to">
 				<NuxtLink
-					v-else
-					:to="item.to"
-					class="flex h-full items-center justify-center text-sm text-gray-500"
-					exact-active-class="font-semibold text-gray-950"
+					:to="tab.to"
+					class="flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-xs text-gray-950 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-gray-950"
+					exact-active-class="bg-gray-950/10 font-semibold"
 				>
-					{{ item.label }}
+					<Icon :name="tab.icon" class="size-5" />
+					<span>{{ tab.label }}</span>
 				</NuxtLink>
 			</li>
 		</ul>
+		<!-- Icon only, so the label goes into aria-label for screen readers -->
+		<NuxtLink
+			to="/activities/new"
+			aria-label="Create"
+			class="pointer-events-auto flex aspect-square h-full items-center justify-center rounded-full glass text-gray-950 focus-visible:outline-2 focus-visible:outline-gray-950"
+			exact-active-class="bg-gray-950! text-gray-50!"
+		>
+			<Icon name="lucide:plus" class="size-6" />
+		</NuxtLink>
 	</nav>
 </template>
