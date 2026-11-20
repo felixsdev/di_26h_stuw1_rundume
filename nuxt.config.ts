@@ -12,10 +12,13 @@ export default defineNuxtConfig({
 					"Referrer-Policy": "strict-origin-when-cross-origin",
 					"Content-Security-Policy": [
 						"default-src 'self'",
-						"script-src 'self' 'unsafe-inline'",
+						// wasm-unsafe-eval, blob: workers/images and the Mapbox hosts:
+						// what Mapbox GL JS needs (docs.mapbox.com, browsers and testing)
+						"script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
 						"style-src 'self' 'unsafe-inline'",
-						"img-src 'self' data:",
-						"connect-src 'self' https://*.supabase.co",
+						"img-src 'self' data: blob:",
+						"worker-src blob:",
+						"connect-src 'self' https://*.supabase.co https://api.mapbox.com https://events.mapbox.com",
 						"object-src 'none'",
 						"base-uri 'self'",
 						"form-action 'self'",
@@ -26,6 +29,12 @@ export default defineNuxtConfig({
 		},
 	},
 	modules: ["@nuxtjs/supabase", "@nuxt/icon"],
+	runtimeConfig: {
+		public: {
+			// Public Mapbox token (pk...), set with NUXT_PUBLIC_MAPBOX_TOKEN
+			mapboxToken: "",
+		},
+	},
 	supabase: {
 		types: "~~/shared/types/database.types.ts",
 		redirect: false,
