@@ -6,30 +6,33 @@ useHead({
 const { points, error } = await useActivityMap();
 
 // Mood filter in the sheet below the map. Empty = any level of that mood
-const moodFilter = ref<MoodFilter>({
+const emptyFilter = (): MoodFilter => ({
 	mood_energy: [],
 	mood_social: [],
 	mood_adventure: [],
 });
+const moodFilter = ref(emptyFilter());
 const filterOpen = ref(false);
 
-const activeMoods = computed(
-	() => Object.values(moodFilter.value).filter((levels) => levels.length).length,
+const filtering = computed(() =>
+	Object.values(moodFilter.value).some((levels) => levels.length),
 );
-
-const clearFilter = () => {
-	moodFilter.value = { mood_energy: [], mood_social: [], mood_adventure: [] };
-};
 
 // An activity shows when each filtered mood has one of the picked levels
 const visiblePoints = computed(() =>
 	(points.value ?? []).filter((point) =>
-		(Object.keys(moodFilter.value) as MoodKey[]).every((key) => {
+		MOODS.every(({ key }) => {
 			const levels = moodFilter.value[key];
 			return !levels.length || levels.includes(point[key]);
 		}),
 	),
 );
+
+// "1 activity", "3 activities"
+const visibleCount = computed(() => {
+	const count = visiblePoints.value.length;
+	return `${count} ${count === 1 ? "activity" : "activities"}`;
+});
 
 // Each pin's popup shows the name and links to the activity
 const markers = computed<MapMarker[]>(() =>
@@ -40,12 +43,6 @@ const markers = computed<MapMarker[]>(() =>
 		to: `/activities/${point.slug}`,
 	})),
 );
-
-const sheetMeta = computed(() => {
-	if (!activeMoods.value) return undefined;
-	const count = visiblePoints.value.length;
-	return `${count} ${count === 1 ? "activity" : "activities"}`;
-});
 </script>
 
 <template>
@@ -70,14 +67,17 @@ const sheetMeta = computed(() => {
 			</UiAlert>
 		</div>
 
-		<UiSheet v-model:open="filterOpen" title="Mood" :meta="sheetMeta">
+		<UiSheet
+			v-model:open="filterOpen"
+			title="Mood"
+			:meta="filtering ? visibleCount : undefined"
+		>
 			<MoodFilter v-model="moodFilter" />
 			<div class="grid grid-cols-2 gap-2">
-				<UiButton :disabled="!activeMoods" @click="clearFilter">Clear</UiButton>
-				<UiButton @click="filterOpen = false">
-					Show {{ visiblePoints.length }}
-					{{ visiblePoints.length === 1 ? "activity" : "activities" }}
+				<UiButton :disabled="!filtering" @click="moodFilter = emptyFilter()">
+					Clear
 				</UiButton>
+				<UiButton @click="filterOpen = false">Show {{ visibleCount }}</UiButton>
 			</div>
 		</UiSheet>
 	</div>

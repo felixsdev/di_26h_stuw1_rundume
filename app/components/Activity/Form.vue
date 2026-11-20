@@ -41,11 +41,11 @@ const location = ref<MapPoint | null>(
 		: null,
 );
 
-const moods = reactive({
-	mood_energy: props.initial?.mood_energy ?? MOOD_DEFAULT,
-	mood_social: props.initial?.mood_social ?? MOOD_DEFAULT,
-	mood_adventure: props.initial?.mood_adventure ?? MOOD_DEFAULT,
-});
+const moods = reactive(
+	Object.fromEntries(
+		MOODS.map(({ key }) => [key, props.initial?.[key] ?? MOOD_DEFAULT]),
+	) as Record<MoodKey, number>,
+);
 
 // Tap a category to select it, tap again to deselect
 const toggleCategory = (id: string) => {
@@ -177,9 +177,12 @@ const onSubmit = async () => {
 		</fieldset>
 		<fieldset class="space-y-4">
 			<legend class="text-lg font-semibold">Mood</legend>
-			<MoodScale v-model="moods.mood_energy" label="Energy" />
-			<MoodScale v-model="moods.mood_social" label="Social" />
-			<MoodScale v-model="moods.mood_adventure" label="Adventure" />
+			<MoodScale
+				v-for="mood in MOODS"
+				:key="mood.key"
+				v-model="moods[mood.key]"
+				:label="mood.label"
+			/>
 		</fieldset>
 		<fieldset class="space-y-4">
 			<legend class="text-lg font-semibold">Participants</legend>
