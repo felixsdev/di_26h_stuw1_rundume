@@ -15,14 +15,7 @@ const slug = () => route.params.slug as string;
 const { activity, error: loadError } = await useActivity(slug);
 const { updateActivity } = useActivityActions();
 
-// A missing activity gets the real 404 page (error.vue), like an unknown URL
-if (loadError.value?.status === 404) {
-	throw createError({
-		status: 404,
-		statusText: "Activity not found",
-		fatal: true,
-	});
-}
+throwIfNotFound(loadError, "Activity not found");
 
 // The form works with category ids and wall times, the API sends whole
 // categories and UTC times

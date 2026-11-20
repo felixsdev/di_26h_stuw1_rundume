@@ -11,14 +11,7 @@ const { join, leave, removeParticipant, acceptRequest, declineRequest } =
 	useParticipationActions();
 const { user } = useAuth();
 
-// A missing activity gets the real 404 page (error.vue), like an unknown URL
-if (error.value?.status === 404) {
-	throw createError({
-		status: 404,
-		statusText: "Activity not found",
-		fatal: true,
-	});
-}
+throwIfNotFound(error, "Activity not found");
 
 // Getter so the title updates once the data has loaded
 useHead({

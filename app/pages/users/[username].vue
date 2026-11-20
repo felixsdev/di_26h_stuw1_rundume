@@ -9,14 +9,7 @@ const username = () => route.params.username as string;
 
 const { profile, error } = await useUserProfile(username);
 
-// An unknown user gets the real 404 page (error.vue), like an unknown URL
-if (error.value?.status === 404) {
-	throw createError({
-		status: 404,
-		statusText: "User not found",
-		fatal: true,
-	});
-}
+throwIfNotFound(error, "User not found");
 
 useHead({
 	title: () => profile.value?.username,
