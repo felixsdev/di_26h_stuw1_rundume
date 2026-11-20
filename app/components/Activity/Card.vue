@@ -9,10 +9,10 @@ const props = withDefaults(
 		status?: ParticipationStatus;
 		full?: boolean;
 		// UTC times from the API, shown in ACTIVITY_TIMEZONE
-		startsAt?: string;
+		startsAt: string;
 		endsAt?: string | null;
 	}>(),
-	{ status: null, full: false, startsAt: undefined, endsAt: null },
+	{ status: null, full: false, endsAt: null },
 );
 
 const STATUS_TAGS = {
@@ -34,7 +34,7 @@ const statusTag = computed(() =>
 	>
 		<span class="min-w-0 space-y-1">
 			<span class="block">{{ name }}</span>
-			<span v-if="startsAt" class="block text-sm text-gray-500">
+			<span class="block text-sm text-gray-500">
 				{{ formatActivityTime(startsAt, endsAt) }}
 			</span>
 		</span>
