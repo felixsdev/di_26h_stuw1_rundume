@@ -7,7 +7,7 @@ const props = defineProps<{ background?: "brown" }>();
 <template>
 	<!-- Shell of every page, and of the error page (app.vue and error.vue) -->
 	<div
-		class="min-h-dvh pb-20"
+		class="min-h-dvh pb-(--nav-height)"
 		:class="
 			props.background === 'brown'
 				? 'bg-brown text-cream'

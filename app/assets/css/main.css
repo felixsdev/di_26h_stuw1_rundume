@@ -33,10 +33,11 @@
 	--font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Height of the bottom nav (NavBottom), and how much of a closed bottom sheet
-   (UiSheet) peeks out above it. The Discover map ends right above the peek */
+/* Space the floating bottom nav (NavBottom) takes at the bottom of the screen
+   (bar plus the gaps around it), and how much of a closed bottom sheet (UiSheet)
+   peeks out above it. The Discover map ends right above the peek */
 :root {
-	--nav-height: 3.5rem;
+	--nav-height: 5rem;
 	--sheet-peek: 3rem;
 }
 
@@ -44,6 +45,12 @@
    Used by buttons, cards and link rows; disabled buttons don't lift */
 @utility hover-lift {
 	@apply transition-shadow duration-300 not-disabled:hover:shadow-lg;
+}
+
+/* Frosted glass like iOS bars: see-through white with blur, soft shadow so it
+   also stands out on white pages. Only for floating UI (bottom nav) */
+@utility glass {
+	@apply border border-gray-950/5 bg-gray-50/70 shadow-lg backdrop-blur-xl backdrop-saturate-150;
 }
 
 /* Text field style, shared by UiInput and UiTextarea */
