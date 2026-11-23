@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Colored look, bright: cream page (layout prop), a hero photo spot (white
 // placeholder, activities have no photos yet), a cream panel over it with
-// chips, title, description, who's going and a white info card, and a bar above the bottom
+// chips, title, description, who's going (avatars), a white info card, the
+// owner's open requests, and a bar above the bottom
 // nav with the date and the main action
 definePageMeta({
 	layout: { name: "default", props: { background: "cream" } },
@@ -15,7 +16,7 @@ const slug = () => route.params.slug as string;
 // Pass a getter, so the data is refetched when the slug changes
 const { activity, error, refresh } = await useActivity(slug);
 const { deleteActivity } = useActivityActions();
-const { join, leave, removeParticipant, acceptRequest, declineRequest } =
+const { join, leave, acceptRequest, declineRequest } =
 	useParticipationActions();
 const { user } = useAuth();
 
@@ -52,6 +53,14 @@ const going = computed(
 	() =>
 		activity.value?.participants.filter(
 			(participant) => participant.status !== "pending",
+		) ?? [],
+);
+
+// Open requests, only sent to the owner
+const requests = computed(
+	() =>
+		activity.value?.participants.filter(
+			(participant) => participant.status === "pending",
 		) ?? [],
 );
 
@@ -142,8 +151,6 @@ const onLeave = () =>
 		await leave(slug());
 		panel.value = null;
 	});
-const onRemove = (participantId: string) =>
-	run(() => removeParticipant(slug(), participantId));
 const onAccept = (participantId: string) =>
 	run(() => acceptRequest(participantId));
 // Decline opens a message field under that request first, one at a time
@@ -283,18 +290,19 @@ const onDecline = (participantId: string) =>
 					/>
 				</section>
 
-				<section class="space-y-2">
-					<h2 class="text-xl font-bold">Who's going</h2>
+				<!-- Only the owner sees open requests (the API checks this again),
+				     until the activity has started -->
+				<section
+					v-if="activity.isOwner && !activity.isOver && requests.length"
+					class="space-y-2"
+				>
+					<h2 class="text-xl font-bold">Requests</h2>
 
-					<UiAlert v-if="actionError && !panel" type="error">{{
-						actionError
-					}}</UiAlert>
+					<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
 
-					<!-- Everybody sees who takes part. Only the owner sees open requests
-					     and the buttons (the API checks ownership again) -->
 					<ul class="divide-y divide-brown/10 rounded-card bg-gray-50 px-4">
 						<li
-							v-for="participant in activity.participants"
+							v-for="participant in requests"
 							:key="participant.id"
 							class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
 						>
@@ -302,116 +310,68 @@ const onDecline = (participantId: string) =>
 								:name="participant.username"
 								class="size-10 text-base"
 							/>
-							<span class="flex min-w-0 flex-1 items-center gap-2">
-								<!-- Profiles are only for logged-in users, so only they get a
-								     link. Their own row leads to their own profile page -->
-								<NuxtLink
-									v-if="user"
-									:to="
-										participant.isMe
-											? '/profile'
-											: `/users/${encodeURIComponent(participant.username)}`
-									"
-									class="truncate text-base font-semibold hover:underline"
-								>
-									{{ participant.username }}
-								</NuxtLink>
-								<span v-else class="truncate text-base font-semibold">
-									{{ participant.username }}
-								</span>
-								<!-- Everyone sees their own row as "You", the creator's as "Creator" -->
-								<span
-									v-if="participant.isMe || participant.status !== 'accepted'"
-									class="shrink-0 rounded-full bg-cream px-2 py-0.5 text-xs font-semibold"
-								>
-									{{
-										participant.isMe
-											? "You"
-											: participant.status === "owner"
-												? "Creator"
-												: "Requested"
-									}}
-								</span>
-							</span>
-							<!-- Once it has started, the participants are fixed -->
-							<template
-								v-if="
-									activity.isOwner &&
-									!activity.isOver &&
-									participant.status !== 'owner'
-								"
+							<NuxtLink
+								:to="`/users/${encodeURIComponent(participant.username)}`"
+								class="min-w-0 flex-1 truncate text-base font-semibold hover:underline"
 							>
-								<template v-if="participant.status === 'pending'">
-									<span
-										v-if="decliningId !== participant.id"
-										class="flex gap-2"
-									>
-										<button
-											type="button"
-											class="cursor-pointer rounded-full border border-brown/15 px-4 py-2 text-sm font-semibold text-red-700 hover-lift disabled:cursor-default disabled:opacity-50"
-											:disabled="busy"
-											@click="startDecline(participant.id)"
-										>
-											Decline
-										</button>
-										<button
-											type="button"
-											class="cursor-pointer rounded-full bg-brown px-4 py-2 text-sm font-semibold text-cream hover-lift disabled:cursor-default disabled:opacity-50"
-											:disabled="busy || activity.full"
-											@click="onAccept(participant.id)"
-										>
-											Accept
-										</button>
-									</span>
-									<div
-										v-if="participant.message"
-										class="w-full rounded-card bg-cream p-4"
-									>
-										<p class="text-sm text-brown/70">Message</p>
-										<p class="text-base whitespace-pre-line">
-											{{ participant.message }}
-										</p>
-									</div>
-									<div
-										v-if="decliningId === participant.id"
-										class="w-full space-y-2"
-									>
-										<UiTextarea
-											v-model="declineMessage"
-											label="Message (optional)"
-											rows="3"
-											:maxlength="PARTICIPATION_MESSAGE_MAX"
-										/>
-										<div class="grid grid-cols-2 gap-2">
-											<button
-												type="button"
-												class="cursor-pointer rounded-full border border-brown/15 px-4 py-3 text-sm font-semibold hover-lift disabled:cursor-default disabled:opacity-50"
-												:disabled="busy"
-												@click="cancelDecline"
-											>
-												Cancel
-											</button>
-											<button
-												type="button"
-												class="cursor-pointer rounded-full bg-red-700 px-4 py-3 text-sm font-semibold text-gray-50 hover-lift disabled:cursor-default disabled:opacity-50"
-												:disabled="busy"
-												@click="onDecline(participant.id)"
-											>
-												{{ busy ? "Declining..." : "Decline request" }}
-											</button>
-										</div>
-									</div>
-								</template>
+								{{ participant.username }}
+							</NuxtLink>
+							<span v-if="decliningId !== participant.id" class="flex gap-2">
 								<button
-									v-else
 									type="button"
 									class="cursor-pointer rounded-full border border-brown/15 px-4 py-2 text-sm font-semibold text-red-700 hover-lift disabled:cursor-default disabled:opacity-50"
 									:disabled="busy"
-									@click="onRemove(participant.id)"
+									@click="startDecline(participant.id)"
 								>
-									Remove
+									Decline
 								</button>
-							</template>
+								<button
+									type="button"
+									class="cursor-pointer rounded-full bg-brown px-4 py-2 text-sm font-semibold text-cream hover-lift disabled:cursor-default disabled:opacity-50"
+									:disabled="busy || activity.full"
+									@click="onAccept(participant.id)"
+								>
+									Accept
+								</button>
+							</span>
+							<div
+								v-if="participant.message"
+								class="w-full rounded-card bg-cream p-4"
+							>
+								<p class="text-sm text-brown/70">Message</p>
+								<p class="text-base whitespace-pre-line">
+									{{ participant.message }}
+								</p>
+							</div>
+							<div
+								v-if="decliningId === participant.id"
+								class="w-full space-y-2"
+							>
+								<UiTextarea
+									v-model="declineMessage"
+									label="Message (optional)"
+									rows="3"
+									:maxlength="PARTICIPATION_MESSAGE_MAX"
+								/>
+								<div class="grid grid-cols-2 gap-2">
+									<button
+										type="button"
+										class="cursor-pointer rounded-full border border-brown/15 px-4 py-3 text-sm font-semibold hover-lift disabled:cursor-default disabled:opacity-50"
+										:disabled="busy"
+										@click="cancelDecline"
+									>
+										Cancel
+									</button>
+									<button
+										type="button"
+										class="cursor-pointer rounded-full bg-red-700 px-4 py-3 text-sm font-semibold text-gray-50 hover-lift disabled:cursor-default disabled:opacity-50"
+										:disabled="busy"
+										@click="onDecline(participant.id)"
+									>
+										{{ busy ? "Declining..." : "Decline request" }}
+									</button>
+								</div>
+							</div>
 						</li>
 					</ul>
 				</section>
@@ -464,8 +424,10 @@ const onDecline = (participantId: string) =>
 				<div
 					class="space-y-4 rounded-card border border-brown/10 bg-gray-50 p-4 text-brown shadow-lg"
 				>
+					<UiAlert v-if="!activity.isOwner && actionError" type="error">
+						{{ actionError }}
+					</UiAlert>
 					<template v-if="panel">
-						<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
 						<UiTextarea
 							v-if="panel === 'request'"
 							v-model="requestMessage"
