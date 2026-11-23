@@ -39,14 +39,33 @@ let markers: mapboxgl.Marker[] = [];
 let pickedMarker: mapboxgl.Marker | null = null;
 
 // Pin: a round letter avatar like UiAvatar (utils/avatar.ts) in a white ring,
-// 44 px for the touch target. Built from DOM nodes: textContent never runs
-// HTML from the label. The selected one gets an ink ring (.pin-selected)
+// 44 px for the touch target, with a tip pointing at the spot (anchor bottom).
+// Built from DOM nodes: textContent never runs HTML from the label.
+// The selected one grows and turns ink (.pin-selected on the button).
+// Mapbox moves the button with `transform`, so the button itself gets no
+// transform or transition (it would animate its position and jump): the
+// inner span scales instead, from the tip
 const pinElement = (marker: MapMarker) => {
 	const pin = document.createElement("button");
 	pin.type = "button";
-	pin.className = `grid size-11 cursor-pointer place-items-center rounded-full border-2 border-white text-base font-bold text-ink shadow-lg transition-transform duration-200 [&.pin-selected]:scale-110 [&.pin-selected]:border-ink ${avatarColor(marker.avatar)}`;
-	pin.textContent = avatarLetter(marker.avatar);
+	pin.className = "group block cursor-pointer";
 	pin.setAttribute("aria-label", marker.label);
+
+	const body = document.createElement("span");
+	body.className =
+		"flex origin-bottom flex-col items-center transition-[scale] duration-200 group-[.pin-selected]:scale-115 motion-reduce:transition-none";
+
+	const head = document.createElement("span");
+	head.className = `grid size-11 place-items-center rounded-full border-2 border-white text-base font-bold text-ink shadow-lg group-[.pin-selected]:border-ink ${avatarColor(marker.avatar)}`;
+	head.textContent = avatarLetter(marker.avatar);
+
+	// Triangle from borders, in the ring's color
+	const tip = document.createElement("span");
+	tip.className =
+		"-mt-px size-0 border-x-7 border-t-9 border-x-transparent border-t-white group-[.pin-selected]:border-t-ink";
+
+	body.append(head, tip);
+	pin.append(body);
 	pin.addEventListener("click", () => {
 		selected.value = marker.id;
 	});
@@ -66,7 +85,8 @@ const drawMarkers = () => {
 	if (!map) return;
 	for (const marker of markers) marker.remove();
 	markers = props.markers.map((marker) =>
-		new mapboxgl.Marker({ element: pinElement(marker) })
+		// anchor bottom: the tip sits on the spot (Mapbox docs: Marker anchor)
+		new mapboxgl.Marker({ element: pinElement(marker), anchor: "bottom" })
 			.setLngLat([marker.lng, marker.lat])
 			.addTo(map!),
 	);
