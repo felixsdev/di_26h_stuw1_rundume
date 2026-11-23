@@ -12,16 +12,18 @@ const STATUS_TAGS = {
 	declined: "Declined",
 } as const;
 
+// First how much room is left (no limit: open to all), then how the
+// logged-in user relates to it ("Yours", "Joined", …)
 const tags = computed(() => {
 	const { status, full, max_participants, participantCount } = props.activity;
 	const list: string[] = [];
-	if (status) list.push(STATUS_TAGS[status]);
 	if (full) list.push("Full");
-	// Spots only matter to someone who hasn't joined yet
-	else if (max_participants !== null && !status) {
+	else if (max_participants === null) list.push("Open to all");
+	else {
 		const left = max_participants - participantCount;
 		list.push(`${left} ${left === 1 ? "spot" : "spots"} left`);
 	}
+	if (status) list.push(STATUS_TAGS[status]);
 	return list;
 });
 
