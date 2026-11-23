@@ -4,7 +4,8 @@
 // the Mapbox account.
 //
 // Two uses:
-//   <MapView :markers="..." />   pins with a popup that links to the activity
+//   <MapView :markers="..." v-model:selected="id" />   avatar pins; tapping
+//                                 one selects its id, tapping the map clears it
 //                                 (center: flies there when it changes)
 //   <MapView v-model:point="..." />   tap the map to set one point (form)
 // Main build, not mapbox-gl/esm (used in the Mapbox npm guide): with
@@ -26,6 +27,9 @@ const ZOOM = 16;
 const point = defineModel<MapPoint | null>("point");
 const picker = point.value !== undefined;
 
+// Id of the tapped pin, null = none
+const selected = defineModel<string | null>("selected", { default: null });
+
 // Same as ink in main.css; Mapbox colors the pin's SVG itself
 const PIN_COLOR = "#3a2e28";
 
@@ -34,31 +38,39 @@ let map: mapboxgl.Map | null = null;
 let markers: mapboxgl.Marker[] = [];
 let pickedMarker: mapboxgl.Marker | null = null;
 
-// Popup link built from DOM nodes: textContent never runs HTML from the
-// label. The click goes through the router instead of reloading the page
-const popupContent = (marker: MapMarker) => {
-	const link = document.createElement("a");
-	link.textContent = marker.label;
-	link.className = "text-base font-medium text-ink underline";
-	link.href = marker.to;
-	link.addEventListener("click", (event) => {
-		event.preventDefault();
-		navigateTo(marker.to);
+// Pin: a round letter avatar like UiAvatar (utils/avatar.ts) in a white ring,
+// 44 px for the touch target. Built from DOM nodes: textContent never runs
+// HTML from the label. The selected one gets an ink ring (.pin-selected)
+const pinElement = (marker: MapMarker) => {
+	const pin = document.createElement("button");
+	pin.type = "button";
+	pin.className = `grid size-11 cursor-pointer place-items-center rounded-full border-2 border-white text-base font-bold text-ink shadow-lg transition-transform duration-200 [&.pin-selected]:scale-110 [&.pin-selected]:border-ink ${avatarColor(marker.avatar)}`;
+	pin.textContent = avatarLetter(marker.avatar);
+	pin.setAttribute("aria-label", marker.label);
+	pin.addEventListener("click", () => {
+		selected.value = marker.id;
 	});
-	return link;
+	return pin;
+};
+
+// Rings the selected pin and puts it on top of the others
+const highlight = () => {
+	markers.forEach((marker, index) => {
+		const on = props.markers[index]?.id === selected.value;
+		marker.getElement().classList.toggle("pin-selected", on);
+		marker.getElement().style.zIndex = on ? "1" : "";
+	});
 };
 
 const drawMarkers = () => {
 	if (!map) return;
 	for (const marker of markers) marker.remove();
 	markers = props.markers.map((marker) =>
-		new mapboxgl.Marker({ color: PIN_COLOR })
+		new mapboxgl.Marker({ element: pinElement(marker) })
 			.setLngLat([marker.lng, marker.lat])
-			.setPopup(
-				new mapboxgl.Popup({ offset: 24 }).setDOMContent(popupContent(marker)),
-			)
 			.addTo(map!),
 	);
+	highlight();
 };
 
 // Moves the single picker pin to the current point, or removes it
@@ -110,6 +122,13 @@ onMounted(async () => {
 		map.on("click", (event) => {
 			point.value = { lng: event.lngLat.lng, lat: event.lngLat.lat };
 		});
+	} else {
+		// Tapping the map itself clears the selection. A tap on a pin also
+		// reaches the map, so those are skipped
+		map.on("click", (event) => {
+			const target = event.originalEvent.target as Element | null;
+			if (!target?.closest(".mapboxgl-marker")) selected.value = null;
+		});
 	}
 	drawMarkers();
 	drawPoint();
@@ -117,6 +136,7 @@ onMounted(async () => {
 
 watch(() => props.markers, drawMarkers, { deep: true });
 watch(point, drawPoint, { deep: true });
+watch(selected, highlight);
 // Same zoom, animated (Mapbox docs: map.flyTo())
 watch(
 	() => props.center,

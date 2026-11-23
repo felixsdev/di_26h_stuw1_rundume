@@ -40,15 +40,30 @@ const visibleCount = computed(() => {
 	return `${count} ${count === 1 ? "activity" : "activities"}`;
 });
 
-// Each pin's popup shows the name and links to the activity
+// Each pin shows the creator's avatar
 const markers = computed<MapMarker[]>(() =>
 	visiblePoints.value.map((point) => ({
+		id: point.id,
 		lng: point.lng,
 		lat: point.lat,
 		label: point.name,
-		to: `/activities/${point.slug}`,
+		avatar: point.owner,
 	})),
 );
+
+// Tapped pin: its activity shows as a card above the nav. Gone when the
+// filters hide it
+const selectedId = ref<string | null>(null);
+const selected = computed(() =>
+	visiblePoints.value.find((point) => point.id === selectedId.value),
+);
+// Card and open sheet would cover each other: one closes the other
+watch(selectedId, (id) => {
+	if (id) filterOpen.value = false;
+});
+watch(filterOpen, (open) => {
+	if (open) selectedId.value = null;
+});
 </script>
 
 <template>
@@ -61,6 +76,7 @@ const markers = computed<MapMarker[]>(() =>
 		     logo (top right) moves down below the header's profile button -->
 		<div class="fixed inset-0 bg-sand [&_.mapboxgl-ctrl-top-right]:top-18">
 			<MapView
+				v-model:selected="selectedId"
 				:markers="markers"
 				:center="filter.place ?? undefined"
 				class="h-full"
@@ -83,5 +99,14 @@ const markers = computed<MapMarker[]>(() =>
 		>
 			<MoodFilter v-model="moodFilter" />
 		</UiSheet>
+
+		<!-- Preview of the tapped pin, fixed above the nav and over the sheet's
+		     peek (z-10 > the sheet's z-5) -->
+		<div
+			v-if="selected"
+			class="fixed inset-x-0 bottom-(--nav-height) z-10 px-4 pb-2"
+		>
+			<ActivityCard :activity="selected" class="shadow-lg" />
+		</div>
 	</div>
 </template>
