@@ -93,24 +93,7 @@ onMounted(async () => {
 	// Collapsed to an (i) button that shows the full text when tapped
 	// (Mapbox docs: AttributionControl compact)
 	map.addControl(new mapboxgl.AttributionControl({ compact: true }));
-	// Bottom right: the top right is where the profile button sits on Discover
-	// Drag the compass to rotate and tilt the map; visualizePitch tilts the
-	// compass icon to show the current pitch (Mapbox docs: NavigationControl)
-	map.addControl(
-		new mapboxgl.NavigationControl({ visualizePitch: true }),
-		"bottom-right",
-	);
-	// Button that shows the user's location as a dot and follows it while on
-	// (Mapbox example "Locate the user"). The browser asks for permission on
-	// the first tap; it only works over HTTPS or on localhost
-	map.addControl(
-		new mapboxgl.GeolocateControl({
-			positionOptions: { enableHighAccuracy: true },
-			trackUserLocation: true,
-			showUserHeading: true,
-		}),
-		"bottom-right",
-	);
+	// No zoom, compass or locate buttons: pinch, drag and rotate with gestures
 
 	if (picker) {
 		map.on("click", (event) => {
