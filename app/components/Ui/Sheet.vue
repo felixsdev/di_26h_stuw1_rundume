@@ -2,6 +2,7 @@
 // Bottom sheet that slides up from behind the bottom nav. Closed, only its
 // handle peeks out above the nav (--sheet-peek in main.css). Drag the handle
 // up or down, flick it, or tap it (Enter/Space too) to open and close.
+// Open, a tap outside it or Escape closes it too.
 //
 //   <UiSheet v-model:open="open" title="Filter">…</UiSheet>
 //
@@ -74,6 +75,17 @@ const onClick = () => {
 	}
 	open.value = !open.value;
 };
+
+// Open, a tap anywhere outside the sheet (map, header, nav) closes it.
+// Capture phase, so it still fires when the map handles the event itself
+const onOutside = (event: PointerEvent) => {
+	if (!open.value || !sheet.value) return;
+	if (!sheet.value.contains(event.target as Node)) open.value = false;
+};
+onMounted(() => document.addEventListener("pointerdown", onOutside, true));
+onUnmounted(() =>
+	document.removeEventListener("pointerdown", onOutside, true),
+);
 
 // How far open, 0 (closed) to 1 (open). Closed, the title and content are
 // hidden and fade in while pulling up, so nothing shows through the glass nav
