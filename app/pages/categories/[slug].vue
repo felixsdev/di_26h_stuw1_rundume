@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Big title with the category icon, filter chips for the other categories of
-// its activities, white activity cards grouped by day
+// its activities, a list of white activity cards
 
 const route = useRoute();
 // Header filters (location, date), shared with Discover and /categories
@@ -18,9 +18,6 @@ throwIfNotFound(error, "Category not found");
 useHead({
 	title: () => category.value?.name,
 });
-
-// Taken on the server and reused in the browser, so "Today" matches
-const now = useState("category-now", () => new Date().toISOString());
 
 // Upcoming activities that pass the header filters
 const matching = computed(() =>
@@ -72,27 +69,6 @@ watch(
 	() => route.params.slug,
 	() => (filter.value = null),
 );
-
-// Soonest first (the API's order), one group per day
-const days = computed(() => {
-	const groups: {
-		day: string;
-		heading: string;
-		items: CategoryActivity[];
-	}[] = [];
-	for (const activity of shown.value) {
-		const day = zurichDateKey(activity.starts_at);
-		const last = groups.at(-1);
-		if (last?.day === day) last.items.push(activity);
-		else
-			groups.push({
-				day,
-				heading: formatDayHeading(activity.starts_at, now.value),
-				items: [activity],
-			});
-	}
-	return groups;
-});
 </script>
 
 <template>
@@ -143,24 +119,20 @@ const days = computed(() => {
 				</li>
 			</ul>
 
-			<p v-if="filtered.length === 0" class="text-base text-muted">
+			<p v-if="filtered.length === 0" class="pt-4 text-base text-muted">
 				{{
 					category.activities.length
 						? "Nothing here matches your filters."
 						: "No upcoming activities in this category."
 				}}
 			</p>
-			<div v-else class="space-y-6">
-				<section v-for="group in days" :key="group.day" class="space-y-2">
-					<h2 class="font-display text-section font-bold text-ink">
-						{{ group.heading }}
-					</h2>
-					<ul class="space-y-2">
-						<li v-for="activity in group.items" :key="activity.id">
-							<ActivityCard :activity="activity" />
-						</li>
-					</ul>
-				</section>
+			<!-- Soonest first (the API's order). pt-4 sets the list apart from the chips -->
+			<div v-else class="space-y-6 pt-4">
+				<ul class="space-y-2">
+					<li v-for="activity in shown" :key="activity.id">
+						<ActivityCard :activity="activity" />
+					</li>
+				</ul>
 
 				<UiButton v-if="hiddenCount > 0" class="w-full" @click="showAll = true">
 					Show {{ hiddenCount }} more
