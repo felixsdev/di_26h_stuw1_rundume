@@ -1,12 +1,9 @@
 <script setup lang="ts">
-// Activity card in the colored look (so far only on category pages): a category
-// icon on its blob, tags, bold title, time and how many have joined, and a
-// round arrow. ActivityCard is the wireframe version for the other pages.
-// category: the one shown in the picture
-const props = defineProps<{
-	activity: ActivitySummary;
-	category: { slug: string; icon: string };
-}>();
+// Activity card in the colored look (so far only on category pages): photo
+// spot (white placeholder, activities have no photos yet), tags, bold title,
+// time and how many have joined, and a round arrow.
+// ActivityCard is the wireframe version for the other pages
+const props = defineProps<{ activity: ActivitySummary }>();
 
 const STATUS_TAGS = {
 	owner: "Yours",
@@ -42,11 +39,7 @@ const people = computed(() => {
 		:to="`/activities/${activity.slug}`"
 		class="flex items-center gap-4 rounded-card bg-cream p-4 text-brown hover-lift"
 	>
-		<CategoryIcon
-			:slug="category.slug"
-			:icon="category.icon"
-			class="size-16 shrink-0"
-		/>
+		<span class="size-16 shrink-0 rounded-card bg-gray-50" aria-hidden="true" />
 		<span class="min-w-0 flex-1 space-y-1">
 			<span v-if="tags.length" class="flex flex-wrap gap-1">
 				<span

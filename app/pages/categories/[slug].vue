@@ -87,12 +87,6 @@ const days = computed(() => {
 	}
 	return groups;
 });
-
-// Picture on a card: another category of the activity (says more than the
-// page's own), or the page's own when it has none
-const pictureOf = (activity: CategoryActivity) =>
-	activity.categories.find((other) => other.slug !== category.value?.slug) ??
-	category.value!;
 </script>
 
 <template>
@@ -169,10 +163,7 @@ const pictureOf = (activity: CategoryActivity) =>
 					<h2 class="font-display text-xl font-bold">{{ group.heading }}</h2>
 					<ul class="space-y-2">
 						<li v-for="activity in group.items" :key="activity.id">
-							<ActivityColoredCard
-								:activity="activity"
-								:category="pictureOf(activity)"
-							/>
+							<ActivityColoredCard :activity="activity" />
 						</li>
 					</ul>
 				</section>
