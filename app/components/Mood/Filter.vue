@@ -14,7 +14,7 @@ const set = (key: MoodKey, event: Event) => {
 	model.value = { ...model.value, [key]: value };
 };
 
-// "Any", "2 / 3"
+// Read out by screen readers: "Any", "2 / 3"
 const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 </script>
 
@@ -57,8 +57,6 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 					@input="set(mood.key, $event)"
 				/>
 			</div>
-
-			<span class="text-sm opacity-70">{{ levelText(model[mood.key]) }}</span>
 		</div>
 	</div>
 </template>

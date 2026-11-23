@@ -6,12 +6,11 @@ useHead({
 const { points, error } = await useActivityMap();
 
 // Mood filter in the sheet below the map. 0 = any level of that mood
-const emptyFilter = (): MoodFilter => ({
+const moodFilter = ref<MoodFilter>({
 	mood_energy: 0,
 	mood_social: 0,
 	mood_adventure: 0,
 });
-const moodFilter = ref(emptyFilter());
 const filterOpen = ref(false);
 
 const filtering = computed(() =>
@@ -73,23 +72,6 @@ const markers = computed<MapMarker[]>(() =>
 			:meta="filtering ? visibleCount : undefined"
 		>
 			<MoodFilter v-model="moodFilter" />
-			<div class="grid grid-cols-2 gap-2 pt-2">
-				<button
-					type="button"
-					class="h-12 rounded-full border border-brown/15 bg-gray-50 font-bold hover-lift disabled:opacity-50"
-					:disabled="!filtering"
-					@click="moodFilter = emptyFilter()"
-				>
-					Clear
-				</button>
-				<button
-					type="button"
-					class="h-12 rounded-full bg-brown font-bold text-cream hover-lift"
-					@click="filterOpen = false"
-				>
-					Show {{ visibleCount }}
-				</button>
-			</div>
 		</UiSheet>
 	</div>
 </template>
