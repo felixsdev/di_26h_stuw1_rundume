@@ -68,7 +68,7 @@ const spots = computed(() => {
 	};
 });
 
-// Icon on the filled segments of each mood bar
+// Icon next to each mood's label
 const MOOD_ICONS: Record<MoodKey, string> = {
 	mood_energy: "lucide:zap",
 	mood_social: "lucide:users",
@@ -268,7 +268,7 @@ const onDecline = (participantId: string) =>
 					/>
 				</div>
 
-				<section class="space-y-4">
+				<section class="space-y-3">
 					<h2 class="text-xl font-bold">Mood</h2>
 					<MoodBar
 						v-for="mood in MOODS"
