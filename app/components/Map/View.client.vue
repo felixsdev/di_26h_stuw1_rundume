@@ -7,8 +7,9 @@
 //   <MapView :markers="..." />   pins with a popup that links to the activity
 //                                 (center: flies there when it changes)
 //   <MapView v-model:point="..." />   tap the map to set one point (form)
-// Main build, not mapbox-gl/esm: the ESM build lazy-loads its Lite module
-// and crashed on elevated roads before it arrived (setupElevationDraw)
+// Main build, not mapbox-gl/esm (used in the Mapbox npm guide): with
+// fingerprinting protection (private mode) the ESM build never loads its
+// Lite module and crashes on every frame (setupElevationDraw, v3.35)
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
