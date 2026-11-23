@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// background: "brown" for pages in the colored look (so far only /categories),
+// background: "brown" for pages in the colored look (so far only /categories and category pages),
 // set with definePageMeta({ layout: { name: "default", props: { background: "brown" } } })
 const props = defineProps<{ background?: "brown" }>();
 

@@ -100,6 +100,17 @@ export const formatActivityTime = (startsAt: string, endsAt: string | null) => {
 	return `${start} – ${dateWords(endsAt, !sameYear)}, ${time(endsAt)}`;
 };
 
+// Short form for a list that is grouped by day already: "Fri, 18:00",
+// "Fri, 18:00–21:00" or, across midnight, "Fri, 18:00 – Sat, 02:00"
+export const formatWeekdayTime = (startsAt: string, endsAt: string | null) => {
+	const weekday = (iso: string) => pick(words, Date.parse(iso)).weekday;
+	const start = `${weekday(startsAt)}, ${time(startsAt)}`;
+	if (!endsAt) return start;
+	if (zurichDateKey(endsAt) === zurichDateKey(startsAt))
+		return `${start}–${time(endsAt)}`;
+	return `${start} – ${weekday(endsAt)}, ${time(endsAt)}`;
+};
+
 // Heading of a day in a list: "Today", "Tomorrow" or "Fri 21 Nov" (with the
 // year when it isn't this year). Pass a nowIso taken on the server (useState), so
 // the server and the browser agree on what "today" is
