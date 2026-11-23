@@ -35,6 +35,26 @@ export type ActivityMapPoint = Pick<
 // Mood filter on Discover: the level picked per mood. 0 = any level
 export type MoodFilter = Record<MoodKey, number>;
 
+// Header filters on Discover, /categories and category pages (FilterChips),
+// see useActivityFilter.
+// place: the center of the search, null = anywhere. radius in km.
+// when: a preset or "day" (then day is a date key "YYYY-MM-DD"), null = any date
+export type FilterPlace = { name: string; lng: number; lat: number };
+export type ActivityWhen = "today" | "tomorrow" | "weekend" | "week" | "day";
+export type ActivityFilter = {
+	place: FilterPlace | null;
+	radius: number;
+	when: ActivityWhen | null;
+	day: string | null;
+};
+
+// What the header filters need to know about an activity. lat/lng null = no
+// location (hidden while a place is set)
+export type FilterableActivity = Pick<
+	Tables<"activities">,
+	"starts_at" | "lat" | "lng"
+>;
+
 // How the logged-in user relates to an activity. null: not at all (or logged out)
 export type ParticipationStatus =
 	"owner" | "accepted" | "pending" | "declined" | null;
@@ -56,10 +76,12 @@ export type ActivitySummary = Pick<
 };
 
 // An activity on a category page: /api/categories/:slug. Its categories
-// (the page's own included) feed the filter chips
-export type CategoryActivity = ActivitySummary & {
-	categories: CategorySummary[];
-};
+// (the page's own included) feed the filter chips, the location the header
+// filter
+export type CategoryActivity = ActivitySummary &
+	Pick<Tables<"activities">, "lat" | "lng"> & {
+		categories: CategorySummary[];
+	};
 
 // One activity: GET /api/activities/:slug
 export type ActivityDetail = Pick<

@@ -1,6 +1,6 @@
 // GET /api/categories/:slug → one category, with its activities that haven't
 // started yet, soonest first. Each activity lists all its categories (for the
-// filter chips on the page).
+// filter chips on the page) and its location (header filter).
 // Logged in, each activity also says how the user relates to it (status tag)
 
 type Category = CategorySummary & {
@@ -19,7 +19,7 @@ export default defineEventHandler(async (event): Promise<Category> => {
 		supabase
 			.from("categories")
 			.select(
-				"id, name, slug, icon, activities_has_categories(activities(id, name, slug, user_id, max_participants, starts_at, ends_at, activities_has_categories(categories(id, name, slug, icon))))",
+				"id, name, slug, icon, activities_has_categories(activities(id, name, slug, user_id, max_participants, starts_at, ends_at, lat, lng, activities_has_categories(categories(id, name, slug, icon))))",
 			)
 			.eq("slug", slug)
 			.maybeSingle(),
@@ -43,9 +43,12 @@ export default defineEventHandler(async (event): Promise<Category> => {
 		// Same order as upcoming. Categories unwrapped like above, by name
 		activities: summaries.map((summary, index) => ({
 			...summary,
-			categories: upcoming[index]!.activities_has_categories
-				.map((row) => row.categories)
-				.sort((a, b) => a.name.localeCompare(b.name)),
+			// For the header filter's distance
+			lat: upcoming[index]!.lat,
+			lng: upcoming[index]!.lng,
+			categories: upcoming[index]!.activities_has_categories.map(
+				(row) => row.categories,
+			).sort((a, b) => a.name.localeCompare(b.name)),
 		})),
 	};
 });

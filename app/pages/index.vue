@@ -4,6 +4,8 @@ useHead({
 });
 
 const { points, error } = await useActivityMap();
+// Header filters (location, date), shared with the category pages
+const { filter, filtering: headerFiltering, matches } = useActivityFilter();
 
 // Mood filter in the sheet below the map. 0 = any level of that mood
 const moodFilter = ref<MoodFilter>({
@@ -13,17 +15,22 @@ const moodFilter = ref<MoodFilter>({
 });
 const filterOpen = ref(false);
 
-const filtering = computed(() =>
-	Object.values(moodFilter.value).some((level) => level > 0),
+const filtering = computed(
+	() =>
+		headerFiltering.value ||
+		Object.values(moodFilter.value).some((level) => level > 0),
 );
 
-// An activity shows when each filtered mood has the picked level
+// An activity shows when it passes the header filters and each filtered mood
+// has the picked level
 const visiblePoints = computed(() =>
-	(points.value ?? []).filter((point) =>
-		MOODS.every(({ key }) => {
-			const level = moodFilter.value[key];
-			return !level || point[key] === level;
-		}),
+	(points.value ?? []).filter(
+		(point) =>
+			matches(point) &&
+			MOODS.every(({ key }) => {
+				const level = moodFilter.value[key];
+				return !level || point[key] === level;
+			}),
 	),
 );
 
@@ -50,15 +57,21 @@ const markers = computed<MapMarker[]>(() =>
 	     The content below has its own stack -->
 	<div>
 		<!-- The map fills the whole screen, behind the header, the glass nav and
-		     the filter sheet. The gray shows until the map has loaded. The Mapbox
+		     the filter sheet. It flies to the location filter's place. The gray shows until the map has loaded. The Mapbox
 		     logo (top right) moves down below the header's profile button -->
 		<div class="fixed inset-0 bg-gray-100 [&_.mapboxgl-ctrl-top-right]:top-16">
-			<MapView :markers="markers" class="h-full" />
+			<MapView
+				:markers="markers"
+				:center="filter.place ?? undefined"
+				class="h-full"
+			/>
 		</div>
 
 		<!-- relative: stacks above the fixed map -->
 		<div class="relative space-y-4">
-			<NavHeader title="Discover" />
+			<!-- Filters instead of a title. Glass always on: the page doesn't
+			     scroll, and the map shows behind the header -->
+			<NavHeader filters glass />
 			<UiAlert v-if="error" type="error">
 				{{ apiErrorMessage(error) }}
 			</UiAlert>

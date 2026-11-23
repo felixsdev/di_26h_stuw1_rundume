@@ -5,13 +5,15 @@
 //
 // Two uses:
 //   <MapView :markers="..." />   pins with a popup that links to the activity
+//                                 (center: flies there when it changes)
 //   <MapView v-model:point="..." />   tap the map to set one point (form)
 import * as mapboxgl from "mapbox-gl/esm";
 import "mapbox-gl/dist/mapbox-gl.css";
 
-const props = withDefaults(defineProps<{ markers?: MapMarker[] }>(), {
-	markers: () => [],
-});
+const props = withDefaults(
+	defineProps<{ markers?: MapMarker[]; center?: MapPoint }>(),
+	{ markers: () => [] },
+);
 
 // Where the map starts without a point: [lng, lat] of Lucerne, street level
 const CENTER: [number, number] = [8.3093, 47.0502];
@@ -82,7 +84,11 @@ onMounted(async () => {
 		accessToken,
 		container: container.value,
 		// An existing point (edit form) is shown instead of the default center
-		center: point.value ? [point.value.lng, point.value.lat] : CENTER,
+		center: point.value
+			? [point.value.lng, point.value.lat]
+			: props.center
+				? [props.center.lng, props.center.lat]
+				: CENTER,
 		zoom: ZOOM,
 		// Start tilted (0 = straight down, max 85) for a slight 3D view
 		pitch: 50,
@@ -108,6 +114,13 @@ onMounted(async () => {
 
 watch(() => props.markers, drawMarkers, { deep: true });
 watch(point, drawPoint, { deep: true });
+// Same zoom, animated (Mapbox docs: map.flyTo())
+watch(
+	() => props.center,
+	(center) => {
+		if (center) map?.flyTo({ center: [center.lng, center.lat] });
+	},
+);
 
 // Frees the map's WebGL context and listeners (Mapbox docs: map.remove())
 onUnmounted(() => {

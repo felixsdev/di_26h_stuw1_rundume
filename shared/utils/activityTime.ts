@@ -124,6 +124,35 @@ export const formatWeekdayTime = (startsAt: string, endsAt: string | null) => {
 	return `${start} – ${weekday(endsAt)}, ${time(endsAt)}`;
 };
 
+// A date key n days later: addDays("2026-11-30", 1) → "2026-12-01"
+const addDays = (key: string, n: number) => {
+	const [y, m, d] = key.split("-").map(Number) as [number, number, number];
+	return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+};
+
+// The date keys a preset "when" filter covers, seen from nowIso (taken on the
+// server, like formatDayHeading). Weekend: the coming Saturday and Sunday (only
+// today on a Sunday). Week: today up to Sunday
+export const filterDays = (
+	when: Exclude<ActivityWhen, "day">,
+	nowIso: string,
+) => {
+	const today = zurichDateKey(nowIso);
+	if (when === "today") return [today];
+	if (when === "tomorrow") return [addDays(today, 1)];
+	// Day of the week of the date itself (0 = Sunday), no time zone involved
+	const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+	const toSunday = (7 - weekday) % 7;
+	const from = when === "week" ? 0 : Math.max(toSunday - 1, 0);
+	return Array.from({ length: toSunday - from + 1 }, (_, i) =>
+		addDays(today, from + i),
+	);
+};
+
+// A date key as words, for the date filter: "Fri 28 Nov"
+export const formatDayKey = (key: string) =>
+	dateWords(`${key}T12:00:00Z`, false);
+
 // Heading of a day in a list: "Today", "Tomorrow" or "Fri 21 Nov" (with the
 // year when it isn't this year). Pass a nowIso taken on the server (useState), so
 // the server and the browser agree on what "today" is
@@ -131,10 +160,6 @@ export const formatDayHeading = (iso: string, nowIso: string) => {
 	const day = zurichDateKey(iso);
 	const today = zurichDateKey(nowIso);
 	if (day === today) return "Today";
-	const [y, m, d] = today.split("-").map(Number) as [number, number, number];
-	const tomorrow = new Date(Date.UTC(y, m - 1, d + 1))
-		.toISOString()
-		.slice(0, 10);
-	if (day === tomorrow) return "Tomorrow";
+	if (day === addDays(today, 1)) return "Tomorrow";
 	return dateWords(iso, day.slice(0, 4) !== today.slice(0, 4));
 };
