@@ -2,7 +2,7 @@
 // Read-only mood level (activity page), on one row: the
 // mood's icon and label, then a pill track with one segment per level, filled
 // brown up to the value, the rest white. MoodScale is the editable version
-// (form, editable)
+// (form)
 defineProps<{ label: string; icon: string; value: number }>();
 </script>
 
