@@ -41,7 +41,9 @@ let pickedMarker: mapboxgl.Marker | null = null;
 // Pin: a round letter avatar like UiAvatar (utils/avatar.ts) in a white ring,
 // 44 px for the touch target, with a tip pointing at the spot (anchor bottom).
 // Built from DOM nodes: textContent never runs HTML from the label.
-// The selected one grows and turns ink (.pin-selected on the button).
+// The selected one grows and turns ink (.pin-selected on the button). A faded
+// one is half see-through; pins added later lie on top, so the caller passes
+// the faded ones first.
 // Mapbox moves the button with `transform`, so the button itself gets no
 // transform or transition (it would animate its position and jump): the
 // inner span scales instead, from the tip
@@ -51,9 +53,9 @@ const pinElement = (marker: MapMarker) => {
 	pin.className = "group block cursor-pointer";
 	pin.setAttribute("aria-label", marker.label);
 
+	// A faded pin turns solid while selected
 	const body = document.createElement("span");
-	body.className =
-		"flex origin-bottom flex-col items-center transition-[scale] duration-200 group-[.pin-selected]:scale-115 motion-reduce:transition-none";
+	body.className = `flex origin-bottom flex-col items-center transition-[scale,opacity] duration-200 group-[.pin-selected]:scale-115 group-[.pin-selected]:opacity-100 motion-reduce:transition-none ${marker.faded ? "opacity-50" : ""}`;
 
 	const head = document.createElement("span");
 	head.className = `grid size-11 place-items-center rounded-full border-2 border-white text-base font-bold text-ink shadow-lg group-[.pin-selected]:border-ink ${avatarColor(marker.avatar)}`;

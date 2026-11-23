@@ -21,34 +21,38 @@ const filtering = computed(
 		Object.values(moodFilter.value).some((level) => level > 0),
 );
 
-// An activity shows when it passes the header filters and each filtered mood
-// has the picked level
+// An activity shows when it passes the header filters and its moods are at
+// most MOOD_CLOSE steps from the picked levels in total (moodDistance).
+// close: not an exact match
 const visiblePoints = computed(() =>
-	(points.value ?? []).filter(
-		(point) =>
-			matches(point) &&
-			MOODS.every(({ key }) => {
-				const level = moodFilter.value[key];
-				return !level || point[key] === level;
-			}),
-	),
+	(points.value ?? []).flatMap((point) => {
+		if (!matches(point)) return [];
+		const distance = moodDistance(point, moodFilter.value);
+		return distance <= MOOD_CLOSE ? [{ ...point, close: distance > 0 }] : [];
+	}),
 );
 
-// "1 activity", "3 activities"
+// "3 activities", "1 activity · 4 close"
 const visibleCount = computed(() => {
-	const count = visiblePoints.value.length;
-	return `${count} ${count === 1 ? "activity" : "activities"}`;
+	const close = visiblePoints.value.filter((point) => point.close).length;
+	const count = visiblePoints.value.length - close;
+	const text = `${count} ${count === 1 ? "activity" : "activities"}`;
+	return close ? `${text} · ${close} close` : text;
 });
 
-// Each pin shows the creator's avatar
+// Each pin shows the creator's avatar. Close matches are faded and passed
+// first, so the exact ones lie on top
 const markers = computed<MapMarker[]>(() =>
-	visiblePoints.value.map((point) => ({
-		id: point.id,
-		lng: point.lng,
-		lat: point.lat,
-		label: point.name,
-		avatar: point.owner,
-	})),
+	[...visiblePoints.value]
+		.sort((a, b) => Number(b.close) - Number(a.close))
+		.map((point) => ({
+			id: point.id,
+			lng: point.lng,
+			lat: point.lat,
+			label: point.close ? `${point.name} (close match)` : point.name,
+			avatar: point.owner,
+			faded: point.close,
+		})),
 );
 
 // Tapped pin: its activity shows as a card above the nav. Gone when the
