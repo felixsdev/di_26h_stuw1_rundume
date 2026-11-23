@@ -35,7 +35,7 @@
 
 /* Space the floating bottom nav (NavBottom) takes at the bottom of the screen
    (bar plus the gaps around it), and how much of a closed bottom sheet (UiSheet)
-   peeks out above it. The Discover map ends right above the peek */
+   peeks out above it */
 :root {
 	--nav-height: 5rem;
 	--sheet-peek: 2rem;
