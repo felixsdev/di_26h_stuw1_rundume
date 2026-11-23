@@ -26,11 +26,14 @@ export type ActivityInput = {
 	lng: number | null;
 } & Record<MoodKey, number>;
 
-// A pin on the Discover map: /api/activities/map. The moods feed the mood filter
-export type ActivityMapPoint = Pick<
-	Tables<"activities">,
-	"name" | "slug" | "starts_at" | MoodKey
-> & { lat: number; lng: number };
+// A pin on the Discover map: /api/activities/map. The moods feed the mood
+// filter, the summary the preview card, owner (creator's username) the pin's avatar
+export type ActivityMapPoint = ActivitySummary &
+	Pick<Tables<"activities">, MoodKey> & {
+		lat: number;
+		lng: number;
+		owner: string;
+	};
 
 // Mood filter on Discover: the level picked per mood. 0 = any level
 export type MoodFilter = Record<MoodKey, number>;
