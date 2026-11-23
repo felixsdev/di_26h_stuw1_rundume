@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Dark page (layout prop), tilted cream cards in two staggered columns
 definePageMeta({
-	layout: { name: "default", props: { background: "brown" } },
+	layout: { name: "default", props: { background: "dark" } },
 });
 
 const { categories, error } = await useCategories();

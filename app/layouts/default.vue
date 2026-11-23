@@ -1,13 +1,13 @@
 <script setup lang="ts">
-// Every page is cream (main.css), except /categories: dark, set with
-// definePageMeta({ layout: { name: "default", props: { background: "brown" } } })
-const props = defineProps<{ background?: "brown" }>();
+// Every page is cream (main.css), except /categories: dark (ink), set with
+// definePageMeta({ layout: { name: "default", props: { background: "dark" } } })
+const props = defineProps<{ background?: "dark" }>();
 
 // Same color on <html>, so overscrolling (pulling past the top or bottom)
 // shows it too
 useHead({
 	htmlAttrs: {
-		class: computed(() => (props.background === "brown" ? "bg-brown" : "")),
+		class: computed(() => (props.background === "dark" ? "bg-ink" : "")),
 	},
 });
 </script>
@@ -17,9 +17,7 @@ useHead({
 	     Page color and text color come from <html> (main.css) -->
 	<div
 		class="min-h-dvh pb-(--nav-height)"
-		:class="
-			background === 'brown' && 'text-cream [--page-bg:var(--color-brown)]'
-		"
+		:class="background === 'dark' && 'text-cream [--page-bg:var(--color-ink)]'"
 	>
 		<NuxtRouteAnnouncer />
 		<!-- Page padding lives here; each page's root is a space-y-4 stack -->
