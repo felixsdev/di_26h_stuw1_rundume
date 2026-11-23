@@ -70,13 +70,19 @@ const onEnter = (event: PointerEvent, index: number) => {
 			@pointerleave="hovered = null"
 		>
 			<!-- Capsule: a fifth of the bar (minus the p-1 padding), moved one tab
-			     width (100% of itself) per step. Pressing a tab makes it swell too -->
+			     width (100% of itself) per step. On hover the inner pill widens
+			     (insets, not scale-x, so its rounded ends keep their shape) -->
 			<span
-				class="nav-capsule absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/5)] rounded-full bg-brown/15 transition-[translate,scale,opacity] duration-300 ease-out motion-reduce:transition-none"
-				:class="[shown < 0 && 'opacity-0', hovered !== null && 'scale-x-105']"
+				class="nav-capsule absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/5)] transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none"
+				:class="shown < 0 && 'opacity-0'"
 				:style="{ translate: `${last * 100}% 0` }"
 				aria-hidden="true"
-			/>
+			>
+				<span
+					class="absolute inset-y-0 rounded-full bg-brown/15 transition-[left,right] duration-300 ease-out motion-reduce:transition-none"
+					:class="hovered !== null ? '-inset-x-[2.5%]' : 'inset-x-0'"
+				/>
+			</span>
 			<ul class="relative grid h-full grid-cols-5">
 				<li v-for="(tab, index) in tabs" :key="tab.to">
 					<!-- Icon only: the label goes into aria-label for screen readers -->
