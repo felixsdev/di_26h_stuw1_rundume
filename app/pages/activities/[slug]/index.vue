@@ -180,7 +180,7 @@ const onDecline = (participantId: string) =>
 			>
 				<div class="space-y-4">
 					<!-- Scrolls sideways, edge to edge (-mx-4 undoes the page padding) -->
-					<ul class="-mx-4 flex scrollbar-none gap-2 overflow-x-auto px-4">
+					<ul class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1">
 						<li
 							v-for="category in activity.categories"
 							:key="category.id"

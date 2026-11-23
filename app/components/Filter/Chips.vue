@@ -127,7 +127,7 @@ const panel =
 	<!-- Scrolls sideways when the row is too narrow. -my-4 py-4: room for the
 	     pills' press swell and focus ring, which the scroll box would cut off -->
 	<div
-		class="-my-4 flex min-w-0 flex-1 scrollbar-none gap-2 overflow-x-auto py-4"
+		class="-my-4 flex min-w-0 flex-1 scrollbar-none gap-2 overflow-x-auto overflow-y-hidden py-4"
 	>
 		<button
 			type="button"
