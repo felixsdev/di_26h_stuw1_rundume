@@ -20,10 +20,13 @@ const contentId = useId();
 // Not dragging, CSS places the sheet, so the closed state is right on SSR too
 const drag = ref<number | null>(null);
 
-// Pull further than this (px) and it's a drag, not a tap
-const DRAG_THRESHOLD = 4;
+// Pull further than this (px) and it's a drag, not a tap. A finger wobbles a
+// few px during a tap, so not too small
+const DRAG_THRESHOLD = 10;
 // Release faster than this (px/ms) and the sheet follows the flick direction
-const FLICK_SPEED = 0.5;
+const FLICK_SPEED = 0.3;
+// Slow drag: past this share of the way, the sheet switches open/closed
+const SWITCH_AT = 0.25;
 
 let start: { y: number; offset: number; max: number } | null = null;
 let last = { y: 0, time: 0, speed: 0 };
@@ -33,6 +36,9 @@ let skipClick = false;
 const onPointerDown = (event: PointerEvent) => {
 	if (event.button !== 0 || !sheet.value || !handle.value || !peek.value)
 		return;
+	// A drag whose click never came (released off the handle) must not
+	// swallow this tap
+	skipClick = false;
 	// Closed, the sheet sits this far down: all of it but the peek
 	const max = sheet.value.offsetHeight - peek.value.offsetHeight;
 	start = { y: event.clientY, offset: open.value ? 0 : max, max };
@@ -57,11 +63,15 @@ const onPointerMove = (event: PointerEvent) => {
 
 const onPointerUp = () => {
 	if (start && drag.value !== null) {
-		// Flick: follow its direction. Slow: snap to the closer end
+		// Flick: follow its direction. Slow: switch once pulled SWITCH_AT of
+		// the way, else go back
+		const moved = Math.abs(drag.value - start.offset) / start.max;
 		open.value =
 			Math.abs(last.speed) > FLICK_SPEED
 				? last.speed < 0
-				: drag.value < start.max / 2;
+				: moved > SWITCH_AT
+					? !open.value
+					: open.value;
 		skipClick = true;
 	}
 	start = null;
@@ -83,9 +93,7 @@ const onOutside = (event: PointerEvent) => {
 	if (!sheet.value.contains(event.target as Node)) open.value = false;
 };
 onMounted(() => document.addEventListener("pointerdown", onOutside, true));
-onUnmounted(() =>
-	document.removeEventListener("pointerdown", onOutside, true),
-);
+onUnmounted(() => document.removeEventListener("pointerdown", onOutside, true));
 
 // How far open, 0 (closed) to 1 (open). Closed, the title and content are
 // hidden and fade in while pulling up, so nothing shows through the glass nav
