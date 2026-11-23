@@ -108,9 +108,9 @@ const barStatus = computed(() => {
 	if (a.myStatus === "declined") return "Your request was declined";
 	if (a.isOver) return "Has started";
 	if (a.full) return "No spots left";
-	return a.max_participants === null
-		? "Open to all"
-		: spots.value.rest.replace(/^./, (c) => c.toUpperCase());
+	// Spots and how joining works ("14 spots left · no request needed")
+	const room = spots.value.rest.replace(/^./, (c) => c.toUpperCase());
+	return `${room} · ${a.requires_approval ? "creator accepts requests" : "no request needed"}`;
 });
 
 // The bar opens into a small panel for a request message or to confirm leaving
@@ -262,19 +262,6 @@ const onDecline = (participantId: string) =>
 							Route
 						</a>
 					</ActivityInfoRow>
-					<ActivityInfoRow
-						icon="lucide:users"
-						:title="
-							activity.max_participants === null
-								? 'Open to all'
-								: `${activity.max_participants} spots`
-						"
-						:detail="
-							activity.requires_approval
-								? 'The creator accepts each request'
-								: 'Join right away, no request needed'
-						"
-					/>
 				</div>
 
 				<section class="space-y-3">
