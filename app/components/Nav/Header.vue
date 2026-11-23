@@ -11,6 +11,16 @@ withDefaults(
 	}>(),
 	{ profile: true },
 );
+
+// Glass only once the page is scrolled: at the top the header sits on the
+// plain page. false on the server, so the first paint has no glass
+const scrolled = ref(false);
+const onScroll = () => (scrolled.value = window.scrollY > 0);
+onMounted(() => {
+	onScroll();
+	window.addEventListener("scroll", onScroll, { passive: true });
+});
+onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 </script>
 
 <template>
@@ -21,19 +31,31 @@ withDefaults(
 			<!-- Glass behind the row, fading out towards the bottom: a tint in the
 			     page color (--page-bg, set by the layout) and three blur layers,
 			     strong to light, each fading out a bit further down, so the blur
-			     eases to zero instead of ending in one edge -->
+			     eases to zero instead of ending in one edge.
+			     Eases in on scroll: the tint fades, the blur grows from 0px. Not via
+			     opacity on this wrapper, which would cut off the blur until it's at 1
+			     (it snapped in). blur-[0px] / saturate-100 keep the same filter list,
+			     so the browser can animate between the two -->
 			<div class="absolute inset-0 -z-10" aria-hidden="true">
 				<div
-					class="absolute inset-0 bg-linear-to-b from-(--page-bg)/60 from-40% to-transparent"
+					class="absolute inset-0 bg-linear-to-b from-(--page-bg)/60 from-40% to-transparent transition-opacity duration-500 ease-out motion-reduce:transition-none"
+					:class="scrolled ? 'opacity-100' : 'opacity-0'"
 				/>
 				<div
-					class="absolute inset-0 mask-b-from-30% mask-b-to-60% backdrop-blur-xl backdrop-saturate-150"
+					class="absolute inset-0 mask-b-from-30% mask-b-to-60% transition-[backdrop-filter] duration-500 ease-out motion-reduce:transition-none"
+					:class="
+						scrolled
+							? 'backdrop-blur-xl backdrop-saturate-150'
+							: 'backdrop-blur-[0px] backdrop-saturate-100'
+					"
 				/>
 				<div
-					class="absolute inset-0 mask-b-from-45% mask-b-to-80% backdrop-blur-md"
+					class="absolute inset-0 mask-b-from-45% mask-b-to-80% transition-[backdrop-filter] duration-500 ease-out motion-reduce:transition-none"
+					:class="scrolled ? 'backdrop-blur-md' : 'backdrop-blur-[0px]'"
 				/>
 				<div
-					class="absolute inset-0 mask-b-from-60% mask-b-to-100% backdrop-blur-xs"
+					class="absolute inset-0 mask-b-from-60% mask-b-to-100% transition-[backdrop-filter] duration-500 ease-out motion-reduce:transition-none"
+					:class="scrolled ? 'backdrop-blur-xs' : 'backdrop-blur-[0px]'"
 				/>
 			</div>
 			<div class="flex h-10 items-center gap-4">
