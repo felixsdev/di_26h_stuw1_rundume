@@ -72,6 +72,17 @@ const onClick = () => {
 	open.value = !open.value;
 };
 
+// How far open, 0 (closed) to 1 (open). Closed, the title and content are
+// hidden and fade in while pulling up, so nothing shows through the glass nav
+const shown = computed(() => {
+	if (drag.value !== null && start) return 1 - drag.value / start.max;
+	return open.value ? 1 : 0;
+});
+const fade = computed(() => ({
+	opacity: shown.value,
+	transition: drag.value === null ? "opacity 300ms" : "none",
+}));
+
 const transform = computed(() => {
 	if (drag.value !== null) return `translateY(${drag.value}px)`;
 	return open.value
@@ -109,7 +120,7 @@ const transform = computed(() => {
 				class="h-1.5 w-12 rounded-full bg-gray-50 shadow"
 				aria-hidden="true"
 			/>
-			<span class="flex items-baseline gap-2">
+			<span class="flex items-baseline gap-2" :style="fade">
 				<span class="text-base font-semibold">{{ title }}</span>
 				<span v-if="meta" class="text-sm opacity-70">{{ meta }}</span>
 			</span>
@@ -118,6 +129,7 @@ const transform = computed(() => {
 		<div
 			:id="contentId"
 			class="space-y-4 overflow-y-auto px-4 pb-10"
+			:style="fade"
 			:inert="!open"
 		>
 			<slot />
