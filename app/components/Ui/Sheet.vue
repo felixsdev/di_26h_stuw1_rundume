@@ -124,7 +124,7 @@ const transform = computed(() => {
 				class="flex h-(--sheet-peek) items-center"
 				aria-hidden="true"
 			>
-				<span class="h-1.5 w-12 rounded-full bg-gray-50 shadow" />
+				<span class="h-1.5 w-12 rounded-full bg-brown" />
 			</span>
 			<span class="flex items-baseline gap-2" :style="fade">
 				<span class="text-base font-semibold">{{ title }}</span>
