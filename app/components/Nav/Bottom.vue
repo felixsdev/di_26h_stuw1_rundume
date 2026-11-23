@@ -71,7 +71,9 @@ const onEnter = (event: PointerEvent, index: number) => {
 		>
 			<!-- Capsule: a fifth of the bar (minus the p-1 padding), moved one tab
 			     width (100% of itself) per step. On hover the inner pill widens
-			     (insets, not scale-x, so its rounded ends keep their shape) -->
+			     (insets, not scale-x, so its rounded ends keep their shape), but
+			     never past the bar's padding on the outer tabs, so it stays
+			     concentric with the bar's corners like the active one -->
 			<span
 				class="nav-capsule absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/5)] transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none"
 				:class="shown < 0 && 'opacity-0'"
@@ -80,7 +82,10 @@ const onEnter = (event: PointerEvent, index: number) => {
 			>
 				<span
 					class="absolute inset-y-0 rounded-full bg-brown/15 transition-[left,right] duration-300 ease-out motion-reduce:transition-none"
-					:class="hovered !== null ? '-inset-x-[2.5%]' : 'inset-x-0'"
+					:class="[
+						hovered !== null && last > 0 ? 'left-[-2.5%]' : 'left-0',
+						hovered !== null && last < tabs.length - 1 ? 'right-[-2.5%]' : 'right-0',
+					]"
 				/>
 			</span>
 			<ul class="relative grid h-full grid-cols-5">
