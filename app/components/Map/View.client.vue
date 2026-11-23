@@ -23,8 +23,8 @@ const ZOOM = 16;
 const point = defineModel<MapPoint | null>("point");
 const picker = point.value !== undefined;
 
-// Same as brown in main.css; Mapbox colors the pin's SVG itself
-const PIN_COLOR = "#483924";
+// Same as ink in main.css; Mapbox colors the pin's SVG itself
+const PIN_COLOR = "#3a2e28";
 
 const container = useTemplateRef("container");
 let map: mapboxgl.Map | null = null;

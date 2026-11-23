@@ -201,7 +201,7 @@ const onDecline = (participantId: string) =>
 					</ul>
 
 					<h1
-						class="font-display text-title font-bold wrap-break-word text-brown"
+						class="font-display text-title font-bold wrap-break-word text-ink"
 					>
 						{{ activity.name }}
 					</h1>
@@ -241,7 +241,7 @@ const onDecline = (participantId: string) =>
 							:href="routeUrl"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="grid h-11 shrink-0 place-items-center rounded-full bg-sand px-4 text-sm font-bold text-brown hover-lift"
+							class="grid h-11 shrink-0 place-items-center rounded-full bg-sand px-4 text-sm font-bold text-ink hover-lift"
 						>
 							Route
 						</a>
@@ -249,7 +249,7 @@ const onDecline = (participantId: string) =>
 				</div>
 
 				<section class="space-y-4">
-					<h2 class="font-display text-section font-bold text-brown">Mood</h2>
+					<h2 class="font-display text-section font-bold text-ink">Mood</h2>
 					<MoodBar
 						v-for="mood in MOODS"
 						:key="mood.key"
@@ -265,9 +265,7 @@ const onDecline = (participantId: string) =>
 					v-if="activity.isOwner && !activity.isOver && requests.length"
 					class="space-y-4"
 				>
-					<h2 class="font-display text-section font-bold text-brown">
-						Requests
-					</h2>
+					<h2 class="font-display text-section font-bold text-ink">Requests</h2>
 
 					<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
 
@@ -417,7 +415,7 @@ const onDecline = (participantId: string) =>
 
 					<div v-else class="flex items-center gap-4">
 						<div class="min-w-0 flex-1">
-							<p class="truncate text-base font-bold text-brown">
+							<p class="truncate text-base font-bold text-ink">
 								{{ barDate }}
 							</p>
 							<p class="truncate text-sm text-muted">{{ barStatus }}</p>

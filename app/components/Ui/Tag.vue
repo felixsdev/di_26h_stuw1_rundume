@@ -9,7 +9,7 @@ withDefaults(defineProps<{ type?: Type }>(), { type: "info" });
 // Full class strings so Tailwind can find them
 const styles: Record<Type, string> = {
 	info: "bg-sand text-ink",
-	dark: "bg-brown text-cream",
+	dark: "bg-ink text-cream",
 	interest: "bg-dot text-ink",
 	warning: "bg-orange-100 text-orange-700",
 	error: "bg-red-100 text-red-700",

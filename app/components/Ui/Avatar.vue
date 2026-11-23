@@ -29,7 +29,7 @@ const letter = computed(() => Array.from(props.name)[0]?.toUpperCase() ?? "?");
 
 <template>
 	<span
-		class="inline-grid shrink-0 place-items-center rounded-full font-bold text-brown"
+		class="inline-grid shrink-0 place-items-center rounded-full font-bold text-ink"
 		:class="color"
 		aria-hidden="true"
 	>

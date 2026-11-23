@@ -24,7 +24,7 @@ useHead({
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
 		<section v-else-if="profile" class="space-y-4">
-			<h2 class="font-display text-section font-bold text-brown">Likes</h2>
+			<h2 class="font-display text-section font-bold text-ink">Likes</h2>
 			<ul v-if="profile.likes.length" class="flex flex-wrap gap-2">
 				<li v-for="like in profile.likes" :key="like">
 					<UiTag type="interest">{{ like }}</UiTag>

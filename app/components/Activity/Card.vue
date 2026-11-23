@@ -43,7 +43,7 @@ const tags = computed(() => {
 				<UiTag v-for="tag in tags" :key="tag">{{ tag }}</UiTag>
 			</span>
 			<span
-				class="block truncate text-base font-bold text-brown"
+				class="block truncate text-base font-bold text-ink"
 				:title="activity.name"
 			>
 				{{ activity.name }}
@@ -53,7 +53,7 @@ const tags = computed(() => {
 			</span>
 		</span>
 		<span
-			class="grid size-10 shrink-0 place-items-center rounded-full border border-line text-brown"
+			class="grid size-10 shrink-0 place-items-center rounded-full border border-line text-ink"
 			aria-hidden="true"
 		>
 			<Icon name="lucide:chevron-right" class="size-5" />

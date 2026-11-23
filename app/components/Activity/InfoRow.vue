@@ -8,7 +8,7 @@ defineProps<{ icon: string; title: string; detail?: string }>();
 <template>
 	<div class="flex items-center gap-4 py-3">
 		<span
-			class="grid size-12 shrink-0 place-items-center rounded-small bg-sand text-brown"
+			class="grid size-12 shrink-0 place-items-center rounded-small bg-sand text-ink"
 			aria-hidden="true"
 		>
 			<Icon :name="icon" class="size-6" />

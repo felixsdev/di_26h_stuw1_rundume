@@ -136,9 +136,7 @@ const onSubmit = async () => {
 			/>
 		</div>
 		<fieldset class="space-y-4">
-			<legend class="font-display text-section font-bold text-brown">
-				When
-			</legend>
+			<legend class="font-display text-section font-bold text-ink">When</legend>
 			<p class="text-sm text-muted">Swiss time</p>
 			<UiInput
 				v-model="startsAt"
@@ -175,7 +173,7 @@ const onSubmit = async () => {
 			/>
 		</fieldset>
 		<fieldset class="space-y-4">
-			<legend class="font-display text-section font-bold text-brown">
+			<legend class="font-display text-section font-bold text-ink">
 				Where
 			</legend>
 			<p class="text-sm text-muted">
@@ -190,9 +188,7 @@ const onSubmit = async () => {
 			</UiButton>
 		</fieldset>
 		<fieldset class="space-y-4">
-			<legend class="font-display text-section font-bold text-brown">
-				Mood
-			</legend>
+			<legend class="font-display text-section font-bold text-ink">Mood</legend>
 			<MoodScale
 				v-for="mood in MOODS"
 				:key="mood.key"
@@ -201,7 +197,7 @@ const onSubmit = async () => {
 			/>
 		</fieldset>
 		<fieldset class="space-y-4">
-			<legend class="font-display text-section font-bold text-brown">
+			<legend class="font-display text-section font-bold text-ink">
 				Participants
 			</legend>
 			<div class="space-y-2">
@@ -259,7 +255,7 @@ const onSubmit = async () => {
 			</div>
 		</fieldset>
 		<fieldset class="space-y-4">
-			<legend class="font-display text-section font-bold text-brown">
+			<legend class="font-display text-section font-bold text-ink">
 				Categories
 			</legend>
 			<div class="space-y-2">

@@ -16,7 +16,7 @@ defineProps<{
 		class="block space-y-2 rounded-card bg-cream p-4 hover-lift"
 	>
 		<CategoryIcon :slug="slug" :icon="icon" />
-		<h2 class="font-display text-section font-bold wrap-break-word text-brown">
+		<h2 class="font-display text-section font-bold wrap-break-word text-ink">
 			{{ name }}
 		</h2>
 		<p class="text-sm font-medium text-muted">

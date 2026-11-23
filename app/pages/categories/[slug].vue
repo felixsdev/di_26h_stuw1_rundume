@@ -152,7 +152,7 @@ const days = computed(() => {
 			</p>
 			<div v-else class="space-y-6">
 				<section v-for="group in days" :key="group.day" class="space-y-2">
-					<h2 class="font-display text-section font-bold text-brown">
+					<h2 class="font-display text-section font-bold text-ink">
 						{{ group.heading }}
 					</h2>
 					<ul class="space-y-2">

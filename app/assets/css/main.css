@@ -7,8 +7,7 @@
 	--color-white: #ffffff; /* cards */
 	--color-sand: #f3ede3; /* surfaces, icon tiles */
 	--color-line: #ede6dc; /* dividers, borders */
-	--color-brown: #483924; /* main action, titles */
-	--color-ink: #2b211d; /* text */
+	--color-ink: #3a2e28; /* text, titles, main action, dark page */
 	--color-muted: #6b5e58; /* secondary text */
 	--color-dot: #e8d9b0; /* pastel: likes, mood filter fill */
 	/* Blob colors (category icons, avatars), the original fills of app/assets/icons/dots/ */
@@ -87,13 +86,13 @@
 
 /* Text field style, shared by UiInput, UiTextarea and the filter panel */
 @utility field {
-	@apply block w-full rounded-small border border-line bg-white px-4 py-3 text-base text-ink transition-colors duration-300 placeholder:text-muted focus:border-brown focus:outline-2 focus:outline-brown;
+	@apply block w-full rounded-small border border-line bg-white px-4 py-3 text-base text-ink transition-colors duration-300 placeholder:text-muted focus:border-ink focus:outline-2 focus:outline-ink;
 }
 
 /* Chip: pill toggle or small link (filters, categories, form choices).
    Selected via aria-pressed */
 @utility chip {
-	@apply flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-bold whitespace-nowrap text-ink transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-brown disabled:cursor-wait disabled:text-muted aria-pressed:border-brown aria-pressed:bg-brown aria-pressed:text-cream;
+	@apply flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-bold whitespace-nowrap text-ink transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-wait disabled:text-muted aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-cream;
 }
 
 /* Page transitions (experimental.viewTransition in nuxt.config): the whole

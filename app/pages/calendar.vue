@@ -44,7 +44,7 @@ const past = computed(() =>
 
 		<div v-else-if="activities" class="space-y-8">
 			<section class="space-y-4">
-				<h2 class="font-display text-section font-bold text-brown">Upcoming</h2>
+				<h2 class="font-display text-section font-bold text-ink">Upcoming</h2>
 				<p v-if="upcoming.length === 0" class="text-base text-muted">
 					No upcoming activities.
 				</p>
@@ -59,7 +59,7 @@ const past = computed(() =>
 			</section>
 
 			<section class="space-y-4">
-				<h2 class="font-display text-section font-bold text-brown">Past</h2>
+				<h2 class="font-display text-section font-bold text-ink">Past</h2>
 				<p v-if="past.length === 0" class="text-base text-muted">
 					No past activities.
 				</p>

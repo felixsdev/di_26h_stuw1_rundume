@@ -24,7 +24,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 		:to="canGoBack ? undefined : to"
 		:type="canGoBack ? 'button' : undefined"
 		:aria-label="close ? 'Close' : 'Back'"
-		class="group inline-flex size-11 cursor-pointer items-center justify-center rounded-full glass text-brown transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-brown active:scale-105 motion-reduce:transition-none"
+		class="group inline-flex size-11 cursor-pointer items-center justify-center rounded-full glass text-ink transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-ink active:scale-105 motion-reduce:transition-none"
 		@click="canGoBack && router.back()"
 	>
 		<Icon

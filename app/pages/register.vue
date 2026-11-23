@@ -71,7 +71,7 @@ const register = async () => {
 
 		<p class="text-base text-muted">
 			Already have an account?
-			<NuxtLink to="/login" class="font-bold text-brown underline">
+			<NuxtLink to="/login" class="font-bold text-ink underline">
 				Sign in
 			</NuxtLink>
 		</p>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Mood input of the activity form, drawn like MoodBar: a pill track with one
-// segment per level, filled brown up to the value. Tap a segment, or use the
+// segment per level, filled ink up to the value. Tap a segment, or use the
 // arrow keys (hidden radios).
 // The range MOOD_MIN–MOOD_MAX comes from shared/utils/limits.ts, the same values the API checks
 defineProps<{ label: string }>();
@@ -26,7 +26,7 @@ const id = useId();
 			<label
 				v-for="step in MOOD_STEPS"
 				:key="step"
-				class="-my-3 flex-1 cursor-pointer rounded-full py-3 has-focus-visible:outline-2 has-focus-visible:outline-brown"
+				class="-my-3 flex-1 cursor-pointer rounded-full py-3 has-focus-visible:outline-2 has-focus-visible:outline-ink"
 			>
 				<input
 					v-model="model"
@@ -37,7 +37,7 @@ const id = useId();
 				/>
 				<span
 					class="block h-5 rounded-full transition-colors duration-300"
-					:class="step <= model ? 'bg-brown' : 'bg-white'"
+					:class="step <= model ? 'bg-ink' : 'bg-white'"
 				/>
 				<span class="sr-only">{{ step }}</span>
 			</label>

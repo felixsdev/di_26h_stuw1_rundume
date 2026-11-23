@@ -110,7 +110,7 @@ const transform = computed(() => {
 		<button
 			ref="handle"
 			type="button"
-			class="flex shrink-0 cursor-grab touch-none flex-col items-center px-4 pb-4 select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brown active:cursor-grabbing"
+			class="flex shrink-0 cursor-grab touch-none flex-col items-center px-4 pb-4 select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink active:cursor-grabbing"
 			:aria-expanded="open"
 			:aria-controls="contentId"
 			@pointerdown="onPointerDown"
@@ -124,10 +124,10 @@ const transform = computed(() => {
 				class="flex h-(--sheet-peek) items-center"
 				aria-hidden="true"
 			>
-				<span class="h-1.5 w-12 rounded-full bg-brown" />
+				<span class="h-1.5 w-12 rounded-full bg-ink" />
 			</span>
 			<span class="flex items-baseline gap-2" :style="fade">
-				<span class="font-display text-section font-bold text-brown">{{
+				<span class="font-display text-section font-bold text-ink">{{
 					title
 				}}</span>
 				<span v-if="meta" class="text-sm text-muted">{{ meta }}</span>

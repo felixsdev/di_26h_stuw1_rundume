@@ -30,7 +30,7 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 			</label>
 
 			<div
-				class="relative h-48 w-16 overflow-hidden rounded-full bg-white shadow-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brown"
+				class="relative h-48 w-16 overflow-hidden rounded-full bg-white shadow-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
 			>
 				<!-- Fill grows from the bottom, one step per level -->
 				<span
@@ -40,7 +40,7 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 				/>
 				<Icon
 					:name="mood.icon"
-					class="absolute top-4 left-1/2 size-6 -translate-x-1/2 text-brown"
+					class="absolute top-4 left-1/2 size-6 -translate-x-1/2 text-ink"
 					aria-hidden="true"
 				/>
 				<!-- vertical-lr turns the range upright, rtl puts 0 at the bottom.

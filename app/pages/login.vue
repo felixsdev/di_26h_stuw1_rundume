@@ -59,12 +59,12 @@ const login = async () => {
 		</form>
 		<p class="text-base text-muted">
 			No account yet?
-			<NuxtLink to="/register" class="font-bold text-brown underline">
+			<NuxtLink to="/register" class="font-bold text-ink underline">
 				Create account
 			</NuxtLink>
 		</p>
 		<p class="text-base text-muted">
-			<NuxtLink to="/password/reset" class="font-bold text-brown underline">
+			<NuxtLink to="/password/reset" class="font-bold text-ink underline">
 				Forgot password?
 			</NuxtLink>
 		</p>

@@ -39,7 +39,7 @@ const onDeleteAccount = async () => {
 				class="size-12 text-section"
 			/>
 			<div class="min-w-0 flex-1 space-y-2">
-				<p class="truncate font-display text-section font-bold text-brown">
+				<p class="truncate font-display text-section font-bold text-ink">
 					{{ profile?.username }}
 				</p>
 				<ul v-if="profile?.likes.length" class="flex flex-wrap gap-2">

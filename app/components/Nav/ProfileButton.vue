@@ -19,7 +19,7 @@ const active = computed(() => route.path === "/profile");
 		v-if="!hidden"
 		:to="to"
 		:aria-label="user ? 'Profile' : 'Sign in'"
-		class="group inline-flex size-11 items-center justify-center rounded-full glass text-brown transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-brown active:scale-105 motion-reduce:transition-none"
+		class="group inline-flex size-11 items-center justify-center rounded-full glass text-ink transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-ink active:scale-105 motion-reduce:transition-none"
 	>
 		<Icon
 			name="lucide:circle-user-round"

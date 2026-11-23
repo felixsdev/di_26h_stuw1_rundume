@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Read-only mood level (activity page), on one row: the
 // mood's icon and label, then a pill track with one segment per level, filled
-// brown up to the value, the rest white. MoodScale is the editable version
+// ink up to the value, the rest white. MoodScale is the editable version
 // (form)
 defineProps<{ label: string; icon: string; value: number }>();
 </script>
@@ -21,7 +21,7 @@ defineProps<{ label: string; icon: string; value: number }>();
 				v-for="step in MOOD_STEPS"
 				:key="step"
 				class="h-5 flex-1 rounded-full"
-				:class="step <= value ? 'bg-brown' : 'bg-white'"
+				:class="step <= value ? 'bg-ink' : 'bg-white'"
 			/>
 		</div>
 	</div>

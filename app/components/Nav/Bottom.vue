@@ -81,7 +81,7 @@ const onEnter = (event: PointerEvent, index: number) => {
 				aria-hidden="true"
 			>
 				<span
-					class="absolute inset-y-0 rounded-full bg-brown/15 transition-[left,right] duration-300 ease-out motion-reduce:transition-none"
+					class="absolute inset-y-0 rounded-full bg-ink/15 transition-[left,right] duration-300 ease-out motion-reduce:transition-none"
 					:class="[
 						hovered !== null && last > 0 ? 'left-[-2.5%]' : 'left-0',
 						hovered !== null && last < tabs.length - 1
@@ -96,7 +96,7 @@ const onEnter = (event: PointerEvent, index: number) => {
 					<NuxtLink
 						:to="tab.to"
 						:aria-label="tab.iconOnly ? tab.label : undefined"
-						class="flex h-full flex-col items-center justify-center gap-1 rounded-full text-xs text-brown focus-visible:outline-2 focus-visible:outline-brown"
+						class="flex h-full flex-col items-center justify-center gap-1 rounded-full text-xs text-ink focus-visible:outline-2 focus-visible:outline-ink"
 						exact-active-class="font-bold"
 						@pointerenter="onEnter($event, index)"
 					>

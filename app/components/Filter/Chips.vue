@@ -118,7 +118,7 @@ const pickDay = (event: Event) => {
 
 // Full class strings so Tailwind can find them
 const pill =
-	"flex h-11 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-full glass px-4 text-sm font-bold text-brown transition-transform duration-300 ease-out active:scale-105 focus-visible:outline-2 focus-visible:outline-brown motion-reduce:transition-none";
+	"flex h-11 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-full glass px-4 text-sm font-bold text-ink transition-transform duration-300 ease-out active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
 const panel =
 	"fixed inset-x-4 top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-ink shadow-lg backdrop:bg-transparent";
 </script>
@@ -210,7 +210,7 @@ const panel =
 				     keys work natively. Faded while Anywhere is on; moving it turns
 				     the radius back on. touch-pan-y: the panel still scrolls -->
 				<div
-					class="relative h-11 transition-opacity duration-300 has-focus-visible:rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brown"
+					class="relative h-11 transition-opacity duration-300 has-focus-visible:rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
 					:class="!filter.place && 'opacity-40'"
 				>
 					<span
@@ -218,7 +218,7 @@ const panel =
 						aria-hidden="true"
 					/>
 					<span
-						class="absolute top-1/2 left-0 h-2 -translate-y-1/2 rounded-full bg-brown"
+						class="absolute top-1/2 left-0 h-2 -translate-y-1/2 rounded-full bg-ink"
 						:style="{
 							width: `calc(${radiusPercent}% - ${radiusPercent * 0.015}rem + 0.75rem)`,
 						}"
@@ -282,7 +282,7 @@ const panel =
 					:min="today"
 					:value="filter.when === 'day' ? filter.day : ''"
 					class="field"
-					:class="filter.when === 'day' && 'border-brown'"
+					:class="filter.when === 'day' && 'border-ink'"
 					@change="pickDay"
 				/>
 			</div>

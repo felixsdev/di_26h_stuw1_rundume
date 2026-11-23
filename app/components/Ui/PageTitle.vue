@@ -11,7 +11,7 @@ defineProps<{ title: string; subtitle?: string; dark?: boolean }>();
 		<div class="min-w-0 flex-1 space-y-1 pt-2">
 			<h1
 				class="font-display text-title font-bold wrap-break-word"
-				:class="dark ? 'text-cream' : 'text-brown'"
+				:class="dark ? 'text-cream' : 'text-ink'"
 			>
 				{{ title }}
 			</h1>
