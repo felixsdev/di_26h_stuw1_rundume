@@ -98,24 +98,16 @@ const days = computed(() => {
 		</UiAlert>
 
 		<template v-else-if="category">
-			<div class="flex items-start gap-4">
-				<div class="min-w-0 flex-1 space-y-1 pt-2">
-					<h1
-						class="font-display text-4xl leading-tight font-bold wrap-break-word"
-					>
-						{{ category.name }}
-					</h1>
-					<p class="text-brown/70">
-						{{ filtered.length }} upcoming
-						{{ filtered.length === 1 ? "event" : "events" }}
-					</p>
-				</div>
+			<UiPageTitle
+				:title="category.name"
+				:subtitle="`${filtered.length} upcoming ${filtered.length === 1 ? 'event' : 'events'}`"
+			>
 				<CategoryIcon
 					:slug="category.slug"
 					:icon="category.icon"
 					class="size-24 shrink-0 rotate-3"
 				/>
-			</div>
+			</UiPageTitle>
 
 			<!-- Scrolls sideways, edge to edge (-mx-4 undoes the page padding) -->
 			<ul

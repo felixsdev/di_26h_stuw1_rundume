@@ -22,7 +22,15 @@ const tilts = ["-rotate-1", "rotate-[0.5deg]", "rotate-1", "-rotate-[0.5deg]"];
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Categories" />
+		<NavHeader />
+		<UiPageTitle
+			title="Categories"
+			:subtitle="
+				categories?.length
+					? `${categories.length} ways to find your next event`
+					: undefined
+			"
+		/>
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
