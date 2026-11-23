@@ -17,9 +17,10 @@ export const PARTICIPATION_MESSAGE_MAX = 500;
 // the browser alike (activityTime.ts)
 export const ACTIVITY_TIMEZONE = "Europe/Zurich";
 
-// Location filter (FilterChips): the radius choices in km, and where it
-// starts (the same spot the map starts at)
-export const FILTER_RADII = [5, 10, 25, 50];
+// Location filter (FilterChips): the radius slider's range in km, and where
+// it starts (the same spot the map starts at)
+export const FILTER_RADIUS_MIN = 1;
+export const FILTER_RADIUS_MAX = 50;
 export const FILTER_DEFAULT_RADIUS = 10;
 export const FILTER_DEFAULT_PLACE = {
 	name: "Luzern",
