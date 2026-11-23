@@ -45,7 +45,7 @@ const tags = computed(() => {
 				</span>
 			</span>
 			<span
-				class="block truncate font-display text-lg leading-tight font-bold"
+				class="block truncate text-lg leading-tight font-bold"
 				:title="activity.name"
 			>
 				{{ activity.name }}
