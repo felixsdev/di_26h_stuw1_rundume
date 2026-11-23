@@ -40,16 +40,25 @@ export type ParticipationStatus =
 	"owner" | "accepted" | "pending" | "declined" | null;
 
 // An activity in a list: /api/calendar, /api/categories/:slug.
-// status and full drive the tags on ActivityCard
+// status and full drive the tags on ActivityCard.
+// max_participants: null = no limit
 export type ActivitySummary = Pick<
 	Tables<"activities">,
-	"id" | "name" | "slug" | "starts_at" | "ends_at"
+	"id" | "name" | "slug" | "starts_at" | "ends_at" | "max_participants"
 > & {
+	// Accepted participants, the creator included
+	participantCount: number;
 	// It has started: nobody can join, the owner can't change it anymore
 	isOver: boolean;
 	status: ParticipationStatus;
 	// Has a limit and every spot is taken
 	full: boolean;
+};
+
+// An activity on a category page: /api/categories/:slug. Its categories
+// (the page's own included) feed the filter chips
+export type CategoryActivity = ActivitySummary & {
+	categories: CategorySummary[];
 };
 
 // One activity: GET /api/activities/:slug

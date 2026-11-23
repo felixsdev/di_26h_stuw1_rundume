@@ -1,7 +1,8 @@
 // Turns activity rows into ActivitySummary for a list: adds how the logged-in
-// user relates to each one (status), whether every spot is taken (full) and
-// whether it has started (isOver).
-// The owner id and limit are only read here, they never reach the browser
+// user relates to each one (status), how many have joined (participantCount),
+// whether every spot is taken (full) and whether it has started (isOver).
+// The owner id is only read here, it never reaches the browser.
+// Same order as rows, so callers can add their own fields by index
 // Usage: return withParticipation(rows, user?.sub ?? null);
 
 type ActivityRow = Pick<
@@ -57,6 +58,8 @@ export const withParticipation = async (
 			slug,
 			starts_at,
 			ends_at,
+			max_participants,
+			participantCount: counts.get(id) ?? 0,
 			isOver: Date.parse(starts_at) <= now,
 			status:
 				userId && user_id === userId ? "owner" : (statuses.get(id) ?? null),
