@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Colored look, bright: cream page (layout prop), a hero photo spot (white
 // placeholder, activities have no photos yet), a cream panel over it with
-// chips, title, who's going and a white info card, and a bar above the bottom
+// chips, title, description, who's going and a white info card, and a bar above the bottom
 // nav with the date and the main action
 definePageMeta({
 	layout: { name: "default", props: { background: "cream" } },
@@ -209,6 +209,10 @@ const onDecline = (participantId: string) =>
 						{{ activity.name }}
 					</h1>
 
+					<p class="text-base whitespace-pre-line">
+						{{ activity.description }}
+					</p>
+
 					<div class="flex items-center gap-2">
 						<span class="flex -space-x-2">
 							<UiAvatar
@@ -277,13 +281,6 @@ const onDecline = (participantId: string) =>
 						:icon="MOOD_ICONS[mood.key]"
 						:value="activity[mood.key]"
 					/>
-				</section>
-
-				<section class="space-y-2">
-					<h2 class="text-xl font-bold">About</h2>
-					<p class="text-base whitespace-pre-line">
-						{{ activity.description }}
-					</p>
 				</section>
 
 				<section class="space-y-2">
