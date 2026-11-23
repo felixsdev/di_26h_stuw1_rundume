@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Header filters, shown in NavHeader (filters prop) on Discover, /categories
 // and the category pages: two glass pills, location ("Luzern · 10 km") and
-// date ("Today"). Each opens a cream panel below the header. The state is
+// date ("Today"). Each opens a glass panel below the header. The state is
 // shared, see useActivityFilter.
 // Panels use the native popover API: a tap outside or Esc closes them, and
 // only one is open at a time.
@@ -120,7 +120,7 @@ const pickDay = (event: Event) => {
 const pill =
 	"flex h-11 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-full glass px-4 text-sm font-bold text-ink transition-transform duration-300 ease-out active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
 const panel =
-	"fixed inset-x-4 top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-ink shadow-lg backdrop:bg-transparent";
+	"fixed inset-x-4 top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card glass p-4 text-ink shadow-lg backdrop:bg-transparent";
 </script>
 
 <template>
