@@ -14,11 +14,15 @@ const COLORS = [
 	"bg-vanilla",
 ];
 
-export const avatarColor = (name: string) => {
+// Same number for the same text, spread over the whole range
+export const textHash = (text: string) => {
 	let hash = 0;
-	for (const char of name) hash = (hash * 31 + char.codePointAt(0)!) | 0;
-	return COLORS[Math.abs(hash) % COLORS.length]!;
+	for (const char of text) hash = (hash * 31 + char.codePointAt(0)!) | 0;
+	return Math.abs(hash);
 };
+
+export const avatarColor = (name: string) =>
+	COLORS[textHash(name) % COLORS.length]!;
 
 // Array.from: one whole character, also outside the BMP
 export const avatarLetter = (name: string) =>

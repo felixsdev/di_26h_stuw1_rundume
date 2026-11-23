@@ -1,5 +1,7 @@
-// PATCH /api/profile → change the logged-in user's username and/or likes
-// Body: { username?, likes? } (at least one)
+// PATCH /api/profile → change the logged-in user's profile
+// Body: any of { username, likes, like_icons, bio, birth_date, location,
+// instagram_url, facebook_url } (at least one). Empty text or null clears an
+// optional detail
 
 export default defineEventHandler(async (event): Promise<Profile> => {
 	// The secret key skips RLS, so only ever update the logged-in user's own row
@@ -7,14 +9,26 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 
 	const body = await readBody(event);
 	// Only the fields that were sent are validated and changed
-	const changes: { username?: string; likes?: string[] } = {};
-	if (body?.username !== undefined)
-		changes.username = validateUsername(body.username);
-	if (body?.likes !== undefined) changes.likes = validateLikes(body.likes);
+	const validators = {
+		username: validateUsername,
+		likes: validateLikes,
+		like_icons: validateLikeIcons,
+		bio: validateBio,
+		birth_date: validateBirthDate,
+		location: validateLocation,
+		instagram_url: (raw: unknown) => validateSocialUrl(raw, "instagram_url"),
+		facebook_url: (raw: unknown) => validateSocialUrl(raw, "facebook_url"),
+	};
+	const changes: Partial<Profile> = {};
+	for (const [field, validate] of Object.entries(validators)) {
+		if (body?.[field] !== undefined) {
+			Object.assign(changes, { [field]: validate(body[field]) });
+		}
+	}
 	if (!Object.keys(changes).length) {
 		throw createError({
 			status: 400,
-			message: "Send a username or likes to change",
+			message: "Send something to change",
 		});
 	}
 
@@ -22,7 +36,9 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 		.from("profiles")
 		.update(changes)
 		.eq("id", user.sub)
-		.select("username, likes")
+		.select(
+			"username, likes, like_icons, bio, birth_date, location, instagram_url, facebook_url",
+		)
 		.maybeSingle();
 
 	if (error) {

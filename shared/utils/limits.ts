@@ -91,3 +91,17 @@ export const PASSWORD_RULES = [
 
 export const isStrongPassword = (p: string) =>
 	PASSWORD_RULES.every((rule) => rule.test(p));
+
+// Profile details (/profile/edit), all optional. The same checks are in the
+// Supabase project (bio and location length, link start, birth date from 1900)
+export const BIO_MAX = 140;
+export const LOCATION_MIN = 2;
+export const LOCATION_MAX = 60;
+export const SOCIAL_URL_MAX = 200;
+// Youngest age a birth date may give
+export const AGE_MIN = 16;
+// Links must point to the profile on that site (www. and m. are fine too)
+export const SOCIAL_SITES = {
+	instagram_url: { label: "Instagram", host: "instagram.com" },
+	facebook_url: { label: "Facebook", host: "facebook.com" },
+} as const;

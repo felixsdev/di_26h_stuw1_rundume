@@ -10,6 +10,7 @@
 	--color-ink: #3a2e28; /* text, titles, main action, dark page */
 	--color-muted: #6b5e58; /* secondary text */
 	--color-dot: #e8d9b0; /* pastel: likes, mood filter fill */
+	--color-gray: #e4e2df; /* photo placeholders (no photos yet) */
 	/* Blob colors (category icons, avatars), the original fills of app/assets/icons/dots/ */
 	--color-coral: #f8bbaa;
 	--color-lavender: #cdbdf2;

@@ -58,10 +58,11 @@ export default defineNuxtConfig({
 		cssLayer: "base",
 		clientBundle: { scan: true },
 		// Own icons: app/assets/icons/categories/outdoor.svg -> "category:outdoor",
-		// app/assets/icons/dots/coral.svg -> "dot:coral" (blob shape, fill currentColor).
-		// (activities/ is not registered yet)
+		// app/assets/icons/dots/coral.svg -> "dot:coral" (blob shape, fill currentColor),
+		// app/assets/icons/activities/yoga.svg -> "activity:yoga" (like icons)
 		customCollections: [
 			{ prefix: "category", dir: "./app/assets/icons/categories" },
+			{ prefix: "activity", dir: "./app/assets/icons/activities" },
 			{ prefix: "dot", dir: "./app/assets/icons/dots" },
 		],
 	},

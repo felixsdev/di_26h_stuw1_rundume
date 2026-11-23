@@ -6,7 +6,9 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 
 	const { data, error } = await supabase
 		.from("profiles")
-		.select("username, likes")
+		.select(
+			"username, likes, like_icons, bio, birth_date, location, instagram_url, facebook_url",
+		)
 		.eq("id", user.sub)
 		.maybeSingle();
 

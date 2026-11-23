@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// A hero photo spot (white placeholder, activities have no photos yet), a
+// A hero photo spot (gray placeholder, activities have no photos yet), a
 // cream panel over it with chips, title, description, who's going (avatars),
 // a white info card, the owner's open requests, and a bar above the bottom
 // nav with the date and the main action
@@ -170,9 +170,9 @@ const onDecline = (participantId: string) =>
 
 		<template v-else-if="activity">
 			<!-- Hero, edge to edge up to the top of the screen (-mt-17 undoes the
-			     page padding and the header row), behind the fixed header. White
+			     page padding and the header row), behind the fixed header. Gray
 			     placeholder, like the photo spot on the cards -->
-			<div class="-mx-4 -mt-17 h-72 bg-white" aria-hidden="true" />
+			<div class="-mx-4 -mt-17 h-72 bg-gray" aria-hidden="true" />
 
 			<!-- Cream panel that overlaps the hero -->
 			<div
@@ -180,7 +180,9 @@ const onDecline = (participantId: string) =>
 			>
 				<div class="space-y-4">
 					<!-- Scrolls sideways, edge to edge (-mx-4 undoes the page padding) -->
-					<ul class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1">
+					<ul
+						class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
+					>
 						<li
 							v-for="category in activity.categories"
 							:key="category.id"

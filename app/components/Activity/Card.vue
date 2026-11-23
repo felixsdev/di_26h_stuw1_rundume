@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Activity card (category pages, calendar): photo spot (white placeholder,
+// Activity card (category pages, calendar): photo spot (gray placeholder,
 // activities have no photos yet), tags, bold title, date and time, and a round arrow
 const props = defineProps<{ activity: ActivitySummary }>();
 
@@ -34,22 +34,25 @@ const tags = computed(() => {
 		:to="`/activities/${activity.slug}`"
 		class="flex items-center gap-4 rounded-card bg-white p-4 hover-lift"
 	>
-		<span
-			class="size-16 shrink-0 rounded-small border border-line bg-white"
-			aria-hidden="true"
-		/>
-		<span class="min-w-0 flex-1 space-y-1">
-			<span v-if="tags.length" class="flex flex-wrap gap-1">
-				<UiTag v-for="tag in tags" :key="tag">{{ tag }}</UiTag>
-			</span>
+		<!-- Photo stretches to the text block: top of the tags to bottom of the time -->
+		<span class="flex min-w-0 flex-1 gap-4">
 			<span
-				class="block truncate text-base font-bold text-ink"
-				:title="activity.name"
-			>
-				{{ activity.name }}
-			</span>
-			<span class="block text-sm text-muted">
-				{{ formatActivityTime(activity.starts_at, activity.ends_at) }}
+				class="aspect-square shrink-0 rounded-small bg-gray"
+				aria-hidden="true"
+			/>
+			<span class="min-w-0 flex-1 space-y-1">
+				<span v-if="tags.length" class="flex flex-wrap gap-1">
+					<UiTag v-for="tag in tags" :key="tag">{{ tag }}</UiTag>
+				</span>
+				<span
+					class="block truncate text-base font-bold text-ink"
+					:title="activity.name"
+				>
+					{{ activity.name }}
+				</span>
+				<span class="block text-sm text-muted">
+					{{ formatActivityTime(activity.starts_at, activity.ends_at) }}
+				</span>
 			</span>
 		</span>
 		<span

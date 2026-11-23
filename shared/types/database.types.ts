@@ -175,21 +175,39 @@ export type Database = {
       }
       profiles: {
         Row: {
+          bio: string | null
+          birth_date: string | null
           created_at: string
+          facebook_url: string | null
           id: string
+          instagram_url: string | null
+          like_icons: string[]
           likes: string[]
+          location: string | null
           username: string
         }
         Insert: {
+          bio?: string | null
+          birth_date?: string | null
           created_at?: string
+          facebook_url?: string | null
           id?: string
+          instagram_url?: string | null
+          like_icons?: string[]
           likes?: string[]
+          location?: string | null
           username?: string
         }
         Update: {
+          bio?: string | null
+          birth_date?: string | null
           created_at?: string
+          facebook_url?: string | null
           id?: string
+          instagram_url?: string | null
+          like_icons?: string[]
           likes?: string[]
+          location?: string | null
           username?: string
         }
         Relationships: []

@@ -25,12 +25,18 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 			:key="mood.key"
 			class="flex flex-col items-center gap-5"
 		>
-			<label :for="`${id}-${mood.key}`" class="text-base font-medium">
+			<!-- At 0 (any level) label and pill look disabled: bg-sand, text-muted -->
+			<label
+				:for="`${id}-${mood.key}`"
+				class="text-base font-medium transition-colors duration-300"
+				:class="model[mood.key] ? 'text-ink' : 'text-muted'"
+			>
 				{{ mood.label }}
 			</label>
 
 			<div
-				class="relative h-48 w-16 overflow-hidden rounded-full bg-white shadow-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+				class="relative h-48 w-16 overflow-hidden rounded-full transition-colors duration-300 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+				:class="model[mood.key] ? 'bg-white shadow-lg' : 'bg-sand'"
 			>
 				<!-- Fill grows from the bottom, one step per level -->
 				<span
@@ -40,7 +46,8 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 				/>
 				<Icon
 					:name="mood.icon"
-					class="absolute top-4 left-1/2 size-6 -translate-x-1/2 text-ink"
+					class="absolute top-4 left-1/2 size-6 -translate-x-1/2 transition-colors duration-300"
+					:class="model[mood.key] ? 'text-ink' : 'text-muted'"
 					aria-hidden="true"
 				/>
 				<!-- vertical-lr turns the range upright, rtl puts 0 at the bottom.

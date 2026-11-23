@@ -1,0 +1,52 @@
+// Loads a profile as everyone sees it (PublicProfile), by username or id.
+// Used by GET /api/users/:username and GET /api/profile/public.
+// Secret key: skips RLS, so only public columns leave this function (the id
+// and the birth date stay here, the age goes out instead)
+// Returns null when there is no such profile
+// Usage: const profile = await loadPublicProfile({ username }, user.sub);
+
+export const loadPublicProfile = async (
+	by: { username: string } | { id: string },
+	viewerId: string,
+): Promise<PublicProfile | null> => {
+	// eq, not ilike: links use the stored name, and ilike treats "_" as a wildcard
+	const query = supabase
+		.from("profiles")
+		.select(
+			"id, username, likes, like_icons, bio, birth_date, location, instagram_url, facebook_url",
+		);
+	const { data, error } = await (
+		"id" in by ? query.eq("id", by.id) : query.eq("username", by.username)
+	).maybeSingle();
+
+	if (error) throw dbError(error);
+	if (!data) return null;
+
+	// Activities they joined (or created: the creator is a participant too)
+	const { data: rows, error: activitiesError } = await supabase
+		.from("activity_participants")
+		.select(
+			"activities(id, name, slug, user_id, max_participants, starts_at, ends_at)",
+		)
+		.eq("user_id", data.id)
+		.eq("status", "accepted");
+
+	if (activitiesError) throw dbError(activitiesError);
+
+	// Only the ones that haven't started, soonest first. Each participant row
+	// points to exactly one activity (many-to-one)
+	const now = Date.now();
+	const upcoming = rows
+		.map((row) => row.activities)
+		.filter((activity) => Date.parse(activity.starts_at) > now)
+		.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+
+	const { id, birth_date, ...fields } = data;
+	return {
+		...fields,
+		age: birth_date ? ageFromBirthDate(birth_date) : null,
+		isMe: id === viewerId,
+		// Tags on the cards are from the viewer's side ("Joined", "Yours", …)
+		activities: await withParticipation(upcoming, viewerId),
+	};
+};

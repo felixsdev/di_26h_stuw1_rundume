@@ -1,0 +1,120 @@
+<script setup lang="ts">
+// Only for logged-in users, see app/middleware/auth.ts
+definePageMeta({ middleware: "auth" });
+
+useHead({
+	title: "Edit profile",
+});
+
+// The likes (3 words with an icon each) and the optional details on the
+// profile. An empty detail field clears it (the API stores null). The
+// username has its own page (/settings)
+const { profile, error: loadError } = await useProfile();
+const { updateProfile } = useProfileActions();
+const fields = ref({
+	bio: profile.value?.bio ?? "",
+	birth_date: profile.value?.birth_date ?? "",
+	location: profile.value?.location ?? "",
+	instagram_url: profile.value?.instagram_url ?? "",
+	facebook_url: profile.value?.facebook_url ?? "",
+});
+const likes = ref(likesToEdit(profile.value));
+const likeIcons = ref(likeIconsToEdit(profile.value));
+const errorMessage = ref("");
+const loading = ref(false);
+
+// Latest birth date allowed: AGE_MIN years ago today. A hint for the date
+// picker only, the API checks it
+const latestBirthDate = (() => {
+	const today = new Date();
+	today.setFullYear(today.getFullYear() - AGE_MIN);
+	return today.toISOString().slice(0, 10);
+})();
+
+const save = async () => {
+	errorMessage.value = "";
+	loading.value = true;
+	try {
+		await updateProfile({
+			...fields.value,
+			likes: likes.value,
+			like_icons: likeIcons.value,
+		});
+		await navigateTo("/profile");
+	} catch (error) {
+		errorMessage.value = apiErrorMessage(error);
+	} finally {
+		loading.value = false;
+	}
+};
+</script>
+
+<template>
+	<div class="space-y-4">
+		<NavHeader close="/profile" />
+		<UiPageTitle title="Edit profile" />
+		<UiAlert v-if="loadError" type="error">
+			{{ apiErrorMessage(loadError) }}
+		</UiAlert>
+		<form v-else class="space-y-8" @submit.prevent="save">
+			<ProfileLikesInputs v-model="likes" v-model:icons="likeIcons" />
+			<fieldset class="space-y-4">
+				<legend class="mb-2 text-base font-medium">About you (optional)</legend>
+				<UiTextarea
+					v-model="fields.bio"
+					label="Bio"
+					placeholder="What should others know about you?"
+					rows="3"
+					:maxlength="BIO_MAX"
+				/>
+				<UiInput
+					v-model="fields.birth_date"
+					label="Birth date (only your age is shown)"
+					type="date"
+					min="1900-01-01"
+					:max="latestBirthDate"
+				/>
+				<UiInput
+					v-model="fields.location"
+					label="Location"
+					placeholder="Luzern, CH"
+					type="text"
+					:minlength="LOCATION_MIN"
+					:maxlength="LOCATION_MAX"
+					autocomplete="address-level2"
+				/>
+				<UiInput
+					v-model="fields.instagram_url"
+					label="Instagram link"
+					placeholder="instagram.com/yourname"
+					type="text"
+					inputmode="url"
+					autocapitalize="off"
+					:maxlength="SOCIAL_URL_MAX"
+				/>
+				<UiInput
+					v-model="fields.facebook_url"
+					label="Facebook link"
+					placeholder="facebook.com/yourname"
+					type="text"
+					inputmode="url"
+					autocapitalize="off"
+					:maxlength="SOCIAL_URL_MAX"
+				/>
+			</fieldset>
+			<UiActionBar>
+				<UiAlert v-if="errorMessage" type="error">
+					{{ errorMessage }}
+				</UiAlert>
+				<UiButton
+					variant="primary"
+					class="w-full shadow-lg"
+					type="submit"
+					:disabled="loading"
+				>
+					{{ loading ? "Saving..." : "Save profile" }}
+				</UiButton>
+			</UiActionBar>
+		</form>
+	</div>
+</template>

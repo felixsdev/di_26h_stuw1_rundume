@@ -30,7 +30,7 @@ const sendLink = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/profile" />
+		<NavHeader close="/settings" />
 		<UiPageTitle title="Change email" />
 		<UiAlert v-if="sent" type="success">
 			Check your inbox: we sent a link to {{ newEmail }} to confirm your new

@@ -17,20 +17,16 @@ useHead({
 </script>
 
 <template>
-	<div class="space-y-4">
-		<NavHeader back="/calendar" />
-		<UiPageTitle v-if="profile" :title="profile.username" />
-		<UiAlert v-if="error" type="error">
+	<!-- No space-y: its gap under the header row would add to the hero's
+	     negative margin -->
+	<div>
+		<!-- On the own profile the gear takes the profile button's spot -->
+		<NavHeader back="/calendar" :profile="!profile?.isMe" />
+		<UiAlert v-if="error" type="error" class="mt-4">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
-		<section v-else-if="profile" class="space-y-4">
-			<h2 class="font-display text-section font-bold text-ink">Likes</h2>
-			<ul v-if="profile.likes.length" class="flex flex-wrap gap-2">
-				<li v-for="like in profile.likes" :key="like">
-					<UiTag type="interest">{{ like }}</UiTag>
-				</li>
-			</ul>
-			<p v-else class="text-base text-muted">No likes yet</p>
-		</section>
+		<!-- -mt-17 undoes the page padding and the header row, so the
+		     hero starts at the top, behind the fixed header (like activities) -->
+		<ProfileView v-else-if="profile" :profile="profile" class="-mt-17" />
 	</div>
 </template>

@@ -6,11 +6,14 @@
 //
 // Usage:
 //   const { profile, error } = await useProfile();
+//   const { profile, error } = await usePublicProfile();
 //   const { profile, error } = await useUserProfile(() => route.params.username);
 //   const { updateProfile, deleteAccount } = useProfileActions();
 //   const likes = ref(likesToEdit(profile.value));
+//   const likeIcons = ref(likeIconsToEdit(profile.value));
 
 const PROFILE_KEY = "profile";
+const PUBLIC_PROFILE_KEY = "public-profile";
 
 export const useProfile = async () => {
 	const { data: profile, error } = await useFetch("/api/profile", {
@@ -20,7 +23,16 @@ export const useProfile = async () => {
 	return { profile, error };
 };
 
-// Public profile of another user (username and likes). Only for logged-in users.
+// The logged-in user's own profile as others see it (for /profile)
+export const usePublicProfile = async () => {
+	const { data: profile, error } = await useFetch("/api/profile/public", {
+		key: PUBLIC_PROFILE_KEY,
+		getCachedData: staleWhileRevalidate,
+	});
+	return { profile, error };
+};
+
+// Public profile of any user. Only for logged-in users.
 // Pass a getter, so the data is refetched when the username changes
 export const useUserProfile = async (username: MaybeRefOrGetter<string>) => {
 	const { data: profile, error } = await useFetch(
@@ -53,11 +65,13 @@ export const useProfileActions = () => {
 	});
 
 	// Only the fields given are changed. Refreshes the loaded profile, so the
-	// profile page shows the new values
+	// profile page shows the new values. Public profiles seen before are
+	// dropped (one may be the user's own), so they load fresh next time
 	const updateProfile = async (changes: Partial<Profile>) => {
 		await $fetch("/api/profile", { method: "PATCH", body: changes });
 		if (changes.likes) onboardedUser.value = user.value?.sub ?? null;
-		await refreshNuxtData(PROFILE_KEY);
+		clearNuxtData((key) => key.startsWith("user-"));
+		await refreshNuxtData([PROFILE_KEY, PUBLIC_PROFILE_KEY]);
 	};
 
 	// True until the logged-in user has saved their likes on /onboarding.
@@ -85,4 +99,11 @@ export const useProfileActions = () => {
 export const likesToEdit = (profile: Profile | null | undefined) =>
 	profile?.likes.length
 		? [...profile.likes]
+		: Array<string>(LIKES_COUNT).fill("");
+
+// Starting value of the like icon pickers: a copy of the saved icons, or
+// LIKES_COUNT empty picks (before onboarding, or saved before icons existed)
+export const likeIconsToEdit = (profile: Profile | null | undefined) =>
+	profile?.like_icons.length
+		? [...profile.like_icons]
 		: Array<string>(LIKES_COUNT).fill("");
