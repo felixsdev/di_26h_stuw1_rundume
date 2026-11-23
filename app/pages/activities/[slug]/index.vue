@@ -64,7 +64,8 @@ const requests = computed(
 		) ?? [],
 );
 
-// "4 of 8 joined" + "4 spots left", or "3 joined" + "open to all"
+// "4 of 8 joined" (avatar row) + "4 spots left" (bar), or "3 joined" +
+// "open to all"
 const spots = computed(() => {
 	if (!activity.value) return { count: "", rest: "" };
 	const { participantCount, max_participants, full } = activity.value;
@@ -229,10 +230,7 @@ const onDecline = (participantId: string) =>
 								class="size-8 border-2 border-cream text-sm"
 							/>
 						</span>
-						<p class="text-sm">
-							<span class="font-bold">{{ spots.count }}</span>
-							<span class="text-brown/70"> · {{ spots.rest }}</span>
-						</p>
+						<p class="text-sm font-bold">{{ spots.count }}</p>
 					</div>
 				</div>
 
