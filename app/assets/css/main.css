@@ -73,10 +73,11 @@
 	@apply transition-shadow duration-300 not-disabled:hover:shadow-lg;
 }
 
-/* Frosted glass like iOS bars: see-through white with blur, soft shadow so it
-   also stands out on white pages. Only for floating UI (bottom nav) */
+/* Frosted glass like iOS bars: see-through white with blur. Only for floating
+   UI (bottom nav, header buttons). No shadow here: the bottom nav adds its own,
+   the header parts have none */
 @utility glass {
-	@apply border border-ink/5 bg-white/40 shadow-lg backdrop-blur-xl backdrop-saturate-150;
+	@apply border border-ink/5 bg-white/40 backdrop-blur-xl backdrop-saturate-150;
 }
 
 /* Rows that scroll sideways (chip rows) without showing a scrollbar */

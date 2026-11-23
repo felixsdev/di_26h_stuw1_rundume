@@ -66,7 +66,7 @@ const onEnter = (event: PointerEvent, index: number) => {
 	>
 		<!-- Pressing a tab swells the whole bar a little, like iOS -->
 		<div
-			class="pointer-events-auto relative h-full w-full rounded-full glass p-1 transition-transform duration-300 ease-out has-active:scale-105 motion-reduce:transition-none"
+			class="pointer-events-auto relative h-full w-full rounded-full glass p-1 shadow-lg transition-transform duration-300 ease-out has-active:scale-105 motion-reduce:transition-none"
 			@pointerleave="hovered = null"
 		>
 			<!-- Capsule: a fifth of the bar (minus the p-1 padding), moved one tab

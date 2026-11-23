@@ -125,7 +125,7 @@ const panel =
 
 <template>
 	<!-- Scrolls sideways when the row is too narrow. -my-4 py-4: room for the
-	     pills' shadow, which the scroll box would cut off -->
+	     pills' press swell and focus ring, which the scroll box would cut off -->
 	<div
 		class="-my-4 flex min-w-0 flex-1 scrollbar-none gap-2 overflow-x-auto py-4"
 	>
