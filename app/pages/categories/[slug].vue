@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// Colored look like /categories: brown page (layout prop), big title with the
+// Colored look, bright: cream page (layout prop), big title with the
 // category icon, filter chips for the other categories of its activities,
-// cream activity cards grouped by day
+// white activity cards grouped by day
 definePageMeta({
-	layout: { name: "default", props: { background: "brown" } },
+	layout: { name: "default", props: { background: "cream" } },
 });
 
 const route = useRoute();
@@ -105,7 +105,7 @@ const days = computed(() => {
 					>
 						{{ category.name }}
 					</h1>
-					<p class="text-cream/70">
+					<p class="text-brown/70">
 						{{ filtered.length }} upcoming
 						{{ filtered.length === 1 ? "event" : "events" }}
 					</p>
@@ -129,8 +129,8 @@ const days = computed(() => {
 						class="h-10 cursor-pointer rounded-full border px-4 text-sm font-semibold transition-colors duration-300"
 						:class="
 							filter === null
-								? 'border-cream bg-cream text-brown'
-								: 'border-cream/30 text-cream'
+								? 'border-brown bg-brown text-cream'
+								: 'border-brown/15 bg-gray-50 text-brown'
 						"
 						@click="filter = null"
 					>
@@ -144,8 +144,8 @@ const days = computed(() => {
 						class="flex h-10 cursor-pointer items-center gap-2 rounded-full border pr-4 pl-1 text-sm font-semibold whitespace-nowrap transition-colors duration-300"
 						:class="
 							filter === chip.slug
-								? 'border-cream bg-cream text-brown'
-								: 'border-cream/30 text-cream'
+								? 'border-brown bg-brown text-cream'
+								: 'border-brown/15 bg-gray-50 text-brown'
 						"
 						@click="filter = chip.slug"
 					>
@@ -155,7 +155,7 @@ const days = computed(() => {
 				</li>
 			</ul>
 
-			<p v-if="filtered.length === 0" class="text-sm text-cream/70">
+			<p v-if="filtered.length === 0" class="text-sm text-brown/70">
 				No upcoming activities in this category.
 			</p>
 			<div v-else class="space-y-6">
@@ -171,7 +171,7 @@ const days = computed(() => {
 				<button
 					v-if="hiddenCount > 0"
 					type="button"
-					class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-cream/30 p-4 text-sm font-semibold hover-lift"
+					class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-brown/15 bg-gray-50 p-4 text-sm font-semibold hover-lift"
 					@click="showAll = true"
 				>
 					Show {{ hiddenCount }} more

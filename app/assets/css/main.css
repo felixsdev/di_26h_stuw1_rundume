@@ -14,7 +14,7 @@
 	--color-orange-700: oklch(55.3% 0.195 38.402);
 	--color-red-100: oklch(93.6% 0.032 17.717);
 	--color-red-700: oklch(50.5% 0.213 27.518);
-	/* Colored look (so far only /categories and category pages): brown page, cream cards, brown text and icons */
+	/* Colored look (so far only /categories and category pages): brown or cream page, cream or white cards, brown text and icons */
 	--color-brown: #5e4a4a;
 	--color-cream: #f4efe1;
 	/* Blob colors, the original fills of app/assets/icons/dots/ */

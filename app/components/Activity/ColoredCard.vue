@@ -37,15 +37,15 @@ const people = computed(() => {
 <template>
 	<NuxtLink
 		:to="`/activities/${activity.slug}`"
-		class="flex items-center gap-4 rounded-card bg-cream p-4 text-brown hover-lift"
+		class="flex items-center gap-4 rounded-card bg-gray-50 p-4 text-brown hover-lift"
 	>
-		<span class="size-16 shrink-0 rounded-card bg-gray-50" aria-hidden="true" />
+		<span class="size-16 shrink-0 rounded-card border border-brown/10 bg-gray-50" aria-hidden="true" />
 		<span class="min-w-0 flex-1 space-y-1">
 			<span v-if="tags.length" class="flex flex-wrap gap-1">
 				<span
 					v-for="tag in tags"
 					:key="tag"
-					class="rounded-full bg-brown/10 px-2 py-0.5 text-xs font-semibold"
+					class="rounded-full bg-cream px-2 py-0.5 text-xs font-semibold"
 				>
 					{{ tag }}
 				</span>
@@ -62,7 +62,7 @@ const people = computed(() => {
 			</span>
 		</span>
 		<span
-			class="grid size-10 shrink-0 place-items-center rounded-full border border-brown/20"
+			class="grid size-10 shrink-0 place-items-center rounded-full border border-brown/15"
 			aria-hidden="true"
 		>
 			<Icon name="lucide:chevron-right" class="size-5" />
