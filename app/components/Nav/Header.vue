@@ -25,8 +25,11 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 
 <template>
 	<!-- Keeps the header's row free in the page flow (h-10 like the row), since
-	     the header itself is fixed and the page scrolls underneath -->
-	<div class="h-10">
+	     the header itself is fixed and the page scrolls underneath. With only
+	     the profile button (no back, no title) the row takes no space (contents:
+	     no box, so no gap either): the page's big title (UiPageTitle) starts
+	     at the top, next to the button -->
+	<div :class="back || title ? 'h-10' : 'contents'">
 		<header class="fixed inset-x-0 top-0 z-10 px-4 pt-6 pb-12">
 			<!-- Glass behind the row, fading out towards the bottom: a tint in the
 			     page color (--page-bg, set by the layout) and three blur layers,
