@@ -10,22 +10,20 @@
 // then loads fresh data in the background.
 //
 // Usage:
-//   const { activities, now, error } = await useCalendar();
+//   const { activities, error } = await useCalendar();
 //   const { points, error } = await useActivityMap();
 //   const { activity, error, refresh } = await useActivity(() => route.params.slug);
 //   const { createActivity, updateActivity, deleteActivity } = useActivityActions();
 //   const { join, leave, removeParticipant, acceptRequest, declineRequest } = useParticipationActions();
 
 // Returns the activities the logged-in user created, joined or asked to join,
-// soonest first. now: the time of the request as an ISO string, taken on the
-// server and reused in the browser, so day headings like "Today" match
+// soonest first
 export const useCalendar = async () => {
 	const { data: activities, error } = await useFetch("/api/calendar", {
 		key: "calendar",
 		getCachedData: staleWhileRevalidate,
 	});
-	const now = useState("calendar-now", () => new Date().toISOString());
-	return { activities, now, error };
+	return { activities, error };
 };
 
 // Upcoming activities with a location, as pins for the Discover map
