@@ -68,6 +68,13 @@ const spots = computed(() => {
 	};
 });
 
+// Icon on the filled segments of each mood bar
+const MOOD_ICONS: Record<MoodKey, string> = {
+	mood_energy: "lucide:zap",
+	mood_social: "lucide:users",
+	mood_adventure: "lucide:mountain",
+};
+
 // Google Maps directions to the pin
 // Docs: https://developers.google.com/maps/documentation/urls/get-started
 const routeUrl = computed(() => {
@@ -259,34 +266,18 @@ const onDecline = (participantId: string) =>
 								: 'Join right away, no request needed'
 						"
 					/>
-					<ActivityInfoRow icon="lucide:gauge" title="Mood">
-						<template #detail>
-							<span class="flex flex-wrap gap-x-4">
-								<span
-									v-for="mood in MOODS"
-									:key="mood.key"
-									class="flex items-center gap-1"
-								>
-									{{ mood.label }}
-									<span
-										class="flex gap-0.5"
-										role="img"
-										:aria-label="`${activity[mood.key]} of ${MOOD_MAX}`"
-									>
-										<span
-											v-for="step in MOOD_STEPS"
-											:key="step"
-											class="size-1.5 rounded-full"
-											:class="
-												step <= activity[mood.key] ? 'bg-brown' : 'bg-brown/20'
-											"
-										/>
-									</span>
-								</span>
-							</span>
-						</template>
-					</ActivityInfoRow>
 				</div>
+
+				<section class="space-y-4">
+					<h2 class="text-xl font-bold">Mood</h2>
+					<MoodBar
+						v-for="mood in MOODS"
+						:key="mood.key"
+						:label="mood.label"
+						:icon="MOOD_ICONS[mood.key]"
+						:value="activity[mood.key]"
+					/>
+				</section>
 
 				<section class="space-y-2">
 					<h2 class="text-xl font-bold">About</h2>
