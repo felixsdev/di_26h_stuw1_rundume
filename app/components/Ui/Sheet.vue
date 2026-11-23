@@ -85,7 +85,7 @@ const transform = computed(() => {
 	     out from. Taller content scrolls inside -->
 	<section
 		ref="sheet"
-		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[70dvh] flex-col border-t border-gray-200 bg-gray-50"
+		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col rounded-t-card bg-cream text-brown shadow-[0_-4px_16px_rgb(0_0_0/0.08)]"
 		:class="drag === null && 'transition-transform duration-300'"
 		:style="{ transform }"
 		@keydown.esc="open = false"
@@ -94,7 +94,7 @@ const transform = computed(() => {
 		<button
 			ref="handle"
 			type="button"
-			class="flex h-(--sheet-peek) shrink-0 cursor-grab touch-none flex-col items-center justify-center gap-1 px-4 select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gray-950 active:cursor-grabbing"
+			class="flex h-(--sheet-peek) shrink-0 cursor-grab touch-none flex-col items-center justify-center gap-1 px-4 select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brown active:cursor-grabbing"
 			:aria-expanded="open"
 			:aria-controls="contentId"
 			@pointerdown="onPointerDown"
@@ -103,10 +103,13 @@ const transform = computed(() => {
 			@pointercancel="onPointerUp"
 			@click="onClick"
 		>
-			<span class="h-1 w-10 bg-gray-200" aria-hidden="true" />
+			<span
+				class="h-1.5 w-12 rounded-full bg-gray-50 shadow"
+				aria-hidden="true"
+			/>
 			<span class="flex items-baseline gap-2">
 				<span class="text-base font-semibold">{{ title }}</span>
-				<span v-if="meta" class="text-sm text-gray-500">{{ meta }}</span>
+				<span v-if="meta" class="text-sm opacity-70">{{ meta }}</span>
 			</span>
 		</button>
 		<!-- inert while closed: it's behind the nav, so no focus or taps there -->

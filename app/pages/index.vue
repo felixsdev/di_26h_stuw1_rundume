@@ -5,25 +5,25 @@ useHead({
 
 const { points, error } = await useActivityMap();
 
-// Mood filter in the sheet below the map. Empty = any level of that mood
+// Mood filter in the sheet below the map. 0 = any level of that mood
 const emptyFilter = (): MoodFilter => ({
-	mood_energy: [],
-	mood_social: [],
-	mood_adventure: [],
+	mood_energy: 0,
+	mood_social: 0,
+	mood_adventure: 0,
 });
 const moodFilter = ref(emptyFilter());
 const filterOpen = ref(false);
 
 const filtering = computed(() =>
-	Object.values(moodFilter.value).some((levels) => levels.length),
+	Object.values(moodFilter.value).some((level) => level > 0),
 );
 
-// An activity shows when each filtered mood has one of the picked levels
+// An activity shows when each filtered mood has the picked level
 const visiblePoints = computed(() =>
 	(points.value ?? []).filter((point) =>
 		MOODS.every(({ key }) => {
-			const levels = moodFilter.value[key];
-			return !levels.length || levels.includes(point[key]);
+			const level = moodFilter.value[key];
+			return !level || point[key] === level;
 		}),
 	),
 );
@@ -69,15 +69,26 @@ const markers = computed<MapMarker[]>(() =>
 
 		<UiSheet
 			v-model:open="filterOpen"
-			title="Mood"
+			title="What are you in the mood for?"
 			:meta="filtering ? visibleCount : undefined"
 		>
 			<MoodFilter v-model="moodFilter" />
-			<div class="grid grid-cols-2 gap-2">
-				<UiButton :disabled="!filtering" @click="moodFilter = emptyFilter()">
+			<div class="grid grid-cols-2 gap-2 pt-2">
+				<button
+					type="button"
+					class="h-12 rounded-full border border-brown/15 bg-gray-50 font-bold hover-lift disabled:opacity-50"
+					:disabled="!filtering"
+					@click="moodFilter = emptyFilter()"
+				>
 					Clear
-				</UiButton>
-				<UiButton @click="filterOpen = false">Show {{ visibleCount }}</UiButton>
+				</button>
+				<button
+					type="button"
+					class="h-12 rounded-full bg-brown font-bold text-cream hover-lift"
+					@click="filterOpen = false"
+				>
+					Show {{ visibleCount }}
+				</button>
 			</div>
 		</UiSheet>
 	</div>

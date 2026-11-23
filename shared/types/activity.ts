@@ -32,8 +32,8 @@ export type ActivityMapPoint = Pick<
 	"name" | "slug" | "starts_at" | MoodKey
 > & { lat: number; lng: number };
 
-// Mood filter on Discover: the levels picked per mood. Empty = any level
-export type MoodFilter = Record<MoodKey, number[]>;
+// Mood filter on Discover: the level picked per mood. 0 = any level
+export type MoodFilter = Record<MoodKey, number>;
 
 // How the logged-in user relates to an activity. null: not at all (or logged out)
 export type ParticipationStatus =

@@ -78,13 +78,6 @@ const spots = computed(() => {
 	};
 });
 
-// Icon next to each mood's label
-const MOOD_ICONS: Record<MoodKey, string> = {
-	mood_energy: "lucide:zap",
-	mood_social: "lucide:users",
-	mood_adventure: "lucide:mountain",
-};
-
 // Google Maps directions to the pin
 // Docs: https://developers.google.com/maps/documentation/urls/get-started
 const routeUrl = computed(() => {
@@ -270,7 +263,7 @@ const onDecline = (participantId: string) =>
 						v-for="mood in MOODS"
 						:key="mood.key"
 						:label="mood.label"
-						:icon="MOOD_ICONS[mood.key]"
+						:icon="mood.icon"
 						:value="activity[mood.key]"
 					/>
 				</section>

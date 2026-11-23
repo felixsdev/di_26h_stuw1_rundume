@@ -27,11 +27,12 @@ export const MOOD_STEPS = Array.from(
 	{ length: MOOD_MAX - MOOD_MIN + 1 },
 	(_, i) => MOOD_MIN + i,
 );
-// The moods of an activity, in the order they are shown everywhere
-export const MOODS: { key: MoodKey; label: string }[] = [
-	{ key: "mood_energy", label: "Energy" },
-	{ key: "mood_social", label: "Social" },
-	{ key: "mood_adventure", label: "Adventure" },
+// The moods of an activity, in the order they are shown everywhere, with the
+// Lucide icon shown next to the label
+export const MOODS: { key: MoodKey; label: string; icon: string }[] = [
+	{ key: "mood_energy", label: "Energy", icon: "lucide:zap" },
+	{ key: "mood_social", label: "Social", icon: "lucide:users" },
+	{ key: "mood_adventure", label: "Adventure", icon: "lucide:mountain" },
 ];
 
 // Emoji are not allowed in any text field. \p{Regional_Indicator} matches the
