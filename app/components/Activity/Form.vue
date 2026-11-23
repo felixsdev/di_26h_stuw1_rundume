@@ -5,7 +5,6 @@ const props = defineProps<{
 	initial?: ActivityInput;
 	submitLabel: string;
 	loadingLabel: string;
-	color: "green" | "orange";
 	save: (values: ActivityInput) => Promise<unknown>;
 }>();
 
@@ -137,8 +136,10 @@ const onSubmit = async () => {
 			/>
 		</div>
 		<fieldset class="space-y-4">
-			<legend class="text-lg font-semibold">When</legend>
-			<p class="text-sm text-gray-500">Swiss time</p>
+			<legend class="font-display text-section font-bold text-brown">
+				When
+			</legend>
+			<p class="text-sm text-muted">Swiss time</p>
 			<UiInput
 				v-model="startsAt"
 				label="Start"
@@ -147,8 +148,22 @@ const onSubmit = async () => {
 				required
 			/>
 			<div class="grid grid-cols-2 gap-2">
-				<UiButton :pressed="!hasEnd" @click="hasEnd = false">No end</UiButton>
-				<UiButton :pressed="hasEnd" @click="hasEnd = true">Ends</UiButton>
+				<button
+					type="button"
+					class="chip"
+					:aria-pressed="!hasEnd"
+					@click="hasEnd = false"
+				>
+					No end
+				</button>
+				<button
+					type="button"
+					class="chip"
+					:aria-pressed="hasEnd"
+					@click="hasEnd = true"
+				>
+					Ends
+				</button>
 			</div>
 			<UiInput
 				v-if="hasEnd"
@@ -160,23 +175,24 @@ const onSubmit = async () => {
 			/>
 		</fieldset>
 		<fieldset class="space-y-4">
-			<legend class="text-lg font-semibold">Where</legend>
-			<p class="text-sm text-gray-500">
+			<legend class="font-display text-section font-bold text-brown">
+				Where
+			</legend>
+			<p class="text-sm text-muted">
 				Optional. Tap the map to set where it happens
 			</p>
 			<!-- Same height as the map, so nothing jumps while it loads -->
-			<div class="h-96 bg-gray-100">
-				<MapView
-					v-model:point="location"
-					class="h-full border border-gray-200"
-				/>
+			<div class="h-96 overflow-hidden rounded-card border border-line bg-sand">
+				<MapView v-model:point="location" class="h-full" />
 			</div>
 			<UiButton v-if="location" class="w-full" @click="location = null">
 				Remove location
 			</UiButton>
 		</fieldset>
 		<fieldset class="space-y-4">
-			<legend class="text-lg font-semibold">Mood</legend>
+			<legend class="font-display text-section font-bold text-brown">
+				Mood
+			</legend>
 			<MoodScale
 				v-for="mood in MOODS"
 				:key="mood.key"
@@ -185,18 +201,28 @@ const onSubmit = async () => {
 			/>
 		</fieldset>
 		<fieldset class="space-y-4">
-			<legend class="text-lg font-semibold">Participants</legend>
+			<legend class="font-display text-section font-bold text-brown">
+				Participants
+			</legend>
 			<div class="space-y-2">
-				<p class="text-sm text-gray-500">
-					How many can take part, you included
-				</p>
+				<p class="text-sm text-muted">How many can take part, you included</p>
 				<div class="grid grid-cols-2 gap-2">
-					<UiButton :pressed="!limited" @click="limited = false">
+					<button
+						type="button"
+						class="chip"
+						:aria-pressed="!limited"
+						@click="limited = false"
+					>
 						No limit
-					</UiButton>
-					<UiButton :pressed="limited" @click="limited = true">
+					</button>
+					<button
+						type="button"
+						class="chip"
+						:aria-pressed="limited"
+						@click="limited = true"
+					>
 						Limited
-					</UiButton>
+					</button>
 				</div>
 			</div>
 			<UiInput
@@ -211,50 +237,67 @@ const onSubmit = async () => {
 				required
 			/>
 			<div class="space-y-2">
-				<p class="text-sm text-gray-500">Who can join</p>
+				<p class="text-sm text-muted">Who can join</p>
 				<div class="grid grid-cols-2 gap-2">
-					<UiButton
-						:pressed="!requiresApproval"
+					<button
+						type="button"
+						class="chip"
+						:aria-pressed="!requiresApproval"
 						@click="requiresApproval = false"
 					>
 						Anyone
-					</UiButton>
-					<UiButton
-						:pressed="requiresApproval"
+					</button>
+					<button
+						type="button"
+						class="chip"
+						:aria-pressed="requiresApproval"
 						@click="requiresApproval = true"
 					>
 						After request
-					</UiButton>
+					</button>
 				</div>
 			</div>
 		</fieldset>
 		<fieldset class="space-y-4">
-			<legend class="text-lg font-semibold">Categories</legend>
+			<legend class="font-display text-section font-bold text-brown">
+				Categories
+			</legend>
 			<div class="space-y-2">
 				<UiAlert v-if="categoriesError" type="error">
 					{{ apiErrorMessage(categoriesError) }}
 				</UiAlert>
-				<p v-else class="text-sm text-gray-500">Choose at least one</p>
+				<p v-else class="text-sm text-muted">Choose at least one</p>
 				<div class="flex flex-wrap gap-2">
-					<UiButton
+					<button
 						v-for="category in categories"
 						:key="category.id"
-						:pressed="categoryIds.includes(category.id)"
+						type="button"
+						class="chip pl-1"
+						:aria-pressed="categoryIds.includes(category.id)"
 						@click="toggleCategory(category.id)"
 					>
-						<Icon :name="`category:${category.icon}`" class="size-4" />
-						<span>{{ category.name }}</span>
-					</UiButton>
+						<CategoryIcon
+							:slug="category.slug"
+							:icon="category.icon"
+							class="size-9"
+						/>
+						{{ category.name }}
+					</button>
 				</div>
 			</div>
 		</fieldset>
-		<div class="space-y-4">
+		<UiActionBar>
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
-			<UiButton :color="color" class="w-full" type="submit" :disabled="loading">
+			<UiButton
+				variant="primary"
+				class="w-full shadow-lg"
+				type="submit"
+				:disabled="loading"
+			>
 				{{ loading ? loadingLabel : submitLabel }}
 			</UiButton>
-		</div>
+		</UiActionBar>
 	</form>
 </template>

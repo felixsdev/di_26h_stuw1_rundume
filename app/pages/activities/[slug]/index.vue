@@ -1,12 +1,8 @@
 <script setup lang="ts">
-// Colored look, bright: cream page (layout prop), a hero photo spot (white
-// placeholder, activities have no photos yet), a cream panel over it with
-// chips, title, description, who's going (avatars), a white info card, the
-// owner's open requests, and a bar above the bottom
+// A hero photo spot (white placeholder, activities have no photos yet), a
+// cream panel over it with chips, title, description, who's going (avatars),
+// a white info card, the owner's open requests, and a bar above the bottom
 // nav with the date and the main action
-definePageMeta({
-	layout: { name: "default", props: { background: "cream" } },
-});
 
 const route = useRoute();
 
@@ -173,10 +169,10 @@ const onDecline = (participantId: string) =>
 		</UiAlert>
 
 		<template v-else-if="activity">
-			<!-- Hero, edge to edge up to the top of the screen (-mt-16 undoes the
+			<!-- Hero, edge to edge up to the top of the screen (-mt-17 undoes the
 			     page padding and the header row), behind the fixed header. White
 			     placeholder, like the photo spot on the cards -->
-			<div class="-mx-4 -mt-16 h-72 bg-gray-50" aria-hidden="true" />
+			<div class="-mx-4 -mt-17 h-72 bg-white" aria-hidden="true" />
 
 			<!-- Cream panel that overlaps the hero -->
 			<div
@@ -192,12 +188,12 @@ const onDecline = (participantId: string) =>
 						>
 							<NuxtLink
 								:to="`/categories/${category.slug}`"
-								class="flex h-10 items-center gap-2 rounded-full border border-brown/15 bg-gray-50 pr-4 pl-1 text-sm font-semibold whitespace-nowrap hover-lift"
+								class="chip pl-1 hover-lift"
 							>
 								<CategoryIcon
 									:slug="category.slug"
 									:icon="category.icon"
-									class="size-8"
+									class="size-9"
 								/>
 								{{ category.name }}
 							</NuxtLink>
@@ -205,7 +201,7 @@ const onDecline = (participantId: string) =>
 					</ul>
 
 					<h1
-						class="font-display text-4xl leading-tight font-bold wrap-break-word"
+						class="font-display text-title font-bold wrap-break-word text-brown"
 					>
 						{{ activity.name }}
 					</h1>
@@ -227,18 +223,13 @@ const onDecline = (participantId: string) =>
 					</div>
 				</div>
 
-				<div class="divide-y divide-brown/10 rounded-card bg-gray-50 px-4">
+				<div class="divide-y divide-line rounded-card bg-white px-4">
 					<ActivityInfoRow
 						icon="lucide:calendar"
 						:title="formatActivityDate(activity.starts_at)"
 						:detail="formatTimeRange(activity.starts_at, activity.ends_at)"
 					>
-						<span
-							v-if="activity.isOver"
-							class="shrink-0 rounded-full bg-brown px-4 py-2 text-sm font-semibold text-cream"
-						>
-							Started
-						</span>
+						<UiTag v-if="activity.isOver" type="dark">Started</UiTag>
 					</ActivityInfoRow>
 					<ActivityInfoRow
 						v-if="routeUrl"
@@ -250,15 +241,15 @@ const onDecline = (participantId: string) =>
 							:href="routeUrl"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="shrink-0 rounded-full bg-cream px-4 py-2 text-sm font-semibold hover-lift"
+							class="grid h-11 shrink-0 place-items-center rounded-full bg-sand px-4 text-sm font-bold text-brown hover-lift"
 						>
 							Route
 						</a>
 					</ActivityInfoRow>
 				</div>
 
-				<section class="space-y-3">
-					<h2 class="text-xl font-bold">Mood</h2>
+				<section class="space-y-4">
+					<h2 class="font-display text-section font-bold text-brown">Mood</h2>
 					<MoodBar
 						v-for="mood in MOODS"
 						:key="mood.key"
@@ -272,13 +263,15 @@ const onDecline = (participantId: string) =>
 				     until the activity has started -->
 				<section
 					v-if="activity.isOwner && !activity.isOver && requests.length"
-					class="space-y-2"
+					class="space-y-4"
 				>
-					<h2 class="text-xl font-bold">Requests</h2>
+					<h2 class="font-display text-section font-bold text-brown">
+						Requests
+					</h2>
 
 					<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
 
-					<ul class="divide-y divide-brown/10 rounded-card bg-gray-50 px-4">
+					<ul class="divide-y divide-line rounded-card bg-white px-4">
 						<li
 							v-for="participant in requests"
 							:key="participant.id"
@@ -290,33 +283,31 @@ const onDecline = (participantId: string) =>
 							/>
 							<NuxtLink
 								:to="`/users/${encodeURIComponent(participant.username)}`"
-								class="min-w-0 flex-1 truncate text-base font-semibold hover:underline"
+								class="min-w-0 flex-1 truncate text-base font-bold hover:underline"
 							>
 								{{ participant.username }}
 							</NuxtLink>
 							<span v-if="decliningId !== participant.id" class="flex gap-2">
-								<button
-									type="button"
-									class="cursor-pointer rounded-full border border-brown/15 px-4 py-2 text-sm font-semibold text-red-700 hover-lift disabled:cursor-default disabled:opacity-50"
+								<UiButton
+									variant="danger"
 									:disabled="busy"
 									@click="startDecline(participant.id)"
 								>
 									Decline
-								</button>
-								<button
-									type="button"
-									class="cursor-pointer rounded-full bg-brown px-4 py-2 text-sm font-semibold text-cream hover-lift disabled:cursor-default disabled:opacity-50"
+								</UiButton>
+								<UiButton
+									variant="primary"
 									:disabled="busy || activity.full"
 									@click="onAccept(participant.id)"
 								>
 									Accept
-								</button>
+								</UiButton>
 							</span>
 							<div
 								v-if="participant.message"
-								class="w-full rounded-card bg-cream p-4"
+								class="w-full rounded-small bg-sand p-4"
 							>
-								<p class="text-sm text-brown/70">Message</p>
+								<p class="text-sm text-muted">Message</p>
 								<p class="text-base whitespace-pre-line">
 									{{ participant.message }}
 								</p>
@@ -332,22 +323,16 @@ const onDecline = (participantId: string) =>
 									:maxlength="PARTICIPATION_MESSAGE_MAX"
 								/>
 								<div class="grid grid-cols-2 gap-2">
-									<button
-										type="button"
-										class="cursor-pointer rounded-full border border-brown/15 px-4 py-3 text-sm font-semibold hover-lift disabled:cursor-default disabled:opacity-50"
-										:disabled="busy"
-										@click="cancelDecline"
-									>
+									<UiButton :disabled="busy" @click="cancelDecline">
 										Cancel
-									</button>
-									<button
-										type="button"
-										class="cursor-pointer rounded-full bg-red-700 px-4 py-3 text-sm font-semibold text-gray-50 hover-lift disabled:cursor-default disabled:opacity-50"
+									</UiButton>
+									<UiButton
+										variant="danger-solid"
 										:disabled="busy"
 										@click="onDecline(participant.id)"
 									>
 										{{ busy ? "Declining..." : "Decline request" }}
-									</button>
+									</UiButton>
 								</div>
 							</div>
 						</li>
@@ -357,36 +342,30 @@ const onDecline = (participantId: string) =>
 				<!-- Only the owner sees this (the API checks this again). A started
 				     activity can't be edited anymore (bar), only deleted -->
 				<div v-if="activity.isOwner" class="space-y-2">
-					<button
+					<UiButton
 						v-if="!confirmingDelete"
-						type="button"
-						class="flex w-full cursor-pointer items-center justify-center rounded-full border border-brown/15 bg-gray-50 p-4 text-sm font-semibold text-red-700 hover-lift"
+						variant="danger"
+						class="w-full"
 						@click="confirmingDelete = true"
 					>
 						Delete activity
-					</button>
-					<div v-else class="space-y-4 rounded-card bg-gray-50 p-4">
-						<p class="text-base font-semibold">
+					</UiButton>
+					<div v-else class="space-y-4 rounded-card bg-white p-4">
+						<p class="text-base font-bold">
 							Delete this activity? This can't be undone.
 						</p>
 						<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>
 						<div class="grid grid-cols-2 gap-2">
-							<button
-								type="button"
-								class="cursor-pointer rounded-full border border-brown/15 px-4 py-3 text-sm font-semibold hover-lift disabled:cursor-default disabled:opacity-50"
-								:disabled="deleting"
-								@click="confirmingDelete = false"
-							>
+							<UiButton :disabled="deleting" @click="confirmingDelete = false">
 								Cancel
-							</button>
-							<button
-								type="button"
-								class="cursor-pointer rounded-full bg-red-700 px-4 py-3 text-sm font-semibold text-gray-50 hover-lift disabled:cursor-default disabled:opacity-50"
+							</UiButton>
+							<UiButton
+								variant="danger-solid"
 								:disabled="deleting"
 								@click="onDelete"
 							>
 								{{ deleting ? "Deleting..." : "Yes, delete" }}
-							</button>
+							</UiButton>
 						</div>
 					</div>
 				</div>
@@ -398,9 +377,9 @@ const onDecline = (participantId: string) =>
 			<!-- Fixed bar above the bottom nav: date, where the user stands and the
 			     main action. Opens into a panel for a request message or to confirm
 			     leaving -->
-			<div class="fixed inset-x-0 bottom-(--nav-height) z-10 px-4">
+			<div class="fixed inset-x-0 bottom-(--nav-height) z-10 px-4 pb-2">
 				<div
-					class="space-y-4 rounded-card border border-brown/10 bg-gray-50 p-4 text-brown shadow-lg"
+					class="space-y-4 rounded-card border border-line bg-white p-4 shadow-lg"
 				>
 					<UiAlert v-if="!activity.isOwner && actionError" type="error">
 						{{ actionError }}
@@ -413,27 +392,16 @@ const onDecline = (participantId: string) =>
 							rows="3"
 							:maxlength="PARTICIPATION_MESSAGE_MAX"
 						/>
-						<p v-else class="text-base font-semibold">
+						<p v-else class="text-base font-bold">
 							Leave this activity? If it's full or needs a request, you may not
 							get back in.
 						</p>
 						<div class="grid grid-cols-2 gap-2">
-							<button
-								type="button"
-								class="h-12 cursor-pointer rounded-full border border-brown/15 px-4 text-base font-bold hover-lift disabled:cursor-default disabled:opacity-50"
-								:disabled="busy"
-								@click="panel = null"
-							>
+							<UiButton :disabled="busy" @click="panel = null">
 								{{ panel === "leave" ? "Stay" : "Cancel" }}
-							</button>
-							<button
-								type="button"
-								class="h-12 cursor-pointer rounded-full px-4 text-base font-bold hover-lift disabled:cursor-default disabled:opacity-50"
-								:class="
-									panel === 'leave'
-										? 'bg-red-700 text-gray-50'
-										: 'bg-brown text-cream'
-								"
+							</UiButton>
+							<UiButton
+								:variant="panel === 'leave' ? 'danger-solid' : 'primary'"
 								:disabled="busy"
 								@click="panel === 'leave' ? onLeave() : onJoin()"
 							>
@@ -443,68 +411,68 @@ const onDecline = (participantId: string) =>
 								<template v-else>{{
 									busy ? "Sending..." : "Send request"
 								}}</template>
-							</button>
+							</UiButton>
 						</div>
 					</template>
 
 					<div v-else class="flex items-center gap-4">
 						<div class="min-w-0 flex-1">
-							<p class="truncate text-base font-bold">{{ barDate }}</p>
-							<p class="truncate text-sm text-gray-500">{{ barStatus }}</p>
+							<p class="truncate text-base font-bold text-brown">
+								{{ barDate }}
+							</p>
+							<p class="truncate text-sm text-muted">{{ barStatus }}</p>
 						</div>
 
 						<!-- Same pill for every action; secondary ones are outlined -->
-						<template v-if="!user">
-							<NuxtLink
-								to="/login"
-								class="grid h-12 shrink-0 place-items-center rounded-full bg-brown px-6 text-base font-bold text-cream hover-lift"
-							>
-								Sign in to join
-							</NuxtLink>
-						</template>
+						<UiButton
+							v-if="!user"
+							to="/login"
+							variant="primary"
+							class="shrink-0"
+						>
+							Sign in to join
+						</UiButton>
 						<template v-else-if="activity.isOwner">
-							<NuxtLink
+							<UiButton
 								v-if="!activity.isOver"
 								:to="`/activities/${activity.slug}/edit`"
-								class="grid h-12 shrink-0 place-items-center rounded-full bg-brown px-6 text-base font-bold text-cream hover-lift"
+								variant="primary"
+								class="shrink-0"
 							>
 								Edit
-							</NuxtLink>
+							</UiButton>
 						</template>
-						<button
+						<UiButton
 							v-else-if="activity.myStatus === 'accepted'"
-							type="button"
-							class="h-12 shrink-0 cursor-pointer rounded-full border border-brown/15 px-6 text-base font-bold hover-lift"
+							class="shrink-0"
 							@click="panel = 'leave'"
 						>
 							Leave
-						</button>
-						<button
+						</UiButton>
+						<UiButton
 							v-else-if="activity.myStatus === 'pending'"
-							type="button"
-							class="h-12 shrink-0 cursor-pointer rounded-full border border-brown/15 px-6 text-base font-bold hover-lift disabled:cursor-default disabled:opacity-50"
+							class="shrink-0"
 							:disabled="busy"
 							@click="onWithdraw"
 						>
 							{{ busy ? "Withdrawing..." : "Withdraw" }}
-						</button>
-						<template v-else-if="activity.myStatus !== 'declined'">
-							<button
-								type="button"
-								class="h-12 shrink-0 cursor-pointer rounded-full bg-brown px-6 text-base font-bold text-cream hover-lift disabled:cursor-default disabled:bg-brown/20 disabled:text-brown/60"
-								:disabled="busy || activity.isOver || activity.full"
-								@click="
-									activity.requires_approval ? (panel = 'request') : onJoin()
-								"
+						</UiButton>
+						<UiButton
+							v-else-if="activity.myStatus !== 'declined'"
+							variant="primary"
+							class="shrink-0"
+							:disabled="busy || activity.isOver || activity.full"
+							@click="
+								activity.requires_approval ? (panel = 'request') : onJoin()
+							"
+						>
+							<template v-if="activity.isOver">Started</template>
+							<template v-else-if="activity.full">Full</template>
+							<template v-else-if="activity.requires_approval"
+								>Request to join</template
 							>
-								<template v-if="activity.isOver">Started</template>
-								<template v-else-if="activity.full">Full</template>
-								<template v-else-if="activity.requires_approval"
-									>Request to join</template
-								>
-								<template v-else>{{ busy ? "Joining..." : "Join" }}</template>
-							</button>
-						</template>
+							<template v-else>{{ busy ? "Joining..." : "Join" }}</template>
+						</UiButton>
 					</div>
 
 					<p

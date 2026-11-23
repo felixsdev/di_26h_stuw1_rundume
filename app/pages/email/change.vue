@@ -30,13 +30,14 @@ const sendLink = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Change email" back="/profile" />
+		<NavHeader close="/profile" />
+		<UiPageTitle title="Change email" />
 		<UiAlert v-if="sent" type="success">
 			Check your inbox: we sent a link to {{ newEmail }} to confirm your new
 			email. After confirming, sign in with the new address.
 		</UiAlert>
 		<form v-else class="space-y-4" @submit.prevent="sendLink">
-			<p class="text-sm text-gray-500">Current email: {{ user?.email }}</p>
+			<p class="text-base text-muted">Current email: {{ user?.email }}</p>
 			<UiInput
 				v-model="newEmail"
 				label="New email"
@@ -44,12 +45,19 @@ const sendLink = async () => {
 				autocomplete="email"
 				required
 			/>
-			<UiAlert v-if="errorMessage" type="error">
-				{{ errorMessage }}
-			</UiAlert>
-			<UiButton color="orange" class="w-full" type="submit" :disabled="loading">
-				{{ loading ? "Sending..." : "Send confirmation link" }}
-			</UiButton>
+			<UiActionBar>
+				<UiAlert v-if="errorMessage" type="error">
+					{{ errorMessage }}
+				</UiAlert>
+				<UiButton
+					variant="primary"
+					class="w-full shadow-lg"
+					type="submit"
+					:disabled="loading"
+				>
+					{{ loading ? "Sending..." : "Send confirmation link" }}
+				</UiButton>
+			</UiActionBar>
 		</form>
 	</div>
 </template>

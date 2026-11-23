@@ -84,7 +84,9 @@ const onEnter = (event: PointerEvent, index: number) => {
 					class="absolute inset-y-0 rounded-full bg-brown/15 transition-[left,right] duration-300 ease-out motion-reduce:transition-none"
 					:class="[
 						hovered !== null && last > 0 ? 'left-[-2.5%]' : 'left-0',
-						hovered !== null && last < tabs.length - 1 ? 'right-[-2.5%]' : 'right-0',
+						hovered !== null && last < tabs.length - 1
+							? 'right-[-2.5%]'
+							: 'right-0',
 					]"
 				/>
 			</span>
@@ -94,14 +96,17 @@ const onEnter = (event: PointerEvent, index: number) => {
 					<NuxtLink
 						:to="tab.to"
 						:aria-label="tab.iconOnly ? tab.label : undefined"
-						class="flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-xs text-brown focus-visible:outline-2 focus-visible:outline-gray-950"
+						class="flex h-full flex-col items-center justify-center gap-1 rounded-full text-xs text-brown focus-visible:outline-2 focus-visible:outline-brown"
 						exact-active-class="font-bold"
 						@pointerenter="onEnter($event, index)"
 					>
 						<Icon
 							:name="tab.icon"
 							mode="svg"
-							:class="[tab.iconOnly ? 'size-7' : 'size-5', (index === active || tab.alwaysFilled) && tab.filled]"
+							:class="[
+								tab.iconOnly ? 'size-7' : 'size-5',
+								(index === active || tab.alwaysFilled) && tab.filled,
+							]"
 						/>
 						<span v-if="!tab.iconOnly">{{ tab.label }}</span>
 					</NuxtLink>

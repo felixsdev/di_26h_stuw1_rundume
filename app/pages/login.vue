@@ -25,7 +25,8 @@ const login = async () => {
 </script>
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Sign in" />
+		<NavHeader />
+		<UiPageTitle title="Sign in" />
 
 		<form class="space-y-4" @submit.prevent="login">
 			<UiInput
@@ -42,21 +43,28 @@ const login = async () => {
 				autocomplete="current-password"
 				required
 			/>
-			<UiAlert v-if="errorMessage" type="error">
-				{{ errorMessage }}
-			</UiAlert>
-			<UiButton class="w-full" type="submit" :disabled="loading">
-				{{ loading ? "Signing in..." : "Sign in" }}
-			</UiButton>
+			<UiActionBar>
+				<UiAlert v-if="errorMessage" type="error">
+					{{ errorMessage }}
+				</UiAlert>
+				<UiButton
+					variant="primary"
+					class="w-full shadow-lg"
+					type="submit"
+					:disabled="loading"
+				>
+					{{ loading ? "Signing in..." : "Sign in" }}
+				</UiButton>
+			</UiActionBar>
 		</form>
-		<p class="text-sm text-gray-500">
+		<p class="text-base text-muted">
 			No account yet?
-			<NuxtLink to="/register" class="font-semibold text-gray-950">
+			<NuxtLink to="/register" class="font-bold text-brown underline">
 				Create account
 			</NuxtLink>
 		</p>
-		<p class="text-sm text-gray-500">
-			<NuxtLink to="/password/reset" class="font-semibold text-gray-950">
+		<p class="text-base text-muted">
+			<NuxtLink to="/password/reset" class="font-bold text-brown underline">
 				Forgot password?
 			</NuxtLink>
 		</p>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// One row in the info card of the activity page: icon on a cream tile, a
-// title, a gray line below (prop or #detail slot) and an optional pill on the
+// One row in the info card of the activity page: icon on a sand tile, a
+// title, a muted line below (prop or #detail slot) and an optional pill on the
 // right (default slot)
 defineProps<{ icon: string; title: string; detail?: string }>();
 </script>
@@ -8,14 +8,14 @@ defineProps<{ icon: string; title: string; detail?: string }>();
 <template>
 	<div class="flex items-center gap-4 py-3">
 		<span
-			class="grid size-12 shrink-0 place-items-center rounded-card bg-cream"
+			class="grid size-12 shrink-0 place-items-center rounded-small bg-sand text-brown"
 			aria-hidden="true"
 		>
 			<Icon :name="icon" class="size-6" />
 		</span>
 		<div class="min-w-0 flex-1">
-			<p class="text-base font-semibold">{{ title }}</p>
-			<div class="text-sm text-gray-500">
+			<p class="text-base font-bold">{{ title }}</p>
+			<div class="text-sm text-muted">
 				<slot name="detail">{{ detail }}</slot>
 			</div>
 		</div>

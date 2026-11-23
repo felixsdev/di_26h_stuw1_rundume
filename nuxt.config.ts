@@ -31,9 +31,10 @@ export default defineNuxtConfig({
 	modules: ["@nuxtjs/supabase", "@nuxt/icon", "@nuxt/fonts"],
 	fonts: {
 		// Downloaded at build time and served from our own origin (CSP stays 'self').
-		// Only the bold weight is used (font-display titles)
+		// Bricolage Grotesque only bold (titles), Satoshi (Fontshare) for the rest
 		families: [
 			{ name: "Bricolage Grotesque", provider: "google", weights: [700] },
+			{ name: "Satoshi", provider: "fontshare", weights: [400, 500, 700] },
 		],
 	},
 	runtimeConfig: {

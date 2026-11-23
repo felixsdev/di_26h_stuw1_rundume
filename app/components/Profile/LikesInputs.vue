@@ -7,7 +7,7 @@ const examples = ["hiking", "coffee", "jazz"];
 
 <template>
 	<fieldset class="space-y-4">
-		<legend class="mb-2 text-base text-gray-950">
+		<legend class="mb-2 text-base font-medium">
 			{{ LIKES_COUNT }} words you like
 		</legend>
 		<UiInput
@@ -23,7 +23,7 @@ const examples = ["hiking", "coffee", "jazz"];
 			title="One word: letters, numbers and - only"
 			required
 		/>
-		<p class="text-sm text-gray-500">
+		<p class="text-sm text-muted">
 			One word each, {{ LIKE_MIN }} to {{ LIKE_MAX }} characters. They show on
 			your profile.
 		</p>

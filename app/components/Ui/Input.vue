@@ -9,7 +9,7 @@ const model = defineModel<string>({ required: true });
 
 <template>
 	<label class="block space-y-2">
-		<span class="block text-base text-gray-950">{{ label }}</span>
+		<span class="block text-sm font-medium text-ink">{{ label }}</span>
 		<input v-model="model" v-bind="$attrs" class="field" />
 	</label>
 </template>

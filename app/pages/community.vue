@@ -6,6 +6,7 @@ useHead({
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Community" />
+		<NavHeader />
+		<UiPageTitle title="Community" />
 	</div>
 </template>

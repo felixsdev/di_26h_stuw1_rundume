@@ -35,7 +35,8 @@ const past = computed(() =>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Calendar" />
+		<NavHeader />
+		<UiPageTitle title="Calendar" />
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
@@ -43,41 +44,28 @@ const past = computed(() =>
 
 		<div v-else-if="activities" class="space-y-8">
 			<section class="space-y-4">
-				<h2 class="text-lg font-semibold">Upcoming</h2>
-				<p v-if="upcoming.length === 0" class="text-sm text-gray-500">
+				<h2 class="font-display text-section font-bold text-brown">Upcoming</h2>
+				<p v-if="upcoming.length === 0" class="text-base text-muted">
 					No upcoming activities.
 				</p>
 				<div v-for="group in upcoming" :key="group.day" class="space-y-2">
-					<h3 class="text-sm text-gray-500">{{ group.heading }}</h3>
+					<h3 class="text-sm font-medium text-muted">{{ group.heading }}</h3>
 					<ul class="space-y-2">
 						<li v-for="activity in group.items" :key="activity.id">
-							<ActivityCard
-								:name="activity.name"
-								:slug="activity.slug"
-								:status="activity.status"
-								:full="activity.full"
-								:starts-at="activity.starts_at"
-								:ends-at="activity.ends_at"
-							/>
+							<ActivityCard :activity="activity" />
 						</li>
 					</ul>
 				</div>
 			</section>
 
 			<section class="space-y-4">
-				<h2 class="text-lg font-semibold">Past</h2>
-				<p v-if="past.length === 0" class="text-sm text-gray-500">
+				<h2 class="font-display text-section font-bold text-brown">Past</h2>
+				<p v-if="past.length === 0" class="text-base text-muted">
 					No past activities.
 				</p>
 				<ul v-else class="space-y-2">
 					<li v-for="activity in past" :key="activity.id">
-						<ActivityCard
-							:name="activity.name"
-							:slug="activity.slug"
-							:status="activity.status"
-							:starts-at="activity.starts_at"
-							:ends-at="activity.ends_at"
-						/>
+						<ActivityCard :activity="activity" />
 					</li>
 				</ul>
 			</section>

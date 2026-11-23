@@ -23,8 +23,8 @@ const ZOOM = 16;
 const point = defineModel<MapPoint | null>("point");
 const picker = point.value !== undefined;
 
-// Same black as gray-950 in main.css; Mapbox colors the pin's SVG itself
-const PIN_COLOR = "#000000";
+// Same as brown in main.css; Mapbox colors the pin's SVG itself
+const PIN_COLOR = "#483924";
 
 const container = useTemplateRef("container");
 let map: mapboxgl.Map | null = null;
@@ -36,7 +36,7 @@ let pickedMarker: mapboxgl.Marker | null = null;
 const popupContent = (marker: MapMarker) => {
 	const link = document.createElement("a");
 	link.textContent = marker.label;
-	link.className = "text-base text-gray-950 underline";
+	link.className = "text-base font-medium text-ink underline";
 	link.href = marker.to;
 	link.addEventListener("click", (event) => {
 		event.preventDefault();

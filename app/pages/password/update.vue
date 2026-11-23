@@ -45,20 +45,31 @@ const savePassword = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Set new password" :back="user ? '/profile' : '/login'" />
+		<NavHeader :close="user ? '/profile' : '/login'" />
+		<UiPageTitle title="Set new password" />
 		<template v-if="updated">
 			<UiAlert type="success">
 				Your password has been updated. Sign in with your new password.
 			</UiAlert>
-			<UiButton to="/login" class="w-full"> Sign in </UiButton>
+			<UiActionBar>
+				<UiButton to="/login" variant="primary" class="w-full shadow-lg">
+					Sign in
+				</UiButton>
+			</UiActionBar>
 		</template>
 		<template v-else-if="!user">
 			<UiAlert type="error">
 				This link has expired, request a new one.
 			</UiAlert>
-			<UiButton to="/password/reset" class="w-full">
-				Request new link
-			</UiButton>
+			<UiActionBar>
+				<UiButton
+					to="/password/reset"
+					variant="primary"
+					class="w-full shadow-lg"
+				>
+					Request new link
+				</UiButton>
+			</UiActionBar>
 		</template>
 		<form v-else class="space-y-4" @submit.prevent="savePassword">
 			<UiInput
@@ -69,17 +80,19 @@ const savePassword = async () => {
 				required
 			/>
 			<AuthPasswordRules :password="newPassword" />
-			<UiAlert v-if="errorMessage" type="error">
-				{{ errorMessage }}
-			</UiAlert>
-			<UiButton
-				color="orange"
-				class="w-full"
-				:disabled="loading || !isStrongPassword(newPassword)"
-				type="submit"
-			>
-				{{ loading ? "Saving..." : "Save new password" }}
-			</UiButton>
+			<UiActionBar>
+				<UiAlert v-if="errorMessage" type="error">
+					{{ errorMessage }}
+				</UiAlert>
+				<UiButton
+					variant="primary"
+					class="w-full shadow-lg"
+					:disabled="loading || !isStrongPassword(newPassword)"
+					type="submit"
+				>
+					{{ loading ? "Saving..." : "Save new password" }}
+				</UiButton>
+			</UiActionBar>
 		</form>
 	</div>
 </template>

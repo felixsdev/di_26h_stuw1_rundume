@@ -2,35 +2,49 @@
 
 @theme {
 	--color-*: initial;
-	--color-gray-50: #ffffff;
-	--color-gray-100: #f5f5f5;
-	--color-gray-200: #e5e5e5;
-	--color-gray-500: #737373;
-	--color-gray-950: #000000;
-	/* State colors only: success, warning, error. Values are the Tailwind defaults */
+	/* The palette (docs/STYLEGUIDE.md) */
+	--color-cream: #faf6f1; /* page background */
+	--color-white: #ffffff; /* cards */
+	--color-sand: #f3ede3; /* surfaces, icon tiles */
+	--color-line: #ede6dc; /* dividers, borders */
+	--color-brown: #483924; /* main action, titles */
+	--color-ink: #2b211d; /* text */
+	--color-muted: #6b5e58; /* secondary text */
+	--color-dot: #e8d9b0; /* pastel dots: interests (category blobs, likes) */
+	/* State colors only (alerts, destructive buttons). Tailwind defaults */
 	--color-green-100: oklch(96.2% 0.044 156.743);
 	--color-green-700: oklch(52.7% 0.154 150.069);
 	--color-orange-100: oklch(95.4% 0.038 75.164);
 	--color-orange-700: oklch(55.3% 0.195 38.402);
 	--color-red-100: oklch(93.6% 0.032 17.717);
 	--color-red-700: oklch(50.5% 0.213 27.518);
-	/* Colored look (so far only /categories and category pages): brown or cream page, cream or white cards, brown text and icons */
-	--color-brown: #5e4a4a;
-	--color-cream: #f4efe1;
-	/* Blob colors, the original fills of app/assets/icons/dots/ */
-	--color-coral: #f8bbaa;
-	--color-lavender: #cdbdf2;
-	--color-lilac: #ebc0e6;
-	--color-mint: #b8e6cb;
-	--color-peach: #ffcfa8;
-	--color-pink: #f7b7c8;
-	--color-sage: #c9ddb0;
-	--color-sky-blue: #aed6f1;
-	--color-vanilla: #fce7a2;
+	/* Type scale: title 32, section 20, body 15, small 13, never below 12 */
+	--text-*: initial;
+	--text-xs: 0.75rem;
+	--text-xs--line-height: 1rem;
+	--text-sm: 0.8125rem;
+	--text-sm--line-height: 1.25rem;
+	--text-base: 0.9375rem;
+	--text-base--line-height: 1.5rem;
+	--text-section: 1.25rem;
+	--text-section--line-height: 1.75rem;
+	--text-title: 2rem;
+	--text-title--line-height: 2.5rem;
+	/* Corners: small 12, cards 20, pills via rounded-full */
 	--radius-*: initial;
-	--radius-card: 1rem;
-	/* Self-hosted by @nuxt/fonts (nuxt.config) */
+	--radius-small: 0.75rem;
+	--radius-card: 1.25rem;
+	/* Self-hosted by @nuxt/fonts (nuxt.config): Bricolage Grotesque for titles,
+	   Satoshi for everything else */
+	--font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
 	--font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* One look everywhere: cream page, ink text (also behind overscroll) */
+@layer base {
+	html {
+		@apply bg-cream font-sans text-ink;
+	}
 }
 
 /* Space the floating bottom nav (NavBottom) takes at the bottom of the screen
@@ -39,6 +53,8 @@
 :root {
 	--nav-height: 5rem;
 	--sheet-peek: 2rem;
+	/* Page color, tints the glass header (NavHeader) */
+	--page-bg: var(--color-cream);
 }
 
 /* Hover style for the whole app: lift with a drop shadow, never a color change.
@@ -50,7 +66,7 @@
 /* Frosted glass like iOS bars: see-through white with blur, soft shadow so it
    also stands out on white pages. Only for floating UI (bottom nav) */
 @utility glass {
-	@apply border border-gray-950/5 bg-gray-50/40 shadow-lg backdrop-blur-xl backdrop-saturate-150;
+	@apply border border-ink/5 bg-white/40 shadow-lg backdrop-blur-xl backdrop-saturate-150;
 }
 
 /* Rows that scroll sideways (chip rows) without showing a scrollbar */
@@ -58,13 +74,19 @@
 	scrollbar-width: none;
 }
 
-/* Text field style, shared by UiInput and UiTextarea */
+/* Text field style, shared by UiInput, UiTextarea and the filter panel */
 @utility field {
-	@apply block w-full border border-gray-200 border-b-gray-950 bg-gray-100 p-4 text-base text-gray-950 transition-colors duration-300 placeholder:text-gray-500 focus:border-gray-950 focus:bg-gray-50 focus:outline-gray-950;
+	@apply block w-full rounded-small border border-line bg-white px-4 py-3 text-base text-ink transition-colors duration-300 placeholder:text-muted focus:border-brown focus:outline-2 focus:outline-brown;
+}
+
+/* Chip: pill toggle or small link (filters, categories, form choices).
+   Selected via aria-pressed */
+@utility chip {
+	@apply flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-bold whitespace-nowrap text-ink transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-brown disabled:cursor-wait disabled:text-muted aria-pressed:border-brown aria-pressed:bg-brown aria-pressed:text-cream;
 }
 
 /* Page transitions (experimental.viewTransition in nuxt.config): the whole
-   screen crossfades, background included (brown <-> white pages) */
+   screen crossfades */
 ::view-transition-old(root),
 ::view-transition-new(root) {
 	animation-duration: 300ms;

@@ -42,25 +42,34 @@ const onLogout = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Welcome" :profile="false" />
+		<NavHeader :profile="false" />
+		<UiPageTitle
+			title="Welcome"
+			subtitle="Pick your name and tell others what you like."
+		/>
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>
 		<form v-else class="space-y-4" @submit.prevent="save">
-			<p class="text-base text-gray-500">
-				Pick your name and tell others what you like.
-			</p>
 			<ProfileUsernameInput v-model="username" />
 			<ProfileLikesInputs v-model="likes" />
-			<UiAlert v-if="errorMessage" type="error">
-				{{ errorMessage }}
-			</UiAlert>
-			<UiButton color="green" class="w-full" type="submit" :disabled="loading">
-				{{ loading ? "Saving..." : "Let's go" }}
-			</UiButton>
+			<UiActionBar>
+				<UiAlert v-if="errorMessage" type="error">
+					{{ errorMessage }}
+				</UiAlert>
+				<UiButton
+					variant="primary"
+					class="w-full shadow-lg"
+					type="submit"
+					:disabled="loading"
+				>
+					{{ loading ? "Saving..." : "Let's go" }}
+				</UiButton>
+			</UiActionBar>
 		</form>
+		<!-- Outside the form, so it also shows when the profile failed to load -->
 		<UiButton
-			color="red"
+			variant="danger"
 			class="w-full"
 			:disabled="loggingOut"
 			@click="onLogout"

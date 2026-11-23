@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Cream card with the category icon on a colored blob, a bold title and the
+// White card with the category icon on its pastel blob, a title and the
 // number of upcoming activities. Categories are navigation, not content.
 // Tilt and offset come from the page (class on the component)
 defineProps<{
@@ -13,13 +13,13 @@ defineProps<{
 <template>
 	<NuxtLink
 		:to="`/categories/${slug}`"
-		class="block space-y-2 rounded-card bg-cream p-4 text-brown hover-lift"
+		class="block space-y-2 rounded-card bg-white p-4 hover-lift"
 	>
 		<CategoryIcon :slug="slug" :icon="icon" />
-		<h2 class="font-display text-xl leading-tight font-bold wrap-break-word">
+		<h2 class="font-display text-section font-bold wrap-break-word text-brown">
 			{{ name }}
 		</h2>
-		<p class="text-sm font-semibold text-gray-500">
+		<p class="text-sm font-medium text-muted">
 			{{ upcoming }} {{ upcoming === 1 ? "event" : "events" }}
 		</p>
 	</NuxtLink>

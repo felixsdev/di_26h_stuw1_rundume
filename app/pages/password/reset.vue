@@ -25,12 +25,13 @@ const sendLink = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Reset password" :back="user ? '/profile' : '/login'" />
+		<NavHeader :close="user ? '/profile' : '/login'" />
+		<UiPageTitle title="Reset password" />
 		<UiAlert v-if="sent" type="success">
 			Check your inbox: we sent a link to {{ email }} to set a new password.
 		</UiAlert>
 		<form v-else class="space-y-4" @submit.prevent="sendLink">
-			<p class="text-sm text-gray-500">
+			<p class="text-base text-muted">
 				Enter your email and we will send you a link to set a new password.
 			</p>
 			<UiInput
@@ -40,12 +41,19 @@ const sendLink = async () => {
 				autocomplete="email"
 				required
 			/>
-			<UiAlert v-if="errorMessage" type="error">
-				{{ errorMessage }}
-			</UiAlert>
-			<UiButton class="w-full" type="submit" :disabled="loading">
-				{{ loading ? "Sending..." : "Send reset link" }}
-			</UiButton>
+			<UiActionBar>
+				<UiAlert v-if="errorMessage" type="error">
+					{{ errorMessage }}
+				</UiAlert>
+				<UiButton
+					variant="primary"
+					class="w-full shadow-lg"
+					type="submit"
+					:disabled="loading"
+				>
+					{{ loading ? "Sending..." : "Send reset link" }}
+				</UiButton>
+			</UiActionBar>
 		</form>
 	</div>
 </template>

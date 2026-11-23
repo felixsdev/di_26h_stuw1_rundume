@@ -53,22 +53,29 @@ useHead({
 
 <template>
 	<div class="space-y-4">
-		<NavHeader :title="title" />
+		<NavHeader />
+		<UiPageTitle :title="title" />
 
 		<template v-if="isConfirmed">
 			<UiAlert type="success">
 				{{ confirmedText }}
 			</UiAlert>
-			<UiButton to="/login" class="w-full"> Sign in </UiButton>
+			<UiActionBar>
+				<UiButton to="/login" variant="primary" class="w-full shadow-lg">
+					Sign in
+				</UiButton>
+			</UiActionBar>
 		</template>
 
 		<template v-else-if="hasError">
 			<UiAlert type="error">
 				{{ linkError.text }}
 			</UiAlert>
-			<UiButton :to="linkError.to" class="w-full">
-				{{ linkError.button }}
-			</UiButton>
+			<UiActionBar>
+				<UiButton :to="linkError.to" variant="primary" class="w-full shadow-lg">
+					{{ linkError.button }}
+				</UiButton>
+			</UiActionBar>
 		</template>
 	</div>
 </template>

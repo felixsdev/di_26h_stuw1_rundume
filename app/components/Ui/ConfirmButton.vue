@@ -28,17 +28,22 @@ const confirm = async () => {
 </script>
 
 <template>
-	<UiButton v-if="!asking" color="red" class="w-full" @click="asking = true">
+	<UiButton
+		v-if="!asking"
+		variant="danger"
+		class="w-full"
+		@click="asking = true"
+	>
 		{{ label }}
 	</UiButton>
-	<div v-else class="space-y-4">
-		<UiAlert type="warning">{{ question }}</UiAlert>
+	<div v-else class="space-y-4 rounded-card bg-white p-4">
+		<p class="text-base font-medium">{{ question }}</p>
 		<UiAlert v-if="errorMessage" type="error">{{ errorMessage }}</UiAlert>
 		<div class="grid grid-cols-2 gap-2">
 			<UiButton :disabled="loading" @click="asking = false">
 				{{ cancelLabel }}
 			</UiButton>
-			<UiButton color="red" :disabled="loading" @click="confirm">
+			<UiButton variant="danger-solid" :disabled="loading" @click="confirm">
 				{{ loading ? loadingLabel : confirmLabel }}
 			</UiButton>
 		</div>

@@ -32,7 +32,8 @@ const savePassword = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Change password" back="/profile" />
+		<NavHeader close="/profile" />
+		<UiPageTitle title="Change password" />
 		<UiAlert v-if="updated" type="success">
 			Your password has been updated.
 		</UiAlert>
@@ -52,17 +53,19 @@ const savePassword = async () => {
 				required
 			/>
 			<AuthPasswordRules :password="newPassword" />
-			<UiAlert v-if="errorMessage" type="error">
-				{{ errorMessage }}
-			</UiAlert>
-			<UiButton
-				color="orange"
-				class="w-full"
-				:disabled="loading || !isStrongPassword(newPassword)"
-				type="submit"
-			>
-				{{ loading ? "Saving..." : "Save new password" }}
-			</UiButton>
+			<UiActionBar>
+				<UiAlert v-if="errorMessage" type="error">
+					{{ errorMessage }}
+				</UiAlert>
+				<UiButton
+					variant="primary"
+					class="w-full shadow-lg"
+					:disabled="loading || !isStrongPassword(newPassword)"
+					type="submit"
+				>
+					{{ loading ? "Saving..." : "Save new password" }}
+				</UiButton>
+			</UiActionBar>
 		</form>
 	</div>
 </template>

@@ -25,22 +25,22 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 			:key="mood.key"
 			class="flex flex-col items-center gap-5"
 		>
-			<label :for="`${id}-${mood.key}`" class="text-base font-semibold">
+			<label :for="`${id}-${mood.key}`" class="text-base font-medium">
 				{{ mood.label }}
 			</label>
 
 			<div
-				class="relative h-48 w-16 overflow-hidden rounded-full bg-gray-50 shadow-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brown"
+				class="relative h-48 w-16 overflow-hidden rounded-full bg-white shadow-lg has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brown"
 			>
 				<!-- Fill grows from the bottom, one step per level -->
 				<span
-					class="absolute inset-x-0 bottom-0 bg-brown/20 transition-[height] duration-300"
+					class="absolute inset-x-0 bottom-0 bg-dot transition-[height] duration-300"
 					:style="{ height: `${(model[mood.key] / MOOD_MAX) * 100}%` }"
 					aria-hidden="true"
 				/>
 				<Icon
 					:name="mood.icon"
-					class="absolute top-4 left-1/2 size-6 -translate-x-1/2"
+					class="absolute top-4 left-1/2 size-6 -translate-x-1/2 text-brown"
 					aria-hidden="true"
 				/>
 				<!-- vertical-lr turns the range upright, rtl puts 0 at the bottom.

@@ -1,48 +1,62 @@
 <script setup lang="ts">
-// White card with a black left edge: activities are content, set apart from category tiles.
-// Shows when it takes place. Tags show how the logged-in user relates to it,
-// and whether it is full
-const props = withDefaults(
-	defineProps<{
-		name: string;
-		slug: string;
-		status?: ParticipationStatus;
-		full?: boolean;
-		// UTC times from the API, shown in ACTIVITY_TIMEZONE
-		startsAt: string;
-		endsAt?: string | null;
-	}>(),
-	{ status: null, full: false, endsAt: null },
-);
+// Activity card (category pages, calendar): photo spot (white placeholder,
+// activities have no photos yet), tags, bold title, time, and a round arrow
+const props = defineProps<{ activity: ActivitySummary }>();
 
 const STATUS_TAGS = {
-	owner: { label: "Yours", type: "info" },
-	accepted: { label: "Joined", type: "info" },
-	pending: { label: "Requested", type: "warning" },
-	declined: { label: "Declined", type: "error" },
+	owner: "Yours",
+	accepted: "Joined",
+	pending: "Requested",
+	declined: "Declined",
 } as const;
 
-const statusTag = computed(() =>
-	props.status ? STATUS_TAGS[props.status] : null,
-);
+// First how much room is left (no limit: open to all; not once it has
+// started), then how the logged-in user relates to it ("Yours", "Joined", …)
+const tags = computed(() => {
+	const { status, full, isOver, max_participants, participantCount } =
+		props.activity;
+	const list: string[] = [];
+	if (isOver) {
+		// Nothing to join anymore
+	} else if (full) list.push("Full");
+	else if (max_participants === null) list.push("Open to all");
+	else {
+		const left = max_participants - participantCount;
+		list.push(`${left} ${left === 1 ? "spot" : "spots"} left`);
+	}
+	if (status) list.push(STATUS_TAGS[status]);
+	return list;
+});
 </script>
 
 <template>
 	<NuxtLink
-		:to="`/activities/${slug}`"
-		class="flex items-center justify-between gap-2 border border-l-4 border-gray-200 border-l-gray-950 bg-gray-50 p-4 text-base hover-lift"
+		:to="`/activities/${activity.slug}`"
+		class="flex items-center gap-4 rounded-card bg-white p-4 hover-lift"
 	>
-		<span class="min-w-0 space-y-1">
-			<span class="block">{{ name }}</span>
-			<span class="block text-sm text-gray-500">
-				{{ formatActivityTime(startsAt, endsAt) }}
+		<span
+			class="size-16 shrink-0 rounded-small border border-line bg-white"
+			aria-hidden="true"
+		/>
+		<span class="min-w-0 flex-1 space-y-1">
+			<span v-if="tags.length" class="flex flex-wrap gap-1">
+				<UiTag v-for="tag in tags" :key="tag">{{ tag }}</UiTag>
+			</span>
+			<span
+				class="block truncate text-base font-bold text-brown"
+				:title="activity.name"
+			>
+				{{ activity.name }}
+			</span>
+			<span class="block text-sm text-muted">
+				{{ formatWeekdayTime(activity.starts_at, activity.ends_at) }}
 			</span>
 		</span>
-		<span v-if="statusTag || full" class="flex gap-1">
-			<UiTag v-if="statusTag" :type="statusTag.type">
-				{{ statusTag.label }}
-			</UiTag>
-			<UiTag v-if="full" type="dark">Full</UiTag>
+		<span
+			class="grid size-10 shrink-0 place-items-center rounded-full border border-line text-brown"
+			aria-hidden="true"
+		>
+			<Icon name="lucide:chevron-right" class="size-5" />
 		</span>
 	</NuxtLink>
 </template>

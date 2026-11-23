@@ -19,7 +19,7 @@ const active = computed(() => route.path === "/profile");
 		v-if="!hidden"
 		:to="to"
 		:aria-label="user ? 'Profile' : 'Sign in'"
-		class="group inline-flex size-10 items-center justify-center rounded-full glass text-brown transition-transform duration-300 ease-out active:scale-105 focus-visible:outline-2 focus-visible:outline-gray-950 motion-reduce:transition-none"
+		class="group inline-flex size-11 items-center justify-center rounded-full glass text-brown transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-brown active:scale-105 motion-reduce:transition-none"
 	>
 		<Icon
 			name="lucide:circle-user-round"
@@ -27,7 +27,7 @@ const active = computed(() => route.path === "/profile");
 			class="size-6 transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
 			:class="
 				active &&
-				'[&_circle:last-of-type]:fill-current [&_circle:first-of-type]:stroke-cream [&_path]:stroke-cream'
+				'[&_circle:first-of-type]:stroke-cream [&_circle:last-of-type]:fill-current [&_path]:stroke-cream'
 			"
 		/>
 	</NuxtLink>

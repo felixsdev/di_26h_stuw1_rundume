@@ -29,7 +29,8 @@ const saveLikes = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Change likes" back="/profile" />
+		<NavHeader close="/profile" />
+		<UiPageTitle title="Change likes" />
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>
@@ -38,12 +39,19 @@ const saveLikes = async () => {
 		</UiAlert>
 		<form v-else class="space-y-4" @submit.prevent="saveLikes">
 			<ProfileLikesInputs v-model="likes" />
-			<UiAlert v-if="errorMessage" type="error">
-				{{ errorMessage }}
-			</UiAlert>
-			<UiButton color="orange" class="w-full" type="submit" :disabled="loading">
-				{{ loading ? "Saving..." : "Save likes" }}
-			</UiButton>
+			<UiActionBar>
+				<UiAlert v-if="errorMessage" type="error">
+					{{ errorMessage }}
+				</UiAlert>
+				<UiButton
+					variant="primary"
+					class="w-full shadow-lg"
+					type="submit"
+					:disabled="loading"
+				>
+					{{ loading ? "Saving..." : "Save likes" }}
+				</UiButton>
+			</UiActionBar>
 		</form>
 	</div>
 </template>

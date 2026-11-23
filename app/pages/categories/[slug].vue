@@ -1,10 +1,6 @@
 <script setup lang="ts">
-// Colored look, bright: cream page (layout prop), big title with the
-// category icon, filter chips for the other categories of its activities,
-// white activity cards grouped by day
-definePageMeta({
-	layout: { name: "default", props: { background: "cream" } },
-});
+// Big title with the category icon, filter chips for the other categories of
+// its activities, white activity cards grouped by day
 
 const route = useRoute();
 // Header filters (location, date), shared with Discover and /categories
@@ -128,12 +124,7 @@ const days = computed(() => {
 					<button
 						type="button"
 						:aria-pressed="chipFilter === null"
-						class="h-10 cursor-pointer rounded-full border px-4 text-sm font-semibold transition-colors duration-300"
-						:class="
-							chipFilter === null
-								? 'border-brown bg-brown text-cream'
-								: 'border-brown/15 bg-gray-50 text-brown'
-						"
+						class="chip"
 						@click="filter = null"
 					>
 						All
@@ -143,21 +134,16 @@ const days = computed(() => {
 					<button
 						type="button"
 						:aria-pressed="chipFilter === chip.slug"
-						class="flex h-10 cursor-pointer items-center gap-2 rounded-full border pr-4 pl-1 text-sm font-semibold whitespace-nowrap transition-colors duration-300"
-						:class="
-							chipFilter === chip.slug
-								? 'border-brown bg-brown text-cream'
-								: 'border-brown/15 bg-gray-50 text-brown'
-						"
+						class="chip pl-1"
 						@click="filter = chip.slug"
 					>
-						<CategoryIcon :slug="chip.slug" :icon="chip.icon" class="size-8" />
+						<CategoryIcon :slug="chip.slug" :icon="chip.icon" class="size-9" />
 						{{ chip.name }}
 					</button>
 				</li>
 			</ul>
 
-			<p v-if="filtered.length === 0" class="text-sm text-brown/70">
+			<p v-if="filtered.length === 0" class="text-base text-muted">
 				{{
 					category.activities.length
 						? "Nothing here matches your filters."
@@ -166,23 +152,20 @@ const days = computed(() => {
 			</p>
 			<div v-else class="space-y-6">
 				<section v-for="group in days" :key="group.day" class="space-y-2">
-					<h2 class="text-xl font-bold">{{ group.heading }}</h2>
+					<h2 class="font-display text-section font-bold text-brown">
+						{{ group.heading }}
+					</h2>
 					<ul class="space-y-2">
 						<li v-for="activity in group.items" :key="activity.id">
-							<ActivityColoredCard :activity="activity" />
+							<ActivityCard :activity="activity" />
 						</li>
 					</ul>
 				</section>
 
-				<button
-					v-if="hiddenCount > 0"
-					type="button"
-					class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-brown/15 bg-gray-50 p-4 text-sm font-semibold hover-lift"
-					@click="showAll = true"
-				>
+				<UiButton v-if="hiddenCount > 0" class="w-full" @click="showAll = true">
 					Show {{ hiddenCount }} more
-					<Icon name="lucide:chevron-down" class="size-4" />
-				</button>
+					<Icon name="lucide:chevron-down" class="size-5" />
+				</UiButton>
 			</div>
 		</template>
 	</div>

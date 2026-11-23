@@ -29,7 +29,8 @@ const saveUsername = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Change username" back="/profile" />
+		<NavHeader close="/profile" />
+		<UiPageTitle title="Change username" />
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>
@@ -38,12 +39,19 @@ const saveUsername = async () => {
 		</UiAlert>
 		<form v-else class="space-y-4" @submit.prevent="saveUsername">
 			<ProfileUsernameInput v-model="username" />
-			<UiAlert v-if="errorMessage" type="error">
-				{{ errorMessage }}
-			</UiAlert>
-			<UiButton color="orange" class="w-full" type="submit" :disabled="loading">
-				{{ loading ? "Saving..." : "Save new username" }}
-			</UiButton>
+			<UiActionBar>
+				<UiAlert v-if="errorMessage" type="error">
+					{{ errorMessage }}
+				</UiAlert>
+				<UiButton
+					variant="primary"
+					class="w-full shadow-lg"
+					type="submit"
+					:disabled="loading"
+				>
+					{{ loading ? "Saving..." : "Save new username" }}
+				</UiButton>
+			</UiActionBar>
 		</form>
 	</div>
 </template>

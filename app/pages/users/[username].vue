@@ -18,18 +18,19 @@ useHead({
 
 <template>
 	<div class="space-y-4">
-		<NavHeader :title="profile?.username" back="/calendar" />
+		<NavHeader back="/calendar" />
+		<UiPageTitle v-if="profile" :title="profile.username" />
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
 		<section v-else-if="profile" class="space-y-4">
-			<h2 class="text-lg font-semibold">Likes</h2>
+			<h2 class="font-display text-section font-bold text-brown">Likes</h2>
 			<ul v-if="profile.likes.length" class="flex flex-wrap gap-2">
 				<li v-for="like in profile.likes" :key="like">
-					<UiTag>{{ like }}</UiTag>
+					<UiTag type="interest">{{ like }}</UiTag>
 				</li>
 			</ul>
-			<p v-else class="text-sm text-gray-500">No likes yet</p>
+			<p v-else class="text-base text-muted">No likes yet</p>
 		</section>
 	</div>
 </template>

@@ -118,13 +118,9 @@ const pickDay = (event: Event) => {
 
 // Full class strings so Tailwind can find them
 const pill =
-	"flex h-10 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-full glass px-4 text-sm font-semibold text-brown transition-transform duration-300 ease-out active:scale-105 focus-visible:outline-2 focus-visible:outline-gray-950 motion-reduce:transition-none";
-const chip = (on: boolean) =>
-	on
-		? "border-brown bg-brown text-cream"
-		: "border-brown/15 bg-gray-50 text-brown";
+	"flex h-11 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-full glass px-4 text-sm font-bold text-brown transition-transform duration-300 ease-out active:scale-105 focus-visible:outline-2 focus-visible:outline-brown motion-reduce:transition-none";
 const panel =
-	"fixed inset-x-4 top-18 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-brown shadow-lg backdrop:bg-transparent";
+	"fixed inset-x-4 top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-ink shadow-lg backdrop:bg-transparent";
 </script>
 
 <template>
@@ -162,7 +158,7 @@ const panel =
 	<div :id="`${id}-place`" ref="placePanel" popover :class="panel">
 		<div class="space-y-4">
 			<div class="space-y-2">
-				<label :for="`${id}-search`" class="text-sm font-semibold">
+				<label :for="`${id}-search`" class="text-sm font-medium">
 					Town or village
 				</label>
 				<input
@@ -171,28 +167,27 @@ const panel =
 					type="search"
 					autocomplete="off"
 					placeholder="e.g. Kriens"
-					class="block h-12 w-full rounded-full border border-brown/15 bg-gray-50 px-4 text-base text-brown placeholder:text-brown/50 focus:border-brown focus:outline-none"
+					class="field"
 				/>
 			</div>
 
 			<p v-if="searchError" class="text-sm text-red-700">{{ searchError }}</p>
-			<ul v-else-if="results.length" class="divide-y divide-brown/10">
+			<ul v-else-if="results.length" class="divide-y divide-line">
 				<li v-for="place in results" :key="`${place.lng},${place.lat}`">
 					<button
 						type="button"
-						class="w-full cursor-pointer py-2 text-left"
+						class="min-h-11 w-full cursor-pointer py-2 text-left"
 						@click="pickPlace(place)"
 					>
-						<span class="block font-semibold">{{ place.name }}</span>
-						<span class="block text-sm opacity-70">{{ place.detail }}</span>
+						<span class="block font-bold">{{ place.name }}</span>
+						<span class="block text-sm text-muted">{{ place.detail }}</span>
 					</button>
 				</li>
 			</ul>
 
 			<button
 				type="button"
-				class="flex h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold disabled:cursor-wait disabled:opacity-70"
-				:class="chip(false)"
+				class="chip"
 				:disabled="locating"
 				@click="useMyLocation"
 			>
@@ -203,10 +198,10 @@ const panel =
 
 			<div class="space-y-3">
 				<div class="flex items-baseline justify-between">
-					<label :for="`${id}-radius`" class="text-sm font-semibold">
+					<label :for="`${id}-radius`" class="text-sm font-medium">
 						Distance
 					</label>
-					<span class="text-sm font-semibold opacity-70" aria-hidden="true">
+					<span class="text-sm text-muted" aria-hidden="true">
 						{{ filter.place ? `${filter.radius} km` : "Anywhere" }}
 					</span>
 				</div>
@@ -215,11 +210,11 @@ const panel =
 				     keys work natively. Faded while Anywhere is on; moving it turns
 				     the radius back on. touch-pan-y: the panel still scrolls -->
 				<div
-					class="relative h-8 transition-opacity duration-300 has-focus-visible:rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brown"
+					class="relative h-11 transition-opacity duration-300 has-focus-visible:rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brown"
 					:class="!filter.place && 'opacity-40'"
 				>
 					<span
-						class="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-brown/15"
+						class="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-line"
 						aria-hidden="true"
 					/>
 					<span
@@ -232,7 +227,7 @@ const panel =
 					<!-- The knob's center moves from 0.75rem to 100% - 0.75rem, so it
 					     never sticks out at the ends -->
 					<span
-						class="absolute top-1/2 size-6 -translate-y-1/2 rounded-full border border-brown/15 bg-gray-50 shadow-md"
+						class="absolute top-1/2 size-6 -translate-y-1/2 rounded-full border border-line bg-white shadow-md"
 						:style="{
 							left: `calc(${radiusPercent}% - ${radiusPercent * 0.015}rem)`,
 						}"
@@ -253,8 +248,7 @@ const panel =
 				<button
 					type="button"
 					:aria-pressed="filter.place === null"
-					class="h-10 cursor-pointer rounded-full border px-4 text-sm font-semibold transition-colors duration-300"
-					:class="chip(filter.place === null)"
+					class="chip"
 					@click="pickPlace(null)"
 				>
 					Anywhere
@@ -272,15 +266,14 @@ const panel =
 					:key="preset.label"
 					type="button"
 					:aria-pressed="filter.when === preset.value"
-					class="h-10 cursor-pointer rounded-full border px-4 text-sm font-semibold transition-colors duration-300"
-					:class="chip(filter.when === preset.value)"
+					class="chip"
 					@click="pickWhen(preset.value)"
 				>
 					{{ preset.label }}
 				</button>
 			</div>
 			<div class="space-y-2">
-				<label :for="`${id}-day`" class="text-sm font-semibold">
+				<label :for="`${id}-day`" class="text-sm font-medium">
 					Pick a day
 				</label>
 				<input
@@ -288,8 +281,8 @@ const panel =
 					type="date"
 					:min="today"
 					:value="filter.when === 'day' ? filter.day : ''"
-					class="block h-12 w-full rounded-full border bg-gray-50 px-4 text-base text-brown focus:border-brown focus:outline-none"
-					:class="filter.when === 'day' ? 'border-brown' : 'border-brown/15'"
+					class="field"
+					:class="filter.when === 'day' && 'border-brown'"
 					@change="pickDay"
 				/>
 			</div>

@@ -17,7 +17,7 @@ const username = defineModel<string>({ required: true });
 			autocomplete="username"
 			required
 		/>
-		<p class="text-sm text-gray-500">
+		<p class="text-sm text-muted">
 			{{ USERNAME_MIN }} to {{ USERNAME_MAX }} characters: letters, numbers and
 			_ . -
 		</p>

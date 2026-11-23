@@ -16,9 +16,9 @@ const onCreate = async (values: ActivityInput) => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="New activity" back="/calendar" />
+		<NavHeader close="/calendar" />
+		<UiPageTitle title="New activity" />
 		<ActivityForm
-			color="green"
 			submit-label="Create activity"
 			loading-label="Creating..."
 			:save="onCreate"

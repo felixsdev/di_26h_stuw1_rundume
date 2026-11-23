@@ -15,8 +15,8 @@ const rules = computed(() =>
 		<li
 			v-for="rule in rules"
 			:key="rule.label"
-			class="flex items-center gap-1.5"
-			:class="rule.met ? 'text-gray-950' : 'text-gray-500'"
+			class="flex items-center gap-2"
+			:class="rule.met ? 'text-ink' : 'text-muted'"
 		>
 			<Icon
 				:name="rule.met ? 'lucide:check' : 'lucide:circle'"

@@ -31,7 +31,8 @@ const register = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Register" />
+		<NavHeader />
+		<UiPageTitle title="Register" />
 
 		<UiAlert v-if="emailSent" type="success">
 			Check your email and click the link to confirm your account.
@@ -53,22 +54,24 @@ const register = async () => {
 				required
 			/>
 			<AuthPasswordRules :password="password" />
-			<UiAlert v-if="errorMessage" type="error">
-				{{ errorMessage }}
-			</UiAlert>
-			<UiButton
-				color="green"
-				class="w-full"
-				:disabled="loading || !isStrongPassword(password)"
-				type="submit"
-			>
-				{{ loading ? "Creating..." : "Create account" }}
-			</UiButton>
+			<UiActionBar>
+				<UiAlert v-if="errorMessage" type="error">
+					{{ errorMessage }}
+				</UiAlert>
+				<UiButton
+					variant="primary"
+					class="w-full shadow-lg"
+					:disabled="loading || !isStrongPassword(password)"
+					type="submit"
+				>
+					{{ loading ? "Creating..." : "Create account" }}
+				</UiButton>
+			</UiActionBar>
 		</form>
 
-		<p class="text-sm text-gray-500">
+		<p class="text-base text-muted">
 			Already have an account?
-			<NuxtLink to="/login" class="font-semibold text-gray-950">
+			<NuxtLink to="/login" class="font-bold text-brown underline">
 				Sign in
 			</NuxtLink>
 		</p>

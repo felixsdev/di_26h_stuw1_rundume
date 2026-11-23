@@ -1,13 +1,13 @@
 <script setup lang="ts">
-// Top of every page: optional back button, optional icon, page title, profile button on the right.
-// icon is a bare category icon name like in the database ("ski-gondel"), the prefix is added here.
+// Top of every page: back (or close ×, on forms) top left, filters or nothing
+// in between, profile button on the right. The page title is UiPageTitle below.
+// back / close: where to go without in-app history (see NavBackButton).
 // profile: false hides the profile button (e.g. /onboarding, where it would lead back).
-// filters: the filter pills (FilterChips) in the row, in place of a title
+// filters: the filter pills (FilterChips) in the row
 withDefaults(
 	defineProps<{
-		title?: string;
 		back?: string;
-		icon?: string;
+		close?: string;
 		profile?: boolean;
 		filters?: boolean;
 	}>(),
@@ -26,12 +26,12 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 </script>
 
 <template>
-	<!-- Keeps the header's row free in the page flow (h-10 like the row), since
+	<!-- Keeps the header's row free in the page flow (h-11 like the row), since
 	     the header itself is fixed and the page scrolls underneath. With only
-	     the profile button (no back, no title) the row takes no space (contents:
+	     the profile button (no back, no filters) the row takes no space (contents:
 	     no box, so no gap either): the page's big title (UiPageTitle) starts
 	     at the top, next to the button -->
-	<div :class="back || title || filters ? 'h-10' : 'contents'">
+	<div :class="back || close || filters ? 'h-11' : 'contents'">
 		<header class="fixed inset-x-0 top-0 z-10 px-4 pt-6 pb-12">
 			<!-- Glass behind the row, fading out towards the bottom: a tint in the
 			     page color (--page-bg, set by the layout) and three blur layers,
@@ -63,21 +63,9 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 					:class="scrolled ? 'backdrop-blur-xs' : 'backdrop-blur-[0px]'"
 				/>
 			</div>
-			<div class="flex h-10 items-center gap-4">
+			<div class="flex h-11 items-center gap-4">
 				<NavBackButton v-if="back" :to="back" class="shrink-0" />
-				<!-- Long titles stay on one line and end in "…"; the full text shows on hover -->
-				<h1
-					v-if="title"
-					:title="title"
-					class="flex min-w-0 items-center gap-2 text-2xl font-semibold"
-				>
-					<Icon
-						v-if="icon"
-						:name="`category:${icon}`"
-						class="size-6 shrink-0"
-					/>
-					<span class="truncate">{{ title }}</span>
-				</h1>
+				<NavBackButton v-else-if="close" :to="close" close class="shrink-0" />
 				<FilterChips v-if="filters" />
 				<NavProfileButton v-if="profile" class="ml-auto shrink-0" />
 			</div>

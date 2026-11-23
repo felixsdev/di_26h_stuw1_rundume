@@ -101,7 +101,7 @@ const transform = computed(() => {
 	     out from. Taller content scrolls inside -->
 	<section
 		ref="sheet"
-		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col rounded-t-card bg-cream text-brown shadow-[0_-4px_16px_rgb(0_0_0/0.08)] after:absolute after:inset-x-0 after:top-full after:h-(--nav-height) after:bg-cream"
+		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col rounded-t-card bg-cream text-ink shadow-[0_-4px_16px_rgb(0_0_0/0.08)] after:absolute after:inset-x-0 after:top-full after:h-(--nav-height) after:bg-cream"
 		:class="drag === null && 'transition-transform duration-300'"
 		:style="{ transform }"
 		@keydown.esc="open = false"
@@ -127,8 +127,10 @@ const transform = computed(() => {
 				<span class="h-1.5 w-12 rounded-full bg-brown" />
 			</span>
 			<span class="flex items-baseline gap-2" :style="fade">
-				<span class="text-base font-semibold">{{ title }}</span>
-				<span v-if="meta" class="text-sm opacity-70">{{ meta }}</span>
+				<span class="font-display text-section font-bold text-brown">{{
+					title
+				}}</span>
+				<span v-if="meta" class="text-sm text-muted">{{ meta }}</span>
 			</span>
 		</button>
 		<!-- inert while closed: it's behind the nav, so no focus or taps there -->

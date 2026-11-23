@@ -45,10 +45,8 @@ const saveActivity = async (values: ActivityInput) => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader
-			title="Edit activity"
-			:back="`/activities/${route.params.slug}`"
-		/>
+		<NavHeader :close="`/activities/${route.params.slug}`" />
+		<UiPageTitle title="Edit activity" />
 
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
@@ -67,7 +65,6 @@ const saveActivity = async (values: ActivityInput) => {
 		<ActivityForm
 			v-else
 			:initial="initial"
-			color="orange"
 			submit-label="Save changes"
 			loading-label="Saving..."
 			:save="saveActivity"
