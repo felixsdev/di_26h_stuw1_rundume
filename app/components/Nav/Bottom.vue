@@ -3,7 +3,7 @@
 // button (icon only) in the middle.
 // Lucide has no filled icons, so `filled` fills the outline shapes of the
 // active tab's icon with CSS (rendered as inline SVG for that); inner details
-// that would vanish are drawn in cream instead
+// that would vanish are drawn in cream instead. Create is always filled
 const tabs = [
 	{
 		to: "/",
@@ -23,6 +23,7 @@ const tabs = [
 		icon: "lucide:circle-plus",
 		filled: "[&_circle]:fill-current [&_path]:stroke-cream",
 		iconOnly: true,
+		alwaysFilled: true,
 	},
 	{
 		to: "/calendar",
@@ -89,7 +90,7 @@ const onEnter = (event: PointerEvent, index: number) => {
 						<Icon
 							:name="tab.icon"
 							mode="svg"
-							:class="[tab.iconOnly ? 'size-7' : 'size-5', index === active && tab.filled]"
+							:class="[tab.iconOnly ? 'size-7' : 'size-5', (index === active || tab.alwaysFilled) && tab.filled]"
 						/>
 						<span v-if="!tab.iconOnly">{{ tab.label }}</span>
 					</NuxtLink>
