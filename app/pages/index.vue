@@ -69,9 +69,8 @@ const markers = computed<MapMarker[]>(() =>
 
 		<!-- relative: stacks above the fixed map -->
 		<div class="relative space-y-4">
-			<!-- Filters instead of a title. Glass always on: the page doesn't
-			     scroll, and the map shows behind the header -->
-			<NavHeader filters glass />
+			<!-- Filters instead of a title -->
+			<NavHeader filters />
 			<UiAlert v-if="error" type="error">
 				{{ apiErrorMessage(error) }}
 			</UiAlert>

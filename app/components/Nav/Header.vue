@@ -2,17 +2,14 @@
 // Top of every page: optional back button, optional icon, page title, profile button on the right.
 // icon is a bare category icon name like in the database ("ski-gondel"), the prefix is added here.
 // profile: false hides the profile button (e.g. /onboarding, where it would lead back).
-// filters: the filter pills (FilterChips) in the row, in place of a title.
-// glass: the glass is always on, not only once scrolled (Discover: no scroll,
-// the map shows behind it)
-const props = withDefaults(
+// filters: the filter pills (FilterChips) in the row, in place of a title
+withDefaults(
 	defineProps<{
 		title?: string;
 		back?: string;
 		icon?: string;
 		profile?: boolean;
 		filters?: boolean;
-		glass?: boolean;
 	}>(),
 	{ profile: true },
 );
@@ -26,7 +23,6 @@ onMounted(() => {
 	window.addEventListener("scroll", onScroll, { passive: true });
 });
 onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
-const glassOn = computed(() => props.glass || scrolled.value);
 </script>
 
 <template>
@@ -48,23 +44,23 @@ const glassOn = computed(() => props.glass || scrolled.value);
 			<div class="absolute inset-0 -z-10" aria-hidden="true">
 				<div
 					class="absolute inset-0 bg-linear-to-b from-(--page-bg)/60 from-40% to-transparent transition-opacity duration-500 ease-out motion-reduce:transition-none"
-					:class="glassOn ? 'opacity-100' : 'opacity-0'"
+					:class="scrolled ? 'opacity-100' : 'opacity-0'"
 				/>
 				<div
 					class="absolute inset-0 mask-b-from-30% mask-b-to-60% transition-[backdrop-filter] duration-500 ease-out motion-reduce:transition-none"
 					:class="
-						glassOn
+						scrolled
 							? 'backdrop-blur-xl backdrop-saturate-150'
 							: 'backdrop-blur-[0px] backdrop-saturate-100'
 					"
 				/>
 				<div
 					class="absolute inset-0 mask-b-from-45% mask-b-to-80% transition-[backdrop-filter] duration-500 ease-out motion-reduce:transition-none"
-					:class="glassOn ? 'backdrop-blur-md' : 'backdrop-blur-[0px]'"
+					:class="scrolled ? 'backdrop-blur-md' : 'backdrop-blur-[0px]'"
 				/>
 				<div
 					class="absolute inset-0 mask-b-from-60% mask-b-to-100% transition-[backdrop-filter] duration-500 ease-out motion-reduce:transition-none"
-					:class="glassOn ? 'backdrop-blur-xs' : 'backdrop-blur-[0px]'"
+					:class="scrolled ? 'backdrop-blur-xs' : 'backdrop-blur-[0px]'"
 				/>
 			</div>
 			<div class="flex h-10 items-center gap-4">
