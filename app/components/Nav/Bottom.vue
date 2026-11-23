@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// iOS-style tab bar: a floating glass pill with the tabs, and the Create
-// button as a separate glass circle next to it.
+// iOS-style tab bar: a floating glass pill with the tabs and the Create
+// button (icon only) in the middle.
 // Lucide has no filled icons, so `filled` fills the outline shapes of the
 // active tab's icon with CSS (rendered as inline SVG for that); inner details
 // that would vanish are drawn in cream instead
@@ -16,6 +16,13 @@ const tabs = [
 		label: "Categories",
 		icon: "lucide:layout-grid",
 		filled: "[&_rect]:fill-current",
+	},
+	{
+		to: "/activities/new",
+		label: "Create",
+		icon: "lucide:plus",
+		filled: "[&_path]:stroke-3",
+		iconOnly: true,
 	},
 	{
 		to: "/calendar",
@@ -54,25 +61,27 @@ const onEnter = (event: PointerEvent, index: number) => {
 	<!-- Takes --nav-height (main.css) at the bottom, so full-screen pages can stop
 	     right above it. pointer-events-none: the gaps around the bar let taps through -->
 	<nav
-		class="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex h-(--nav-height) items-center gap-3 px-4 pt-2 pb-4"
+		class="pointer-events-none fixed inset-x-0 bottom-0 z-10 flex h-(--nav-height) items-center px-4 pt-2 pb-4"
 	>
 		<!-- Pressing a tab swells the whole bar a little, like iOS -->
 		<div
-			class="pointer-events-auto relative h-full flex-1 rounded-full glass p-1 transition-transform duration-300 ease-out has-active:scale-105 motion-reduce:transition-none"
+			class="pointer-events-auto relative h-full w-full rounded-full glass p-1 transition-transform duration-300 ease-out has-active:scale-105 motion-reduce:transition-none"
 			@pointerleave="hovered = null"
 		>
-			<!-- Capsule: a quarter of the bar (minus the p-1 padding), moved one tab
+			<!-- Capsule: a fifth of the bar (minus the p-1 padding), moved one tab
 			     width (100% of itself) per step. Pressing a tab makes it swell too -->
 			<span
-				class="nav-capsule absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/4)] rounded-full bg-brown/15 transition-[translate,scale,opacity] duration-300 ease-out motion-reduce:transition-none"
+				class="nav-capsule absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/5)] rounded-full bg-brown/15 transition-[translate,scale,opacity] duration-300 ease-out motion-reduce:transition-none"
 				:class="[shown < 0 && 'opacity-0', hovered !== null && 'scale-x-105']"
 				:style="{ translate: `${last * 100}% 0` }"
 				aria-hidden="true"
 			/>
-			<ul class="relative grid h-full grid-cols-4">
+			<ul class="relative grid h-full grid-cols-5">
 				<li v-for="(tab, index) in tabs" :key="tab.to">
+					<!-- Icon only: the label goes into aria-label for screen readers -->
 					<NuxtLink
 						:to="tab.to"
+						:aria-label="tab.iconOnly ? tab.label : undefined"
 						class="flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-xs text-brown focus-visible:outline-2 focus-visible:outline-gray-950"
 						exact-active-class="font-bold"
 						@pointerenter="onEnter($event, index)"
@@ -80,22 +89,12 @@ const onEnter = (event: PointerEvent, index: number) => {
 						<Icon
 							:name="tab.icon"
 							mode="svg"
-							class="size-5"
-							:class="index === active && tab.filled"
+							:class="[tab.iconOnly ? 'size-7' : 'size-5', index === active && tab.filled]"
 						/>
-						<span>{{ tab.label }}</span>
+						<span v-if="!tab.iconOnly">{{ tab.label }}</span>
 					</NuxtLink>
 				</li>
 			</ul>
 		</div>
-		<!-- Icon only, so the label goes into aria-label for screen readers -->
-		<NuxtLink
-			to="/activities/new"
-			aria-label="Create"
-			class="pointer-events-auto flex aspect-square h-full items-center justify-center rounded-full glass text-brown transition-[scale,background-color] duration-300 ease-out hover:bg-gray-50/70 focus-visible:outline-2 focus-visible:outline-gray-950 active:scale-110 motion-reduce:transition-none"
-			exact-active-class="bg-brown! text-cream!"
-		>
-			<Icon name="lucide:plus" class="size-6" />
-		</NuxtLink>
 	</nav>
 </template>
