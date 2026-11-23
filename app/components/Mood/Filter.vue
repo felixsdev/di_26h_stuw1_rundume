@@ -19,11 +19,11 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 </script>
 
 <template>
-	<div class="grid grid-cols-3 gap-4">
+	<div class="grid grid-cols-3 gap-4 pt-4">
 		<div
 			v-for="mood in MOODS"
 			:key="mood.key"
-			class="flex flex-col items-center gap-3"
+			class="flex flex-col items-center gap-5"
 		>
 			<label :for="`${id}-${mood.key}`" class="text-base font-semibold">
 				{{ mood.label }}

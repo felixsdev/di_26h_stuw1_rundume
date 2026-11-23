@@ -96,7 +96,7 @@ const transform = computed(() => {
 		<button
 			ref="handle"
 			type="button"
-			class="flex h-(--sheet-peek) shrink-0 cursor-grab touch-none flex-col items-center justify-center gap-1 px-4 select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brown active:cursor-grabbing"
+			class="flex h-(--sheet-peek) shrink-0 cursor-grab touch-none flex-col items-center justify-center gap-3 px-4 select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brown active:cursor-grabbing"
 			:aria-expanded="open"
 			:aria-controls="contentId"
 			@pointerdown="onPointerDown"
@@ -117,7 +117,7 @@ const transform = computed(() => {
 		<!-- inert while closed: it's behind the nav, so no focus or taps there -->
 		<div
 			:id="contentId"
-			class="space-y-4 overflow-y-auto px-4 pb-6"
+			class="space-y-4 overflow-y-auto px-4 pb-10"
 			:inert="!open"
 		>
 			<slot />
