@@ -179,9 +179,10 @@ const onDecline = (participantId: string) =>
 				class="relative -mx-4 -mt-6 space-y-6 rounded-t-card bg-cream px-4 pt-6"
 			>
 				<div class="space-y-4">
-					<!-- Scrolls sideways, edge to edge (-mx-4 undoes the page padding) -->
+					<!-- Scrolls sideways, edge to edge (-mx-4 undoes the page padding).
+					     py-1 leaves room for the hover shadow, -mt-1 undoes it on top -->
 					<ul
-						class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
+						class="-mx-4 -mt-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
 					>
 						<li
 							v-for="category in activity.categories"
@@ -202,15 +203,17 @@ const onDecline = (participantId: string) =>
 						</li>
 					</ul>
 
-					<h1
-						class="font-display text-title font-bold wrap-break-word text-ink"
-					>
-						{{ activity.name }}
-					</h1>
+					<div class="space-y-2">
+						<h1
+							class="font-display text-title font-bold wrap-break-word text-ink"
+						>
+							{{ activity.name }}
+						</h1>
 
-					<p class="text-base whitespace-pre-line">
-						{{ activity.description }}
-					</p>
+						<p class="text-base whitespace-pre-line">
+							{{ activity.description }}
+						</p>
+					</div>
 
 					<div class="flex items-center gap-2">
 						<span class="flex -space-x-2">

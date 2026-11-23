@@ -56,7 +56,12 @@ export default defineNuxtConfig({
 	icon: {
 		fallbackToApi: false,
 		cssLayer: "base",
-		clientBundle: { scan: true },
+		// Icons found in these files ship with the page; any other is fetched
+		// from the server on first use (shows empty for a moment). The default
+		// list plus ts: the mood icons are named in shared/utils/limits.ts
+		clientBundle: {
+			scan: { globInclude: ["**/*.{vue,jsx,tsx,md,mdc,mdx,yml,yaml,ts}"] },
+		},
 		// Own icons: app/assets/icons/categories/outdoor.svg -> "category:outdoor",
 		// app/assets/icons/dots/coral.svg -> "dot:coral" (blob shape, fill currentColor),
 		// app/assets/icons/activities/yoga.svg -> "activity:yoga" (like icons)
