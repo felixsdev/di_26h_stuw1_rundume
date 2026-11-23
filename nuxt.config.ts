@@ -12,12 +12,12 @@ export default defineNuxtConfig({
 					"Referrer-Policy": "strict-origin-when-cross-origin",
 					"Content-Security-Policy": [
 						"default-src 'self'",
-						// wasm-unsafe-eval, workers (own _nuxt/worker file + blob:), blob: images and the Mapbox hosts:
+						// wasm-unsafe-eval, blob: workers/images and the Mapbox hosts:
 						// what Mapbox GL JS needs (docs.mapbox.com, browsers and testing)
 						"script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
 						"style-src 'self' 'unsafe-inline'",
 						"img-src 'self' data: blob:",
-						"worker-src 'self' blob:",
+						"worker-src blob:",
 						"connect-src 'self' https://*.supabase.co https://api.mapbox.com https://events.mapbox.com",
 						"object-src 'none'",
 						"base-uri 'self'",

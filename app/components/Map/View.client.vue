@@ -7,7 +7,9 @@
 //   <MapView :markers="..." />   pins with a popup that links to the activity
 //                                 (center: flies there when it changes)
 //   <MapView v-model:point="..." />   tap the map to set one point (form)
-import * as mapboxgl from "mapbox-gl/esm";
+// Main build, not mapbox-gl/esm: the ESM build lazy-loads its Lite module
+// and crashed on elevated roads before it arrived (setupElevationDraw)
+import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
 const props = withDefaults(
