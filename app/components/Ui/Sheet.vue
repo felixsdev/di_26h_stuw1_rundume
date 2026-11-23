@@ -86,19 +86,12 @@ const fade = computed(() => ({
 	transition: drag.value === null ? "opacity 300ms" : "none",
 }));
 
-// How far the sheet is pushed down from its open position
-const offset = computed(() => {
-	if (drag.value !== null) return `${drag.value}px`;
-	return open.value ? "0px" : "calc(100% - var(--sheet-peek))";
+const transform = computed(() => {
+	if (drag.value !== null) return `translateY(${drag.value}px)`;
+	return open.value
+		? "translateY(0)"
+		: "translateY(calc(100% - var(--sheet-peek)))";
 });
-
-// The part pushed behind the nav is cut off, so the map shows through the
-// glass nav while closed. Opening, the cream grows down to the screen edge
-// (the after: strip below the sheet). -2rem on top keeps the shadow
-const sheetStyle = computed(() => ({
-	transform: `translateY(${offset.value})`,
-	clipPath: `inset(-2rem 0 calc(${offset.value} - var(--nav-height) * ${shown.value}) 0)`,
-}));
 </script>
 
 <template>
@@ -109,8 +102,8 @@ const sheetStyle = computed(() => ({
 	<section
 		ref="sheet"
 		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col rounded-t-card bg-cream text-brown shadow-[0_-4px_16px_rgb(0_0_0/0.08)] after:absolute after:inset-x-0 after:top-full after:h-(--nav-height) after:bg-cream"
-		:class="drag === null && 'transition-[transform,clip-path] duration-300'"
-		:style="sheetStyle"
+		:class="drag === null && 'transition-transform duration-300'"
+		:style="{ transform }"
 		@keydown.esc="open = false"
 	>
 		<!-- touch-none: the browser leaves the drag to us instead of scrolling -->
