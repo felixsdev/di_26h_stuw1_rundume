@@ -91,14 +91,15 @@ const days = computed(() => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader :title="category?.name" back="/categories" />
+		<NavHeader back="/categories" />
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
 
 		<template v-else-if="category">
-			<UiPageIntro
+			<UiPageTitle
+				:title="category.name"
 				:subtitle="`${filtered.length} upcoming ${filtered.length === 1 ? 'event' : 'events'}`"
 			>
 				<CategoryIcon
@@ -106,7 +107,7 @@ const days = computed(() => {
 					:icon="category.icon"
 					class="size-24 shrink-0 rotate-3"
 				/>
-			</UiPageIntro>
+			</UiPageTitle>
 
 			<!-- Scrolls sideways, edge to edge (-mx-4 undoes the page padding) -->
 			<ul
