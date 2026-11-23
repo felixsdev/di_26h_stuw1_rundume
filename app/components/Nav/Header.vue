@@ -32,7 +32,12 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 	     no box, so no gap either): the page's big title (UiPageTitle) starts
 	     at the top, next to the button -->
 	<div :class="back || close || filters ? 'h-11' : 'contents'">
-		<header class="fixed inset-x-0 top-0 z-10 px-4 pt-6 pb-12">
+		<!-- Taps go through the header (empty spots of the row and the blur
+		     below it) to the page underneath, e.g. the profile hero's gear.
+		     Only the buttons and filters in the row catch them -->
+		<header
+			class="pointer-events-none fixed inset-x-0 top-0 z-10 px-4 pt-6 pb-12"
+		>
 			<!-- Glass behind the row, fading out towards the bottom: a tint in the
 			     page color (--page-bg, set by the layout) and three blur layers,
 			     strong to light, each fading out a bit further down, so the blur
@@ -63,7 +68,7 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 					:class="scrolled ? 'backdrop-blur-xs' : 'backdrop-blur-[0px]'"
 				/>
 			</div>
-			<div class="flex h-11 items-center gap-4">
+			<div class="flex h-11 items-center gap-4 *:pointer-events-auto">
 				<NavBackButton v-if="back" :to="back" class="shrink-0" />
 				<NavBackButton v-else-if="close" :to="close" close class="shrink-0" />
 				<FilterChips v-if="filters" />

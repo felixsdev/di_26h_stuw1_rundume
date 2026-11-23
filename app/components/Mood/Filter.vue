@@ -2,6 +2,7 @@
 // Mood filter on Discover: one vertical pill slider per mood, side by side.
 // Drag up to pick a level, all the way down means any level (0).
 // Moods and steps come from shared/utils/limits.ts, the same as MoodBar.
+// The icon grows with the level (MOODS levels), at 0 it's the mood's own.
 // Each pill is a real range input stretched invisibly over the drawing, so
 // dragging, tapping and arrow keys work natively.
 // Docs: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Writing_modes/Vertical_controls
@@ -50,7 +51,7 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 					aria-hidden="true"
 				/>
 				<Icon
-					:name="mood.icon"
+					:name="mood.levels[model[mood.key] - MOOD_MIN] ?? mood.icon"
 					class="absolute top-4 left-1/2 size-6 -translate-x-1/2 transition-colors duration-300"
 					:class="model[mood.key] ? 'text-ink' : 'text-muted/50'"
 					aria-hidden="true"

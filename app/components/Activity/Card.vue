@@ -34,25 +34,25 @@ const tags = computed(() => {
 		:to="`/activities/${activity.slug}`"
 		class="flex items-center gap-4 rounded-card bg-white p-4 hover-lift"
 	>
-		<!-- Photo stretches to the text block: top of the tags to bottom of the time -->
-		<span class="flex min-w-0 flex-1 gap-4">
+		<!-- Photo as high as the text block: tag row 24 + title 24 + time 20
+		     + two 4px gaps = 76 (size-19), without tags 48 (size-12) -->
+		<span
+			class="shrink-0 rounded-small bg-gray"
+			:class="tags.length ? 'size-19' : 'size-12'"
+			aria-hidden="true"
+		/>
+		<span class="min-w-0 flex-1 space-y-1">
+			<span v-if="tags.length" class="flex gap-1 overflow-hidden">
+				<UiTag v-for="tag in tags" :key="tag">{{ tag }}</UiTag>
+			</span>
 			<span
-				class="aspect-square shrink-0 rounded-small bg-gray"
-				aria-hidden="true"
-			/>
-			<span class="min-w-0 flex-1 space-y-1">
-				<span v-if="tags.length" class="flex flex-wrap gap-1">
-					<UiTag v-for="tag in tags" :key="tag">{{ tag }}</UiTag>
-				</span>
-				<span
-					class="block truncate text-base font-bold text-ink"
-					:title="activity.name"
-				>
-					{{ activity.name }}
-				</span>
-				<span class="block text-sm text-muted">
-					{{ formatActivityTime(activity.starts_at, activity.ends_at) }}
-				</span>
+				class="block truncate text-base font-bold text-ink"
+				:title="activity.name"
+			>
+				{{ activity.name }}
+			</span>
+			<span class="block truncate text-sm text-muted">
+				{{ formatActivityTime(activity.starts_at, activity.ends_at) }}
 			</span>
 		</span>
 		<span
