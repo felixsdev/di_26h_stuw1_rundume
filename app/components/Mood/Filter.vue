@@ -3,16 +3,41 @@
 // Drag up to pick a level, all the way down means any level (0).
 // Moods and steps come from shared/utils/limits.ts, the same as MoodBar.
 // The icon grows with the level (MOODS levels), at 0 it's the mood's own.
-// Each pill is a real range input stretched invisibly over the drawing, so
-// dragging, tapping and arrow keys work natively.
-// Docs: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Writing_modes/Vertical_controls
+// Touch and mouse: tap anywhere on a pill to jump to that level, or drag
+// (iOS Safari only moves a native range by its thumb, so the pill handles the
+// pointer itself). Keyboard and screen readers: a hidden range input per pill.
 const model = defineModel<MoodFilter>({ required: true });
 
 const id = useId();
 
-const set = (key: MoodKey, event: Event) => {
-	const value = Number((event.target as HTMLInputElement).value);
-	model.value = { ...model.value, [key]: value };
+const set = (key: MoodKey, value: number) => {
+	if (model.value[key] !== value)
+		model.value = { ...model.value, [key]: value };
+};
+
+// The pill is split into equal bands, bottom = 0 (any) up to MOOD_MAX
+let pill: DOMRect | null = null;
+const levelAt = (y: number) => {
+	if (!pill) return 0;
+	const band = Math.floor(((pill.bottom - y) / pill.height) * (MOOD_MAX + 1));
+	return Math.min(Math.max(band, 0), MOOD_MAX);
+};
+
+const onPointerDown = (key: MoodKey, event: PointerEvent) => {
+	if (event.button !== 0) return;
+	const element = event.currentTarget as HTMLElement;
+	pill = element.getBoundingClientRect();
+	// Keeps the moves coming when the finger leaves the pill
+	element.setPointerCapture(event.pointerId);
+	set(key, levelAt(event.clientY));
+};
+
+const onPointerMove = (key: MoodKey, event: PointerEvent) => {
+	if (pill) set(key, levelAt(event.clientY));
+};
+
+const onPointerUp = () => {
+	pill = null;
 };
 
 // Read out by screen readers: "Any", "2 / 3"
@@ -36,13 +61,18 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 				{{ mood.label }}
 			</label>
 
+			<!-- touch-none: a drag moves the level, not the sheet or the page -->
 			<div
-				class="relative h-48 w-16 overflow-hidden rounded-full border-2 transition-colors duration-300 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+				class="relative h-48 w-16 cursor-pointer touch-none overflow-hidden rounded-full border-2 transition-colors duration-300 select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
 				:class="
 					model[mood.key]
 						? 'border-transparent bg-white shadow-lg'
 						: 'border-dashed border-muted/40 bg-transparent'
 				"
+				@pointerdown="onPointerDown(mood.key, $event)"
+				@pointermove="onPointerMove(mood.key, $event)"
+				@pointerup="onPointerUp"
+				@pointercancel="onPointerUp"
 			>
 				<!-- Fill grows from the bottom, one step per level -->
 				<span
@@ -56,8 +86,8 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 					:class="model[mood.key] ? 'text-ink' : 'text-muted/50'"
 					aria-hidden="true"
 				/>
-				<!-- vertical-lr turns the range upright, rtl puts 0 at the bottom.
-				     touch-none: a drag moves the slider, not the sheet -->
+				<!-- Keyboard (arrow keys) and screen readers only: the pill above
+				     handles taps and drags -->
 				<input
 					:id="`${id}-${mood.key}`"
 					type="range"
@@ -66,8 +96,11 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 					step="1"
 					:value="model[mood.key]"
 					:aria-valuetext="levelText(model[mood.key])"
-					class="absolute inset-0 size-full cursor-pointer touch-none opacity-0 [direction:rtl] [writing-mode:vertical-lr]"
-					@input="set(mood.key, $event)"
+					aria-orientation="vertical"
+					class="sr-only"
+					@input="
+						set(mood.key, Number(($event.target as HTMLInputElement).value))
+					"
 				/>
 			</div>
 		</div>
