@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Colored look, bright: cream page (layout prop), a colored hero (no photos
-// yet: the first category's blob color and icon), a cream panel over it with
+// Colored look, bright: cream page (layout prop), a hero photo spot (white
+// placeholder, activities have no photos yet), a cream panel over it with
 // chips, title, who's going and a white info card, and a bar above the bottom
 // nav with the date and the main action
 definePageMeta({
@@ -46,12 +46,6 @@ const onDelete = async () => {
 
 // Taken on the server and reused in the browser, so "Today" matches
 const now = useState("activity-now", () => new Date().toISOString());
-
-// Hero color: the blob of the first category (categoryBlob.ts)
-const hero = computed(() => {
-	const first = activity.value?.categories[0];
-	return { blob: categoryBlob(first?.slug ?? ""), icon: first?.icon };
-});
 
 // Who is in (creator included), without open requests
 const going = computed(
@@ -172,23 +166,9 @@ const onDecline = (participantId: string) =>
 
 		<template v-else-if="activity">
 			<!-- Hero, edge to edge up to the top of the screen (-mt-16 undoes the
-			     page padding and the header row), behind the fixed header -->
-			<div
-				class="relative -mx-4 -mt-16 grid h-72 place-items-center overflow-hidden"
-				:class="hero.blob.color"
-				aria-hidden="true"
-			>
-				<div class="absolute inset-0 bg-current" />
-				<Icon
-					:name="`dot:${hero.blob.shape}`"
-					class="absolute size-80 rotate-12 text-gray-50/30"
-				/>
-				<Icon
-					v-if="hero.icon"
-					:name="`category:${hero.icon}`"
-					class="relative mt-8 size-40 -rotate-6 text-brown"
-				/>
-			</div>
+			     page padding and the header row), behind the fixed header. White
+			     placeholder, like the photo spot on the cards -->
+			<div class="-mx-4 -mt-16 h-72 bg-gray-50" aria-hidden="true" />
 
 			<!-- Cream panel that overlaps the hero -->
 			<div
