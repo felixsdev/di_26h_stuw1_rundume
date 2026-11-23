@@ -2,6 +2,7 @@
 // Fetching and mutating are split, as in useActivities.ts.
 // The login cookie goes along, so the API knows the user.
 // Explicit key, so updateProfile can refresh it (see useActivities.ts).
+// staleWhileRevalidate: a page seen before opens right away with its last data.
 //
 // Usage:
 //   const { profile, error } = await useProfile();
@@ -14,6 +15,7 @@ const PROFILE_KEY = "profile";
 export const useProfile = async () => {
 	const { data: profile, error } = await useFetch("/api/profile", {
 		key: PROFILE_KEY,
+		getCachedData: staleWhileRevalidate,
 	});
 	return { profile, error };
 };
@@ -23,7 +25,10 @@ export const useProfile = async () => {
 export const useUserProfile = async (username: MaybeRefOrGetter<string>) => {
 	const { data: profile, error } = await useFetch(
 		() => `/api/users/${encodeURIComponent(toValue(username))}`,
-		{ key: () => `user-${toValue(username)}` },
+		{
+			key: () => `user-${toValue(username)}`,
+			getCachedData: staleWhileRevalidate,
+		},
 	);
 	return { profile, error };
 };

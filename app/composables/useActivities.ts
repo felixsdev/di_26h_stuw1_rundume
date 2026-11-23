@@ -6,6 +6,8 @@
 // Explicit keys, so actions can refresh the data after a change. Otherwise the
 // page you go back to reuses the old data: the edit page shares it and is
 // still mounted while the next page sets up, so Nuxt doesn't fetch again.
+// staleWhileRevalidate: a page seen before opens right away with its last data,
+// then loads fresh data in the background.
 //
 // Usage:
 //   const { activities, now, error } = await useCalendar();
@@ -18,14 +20,20 @@
 // soonest first. now: the time of the request as an ISO string, taken on the
 // server and reused in the browser, so day headings like "Today" match
 export const useCalendar = async () => {
-	const { data: activities, error } = await useFetch("/api/calendar");
+	const { data: activities, error } = await useFetch("/api/calendar", {
+		key: "calendar",
+		getCachedData: staleWhileRevalidate,
+	});
 	const now = useState("calendar-now", () => new Date().toISOString());
 	return { activities, now, error };
 };
 
 // Upcoming activities with a location, as pins for the Discover map
 export const useActivityMap = async () => {
-	const { data: points, error } = await useFetch("/api/activities/map");
+	const { data: points, error } = await useFetch("/api/activities/map", {
+		key: "activity-map",
+		getCachedData: staleWhileRevalidate,
+	});
 	return { points, error };
 };
 
@@ -41,6 +49,7 @@ export const useActivity = async (slug: MaybeRefOrGetter<string>) => {
 		refresh,
 	} = await useFetch<ActivityDetail>(() => `/api/activities/${toValue(slug)}`, {
 		key: () => activityKey(toValue(slug)),
+		getCachedData: staleWhileRevalidate,
 	});
 	// refresh: load again after joining, leaving or removing someone
 	return { activity, error, refresh };
