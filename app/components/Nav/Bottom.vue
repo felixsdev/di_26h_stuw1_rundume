@@ -20,8 +20,8 @@ const tabs = [
 	{
 		to: "/activities/new",
 		label: "Create",
-		icon: "lucide:plus",
-		filled: "[&_path]:stroke-3",
+		icon: "lucide:circle-plus",
+		filled: "[&_circle]:fill-current [&_path]:stroke-cream",
 		iconOnly: true,
 	},
 	{
