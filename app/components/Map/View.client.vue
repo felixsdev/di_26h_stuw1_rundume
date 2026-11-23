@@ -89,6 +89,8 @@ onMounted(async () => {
 		// Replaced below by a compact one. The Mapbox logo itself must stay
 		// visible (Mapbox docs: attribution)
 		attributionControl: false,
+		// Mapbox logo top right instead of bottom left (Mapbox docs: Map options)
+		logoPosition: "top-right",
 	});
 	// Collapsed to an (i) button that shows the full text when tapped
 	// (Mapbox docs: AttributionControl compact)

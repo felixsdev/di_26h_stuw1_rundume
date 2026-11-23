@@ -50,9 +50,9 @@ const markers = computed<MapMarker[]>(() =>
 	     The content below has its own stack -->
 	<div>
 		<!-- The map fills the whole screen, behind the header, the glass nav and
-		     the filter sheet. The gray
-		     shows until the map has loaded -->
-		<div class="fixed inset-0 bg-gray-100">
+		     the filter sheet. The gray shows until the map has loaded. The Mapbox
+		     logo (top right) moves down below the header's profile button -->
+		<div class="fixed inset-0 bg-gray-100 [&_.mapboxgl-ctrl-top-right]:top-16">
 			<MapView :markers="markers" class="h-full" />
 		</div>
 
