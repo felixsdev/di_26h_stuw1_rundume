@@ -1,8 +1,7 @@
 <script setup lang="ts">
 // Colored look, bright: cream page (layout prop), a hero photo spot (white
 // placeholder, activities have no photos yet), a cream panel over it with
-// chips, title, who's going and a white info card, and a bar above the bottom
-// nav with the date and the main action
+// chips, title, who's going, the actions and a white info card
 definePageMeta({
 	layout: { name: "default", props: { background: "cream" } },
 });
@@ -44,9 +43,6 @@ const onDelete = async () => {
 	}
 };
 
-// Taken on the server and reused in the browser, so "Today" matches
-const now = useState("activity-now", () => new Date().toISOString());
-
 // Who is in (creator included), without open requests
 const going = computed(
 	() =>
@@ -76,27 +72,8 @@ const routeUrl = computed(() => {
 	return `https://www.google.com/maps/dir/?api=1&destination=${lat}%2C${lng}`;
 });
 
-// Bottom bar: "Tomorrow · 18:00" and a line about where the user stands
-const barDate = computed(() =>
-	activity.value
-		? `${formatDayHeading(activity.value.starts_at, now.value)} · ${isoToZurichLocal(activity.value.starts_at).slice(11)}`
-		: "",
-);
-const barStatus = computed(() => {
-	const a = activity.value;
-	if (!a) return "";
-	if (a.isOwner) return "Your activity";
-	if (a.myStatus === "accepted") return "You're in";
-	if (a.myStatus === "pending") return "Request sent, waiting for an answer";
-	if (a.myStatus === "declined") return "Your request was declined";
-	if (a.isOver) return "Has started";
-	if (a.full) return "No spots left";
-	return a.max_participants === null
-		? "Open to all"
-		: spots.value.rest.replace(/^./, (c) => c.toUpperCase());
-});
-
-// The bar opens into a small panel for a request message or to confirm leaving
+// The actions open into a small panel for a request message or to confirm
+// leaving
 const panel = ref<"request" | "leave" | null>(null);
 
 // Join, leave and remove share one loading state and error message
@@ -216,6 +193,144 @@ const onDecline = (participantId: string) =>
 							<span class="text-brown/70"> · {{ spots.rest }}</span>
 						</p>
 					</div>
+
+					<!-- Actions right below the title. Full or started shows in the
+					     spots line and the date row, so there's no disabled button -->
+					<div class="space-y-2">
+						<div v-if="panel" class="space-y-4 rounded-card bg-gray-50 p-4">
+							<UiTextarea
+								v-if="panel === 'request'"
+								v-model="requestMessage"
+								label="Message to the creator (optional)"
+								rows="3"
+								:maxlength="PARTICIPATION_MESSAGE_MAX"
+							/>
+							<p v-else class="text-base font-semibold">
+								Leave this activity? If it's full or needs a request, you may
+								not get back in.
+							</p>
+							<div class="grid grid-cols-2 gap-2">
+								<button
+									type="button"
+									class="h-12 cursor-pointer rounded-full border border-brown/15 px-4 text-base font-bold hover-lift disabled:cursor-default disabled:opacity-50"
+									:disabled="busy"
+									@click="panel = null"
+								>
+									{{ panel === "leave" ? "Stay" : "Cancel" }}
+								</button>
+								<button
+									type="button"
+									class="h-12 cursor-pointer rounded-full px-4 text-base font-bold hover-lift disabled:cursor-default disabled:opacity-50"
+									:class="
+										panel === 'leave'
+											? 'bg-red-700 text-gray-50'
+											: 'bg-brown text-cream'
+									"
+									:disabled="busy"
+									@click="panel === 'leave' ? onLeave() : onJoin()"
+								>
+									<template v-if="panel === 'leave'">
+										{{ busy ? "Leaving..." : "Yes, leave" }}
+									</template>
+									<template v-else>
+										{{ busy ? "Sending..." : "Send request" }}
+									</template>
+								</button>
+							</div>
+						</div>
+
+						<template v-else-if="!user">
+							<NuxtLink
+								v-if="!activity.isOver && !activity.full"
+								to="/login"
+								class="flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-brown px-6 text-base font-bold text-cream hover-lift disabled:cursor-default disabled:opacity-50"
+							>
+								Sign in to join
+							</NuxtLink>
+						</template>
+						<template v-else-if="activity.isOwner">
+							<NuxtLink
+								v-if="!activity.isOver"
+								:to="`/activities/${activity.slug}/edit`"
+								class="flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-brown px-6 text-base font-bold text-cream hover-lift disabled:cursor-default disabled:opacity-50"
+							>
+								Edit activity
+							</NuxtLink>
+						</template>
+						<div
+							v-else-if="
+								activity.myStatus === 'accepted' ||
+								activity.myStatus === 'pending'
+							"
+							class="flex items-center gap-4"
+						>
+							<p
+								class="flex min-w-0 flex-1 items-center gap-2 text-base font-semibold"
+							>
+								<Icon
+									:name="
+										activity.myStatus === 'accepted'
+											? 'lucide:circle-check'
+											: 'lucide:clock'
+									"
+									class="size-5 shrink-0"
+								/>
+								{{
+									activity.myStatus === "accepted"
+										? "You're in"
+										: "Request sent"
+								}}
+							</p>
+							<button
+								v-if="activity.myStatus === 'accepted'"
+								type="button"
+								class="h-12 shrink-0 cursor-pointer rounded-full border border-brown/15 bg-gray-50 px-6 text-base font-bold hover-lift disabled:cursor-default disabled:opacity-50"
+								:disabled="busy"
+								@click="panel = 'leave'"
+							>
+								Leave
+							</button>
+							<button
+								v-else
+								type="button"
+								class="h-12 shrink-0 cursor-pointer rounded-full border border-brown/15 bg-gray-50 px-6 text-base font-bold hover-lift disabled:cursor-default disabled:opacity-50"
+								:disabled="busy"
+								@click="onWithdraw"
+							>
+								{{ busy ? "Withdrawing..." : "Withdraw" }}
+							</button>
+						</div>
+						<div
+							v-else-if="activity.myStatus === 'declined'"
+							class="space-y-1 rounded-card bg-gray-50 p-4"
+						>
+							<p class="text-base font-semibold">Your request was declined</p>
+							<p
+								v-if="activity.declineMessage"
+								class="text-sm whitespace-pre-line text-gray-500"
+							>
+								{{ activity.declineMessage }}
+							</p>
+						</div>
+						<button
+							v-else-if="!activity.isOver && !activity.full"
+							type="button"
+							class="flex h-12 w-full cursor-pointer items-center justify-center rounded-full bg-brown px-6 text-base font-bold text-cream hover-lift disabled:cursor-default disabled:opacity-50"
+							:disabled="busy"
+							@click="
+								activity.requires_approval ? (panel = 'request') : onJoin()
+							"
+						>
+							<template v-if="activity.requires_approval"
+								>Request to join</template
+							>
+							<template v-else>{{ busy ? "Joining..." : "Join" }}</template>
+						</button>
+
+						<UiAlert v-if="!activity.isOwner && actionError" type="error">
+							{{ actionError }}
+						</UiAlert>
+					</div>
 				</div>
 
 				<div class="divide-y divide-brown/10 rounded-card bg-gray-50 px-4">
@@ -247,16 +362,18 @@ const onDecline = (participantId: string) =>
 						</a>
 					</ActivityInfoRow>
 					<ActivityInfoRow
-						icon="lucide:users"
+						:icon="
+							activity.requires_approval
+								? 'lucide:user-check'
+								: 'lucide:door-open'
+						"
 						:title="
-							activity.max_participants === null
-								? 'Open to all'
-								: `${activity.max_participants} spots`
+							activity.requires_approval ? 'Request needed' : 'Join right away'
 						"
 						:detail="
 							activity.requires_approval
 								? 'The creator accepts each request'
-								: 'Join right away, no request needed'
+								: 'No request needed'
 						"
 					/>
 					<ActivityInfoRow icon="lucide:gauge" title="Mood">
@@ -298,9 +415,9 @@ const onDecline = (participantId: string) =>
 				<section class="space-y-2">
 					<h2 class="text-xl font-bold">Who's going</h2>
 
-					<UiAlert v-if="actionError && !panel" type="error">{{
-						actionError
-					}}</UiAlert>
+					<UiAlert v-if="activity.isOwner && actionError" type="error">
+						{{ actionError }}
+					</UiAlert>
 
 					<!-- Everybody sees who takes part. Only the owner sees open requests
 					     and the buttons (the API checks ownership again) -->
@@ -463,132 +580,6 @@ const onDecline = (participantId: string) =>
 							</button>
 						</div>
 					</div>
-				</div>
-
-				<!-- Keeps the end of the page free above the fixed bar -->
-				<div class="h-24" aria-hidden="true" />
-			</div>
-
-			<!-- Fixed bar above the bottom nav: date, where the user stands and the
-			     main action. Opens into a panel for a request message or to confirm
-			     leaving -->
-			<div class="fixed inset-x-0 bottom-(--nav-height) z-10 px-4">
-				<div
-					class="space-y-4 rounded-card border border-brown/10 bg-gray-50 p-4 text-brown shadow-lg"
-				>
-					<template v-if="panel">
-						<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
-						<UiTextarea
-							v-if="panel === 'request'"
-							v-model="requestMessage"
-							label="Message to the creator (optional)"
-							rows="3"
-							:maxlength="PARTICIPATION_MESSAGE_MAX"
-						/>
-						<p v-else class="text-base font-semibold">
-							Leave this activity? If it's full or needs a request, you may not
-							get back in.
-						</p>
-						<div class="grid grid-cols-2 gap-2">
-							<button
-								type="button"
-								class="h-12 cursor-pointer rounded-full border border-brown/15 px-4 text-base font-bold hover-lift disabled:cursor-default disabled:opacity-50"
-								:disabled="busy"
-								@click="panel = null"
-							>
-								{{ panel === "leave" ? "Stay" : "Cancel" }}
-							</button>
-							<button
-								type="button"
-								class="h-12 cursor-pointer rounded-full px-4 text-base font-bold hover-lift disabled:cursor-default disabled:opacity-50"
-								:class="
-									panel === 'leave'
-										? 'bg-red-700 text-gray-50'
-										: 'bg-brown text-cream'
-								"
-								:disabled="busy"
-								@click="panel === 'leave' ? onLeave() : onJoin()"
-							>
-								<template v-if="panel === 'leave'">
-									{{ busy ? "Leaving..." : "Yes, leave" }}
-								</template>
-								<template v-else>{{
-									busy ? "Sending..." : "Send request"
-								}}</template>
-							</button>
-						</div>
-					</template>
-
-					<div v-else class="flex items-center gap-4">
-						<div class="min-w-0 flex-1">
-							<p class="truncate text-base font-bold">{{ barDate }}</p>
-							<p class="truncate text-sm text-gray-500">{{ barStatus }}</p>
-						</div>
-
-						<!-- Same pill for every action; secondary ones are outlined -->
-						<template v-if="!user">
-							<NuxtLink
-								to="/login"
-								class="grid h-12 shrink-0 place-items-center rounded-full bg-brown px-6 text-base font-bold text-cream hover-lift"
-							>
-								Sign in to join
-							</NuxtLink>
-						</template>
-						<template v-else-if="activity.isOwner">
-							<NuxtLink
-								v-if="!activity.isOver"
-								:to="`/activities/${activity.slug}/edit`"
-								class="grid h-12 shrink-0 place-items-center rounded-full bg-brown px-6 text-base font-bold text-cream hover-lift"
-							>
-								Edit
-							</NuxtLink>
-						</template>
-						<button
-							v-else-if="activity.myStatus === 'accepted'"
-							type="button"
-							class="h-12 shrink-0 cursor-pointer rounded-full border border-brown/15 px-6 text-base font-bold hover-lift"
-							@click="panel = 'leave'"
-						>
-							Leave
-						</button>
-						<button
-							v-else-if="activity.myStatus === 'pending'"
-							type="button"
-							class="h-12 shrink-0 cursor-pointer rounded-full border border-brown/15 px-6 text-base font-bold hover-lift disabled:cursor-default disabled:opacity-50"
-							:disabled="busy"
-							@click="onWithdraw"
-						>
-							{{ busy ? "Withdrawing..." : "Withdraw" }}
-						</button>
-						<template v-else-if="activity.myStatus !== 'declined'">
-							<button
-								type="button"
-								class="h-12 shrink-0 cursor-pointer rounded-full bg-brown px-6 text-base font-bold text-cream hover-lift disabled:cursor-default disabled:bg-brown/20 disabled:text-brown/60"
-								:disabled="busy || activity.isOver || activity.full"
-								@click="
-									activity.requires_approval ? (panel = 'request') : onJoin()
-								"
-							>
-								<template v-if="activity.isOver">Started</template>
-								<template v-else-if="activity.full">Full</template>
-								<template v-else-if="activity.requires_approval"
-									>Request to join</template
-								>
-								<template v-else>{{ busy ? "Joining..." : "Join" }}</template>
-							</button>
-						</template>
-					</div>
-
-					<p
-						v-if="
-							!panel &&
-							activity.myStatus === 'declined' &&
-							activity.declineMessage
-						"
-						class="text-sm whitespace-pre-line"
-					>
-						{{ activity.declineMessage }}
-					</p>
 				</div>
 			</div>
 		</template>
