@@ -37,8 +37,15 @@ export const useProfileActions = () => {
 	const requestFetch = useRequestFetch();
 	// Id of the user known to be onboarded, so the middleware only asks the API
 	// until the likes are saved. An id instead of true, so it doesn't carry
-	// over to the next user who signs in
-	const onboardedUser = useState<string | null>("onboarded-user", () => null);
+	// over to the next user who signs in. A cookie, not useState, so it also
+	// survives full page loads and SSR skips the API call. It only guards the
+	// UI (like the middleware), so a changed cookie can't do any harm.
+	// Docs: https://nuxt.com/docs/4.x/api/composables/use-cookie
+	const onboardedUser = useCookie<string | null>("onboarded-user", {
+		default: () => null,
+		maxAge: 60 * 60 * 24 * 365,
+		sameSite: "lax",
+	});
 
 	// Only the fields given are changed. Refreshes the loaded profile, so the
 	// profile page shows the new values
