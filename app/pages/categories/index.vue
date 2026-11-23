@@ -1,5 +1,8 @@
 <script setup lang="ts">
-// Tilted white cards in two staggered columns
+// Dark page (layout prop), tilted cream cards in two staggered columns
+definePageMeta({
+	layout: { name: "default", props: { background: "brown" } },
+});
 
 const { categories, error } = await useCategories();
 // Header filters (location, date), shared with Discover and category pages
@@ -28,12 +31,12 @@ const tilts = ["-rotate-1", "rotate-[0.5deg]", "rotate-1", "-rotate-[0.5deg]"];
 <template>
 	<div class="space-y-4">
 		<NavHeader filters />
-		<UiPageTitle title="Categories" subtitle="Browse by topic" />
+		<UiPageTitle title="Categories" subtitle="Browse by topic" dark />
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
-		<p v-else-if="categories?.length === 0" class="text-base text-muted">
+		<p v-else-if="categories?.length === 0" class="text-base text-sand">
 			No categories yet.
 		</p>
 		<!-- Right column sits lower; pb-8 makes room for its last card -->
