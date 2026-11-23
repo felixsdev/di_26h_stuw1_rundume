@@ -113,17 +113,6 @@ export const formatTimeRange = (startsAt: string, endsAt: string | null) => {
 	return `${time(startsAt)} – ${dateWords(endsAt, !sameYear)}, ${time(endsAt)}`;
 };
 
-// Short form for a list that is grouped by day already: "Fri, 18:00",
-// "Fri, 18:00–21:00" or, across midnight, "Fri, 18:00 – Sat, 02:00"
-export const formatWeekdayTime = (startsAt: string, endsAt: string | null) => {
-	const weekday = (iso: string) => pick(words, Date.parse(iso)).weekday;
-	const start = `${weekday(startsAt)}, ${time(startsAt)}`;
-	if (!endsAt) return start;
-	if (zurichDateKey(endsAt) === zurichDateKey(startsAt))
-		return `${start}–${time(endsAt)}`;
-	return `${start} – ${weekday(endsAt)}, ${time(endsAt)}`;
-};
-
 // A date key n days later: addDays("2026-11-30", 1) → "2026-12-01"
 const addDays = (key: string, n: number) => {
 	const [y, m, d] = key.split("-").map(Number) as [number, number, number];

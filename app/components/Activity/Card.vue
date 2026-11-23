@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Activity card (category pages, calendar): photo spot (white placeholder,
-// activities have no photos yet), tags, bold title, time, and a round arrow
+// activities have no photos yet), tags, bold title, date and time, and a round arrow
 const props = defineProps<{ activity: ActivitySummary }>();
 
 const STATUS_TAGS = {
@@ -49,7 +49,7 @@ const tags = computed(() => {
 				{{ activity.name }}
 			</span>
 			<span class="block text-sm text-muted">
-				{{ formatWeekdayTime(activity.starts_at, activity.ends_at) }}
+				{{ formatActivityTime(activity.starts_at, activity.ends_at) }}
 			</span>
 		</span>
 		<span
