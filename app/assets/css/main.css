@@ -38,7 +38,7 @@
    peeks out above it. The Discover map ends right above the peek */
 :root {
 	--nav-height: 5rem;
-	--sheet-peek: 4.5rem;
+	--sheet-peek: 2rem;
 }
 
 /* Hover style for the whole app: lift with a drop shadow, never a color change.

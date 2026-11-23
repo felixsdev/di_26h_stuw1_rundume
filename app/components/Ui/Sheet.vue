@@ -11,6 +11,8 @@ const open = defineModel<boolean>("open", { default: false });
 
 const sheet = useTemplateRef("sheet");
 const handle = useTemplateRef("handle");
+// The pill's row at the top of the handle, the part that peeks out when closed
+const peek = useTemplateRef("peek");
 const contentId = useId();
 
 // Distance from the open position in px while dragging, null otherwise.
@@ -28,9 +30,10 @@ let last = { y: 0, time: 0, speed: 0 };
 let skipClick = false;
 
 const onPointerDown = (event: PointerEvent) => {
-	if (event.button !== 0 || !sheet.value || !handle.value) return;
-	// Closed, the sheet sits this far down: all of it but the handle
-	const max = sheet.value.offsetHeight - handle.value.offsetHeight;
+	if (event.button !== 0 || !sheet.value || !handle.value || !peek.value)
+		return;
+	// Closed, the sheet sits this far down: all of it but the peek
+	const max = sheet.value.offsetHeight - peek.value.offsetHeight;
 	start = { y: event.clientY, offset: open.value ? 0 : max, max };
 	last = { y: event.clientY, time: event.timeStamp, speed: 0 };
 	// Keeps the moves coming when the finger leaves the handle
@@ -107,7 +110,7 @@ const transform = computed(() => {
 		<button
 			ref="handle"
 			type="button"
-			class="flex h-(--sheet-peek) shrink-0 cursor-grab touch-none flex-col items-center justify-center gap-3 px-4 select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brown active:cursor-grabbing"
+			class="flex shrink-0 cursor-grab touch-none flex-col items-center px-4 pb-4 select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brown active:cursor-grabbing"
 			:aria-expanded="open"
 			:aria-controls="contentId"
 			@pointerdown="onPointerDown"
@@ -117,9 +120,12 @@ const transform = computed(() => {
 			@click="onClick"
 		>
 			<span
-				class="h-1.5 w-12 rounded-full bg-gray-50 shadow"
+				ref="peek"
+				class="flex h-(--sheet-peek) items-center"
 				aria-hidden="true"
-			/>
+			>
+				<span class="h-1.5 w-12 rounded-full bg-gray-50 shadow" />
+			</span>
 			<span class="flex items-baseline gap-2" :style="fade">
 				<span class="text-base font-semibold">{{ title }}</span>
 				<span v-if="meta" class="text-sm opacity-70">{{ meta }}</span>
