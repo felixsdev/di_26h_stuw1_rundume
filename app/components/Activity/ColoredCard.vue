@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Activity card in the colored look (so far only on category pages): photo
 // spot (white placeholder, activities have no photos yet), tags, bold title,
-// time and how many have joined, and a round arrow.
+// time, and a round arrow.
 // ActivityCard is the wireframe version for the other pages
 const props = defineProps<{ activity: ActivitySummary }>();
 
@@ -25,14 +25,6 @@ const tags = computed(() => {
 	}
 	if (status) list.push(STATUS_TAGS[status]);
 	return list;
-});
-
-// "4/8" with a limit, "4 going" without
-const people = computed(() => {
-	const { max_participants, participantCount } = props.activity;
-	return max_participants === null
-		? `${participantCount} going`
-		: `${participantCount}/${max_participants}`;
 });
 </script>
 
@@ -59,8 +51,7 @@ const people = computed(() => {
 				{{ activity.name }}
 			</span>
 			<span class="block text-sm font-semibold text-gray-500">
-				{{ formatWeekdayTime(activity.starts_at, activity.ends_at) }} ·
-				{{ people }}
+				{{ formatWeekdayTime(activity.starts_at, activity.ends_at) }}
 			</span>
 		</span>
 		<span
