@@ -40,7 +40,7 @@ export const MOOD_STEPS = Array.from(
 );
 // The moods of an activity, in the order they are shown everywhere, with the
 // Lucide icon shown next to the label. levels: one icon per level (MOOD_STEPS),
-// growing with it, for the mood filter's sliders
+// growing with it, for the mood filter's sliders and the activity page
 export const MOODS: {
 	key: MoodKey;
 	label: string;

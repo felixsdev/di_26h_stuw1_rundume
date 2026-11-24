@@ -14,10 +14,11 @@ const name = ref(props.initial?.name ?? "");
 const description = ref(props.initial?.description ?? "");
 const categoryIds = ref<string[]>(props.initial?.categoryIds ?? []);
 
-// Participants: no limit or a number of spots, and whether the owner accepts
-// each request. The number field works with text, so it's converted on submit
-const limited = ref(props.initial?.max_participants != null);
-const maxParticipants = ref(String(props.initial?.max_participants ?? ""));
+// Participants: a number of spots (null = all, no limit), and whether the
+// owner accepts each request
+const maxParticipants = ref<number | null>(
+	props.initial?.max_participants ?? null,
+);
 const requiresApproval = ref(props.initial?.requires_approval ?? false);
 
 // When: wall time in ACTIVITY_TIMEZONE, the value format of datetime-local
@@ -33,7 +34,7 @@ onMounted(() => {
 	minStart.value = isoToZurichLocal(new Date().toISOString());
 });
 
-// Where: optional, set by tapping the map. null = no location
+// Where: required, set by tapping the map. null = not set yet
 const location = ref<MapPoint | null>(
 	props.initial?.lat != null && props.initial?.lng != null
 		? { lat: props.initial.lat, lng: props.initial.lng }
@@ -46,7 +47,12 @@ const moods = reactive(
 	) as Record<MoodKey, number>,
 );
 
-// Tap a category to select it, tap again to deselect
+// Picker popup: tap a category to select it, tap again to deselect
+const pickerOpen = ref(false);
+const selectedCategories = computed(() =>
+	(categories.value ?? []).filter((c) => categoryIds.value.includes(c.id)),
+);
+
 const toggleCategory = (id: string) => {
 	categoryIds.value = categoryIds.value.includes(id)
 		? categoryIds.value.filter((c) => c !== id)
@@ -67,21 +73,18 @@ const onSubmit = async () => {
 		errorMessage.value = "Description can't contain emoji";
 		return;
 	}
-	// The number field checks this with min/max/required, the API checks it again
-	const max = limited.value ? Number(maxParticipants.value) : null;
-	if (
-		max !== null &&
-		(!Number.isInteger(max) || max < PARTICIPANTS_MIN || max > PARTICIPANTS_MAX)
-	) {
-		errorMessage.value = `Participant limit must be a whole number from ${PARTICIPANTS_MIN} to ${PARTICIPANTS_MAX}`;
-		return;
-	}
+	// The stepper keeps it in range, the API checks it again
+	const max = maxParticipants.value;
 	// Checked here for a quick message, the API checks it again
 	const start = zurichLocalToIso(startsAt.value);
 	const end = hasEnd.value ? zurichLocalToIso(endsAt.value) : null;
 	if (!start || (hasEnd.value && !end)) {
 		errorMessage.value =
 			"Enter a valid date and time (it may fall in a clock change)";
+		return;
+	}
+	if (!location.value) {
+		errorMessage.value = "Tap the map to choose a location";
 		return;
 	}
 	if (Date.parse(start) <= Date.now()) {
@@ -136,125 +139,6 @@ const onSubmit = async () => {
 			/>
 		</div>
 		<fieldset class="space-y-4">
-			<legend class="font-display text-section font-bold text-ink">When</legend>
-			<p class="text-sm text-muted">Swiss time</p>
-			<UiInput
-				v-model="startsAt"
-				label="Start"
-				type="datetime-local"
-				:min="minStart"
-				required
-			/>
-			<div class="grid grid-cols-2 gap-2">
-				<button
-					type="button"
-					class="chip"
-					:aria-pressed="!hasEnd"
-					@click="hasEnd = false"
-				>
-					No end
-				</button>
-				<button
-					type="button"
-					class="chip"
-					:aria-pressed="hasEnd"
-					@click="hasEnd = true"
-				>
-					Ends
-				</button>
-			</div>
-			<UiInput
-				v-if="hasEnd"
-				v-model="endsAt"
-				label="End"
-				type="datetime-local"
-				:min="startsAt || minStart"
-				required
-			/>
-		</fieldset>
-		<fieldset class="space-y-4">
-			<legend class="font-display text-section font-bold text-ink">
-				Where
-			</legend>
-			<p class="text-sm text-muted">
-				Optional. Tap the map to set where it happens
-			</p>
-			<!-- Same height as the map, so nothing jumps while it loads -->
-			<div class="h-96 overflow-hidden rounded-card border border-line bg-sand">
-				<MapView v-model:point="location" class="h-full" />
-			</div>
-			<UiButton v-if="location" class="w-full" @click="location = null">
-				Remove location
-			</UiButton>
-		</fieldset>
-		<fieldset class="space-y-4">
-			<legend class="font-display text-section font-bold text-ink">Mood</legend>
-			<MoodScale
-				v-for="mood in MOODS"
-				:key="mood.key"
-				v-model="moods[mood.key]"
-				:label="mood.label"
-			/>
-		</fieldset>
-		<fieldset class="space-y-4">
-			<legend class="font-display text-section font-bold text-ink">
-				Participants
-			</legend>
-			<div class="space-y-2">
-				<p class="text-sm text-muted">How many can take part, you included</p>
-				<div class="grid grid-cols-2 gap-2">
-					<button
-						type="button"
-						class="chip"
-						:aria-pressed="!limited"
-						@click="limited = false"
-					>
-						No limit
-					</button>
-					<button
-						type="button"
-						class="chip"
-						:aria-pressed="limited"
-						@click="limited = true"
-					>
-						Limited
-					</button>
-				</div>
-			</div>
-			<UiInput
-				v-if="limited"
-				v-model="maxParticipants"
-				label="Number of spots"
-				type="number"
-				inputmode="numeric"
-				:min="PARTICIPANTS_MIN"
-				:max="PARTICIPANTS_MAX"
-				step="1"
-				required
-			/>
-			<div class="space-y-2">
-				<p class="text-sm text-muted">Who can join</p>
-				<div class="grid grid-cols-2 gap-2">
-					<button
-						type="button"
-						class="chip"
-						:aria-pressed="!requiresApproval"
-						@click="requiresApproval = false"
-					>
-						Anyone
-					</button>
-					<button
-						type="button"
-						class="chip"
-						:aria-pressed="requiresApproval"
-						@click="requiresApproval = true"
-					>
-						After request
-					</button>
-				</div>
-			</div>
-		</fieldset>
-		<fieldset class="space-y-4">
 			<legend class="font-display text-section font-bold text-ink">
 				Categories
 			</legend>
@@ -263,32 +147,169 @@ const onSubmit = async () => {
 					{{ apiErrorMessage(categoriesError) }}
 				</UiAlert>
 				<p v-else class="text-sm text-muted">Choose at least one</p>
-				<div class="flex flex-wrap gap-2">
-					<button
-						v-for="category in categories"
+				<!-- The chosen ones as tiles, + opens the picker. Tapping a tile
+				     opens it too, so nothing is removed by accident -->
+				<ul
+					class="-mx-4 -my-1 flex scrollbar-none items-center gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
+				>
+					<li
+						v-for="category in selectedCategories"
 						:key="category.id"
-						type="button"
-						class="chip pl-1"
-						:aria-pressed="categoryIds.includes(category.id)"
-						@click="toggleCategory(category.id)"
+						class="shrink-0"
 					>
-						<CategoryIcon
+						<CategoryTile
 							:slug="category.slug"
 							:icon="category.icon"
-							class="size-9"
+							:name="category.name"
+							@click="pickerOpen = true"
 						/>
-						{{ category.name }}
+					</li>
+					<!-- Small round ink button with a thick white plus, a bit apart
+					     from the tiles. Drawn inline: icons are masks, so their
+					     stroke can't be made thicker -->
+					<li class="shrink-0 px-4 first:pl-0">
+						<button
+							type="button"
+							class="grid size-11 hover-grow cursor-pointer place-items-center rounded-full bg-ink text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+							aria-label="Choose categories"
+							@click="pickerOpen = true"
+						>
+							<svg
+								viewBox="0 0 16 16"
+								class="size-4"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="3"
+								stroke-linecap="round"
+								aria-hidden="true"
+							>
+								<path d="M8 2v12M2 8h12" />
+							</svg>
+						</button>
+					</li>
+				</ul>
+			</div>
+			<UiDialog v-model:open="pickerOpen" title="Categories">
+				<ul class="flex flex-wrap justify-center gap-2">
+					<li v-for="category in categories" :key="category.id">
+						<CategoryTile
+							:slug="category.slug"
+							:icon="category.icon"
+							:name="category.name"
+							:selected="categoryIds.includes(category.id)"
+							@click="toggleCategory(category.id)"
+						/>
+					</li>
+				</ul>
+				<UiButton variant="primary" class="w-full" @click="pickerOpen = false">
+					Done
+				</UiButton>
+			</UiDialog>
+		</fieldset>
+		<fieldset class="space-y-4">
+			<legend class="font-display text-section font-bold text-ink">When</legend>
+			<!-- Timeline: From and To rows, a dashed line between their dots
+			     (from the first dot's center to the last's: rows are h-12) -->
+			<div class="relative space-y-2">
+				<span
+					class="absolute top-6 bottom-6 left-[7px] border-l-2 border-dashed border-muted/40"
+					aria-hidden="true"
+				/>
+				<ActivityWhenField v-model="startsAt" label="From" :min="minStart" />
+				<ActivityWhenField
+					v-if="hasEnd"
+					v-model="endsAt"
+					label="To"
+					filled
+					:min="startsAt || minStart"
+				>
+					<button
+						type="button"
+						aria-label="Remove end"
+						class="-mr-3 grid size-11 shrink-0 hover-grow cursor-pointer place-items-center text-muted"
+						@click="hasEnd = false"
+					>
+						<Icon name="lucide:x" class="size-5" />
+					</button>
+				</ActivityWhenField>
+				<!-- The end is optional: an empty To row until it's added -->
+				<div v-else class="flex min-h-12 items-center gap-3">
+					<span
+						class="relative size-4 shrink-0 rounded-full border-3 border-line bg-cream"
+						aria-hidden="true"
+					/>
+					<span class="flex-1 text-base text-muted">To</span>
+					<button
+						type="button"
+						class="flex h-12 hover-grow cursor-pointer items-center gap-2 rounded-small bg-sand px-4 text-base text-ink"
+						@click="hasEnd = true"
+					>
+						<Icon name="lucide:plus" class="size-5" />
+						Add end
 					</button>
 				</div>
 			</div>
+		</fieldset>
+		<fieldset class="space-y-4">
+			<legend class="font-display text-section font-bold text-ink">
+				Where
+			</legend>
+			<p class="text-sm text-muted">Tap the map to set where it happens</p>
+			<!-- Same height as the map, so nothing jumps while it loads -->
+			<div class="h-96 overflow-hidden rounded-card border border-line bg-sand">
+				<MapView v-model:point="location" class="h-full" />
+			</div>
+		</fieldset>
+		<fieldset class="space-y-4">
+			<legend class="font-display text-section font-bold text-ink">Mood</legend>
+			<!-- The icon follows the level, like on the activity page -->
+			<MoodScale
+				v-for="mood in MOODS"
+				:key="mood.key"
+				v-model="moods[mood.key]"
+				:label="mood.label"
+				:icon="mood.levels[moods[mood.key] - MOOD_MIN] ?? mood.icon"
+			/>
+		</fieldset>
+		<fieldset class="space-y-4">
+			<legend class="font-display text-section font-bold text-ink">
+				Participants
+			</legend>
+			<UiStepper
+				v-model="maxParticipants"
+				label="Max. participants"
+				hint="You included"
+				icon="lucide:users"
+				empty-label="No limit"
+				:min="PARTICIPANTS_MIN"
+				:max="PARTICIPANTS_MAX"
+			/>
+			<UiRadioList
+				v-model="requiresApproval"
+				label="Who can join"
+				:options="[
+					{
+						value: false,
+						icon: 'lucide:globe',
+						title: 'Anyone',
+						description: 'Everyone in the app can join right away',
+					},
+					{
+						value: true,
+						icon: 'lucide:user-check',
+						title: 'After request',
+						description: 'You accept each person yourself',
+					},
+				]"
+			/>
 		</fieldset>
 		<UiActionBar>
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>
 			<UiButton
-				variant="primary"
-				class="w-full shadow-lg"
+				variant="success"
+				class="w-full"
 				type="submit"
 				:disabled="loading"
 			>
