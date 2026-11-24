@@ -36,7 +36,8 @@ const tilts = ["-rotate-1", "rotate-[0.5deg]", "rotate-1", "-rotate-[0.5deg]"];
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
-		<p v-else-if="categories?.length === 0" class="text-base text-sand">
+		<UiSkeleton v-else-if="!categories" variant="grid" />
+		<p v-else-if="categories.length === 0" class="text-base text-sand">
 			No categories yet.
 		</p>
 		<!-- Right column sits lower; pb-8 makes room for its last card -->

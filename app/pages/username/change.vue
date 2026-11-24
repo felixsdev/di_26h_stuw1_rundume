@@ -6,7 +6,7 @@ useHead({
 	title: "Change username",
 });
 
-const { profile, error: loadError } = await useProfile();
+const { profile, error: loadError } = await useProfile({ lazy: false });
 const { updateProfile } = useProfileActions();
 const username = ref(profile.value?.username ?? "");
 const errorMessage = ref("");

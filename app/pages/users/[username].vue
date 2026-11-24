@@ -35,5 +35,6 @@ useHead({
 		<!-- -mt-17 undoes the page padding and the header row, so the
 		     hero starts at the top, behind the fixed header (like activities) -->
 		<ProfileView v-else-if="profile" :profile="profile" class="-mt-17" />
+		<UiSkeleton v-else variant="hero" class="-mt-17" />
 	</div>
 </template>

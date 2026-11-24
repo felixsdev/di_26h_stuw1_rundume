@@ -7,7 +7,7 @@ useHead({
 	title: "Welcome",
 });
 
-const { profile, error: loadError } = await useProfile();
+const { profile, error: loadError } = await useProfile({ lazy: false });
 const { updateProfile } = useProfileActions();
 const { signOut } = useAuth();
 const username = ref(profile.value?.username ?? "");

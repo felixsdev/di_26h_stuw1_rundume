@@ -1,0 +1,39 @@
+<script setup lang="ts">
+// Gray shapes that stand in for a page's content while its data loads (the
+// fetch composables are lazy, so a page opens before its data is there).
+// Same outline as what comes: list (activity cards), hero (profile or
+// activity: photo hero, then text) or grid (category cards on the dark page).
+// The page passes its own margins via class (e.g. -mt-17 for the hero)
+withDefaults(defineProps<{ variant?: "list" | "hero" | "grid" }>(), {
+	variant: "list",
+});
+</script>
+
+<template>
+	<div
+		role="status"
+		class="animate-pulse motion-reduce:animate-none"
+		aria-label="Loading"
+	>
+		<ul v-if="variant === 'list'" class="space-y-2">
+			<li v-for="n in 3" :key="n" class="h-20 rounded-card bg-white" />
+		</ul>
+
+		<template v-else-if="variant === 'hero'">
+			<div class="-mx-4 min-h-80 rounded-b-card bg-gray" />
+			<div class="mt-4 space-y-2">
+				<div class="h-4 rounded-full bg-sand" />
+				<div class="h-4 w-2/3 rounded-full bg-sand" />
+			</div>
+		</template>
+
+		<!-- Like the category grid: right column lower -->
+		<ul v-else class="grid grid-cols-2 gap-4 pb-8">
+			<li
+				v-for="n in 6"
+				:key="n"
+				class="h-40 rounded-card bg-cream/10 even:translate-y-8"
+			/>
+		</ul>
+	</div>
+</template>

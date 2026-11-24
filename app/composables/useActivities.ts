@@ -8,28 +8,38 @@
 // still mounted while the next page sets up, so Nuxt doesn't fetch again.
 // staleWhileRevalidate: a page seen before opens right away with its last data,
 // then loads fresh data in the background.
+// Lazy by default (LoadOptions): a new page opens right away and shows a
+// skeleton until its data is there. Edit pages pass { lazy: false }, since
+// they fill their fields from the data in setup.
 //
 // Usage:
 //   const { activities, error } = await useCalendar();
 //   const { points, error } = await useActivityMap();
 //   const { activity, error, refresh } = await useActivity(() => route.params.slug);
+//   const { activity, error } = await useActivity(slug, { lazy: false });
 //   const { createActivity, updateActivity, deleteActivity } = useActivityActions();
 //   const { join, leave, removeParticipant, acceptRequest, declineRequest } = useParticipationActions();
 
+// lazy: false waits for the data before the page opens (what await does
+// without lazy). Docs: https://nuxt.com/docs/4.x/api/composables/use-fetch
+export type LoadOptions = { lazy?: boolean };
+
 // Returns the activities the logged-in user created, joined or asked to join,
 // soonest first
-export const useCalendar = async () => {
+export const useCalendar = async ({ lazy = true }: LoadOptions = {}) => {
 	const { data: activities, error } = await useFetch("/api/calendar", {
 		key: "calendar",
+		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
 	return { activities, error };
 };
 
 // Upcoming activities with a location, as pins for the Discover map
-export const useActivityMap = async () => {
+export const useActivityMap = async ({ lazy = true }: LoadOptions = {}) => {
 	const { data: points, error } = await useFetch("/api/activities/map", {
 		key: "activity-map",
+		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
 	return { points, error };
@@ -40,13 +50,17 @@ const activityKey = (slug: string) => `activity-${slug}`;
 // Pass a getter, so the data is refetched when the slug changes.
 // Typed by hand: the URL pattern also matches /api/activities/map, so Nuxt
 // would guess the response could be either
-export const useActivity = async (slug: MaybeRefOrGetter<string>) => {
+export const useActivity = async (
+	slug: MaybeRefOrGetter<string>,
+	{ lazy = true }: LoadOptions = {},
+) => {
 	const {
 		data: activity,
 		error,
 		refresh,
 	} = await useFetch<ActivityDetail>(() => `/api/activities/${toValue(slug)}`, {
 		key: () => activityKey(toValue(slug)),
+		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
 	// refresh: load again after joining, leaving or removing someone

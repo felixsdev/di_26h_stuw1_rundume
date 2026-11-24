@@ -140,5 +140,6 @@ watch(
 				</UiButton>
 			</div>
 		</template>
+		<UiSkeleton v-else />
 	</div>
 </template>

@@ -3,9 +3,11 @@
 // The login cookie goes along, so the API knows the user.
 // Explicit key, so updateProfile can refresh it (see useActivities.ts).
 // staleWhileRevalidate: a page seen before opens right away with its last data.
+// Lazy by default, see LoadOptions in useActivities.ts.
 //
 // Usage:
 //   const { profile, error } = await useProfile();
+//   const { profile, error } = await useProfile({ lazy: false });
 //   const { profile, error } = await usePublicProfile();
 //   const { profile, error } = await useUserProfile(() => route.params.username);
 //   const { updateProfile, deleteAccount } = useProfileActions();
@@ -15,18 +17,20 @@
 const PROFILE_KEY = "profile";
 const PUBLIC_PROFILE_KEY = "public-profile";
 
-export const useProfile = async () => {
+export const useProfile = async ({ lazy = true }: LoadOptions = {}) => {
 	const { data: profile, error } = await useFetch("/api/profile", {
 		key: PROFILE_KEY,
+		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
 	return { profile, error };
 };
 
 // The logged-in user's own profile as others see it (for /profile)
-export const usePublicProfile = async () => {
+export const usePublicProfile = async ({ lazy = true }: LoadOptions = {}) => {
 	const { data: profile, error } = await useFetch("/api/profile/public", {
 		key: PUBLIC_PROFILE_KEY,
+		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
 	return { profile, error };
@@ -34,11 +38,15 @@ export const usePublicProfile = async () => {
 
 // Public profile of any user. Only for logged-in users.
 // Pass a getter, so the data is refetched when the username changes
-export const useUserProfile = async (username: MaybeRefOrGetter<string>) => {
+export const useUserProfile = async (
+	username: MaybeRefOrGetter<string>,
+	{ lazy = true }: LoadOptions = {},
+) => {
 	const { data: profile, error } = await useFetch(
 		() => `/api/users/${encodeURIComponent(toValue(username))}`,
 		{
 			key: () => `user-${toValue(username)}`,
+			lazy,
 			getCachedData: staleWhileRevalidate,
 		},
 	);

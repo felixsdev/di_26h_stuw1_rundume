@@ -54,5 +54,6 @@ const shown = computed(
 				</li>
 			</ul>
 		</UiTabs>
+		<UiSkeleton v-else />
 	</div>
 </template>

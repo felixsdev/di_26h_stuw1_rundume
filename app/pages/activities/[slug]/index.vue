@@ -516,5 +516,6 @@ const onDecline = (participantId: string) =>
 				</template>
 			</UiActionBar>
 		</template>
+		<UiSkeleton v-else variant="hero" class="-mt-17" />
 	</div>
 </template>

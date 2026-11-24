@@ -27,5 +27,6 @@ const { profile, error } = await usePublicProfile();
 		</UiAlert>
 		<!-- -mt-6 undoes the page padding, so the hero starts at the top -->
 		<ProfileView v-else-if="profile" :profile="profile" class="-mt-6" />
+		<UiSkeleton v-else variant="hero" class="-mt-6" />
 	</div>
 </template>

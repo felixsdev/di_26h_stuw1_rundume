@@ -9,7 +9,7 @@ useHead({
 // The likes (3 words with an icon each) and the optional details on the
 // profile. An empty detail field clears it (the API stores null). The
 // username has its own page (/settings)
-const { profile, error: loadError } = await useProfile();
+const { profile, error: loadError } = await useProfile({ lazy: false });
 const { updateProfile } = useProfileActions();
 const fields = ref({
 	bio: profile.value?.bio ?? "",

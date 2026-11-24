@@ -12,7 +12,7 @@ const router = useRouter();
 // [slug] matches a single route segment, so it is always a string
 const slug = () => route.params.slug as string;
 
-const { activity, error: loadError } = await useActivity(slug);
+const { activity, error: loadError } = await useActivity(slug, { lazy: false });
 const { updateActivity } = useActivityActions();
 
 throwIfNotFound(loadError, "Activity not found");
