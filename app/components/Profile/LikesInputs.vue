@@ -27,12 +27,13 @@ const examples = ["hiking", "coffee", "jazz"];
 			/>
 			<fieldset>
 				<legend class="sr-only">Icon for word {{ index + 1 }}</legend>
-				<!-- Scrolls sideways edge to edge, like the other chip rows -->
-				<div class="-mx-4 flex scrollbar-none gap-2 overflow-x-auto px-4">
+				<!-- Scrolls sideways edge to edge, like the other chip rows (py-1: room
+				     for a chip to grow on hover) -->
+				<div class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto px-4 py-1">
 					<label
 						v-for="icon in LIKE_ICONS"
 						:key="icon"
-						class="chip size-11 px-0 has-checked:border-ink has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-ink"
+						class="chip hover-grow size-11 px-0 has-checked:border-ink has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-ink"
 					>
 						<input
 							v-model="icons[index]"

@@ -100,7 +100,7 @@ watch(
 					<button
 						type="button"
 						:aria-pressed="chipFilter === null"
-						class="chip"
+						class="chip hover-grow"
 						@click="filter = null"
 					>
 						All
@@ -110,7 +110,7 @@ watch(
 					<button
 						type="button"
 						:aria-pressed="chipFilter === chip.slug"
-						class="chip pl-1"
+						class="chip pl-1 hover-grow"
 						@click="filter = chip.slug"
 					>
 						<CategoryIcon :slug="chip.slug" :icon="chip.icon" class="size-9" />

@@ -11,6 +11,10 @@
 	--color-muted: #6b5e58; /* secondary text */
 	--color-dot: #e8d9b0; /* pastel: likes, mood filter fill */
 	--color-gray: #e4e2df; /* photo placeholders (no photos yet) */
+	/* Mood bar (activity page): track, filled and empty segments */
+	--color-mood-track: #8b8483;
+	--color-mood-fill: #634d4d;
+	--color-mood-empty: #faedd6;
 	/* Blob colors (category icons, avatars), the original fills of app/assets/icons/dots/ */
 	--color-coral: #f8bbaa;
 	--color-lavender: #cdbdf2;
@@ -55,6 +59,11 @@
 	html {
 		@apply bg-cream font-sans text-ink;
 	}
+	/* Tailwind v4 gives buttons the default cursor: every button gets the hand */
+	button:not(:disabled),
+	[role="button"]:not(:disabled) {
+		cursor: pointer;
+	}
 }
 
 /* Space the floating bottom nav (NavBottom) takes at the bottom of the screen
@@ -67,10 +76,16 @@
 	--page-bg: var(--color-cream);
 }
 
-/* Hover style for the whole app: lift with a drop shadow, never a color change.
-   Used by buttons, cards and link rows; disabled buttons don't lift */
-@utility hover-lift {
-	@apply transition-shadow duration-300 not-disabled:hover:shadow-lg;
+/* Hover style for the whole app: the element grows a little, never a color
+   change or shadow (works on every background). Touch has no hover, so a press
+   grows it too. hover-grow for buttons, chips and tiles; hover-grow-card grows
+   less, for cards and link rows (a wide card would jump). Disabled stays put.
+   Colors are in the transition so chips still fade when selected */
+@utility hover-grow {
+	@apply transition-[color,background-color,border-color,scale] duration-300 ease-out not-disabled:hover:scale-105 not-disabled:active:scale-105 motion-reduce:transition-none;
+}
+@utility hover-grow-card {
+	@apply transition-[scale] duration-300 ease-out hover:scale-102 active:scale-102 motion-reduce:transition-none;
 }
 
 /* Frosted glass like iOS bars: see-through white with blur. Only for floating
@@ -91,9 +106,10 @@
 }
 
 /* Chip: pill toggle or small link (filters, categories, form choices).
-   Selected via aria-pressed */
+   Selected via aria-pressed. Clickable ones add hover-grow (not built in:
+   likes on a profile are static chips) */
 @utility chip {
-	@apply flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-bold whitespace-nowrap text-ink transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-wait disabled:text-muted aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-cream;
+	@apply flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-bold whitespace-nowrap text-ink transition-[color,background-color,border-color,scale] duration-300 focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-wait disabled:text-muted aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-cream;
 }
 
 /* Page transitions (experimental.viewTransition in nuxt.config): the whole

@@ -118,7 +118,7 @@ const pickDay = (event: Event) => {
 
 // Full class strings so Tailwind can find them
 const pill =
-	"flex h-11 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-full glass px-4 text-sm font-bold text-ink transition-transform duration-300 ease-out active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
+	"flex h-11 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-full glass px-4 text-sm font-bold text-ink transition-transform duration-300 ease-out hover:scale-105 active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
 const panel =
 	"fixed inset-x-4 top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-ink shadow-lg backdrop:bg-transparent";
 </script>
@@ -176,10 +176,10 @@ const panel =
 				<li v-for="place in results" :key="`${place.lng},${place.lat}`">
 					<button
 						type="button"
-						class="min-h-11 w-full cursor-pointer py-2 text-left"
+						class="group min-h-11 w-full cursor-pointer py-2 text-left"
 						@click="pickPlace(place)"
 					>
-						<span class="block font-bold">{{ place.name }}</span>
+						<span class="block font-bold group-hover:underline">{{ place.name }}</span>
 						<span class="block text-sm text-muted">{{ place.detail }}</span>
 					</button>
 				</li>
@@ -187,7 +187,7 @@ const panel =
 
 			<button
 				type="button"
-				class="chip"
+				class="chip hover-grow"
 				:disabled="locating"
 				@click="useMyLocation"
 			>
@@ -248,7 +248,7 @@ const panel =
 				<button
 					type="button"
 					:aria-pressed="filter.place === null"
-					class="chip"
+					class="chip hover-grow"
 					@click="pickPlace(null)"
 				>
 					Anywhere
@@ -266,7 +266,7 @@ const panel =
 					:key="preset.label"
 					type="button"
 					:aria-pressed="filter.when === preset.value"
-					class="chip"
+					class="chip hover-grow"
 					@click="pickWhen(preset.value)"
 				>
 					{{ preset.label }}

@@ -32,7 +32,7 @@ const tags = computed(() => {
 <template>
 	<NuxtLink
 		:to="`/activities/${activity.slug}`"
-		class="flex items-center gap-4 rounded-card bg-white p-4 hover-lift"
+		class="flex items-center gap-4 rounded-card bg-white p-4 hover-grow-card"
 	>
 		<!-- Photo as high as the text block: tag row 24 + title 24 + time 20
 		     + two 4px gaps = 76 (size-19), without tags 48 (size-12) -->
