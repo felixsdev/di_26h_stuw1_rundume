@@ -27,6 +27,7 @@ export type Database = {
           mood_energy: number
           mood_social: number
           name: string
+          photo_path: string | null
           requires_approval: boolean
           slug: string
           starts_at: string
@@ -44,6 +45,7 @@ export type Database = {
           mood_energy: number
           mood_social: number
           name: string
+          photo_path?: string | null
           requires_approval?: boolean
           slug: string
           starts_at: string
@@ -61,6 +63,7 @@ export type Database = {
           mood_energy?: number
           mood_social?: number
           name?: string
+          photo_path?: string | null
           requires_approval?: boolean
           slug?: string
           starts_at?: string
@@ -184,6 +187,7 @@ export type Database = {
           like_icons: string[]
           likes: string[]
           location: string | null
+          photo_path: string | null
           username: string
         }
         Insert: {
@@ -196,6 +200,7 @@ export type Database = {
           like_icons?: string[]
           likes?: string[]
           location?: string | null
+          photo_path?: string | null
           username?: string
         }
         Update: {
@@ -208,6 +213,7 @@ export type Database = {
           like_icons?: string[]
           likes?: string[]
           location?: string | null
+          photo_path?: string | null
           username?: string
         }
         Relationships: []
