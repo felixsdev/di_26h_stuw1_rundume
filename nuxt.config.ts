@@ -59,11 +59,13 @@ export default defineNuxtConfig({
 		},
 		// Own icons: app/assets/icons/categories/outdoor.svg -> "category:outdoor",
 		// app/assets/icons/dots/coral.svg -> "dot:coral" (blob shape, fill currentColor),
-		// app/assets/icons/activities/yoga.svg -> "activity:yoga" (like icons)
+		// app/assets/icons/activities/yoga.svg -> "activity:yoga" (like icons),
+		// app/assets/icons/moods/energy-2.svg -> "mood:energy-2" (mood levels)
 		customCollections: [
 			{ prefix: "category", dir: "./app/assets/icons/categories" },
 			{ prefix: "activity", dir: "./app/assets/icons/activities" },
 			{ prefix: "dot", dir: "./app/assets/icons/dots" },
+			{ prefix: "mood", dir: "./app/assets/icons/moods" },
 		],
 	},
 	vite: {

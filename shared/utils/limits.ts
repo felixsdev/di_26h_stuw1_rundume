@@ -38,9 +38,9 @@ export const MOOD_STEPS = Array.from(
 	{ length: MOOD_MAX - MOOD_MIN + 1 },
 	(_, i) => MOOD_MIN + i,
 );
-// The moods of an activity, in the order they are shown everywhere, with the
-// Lucide icon shown next to the label. levels: one icon per level (MOOD_STEPS),
-// growing with it, for the mood filter's sliders and the activity page
+// The moods of an activity, in the order they are shown everywhere. levels:
+// one own icon per level (MOOD_STEPS, app/assets/icons/moods/), growing with
+// it; icon is the mood's own (the mood filter at 0, any level)
 export const MOODS: {
 	key: MoodKey;
 	label: string;
@@ -50,28 +50,20 @@ export const MOODS: {
 	{
 		key: "mood_energy",
 		label: "Energy",
-		icon: "lucide:zap",
-		levels: [
-			"lucide:battery-low",
-			"lucide:battery-medium",
-			"lucide:battery-full",
-		],
+		icon: "mood:energy-1",
+		levels: ["mood:energy-1", "mood:energy-2", "mood:energy-3"],
 	},
 	{
 		key: "mood_social",
 		label: "Social",
-		icon: "lucide:users",
-		levels: [
-			"lucide:user-round",
-			"lucide:users-round",
-			"lucide:user-round-group",
-		],
+		icon: "mood:social-1",
+		levels: ["mood:social-1", "mood:social-2", "mood:social-3"],
 	},
 	{
 		key: "mood_adventure",
 		label: "Adventure",
-		icon: "lucide:mountain",
-		levels: ["lucide:footprints", "lucide:mountain", "lucide:mountain-snow"],
+		icon: "mood:adventure-1",
+		levels: ["mood:adventure-1", "mood:adventure-2", "mood:adventure-3"],
 	},
 ];
 
