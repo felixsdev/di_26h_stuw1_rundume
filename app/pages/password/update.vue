@@ -52,7 +52,7 @@ const savePassword = async () => {
 				Your password has been updated. Sign in with your new password.
 			</UiAlert>
 			<UiActionBar>
-				<UiButton to="/login" variant="primary" class="w-full shadow-lg">
+				<UiButton to="/login" variant="primary" class="w-full">
 					Sign in
 				</UiButton>
 			</UiActionBar>
@@ -65,7 +65,7 @@ const savePassword = async () => {
 				<UiButton
 					to="/password/reset"
 					variant="primary"
-					class="w-full shadow-lg"
+					class="w-full"
 				>
 					Request new link
 				</UiButton>
@@ -85,8 +85,8 @@ const savePassword = async () => {
 					{{ errorMessage }}
 				</UiAlert>
 				<UiButton
-					variant="primary"
-					class="w-full shadow-lg"
+					variant="success"
+					class="w-full"
 					:disabled="loading || !isStrongPassword(newPassword)"
 					type="submit"
 				>

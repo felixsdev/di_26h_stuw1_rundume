@@ -33,7 +33,7 @@ const goHome = () => clearError({ redirect: "/" });
 			</UiAlert>
 
 			<UiActionBar>
-				<UiButton variant="primary" class="w-full shadow-lg" @click="goHome">
+				<UiButton variant="primary" class="w-full" @click="goHome">
 					Back to Discover
 				</UiButton>
 			</UiActionBar>

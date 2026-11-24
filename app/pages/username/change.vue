@@ -44,8 +44,8 @@ const saveUsername = async () => {
 					{{ errorMessage }}
 				</UiAlert>
 				<UiButton
-					variant="primary"
-					class="w-full shadow-lg"
+					variant="success"
+					class="w-full"
 					type="submit"
 					:disabled="loading"
 				>

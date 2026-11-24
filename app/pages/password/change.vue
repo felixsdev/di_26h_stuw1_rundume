@@ -58,8 +58,8 @@ const savePassword = async () => {
 					{{ errorMessage }}
 				</UiAlert>
 				<UiButton
-					variant="primary"
-					class="w-full shadow-lg"
+					variant="success"
+					class="w-full"
 					:disabled="loading || !isStrongPassword(newPassword)"
 					type="submit"
 				>

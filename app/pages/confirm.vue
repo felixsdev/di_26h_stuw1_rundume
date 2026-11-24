@@ -61,7 +61,7 @@ useHead({
 				{{ confirmedText }}
 			</UiAlert>
 			<UiActionBar>
-				<UiButton to="/login" variant="primary" class="w-full shadow-lg">
+				<UiButton to="/login" variant="primary" class="w-full">
 					Sign in
 				</UiButton>
 			</UiActionBar>
@@ -72,7 +72,7 @@ useHead({
 				{{ linkError.text }}
 			</UiAlert>
 			<UiActionBar>
-				<UiButton :to="linkError.to" variant="primary" class="w-full shadow-lg">
+				<UiButton :to="linkError.to" variant="primary" class="w-full">
 					{{ linkError.button }}
 				</UiButton>
 			</UiActionBar>

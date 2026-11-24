@@ -59,8 +59,8 @@ const register = async () => {
 					{{ errorMessage }}
 				</UiAlert>
 				<UiButton
-					variant="primary"
-					class="w-full shadow-lg"
+					variant="success"
+					class="w-full"
 					:disabled="loading || !isStrongPassword(password)"
 					type="submit"
 				>

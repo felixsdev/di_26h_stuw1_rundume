@@ -49,7 +49,7 @@ const login = async () => {
 				</UiAlert>
 				<UiButton
 					variant="primary"
-					class="w-full shadow-lg"
+					class="w-full"
 					type="submit"
 					:disabled="loading"
 				>
