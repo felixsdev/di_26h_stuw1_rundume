@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // A profile as everyone sees it, on /profile (own) and /users/:username:
-// gray photo hero with name, age and location (settings gear on the own
-// one), edit and share buttons with Instagram and Facebook links next to
-// them, bio, likes with their icons and the upcoming activities they joined
+// gray photo hero with name, age and location (share and settings sit in the
+// header, see the pages), edit button with Instagram and Facebook links next
+// to it, bio, likes with their icons and the upcoming activities they joined
 const props = defineProps<{ profile: PublicProfile }>();
 
 // The first three activities, then a button for the rest ("Show 4 more")
@@ -24,26 +24,6 @@ const socials = computed(() =>
 			icon: site === "instagram_url" ? "lucide:instagram" : "lucide:facebook",
 		})),
 );
-
-// Native share sheet where there is one (phones), otherwise the link is
-// copied. Cancelling the share sheet (AbortError) is no error.
-// Docs: https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
-const origin = useRequestURL().origin;
-const copied = ref(false);
-const share = async () => {
-	const url = `${origin}/users/${encodeURIComponent(props.profile.username)}`;
-	try {
-		if (navigator.share) {
-			await navigator.share({ title: props.profile.username, url });
-		} else {
-			await navigator.clipboard.writeText(url);
-			copied.value = true;
-			setTimeout(() => (copied.value = false), 2000);
-		}
-	} catch (error) {
-		if ((error as Error).name !== "AbortError") console.error(error);
-	}
-};
 </script>
 
 <template>
@@ -52,17 +32,6 @@ const share = async () => {
 			<!-- The page pulls the hero up with a negative margin on this
 			     component (see the pages) -->
 			<UiHero :title="profile.username">
-				<template #above>
-					<!-- In the header row's spot (pages hide the profile button) -->
-					<NuxtLink
-						v-if="profile.isMe"
-						to="/settings"
-						aria-label="Settings"
-						class="absolute top-6 right-4 grid size-11 place-items-center rounded-full glass text-ink focus-visible:outline-2 focus-visible:outline-ink"
-					>
-						<Icon name="lucide:settings" class="size-6" />
-					</NuxtLink>
-				</template>
 				<template #suffix>
 					<span v-if="profile.age !== null" class="text-section">
 						({{ profile.age }})
@@ -77,17 +46,10 @@ const share = async () => {
 				</p>
 			</UiHero>
 
-			<div class="flex gap-2">
+			<div v-if="profile.isMe || socials.length" class="flex gap-2">
 				<UiButton v-if="profile.isMe" to="/profile/edit" class="flex-1">
 					<Icon name="lucide:pencil" class="size-5" />
 					Edit profile
-				</UiButton>
-				<UiButton class="flex-1" @click="share">
-					<Icon
-						:name="copied ? 'lucide:check' : 'lucide:share-2'"
-						class="size-5"
-					/>
-					{{ copied ? "Link copied" : "Share" }}
 				</UiButton>
 				<a
 					v-for="social in socials"

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 // Top of every page: back (or close ×, on forms) top left, filters or nothing
-// in between, profile button on the right. The page title is UiPageTitle below.
+// in between, slot buttons and the profile button on the right. The page title is UiPageTitle below.
 // back / close: where to go without in-app history (see NavBackButton).
 // profile: false hides the profile button (e.g. /onboarding, where it would lead back).
 // filters: the filter pills (FilterChips) in the row
+// Default slot: more round glass buttons on the right, before the profile
+// button (e.g. share, or the settings gear on the own profile)
 withDefaults(
 	defineProps<{
 		back?: string;
@@ -72,7 +74,10 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 				<NavBackButton v-if="back" :to="back" class="shrink-0" />
 				<NavBackButton v-else-if="close" :to="close" close class="shrink-0" />
 				<FilterChips v-if="filters" />
-				<NavProfileButton v-if="profile" class="ml-auto shrink-0" />
+				<div class="ml-auto flex shrink-0 gap-2">
+					<slot />
+					<NavProfileButton v-if="profile" />
+				</div>
 			</div>
 		</header>
 	</div>

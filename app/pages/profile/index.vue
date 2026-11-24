@@ -13,8 +13,15 @@ const { profile, error } = await usePublicProfile();
 <template>
 	<div class="space-y-4">
 		<!-- No profile button: it would lead here, and the gear sits in its spot.
-		     Without buttons the header row takes no space -->
-		<NavHeader :profile="false" />
+		     Without back or filters the header row takes no space -->
+		<NavHeader :profile="false">
+			<UiShareButton
+				v-if="profile"
+				:title="profile.username"
+				:path="`/users/${encodeURIComponent(profile.username)}`"
+			/>
+			<NavSettingsButton />
+		</NavHeader>
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>

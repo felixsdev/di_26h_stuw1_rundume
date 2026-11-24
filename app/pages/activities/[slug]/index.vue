@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// A hero photo (UiHero, like profiles) with the title, then chips, the
+// Share button in the header, a hero photo (UiHero, like profiles) with the title, then chips, the
 // description, who's going (avatars),
 // a white info card, the owner's open requests, and a bar above the bottom
 // nav with the date and the main action
@@ -176,7 +176,13 @@ const onDecline = (participantId: string) =>
 
 <template>
 	<div>
-		<NavHeader back="/categories" />
+		<NavHeader back="/categories">
+			<UiShareButton
+				v-if="activity"
+				:title="activity.name"
+				:path="`/activities/${activity.slug}`"
+			/>
+		</NavHeader>
 
 		<UiAlert v-if="error" type="error" class="mt-4">
 			{{ apiErrorMessage(error) }}

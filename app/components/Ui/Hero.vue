@@ -2,7 +2,7 @@
 // Photo hero at the top of a profile or an activity: gray placeholder (no
 // photos yet), edge to edge, rounded at the bottom, big title at its bottom.
 // The page pulls it up to the top of the screen with a negative margin.
-// Slots: above (over the title, e.g. the settings gear), suffix (inside the
+// Slots: above (over the title), suffix (inside the
 // title, e.g. the age), default (under the title, e.g. the location)
 defineProps<{ title: string }>();
 </script>
