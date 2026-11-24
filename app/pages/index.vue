@@ -77,8 +77,13 @@ watch(filterOpen, (open) => {
 	<div>
 		<!-- The map fills the whole screen, behind the header, the glass nav and
 		     the filter sheet. It flies to the location filter's place. The sand shows until the map has loaded. The Mapbox
-		     logo (top right) moves down below the header's profile button -->
-		<div class="fixed inset-0 bg-sand [&_.mapboxgl-ctrl-top-right]:top-18">
+		     logo and attribution (bottom corners) move up above the nav and the
+		     sheet's peek, so the nav (z-10) and sheet (z-5) don't cover them.
+		     ! (important): Mapbox's CSS is unlayered and would beat Tailwind's
+		     utilities layer, leaving them at bottom: 0 -->
+		<div
+			class="fixed inset-0 bg-sand [&_.mapboxgl-ctrl-bottom-left]:bottom-[calc(var(--nav-height)+var(--sheet-peek))]! [&_.mapboxgl-ctrl-bottom-right]:bottom-[calc(var(--nav-height)+var(--sheet-peek))]!"
+		>
 			<MapView
 				v-model:selected="selectedId"
 				:markers="markers"

@@ -41,9 +41,9 @@ let pickedMarker: mapboxgl.Marker | null = null;
 // Pin: a round letter avatar like UiAvatar (utils/avatar.ts) in a white ring,
 // 44 px for the touch target, with a tip pointing at the spot (anchor bottom).
 // Built from DOM nodes: textContent never runs HTML from the label.
-// The selected one grows and turns ink (.pin-selected on the button). A faded
-// one is half see-through; pins added later lie on top, so the caller passes
-// the faded ones first.
+// The selected one grows and turns ink (.pin-selected on the button), with a
+// mouse a hovered one grows a little (hover-grow look). A faded
+// one is half see-through and lies behind the solid ones (stack below).
 // Mapbox moves the button with `transform`, so the button itself gets no
 // transform or transition (it would animate its position and jump): the
 // inner span scales instead, from the tip
@@ -55,7 +55,7 @@ const pinElement = (marker: MapMarker) => {
 
 	// A faded pin turns solid while selected
 	const body = document.createElement("span");
-	body.className = `flex origin-bottom flex-col items-center transition-[scale,opacity] duration-200 group-[.pin-selected]:scale-115 group-[.pin-selected]:opacity-100 motion-reduce:transition-none ${marker.faded ? "opacity-50" : ""}`;
+	body.className = `flex origin-bottom flex-col items-center transition-[scale,opacity] duration-200 group-[:hover:not(.pin-selected)]:scale-105 group-[.pin-selected]:scale-115 group-[.pin-selected]:opacity-100 motion-reduce:transition-none ${marker.faded ? "opacity-50" : ""}`;
 
 	const head = document.createElement("span");
 	head.className = `grid size-11 place-items-center rounded-full border-2 border-white text-base font-bold text-ink shadow-lg group-[.pin-selected]:border-ink ${avatarColor(marker.avatar)}`;
@@ -74,13 +74,27 @@ const pinElement = (marker: MapMarker) => {
 	return pin;
 };
 
-// Rings the selected pin and puts it on top of the others
+// Stacks the pins: lower on screen (closer to the viewer) lies in front, faded
+// ones behind all solid ones, the selected one on top. Screen y changes with
+// pitch and rotation, so this runs on every move. map.project() gives pixels in
+// the container (Mapbox docs: map.project()), MAX_VALUE behind the camera
+const stack = () => {
+	if (!map) return;
+	markers.forEach((marker, index) => {
+		const data = props.markers[index];
+		const y = Math.min(Math.max(map!.project(marker.getLngLat()).y, 0), 9999);
+		const layer = data?.id === selected.value ? 2 : data?.faded ? 0 : 1;
+		marker.getElement().style.zIndex = String(layer * 10000 + Math.round(y));
+	});
+};
+
+// Rings the selected pin and restacks so it is on top
 const highlight = () => {
 	markers.forEach((marker, index) => {
 		const on = props.markers[index]?.id === selected.value;
 		marker.getElement().classList.toggle("pin-selected", on);
-		marker.getElement().style.zIndex = on ? "1" : "";
 	});
+	stack();
 };
 
 const drawMarkers = () => {
@@ -129,15 +143,12 @@ onMounted(async () => {
 		zoom: ZOOM,
 		// Start tilted (0 = straight down, max 85) for a slight 3D view
 		pitch: 50,
-		// Replaced below by a compact one. The Mapbox logo itself must stay
-		// visible (Mapbox docs: attribution)
-		attributionControl: false,
-		// Mapbox logo top right instead of bottom left (Mapbox docs: Map options)
-		logoPosition: "top-right",
+		// Mapbox logo (bottom left) and text attribution (bottom right) stay at
+		// their defaults: both are required and must stay visible. The text
+		// collapses to an (i) button by itself on maps under 640 px wide
+		// (Mapbox docs: attribution, AttributionControl). A parent with
+		// something over the bottom edge moves .mapboxgl-ctrl-bottom-* up
 	});
-	// Collapsed to an (i) button that shows the full text when tapped
-	// (Mapbox docs: AttributionControl compact)
-	map.addControl(new mapboxgl.AttributionControl({ compact: true }));
 	// No zoom, compass or locate buttons: pinch, drag and rotate with gestures
 
 	if (picker) {
@@ -152,6 +163,8 @@ onMounted(async () => {
 			if (!target?.closest(".mapboxgl-marker")) selected.value = null;
 		});
 	}
+	// Fires on every frame of a drag, zoom, rotate or flyTo
+	map.on("move", stack);
 	drawMarkers();
 	drawPoint();
 });
