@@ -10,7 +10,7 @@
 //   const { profile, error } = await useProfile({ lazy: false });
 //   const { profile, error } = await usePublicProfile();
 //   const { profile, error } = await useUserProfile(() => route.params.username);
-//   const { updateProfile, deleteAccount } = useProfileActions();
+//   const { updateProfile, saveProfilePhoto, deleteAccount } = useProfileActions();
 //   const likes = ref(likesToEdit(profile.value));
 //   const likeIcons = ref(likeIconsToEdit(profile.value));
 
@@ -53,6 +53,13 @@ export const useUserProfile = async (
 	return { profile, error };
 };
 
+// After a change: the own profile and public profile load again, public
+// profiles seen before are dropped (one may be the user's own)
+const refreshProfiles = async () => {
+	clearNuxtData((key) => key.startsWith("user-"));
+	await refreshNuxtData([PROFILE_KEY, PUBLIC_PROFILE_KEY]);
+};
+
 // Uses $fetch instead of useFetch, since these run on user interaction.
 // Errors are thrown; use apiErrorMessage() to display them
 export const useProfileActions = () => {
@@ -75,11 +82,20 @@ export const useProfileActions = () => {
 	// Only the fields given are changed. Refreshes the loaded profile, so the
 	// profile page shows the new values. Public profiles seen before are
 	// dropped (one may be the user's own), so they load fresh next time
-	const updateProfile = async (changes: Partial<Profile>) => {
+	const updateProfile = async (changes: Partial<Omit<Profile, "photo">>) => {
 		await $fetch("/api/profile", { method: "PATCH", body: changes });
 		if (changes.likes) onboardedUser.value = user.value?.sub ?? null;
-		clearNuxtData((key) => key.startsWith("user-"));
-		await refreshNuxtData([PROFILE_KEY, PUBLIC_PROFILE_KEY]);
+		await refreshProfiles();
+	};
+
+	// Uploads, removes or (undefined) keeps the profile photo, then refreshes
+	// like updateProfile
+	const saveProfilePhoto = async (change: PhotoChange) => {
+		if (change === undefined) return;
+		await (change
+			? $fetch("/api/profile/photo", { method: "PUT", body: photoForm(change) })
+			: $fetch("/api/profile/photo", { method: "DELETE" }));
+		await refreshProfiles();
 	};
 
 	// True until the logged-in user has saved their likes on /onboarding.
@@ -99,7 +115,7 @@ export const useProfileActions = () => {
 		await signOut();
 	};
 
-	return { updateProfile, needsOnboarding, deleteAccount };
+	return { updateProfile, saveProfilePhoto, needsOnboarding, deleteAccount };
 };
 
 // Starting value of the likes fields: a copy of the saved likes, or

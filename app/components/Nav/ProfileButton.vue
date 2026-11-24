@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Right end of the header. Signed in: a round button with the user's initial
-// (UiAvatar, same letter and color as everywhere else) that opens the profile,
+// Right end of the header. Signed in: a round button with the user's photo or
+// initial (UiAvatar, same as everywhere else) that opens the profile,
 // ringed in ink while on /profile like an active tab. The avatar sits in a glass
 // frame like the other header buttons, so on the map it doesn't look like one
 // of the avatar pins (white ring with a tip). Signed out: a "Log in"
@@ -33,7 +33,11 @@ const active = computed(() => route.path === "/profile");
 			class="inline-grid size-11 place-items-center rounded-full glass transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
 			:class="active && 'ring-2 ring-ink'"
 		>
-			<UiAvatar :name="profile.username" class="size-8 text-sm" />
+			<UiAvatar
+				:name="profile.username"
+				:photo="profile.photo"
+				class="size-8 text-sm"
+			/>
 		</span>
 		<!-- Before onboarding there is no username yet -->
 		<span

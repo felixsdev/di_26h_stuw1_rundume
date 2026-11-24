@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Activity card (category pages, calendar): photo spot (gray placeholder,
-// activities have no photos yet), tags, bold title, date and time, and a round arrow
+// Activity card (category pages, calendar): its photo (gray placeholder
+// without one), tags, bold title, date and time, and a round arrow
 const props = defineProps<{ activity: ActivitySummary }>();
 
 const STATUS_TAGS = {
@@ -32,11 +32,20 @@ const tags = computed(() => {
 <template>
 	<NuxtLink
 		:to="`/activities/${activity.slug}`"
-		class="flex items-center gap-4 rounded-card bg-white p-4 hover-grow-card"
+		class="flex hover-grow-card items-center gap-4 rounded-card bg-white p-4"
 	>
 		<!-- Photo as high as the text block: tag row 24 + title 24 + time 20
 		     + two 4px gaps = 76 (size-19), without tags 48 (size-12) -->
+		<img
+			v-if="activity.photo"
+			:src="activity.photo"
+			alt=""
+			loading="lazy"
+			class="shrink-0 rounded-small bg-gray object-cover"
+			:class="tags.length ? 'size-19' : 'size-12'"
+		/>
 		<span
+			v-else
 			class="shrink-0 rounded-small bg-gray"
 			:class="tags.length ? 'size-19' : 'size-12'"
 			aria-hidden="true"

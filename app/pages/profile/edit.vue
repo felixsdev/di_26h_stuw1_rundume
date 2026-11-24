@@ -6,11 +6,12 @@ useHead({
 	title: "Edit profile",
 });
 
-// The likes (3 words with an icon each) and the optional details on the
-// profile. An empty detail field clears it (the API stores null). The
+// The photo, the likes (3 words with an icon each) and the optional details
+// on the profile. An empty detail field clears it (the API stores null). The
 // username has its own page (/settings)
 const { profile, error: loadError } = await useProfile({ lazy: false });
-const { updateProfile } = useProfileActions();
+const { updateProfile, saveProfilePhoto } = useProfileActions();
+const photo = ref<PhotoChange>();
 const fields = ref({
 	bio: profile.value?.bio ?? "",
 	birth_date: profile.value?.birth_date ?? "",
@@ -40,6 +41,7 @@ const save = async () => {
 			likes: likes.value,
 			like_icons: likeIcons.value,
 		});
+		await saveProfilePhoto(photo.value);
 		await navigateTo("/profile");
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
@@ -57,6 +59,12 @@ const save = async () => {
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>
 		<form v-else class="space-y-8" @submit.prevent="save">
+			<UiPhotoInput
+				v-model="photo"
+				label="Photo (optional)"
+				shape="round"
+				:current="profile?.photo"
+			/>
 			<ProfileLikesInputs v-model="likes" v-model:icons="likeIcons" />
 			<fieldset class="space-y-4">
 				<legend class="mb-2 text-base font-medium">About you (optional)</legend>

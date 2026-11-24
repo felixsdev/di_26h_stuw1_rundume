@@ -17,7 +17,7 @@
 //   const { points, error } = await useActivityMap();
 //   const { activity, error, refresh } = await useActivity(() => route.params.slug);
 //   const { activity, error } = await useActivity(slug, { lazy: false });
-//   const { createActivity, updateActivity, deleteActivity } = useActivityActions();
+//   const { createActivity, updateActivity, deleteActivity, saveActivityPhoto } = useActivityActions();
 //   const { join, leave, removeParticipant, acceptRequest, declineRequest } = useParticipationActions();
 
 // lazy: false waits for the data before the page opens (what await does
@@ -74,6 +74,7 @@ export const useActivity = async (
 const activityUrl = (slug: string): string => `/api/activities/${slug}`;
 
 export const useActivityActions = () => {
+	// Returns { slug } of the new activity
 	const createActivity = (values: ActivityInput) =>
 		$fetch("/api/activities", { method: "POST", body: values });
 
@@ -86,7 +87,20 @@ export const useActivityActions = () => {
 	const deleteActivity = (slug: string) =>
 		$fetch(activityUrl(slug), { method: "DELETE" });
 
-	return { createActivity, updateActivity, deleteActivity };
+	// Uploads, removes or (undefined) keeps the photo, then refreshes the
+	// loaded activity like updateActivity
+	const saveActivityPhoto = async (slug: string, change: PhotoChange) => {
+		if (change === undefined) return;
+		await (change
+			? $fetch(`${activityUrl(slug)}/photo`, {
+					method: "PUT",
+					body: photoForm(change),
+				})
+			: $fetch(`${activityUrl(slug)}/photo`, { method: "DELETE" }));
+		await refreshNuxtData(activityKey(slug));
+	};
+
+	return { createActivity, updateActivity, deleteActivity, saveActivityPhoto };
 };
 
 // Joining and leaving an activity. The owner answers requests and removes

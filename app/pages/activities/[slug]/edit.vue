@@ -13,7 +13,10 @@ const router = useRouter();
 const slug = () => route.params.slug as string;
 
 const { activity, error: loadError } = await useActivity(slug, { lazy: false });
-const { updateActivity } = useActivityActions();
+const { updateActivity, saveActivityPhoto } = useActivityActions();
+
+// Set by /activities/new when the activity was created but its photo wasn't
+const photoFailed = route.query.photo === "failed";
 
 throwIfNotFound(loadError, "Activity not found");
 
@@ -32,8 +35,9 @@ const initial = computed(() =>
 		: undefined,
 );
 
-const saveActivity = async (values: ActivityInput) => {
+const saveActivity = async (values: ActivityInput, photo: PhotoChange) => {
 	await updateActivity(slug(), values);
+	await saveActivityPhoto(slug(), photo);
 	// Go back instead of adding the detail page again, so its back button
 	// doesn't return to this form. history.state.back is the previous in-app
 	// path (Vue Router), null when there is none
@@ -47,6 +51,10 @@ const saveActivity = async (values: ActivityInput) => {
 	<div class="space-y-4">
 		<NavHeader :close="`/activities/${route.params.slug}`" />
 		<UiPageTitle title="Edit activity" />
+		<UiAlert v-if="photoFailed" type="warning">
+			Your activity was created, but its photo couldn't be saved. Try again
+			here.
+		</UiAlert>
 
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
@@ -65,6 +73,7 @@ const saveActivity = async (values: ActivityInput) => {
 		<ActivityForm
 			v-else
 			:initial="initial"
+			:initial-photo="activity?.photo"
 			submit-label="Save changes"
 			loading-label="Saving..."
 			:save="saveActivity"

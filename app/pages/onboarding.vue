@@ -8,12 +8,14 @@ useHead({
 });
 
 const { profile, error: loadError } = await useProfile({ lazy: false });
-const { updateProfile } = useProfileActions();
+const { updateProfile, saveProfilePhoto } = useProfileActions();
 const { signOut } = useAuth();
 const username = ref(profile.value?.username ?? "");
 // Prefilled if the likes are already set, e.g. when opening the page again
 const likes = ref(likesToEdit(profile.value));
 const likeIcons = ref(likeIconsToEdit(profile.value));
+// Optional, can be added later on /profile/edit
+const photo = ref<PhotoChange>();
 const errorMessage = ref("");
 const loading = ref(false);
 
@@ -26,6 +28,7 @@ const save = async () => {
 			likes: likes.value,
 			like_icons: likeIcons.value,
 		});
+		await saveProfilePhoto(photo.value);
 		await navigateTo("/", { replace: true });
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
@@ -57,6 +60,12 @@ const onLogout = async () => {
 		</UiAlert>
 		<form v-else class="space-y-4" @submit.prevent="save">
 			<ProfileUsernameInput v-model="username" />
+			<UiPhotoInput
+				v-model="photo"
+				label="Photo (optional)"
+				shape="round"
+				:current="profile?.photo"
+			/>
 			<ProfileLikesInputs v-model="likes" v-model:icons="likeIcons" />
 			<UiActionBar>
 				<UiAlert v-if="errorMessage" type="error">

@@ -38,7 +38,7 @@ let map: mapboxgl.Map | null = null;
 let markers: mapboxgl.Marker[] = [];
 let pickedMarker: mapboxgl.Marker | null = null;
 
-// Pin: a round letter avatar like UiAvatar (utils/avatar.ts) in a white ring,
+// Pin: a round avatar like UiAvatar (photo, or letter: utils/avatar.ts) in a white ring,
 // 44 px for the touch target, with a tip pointing at the spot (anchor bottom).
 // Built from DOM nodes: textContent never runs HTML from the label.
 // The selected one grows and turns ink (.pin-selected on the button), with a
@@ -58,8 +58,16 @@ const pinElement = (marker: MapMarker) => {
 	body.className = `flex origin-bottom flex-col items-center transition-[scale,opacity] duration-200 group-[:hover:not(.pin-selected)]:scale-105 group-[.pin-selected]:scale-115 group-[.pin-selected]:opacity-100 motion-reduce:transition-none ${marker.faded ? "opacity-50" : ""}`;
 
 	const head = document.createElement("span");
-	head.className = `grid size-11 place-items-center rounded-full border-2 border-white text-base font-bold text-ink shadow-lg group-[.pin-selected]:border-ink ${avatarColor(marker.avatar)}`;
-	head.textContent = avatarLetter(marker.avatar);
+	head.className = `grid size-11 place-items-center overflow-hidden rounded-full border-2 border-white text-base font-bold text-ink shadow-lg group-[.pin-selected]:border-ink ${marker.photo ? "bg-gray" : avatarColor(marker.avatar)}`;
+	if (marker.photo) {
+		const photo = document.createElement("img");
+		photo.src = marker.photo;
+		photo.alt = "";
+		photo.className = "size-full object-cover";
+		head.append(photo);
+	} else {
+		head.textContent = avatarLetter(marker.avatar);
+	}
 
 	// Triangle from borders, in the ring's color
 	const tip = document.createElement("span");

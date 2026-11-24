@@ -1,15 +1,18 @@
 <script setup lang="ts">
 // Create and edit form of an activity. The page passes `save`, which sends the
-// values and navigates on; anything it throws is shown under the form
+// values and the photo change and navigates on; anything it throws is shown
+// under the form. initialPhoto: URL of the saved photo (edit)
 const props = defineProps<{
 	initial?: ActivityInput;
+	initialPhoto?: string | null;
 	submitLabel: string;
 	loadingLabel: string;
-	save: (values: ActivityInput) => Promise<unknown>;
+	save: (values: ActivityInput, photo: PhotoChange) => Promise<unknown>;
 }>();
 
 const { categories, error: categoriesError } = await useCategories();
 
+const photo = ref<PhotoChange>();
 const name = ref(props.initial?.name ?? "");
 const description = ref(props.initial?.description ?? "");
 const categoryIds = ref<string[]>(props.initial?.categoryIds ?? []);
@@ -98,18 +101,21 @@ const onSubmit = async () => {
 	loading.value = true;
 	errorMessage.value = "";
 	try {
-		await props.save({
-			name: name.value,
-			description: description.value,
-			...moods,
-			max_participants: max,
-			requires_approval: requiresApproval.value,
-			starts_at: startsAt.value,
-			ends_at: hasEnd.value ? endsAt.value : null,
-			lat: location.value?.lat ?? null,
-			lng: location.value?.lng ?? null,
-			categoryIds: categoryIds.value,
-		});
+		await props.save(
+			{
+				name: name.value,
+				description: description.value,
+				...moods,
+				max_participants: max,
+				requires_approval: requiresApproval.value,
+				starts_at: startsAt.value,
+				ends_at: hasEnd.value ? endsAt.value : null,
+				lat: location.value?.lat ?? null,
+				lng: location.value?.lng ?? null,
+				categoryIds: categoryIds.value,
+			},
+			photo.value,
+		);
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
 	} finally {
@@ -121,6 +127,11 @@ const onSubmit = async () => {
 <template>
 	<form class="space-y-8" @submit.prevent="onSubmit">
 		<div class="space-y-4">
+			<UiPhotoInput
+				v-model="photo"
+				label="Photo (optional)"
+				:current="initialPhoto"
+			/>
 			<UiInput
 				v-model="name"
 				label="Name"

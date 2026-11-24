@@ -174,6 +174,7 @@ const joined = (a: ActivityDetail): ActivityDetail =>
 						// Placeholder until refresh brings the real row
 						id: "me",
 						username: profile.value?.username ?? "",
+						photo: profile.value?.photo ?? null,
 						status: "accepted",
 						isMe: true,
 						message: null,
@@ -256,7 +257,7 @@ const onDecline = (participantId: string) => {
 			<!-- Hero, like profiles. -mt-17 undoes the page padding and the
 			     header row, so it starts at the top of the screen, behind the
 			     fixed header -->
-			<UiHero :title="activity.name" class="-mt-17" />
+			<UiHero :title="activity.name" :photo="activity.photo" class="-mt-17" />
 
 			<div class="mt-4 space-y-6">
 				<div class="space-y-4">
@@ -276,6 +277,7 @@ const onDecline = (participantId: string) => {
 								v-for="participant in going.slice(0, 4)"
 								:key="participant.id"
 								:name="participant.username"
+								:photo="participant.photo"
 								class="size-8 border-2 border-cream text-sm"
 							/>
 						</span>
@@ -298,6 +300,7 @@ const onDecline = (participantId: string) => {
 							>
 								<UiAvatar
 									:name="participant.username"
+									:photo="participant.photo"
 									class="size-10 text-base"
 								/>
 								<span class="min-w-0 flex-1 truncate text-base font-bold">
@@ -402,6 +405,7 @@ const onDecline = (participantId: string) => {
 						>
 							<UiAvatar
 								:name="participant.username"
+								:photo="participant.photo"
 								class="size-10 text-base"
 							/>
 							<NuxtLink

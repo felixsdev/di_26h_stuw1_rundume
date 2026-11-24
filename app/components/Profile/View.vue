@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A profile as everyone sees it, on /profile (own) and /users/:username:
-// gray photo hero with name, age and location (share and settings sit in the
+// photo hero (gray without a photo) with name, age and location (share and settings sit in the
 // header, see the pages), edit button with Instagram and Facebook links next
 // to it, bio, likes with their icons and the upcoming activities they joined
 const props = defineProps<{ profile: PublicProfile }>();
@@ -31,19 +31,22 @@ const socials = computed(() =>
 		<div class="space-y-4">
 			<!-- The page pulls the hero up with a negative margin on this
 			     component (see the pages) -->
-			<UiHero :title="profile.username">
+			<UiHero :title="profile.username" :photo="profile.photo">
 				<template #suffix>
 					<span v-if="profile.age !== null" class="text-section">
 						({{ profile.age }})
 					</span>
 				</template>
-				<p
-					v-if="profile.location"
-					class="flex items-center gap-1 text-base font-medium text-ink"
-				>
-					<Icon name="lucide:map-pin" class="size-4 shrink-0" />
-					{{ profile.location }}
-				</p>
+				<template #default="{ dark }">
+					<p
+						v-if="profile.location"
+						class="flex items-center gap-1 text-base font-medium"
+						:class="dark ? 'text-cream' : 'text-ink'"
+					>
+						<Icon name="lucide:map-pin" class="size-4 shrink-0" />
+						{{ profile.location }}
+					</p>
+				</template>
 			</UiHero>
 
 			<div v-if="profile.isMe || socials.length" class="flex gap-2">
@@ -64,10 +67,7 @@ const socials = computed(() =>
 				</a>
 			</div>
 
-			<p
-				v-if="profile.bio"
-				class="text-base wrap-break-word text-ink"
-			>
+			<p v-if="profile.bio" class="text-base wrap-break-word text-ink">
 				{{ profile.bio }}
 			</p>
 			<NuxtLink
