@@ -102,7 +102,7 @@ const onEnter = (event: PointerEvent, index: number) => {
 						:to="tab.to"
 						:aria-label="tab.iconOnly ? tab.label : undefined"
 						class="flex h-full flex-col items-center justify-center gap-0 rounded-full text-xs text-ink focus-visible:outline-2 focus-visible:outline-ink"
-						:class="!tab.iconOnly && 'pb-1.5'"
+						:class="!tab.iconOnly && 'pb-0.5'"
 						exact-active-class="font-bold"
 						@pointerenter="onEnter($event, index)"
 					>
@@ -114,7 +114,7 @@ const onEnter = (event: PointerEvent, index: number) => {
 								(index === active || tab.alwaysFilled) && tab.filled,
 							]"
 						/>
-						<!-- leading-none pulls the label up to its icon, pb-1.5 lifts both a bit -->
+						<!-- leading-none pulls the label up to its icon, pb-0.5 lifts both a bit -->
 						<span v-if="!tab.iconOnly" class="leading-none">{{
 							tab.label
 						}}</span>
