@@ -9,43 +9,36 @@
 // - Change email address:
 //   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email_change
 //
+// A valid link signs the user in (session in the login cookies), so there is
+// no extra login after confirming. That gives no more than the mailbox already
+// does: anyone with access to it can request a password reset link anyway.
+//
 // Where the link leads is fixed per type and never read from the link, so a
 // link can't send anyone to another site
 
-import { createClient, type EmailOtpType } from "@supabase/supabase-js";
+import type { EmailOtpType } from "@supabase/supabase-js";
 import { serverSupabaseClient } from "#supabase/server";
+
+// Next page per email type. Signup goes to the home page, which sends new
+// users on to /onboarding (onboarding.global.ts)
+const NEXT: Partial<Record<EmailOtpType, string>> = {
+	recovery: "/password/update",
+	email_change: "/confirm?confirmed=true&type=email_change",
+};
 
 export default defineEventHandler(async (event) => {
 	const { token_hash, type } = getQuery(event) as {
 		token_hash?: string;
 		type?: EmailOtpType;
 	};
-	// Passed on, so /confirm can show the text and next step for that email
-	const typeParam = type ? `&type=${encodeURIComponent(type)}` : "";
 
-	// Password reset: verify with the login cookies, so the session is kept and
-	// /password/update can save the new password (that page signs out afterwards)
-	if (token_hash && type === "recovery") {
+	if (token_hash && type) {
 		const supabase = await serverSupabaseClient(event);
 		const { error } = await supabase.auth.verifyOtp({ token_hash, type });
-		if (!error) return sendRedirect(event, "/password/update");
-	}
-	// Other links: nobody gets logged in. Sessions from email links skip the
-	// "require current password" check, so only password logins stay.
-	// A client of its own keeps the session in memory, never in a cookie
-	// (signing out the cookie client afterwards doesn't remove a cookie set in
-	// the same response). signOut ends that session on the Auth server too
-	else if (token_hash && type) {
-		const { url, key } = useRuntimeConfig(event).public.supabase;
-		const supabase = createClient(url, key, {
-			auth: { persistSession: false, autoRefreshToken: false },
-		});
-		const { error } = await supabase.auth.verifyOtp({ token_hash, type });
-		if (!error) {
-			await supabase.auth.signOut({ scope: "local" });
-			return sendRedirect(event, `/confirm?confirmed=true${typeParam}`);
-		}
+		if (!error) return sendRedirect(event, NEXT[type] ?? "/");
 	}
 
+	// Passed on, so /confirm can show the text and next step for that email
+	const typeParam = type ? `&type=${encodeURIComponent(type)}` : "";
 	return sendRedirect(event, `/confirm?error=invalid-link${typeParam}`);
 });

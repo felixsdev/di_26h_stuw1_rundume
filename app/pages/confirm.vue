@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// Landing page of the email links once /auth/confirm has checked them (signed
-// out again, except for password resets): ?confirmed=true or
-// ?error=invalid-link, plus the email `type`. Sign-in goes straight to the
-// saved page (login.vue), so without either there is nothing to show here
+// Landing page of the email links once /auth/confirm has checked them:
+// ?confirmed=true after an email change (signed in by the link), or
+// ?error=invalid-link, plus the email `type`. Signup and password reset links
+// go straight on, so without either there is nothing to show here
 const route = useRoute();
 
 const isConfirmed = computed(() => route.query.confirmed === "true");
@@ -11,13 +11,6 @@ const hasError = computed(() => route.query.error === "invalid-link");
 if (!isConfirmed.value && !hasError.value) {
 	await navigateTo("/", { replace: true });
 }
-
-// Success text per email type
-const confirmedText = computed(() =>
-	route.query.type === "email_change"
-		? "Your email address has been changed. Sign in with your new email address."
-		: "Your email address is confirmed. Sign in with your password to continue.",
-);
 
 // Text and next step for the invalid link, per email type
 const linkError = computed(() => {
@@ -57,12 +50,10 @@ useHead({
 		<UiPageTitle :title="title" />
 
 		<template v-if="isConfirmed">
-			<UiAlert type="success">
-				{{ confirmedText }}
-			</UiAlert>
+			<UiAlert type="success"> Your email address has been changed. </UiAlert>
 			<UiActionBar>
-				<UiButton to="/login" variant="primary" class="w-full">
-					Sign in
+				<UiButton to="/settings" variant="primary" class="w-full">
+					Continue
 				</UiButton>
 			</UiActionBar>
 		</template>
