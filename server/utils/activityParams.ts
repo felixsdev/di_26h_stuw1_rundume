@@ -16,8 +16,7 @@ export const activityParams = (
 	p_starts_at: values.starts_at,
 	// Left out when null, so the database stores no end
 	p_ends_at: values.ends_at ?? undefined,
-	// Left out when null, so the database stores no location
-	p_lat: values.lat ?? undefined,
-	p_lng: values.lng ?? undefined,
+	p_lat: values.lat,
+	p_lng: values.lng,
 	p_category_ids: values.categoryIds,
 });
