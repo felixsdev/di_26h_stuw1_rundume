@@ -1,7 +1,9 @@
 <script setup lang="ts">
 // Right end of the header. Signed in: a round button with the user's initial
 // (UiAvatar, same letter and color as everywhere else) that opens the profile,
-// ringed in ink while on /profile like an active tab. Signed out: a "Log in"
+// ringed in ink while on /profile like an active tab. The avatar sits in a glass
+// frame like the other header buttons, so on the map it doesn't look like one
+// of the avatar pins (white ring with a tip). Signed out: a "Log in"
 // glass pill to the login page (which links to register). Hidden on /login
 // and /register, where it would lead to itself
 const { user } = useAuth();
@@ -26,12 +28,13 @@ const active = computed(() => route.path === "/profile");
 		aria-label="Profile"
 		class="group inline-flex size-11 items-center justify-center rounded-full transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-ink active:scale-105 motion-reduce:transition-none"
 	>
-		<UiAvatar
+		<span
 			v-if="profile?.username"
-			:name="profile.username"
-			class="size-11 border border-ink/5 text-base transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
+			class="inline-grid size-11 place-items-center rounded-full glass transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
 			:class="active && 'ring-2 ring-ink'"
-		/>
+		>
+			<UiAvatar :name="profile.username" class="size-8 text-sm" />
+		</span>
 		<!-- Before onboarding there is no username yet -->
 		<span
 			v-else
