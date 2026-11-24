@@ -123,40 +123,101 @@ const panel = ref<"request" | "leave" | null>(null);
 const busy = ref(false);
 const actionError = ref("");
 
-const run = async (action: () => Promise<unknown>) => {
+// Optimistic: the page shows the expected result (expected) right away and
+// saves in the background. Then the server's state is loaded quietly (no
+// await), e.g. the real ids. On an error the page goes back and says why;
+// someone else may have taken the last spot, so it loads the current state too.
+// Returns whether it was saved
+const run = async (
+	action: () => Promise<unknown>,
+	expected: (activity: ActivityDetail) => ActivityDetail,
+) => {
+	const before = activity.value;
+	if (!before) return false;
 	busy.value = true;
 	actionError.value = "";
+	activity.value = expected(before);
 	try {
 		await action();
-		await refresh();
+		return true;
 	} catch (error) {
+		activity.value = before;
 		actionError.value = apiErrorMessage(error);
-		// Someone else may have taken the last spot: show the current state
-		await refresh();
+		return false;
 	} finally {
 		busy.value = false;
+		refresh();
 	}
 };
 
-// Optional message for the owner, only shown when a request is needed
+// The own username for the avatar row after joining. Usually loaded already
+// (the header's profile button uses the same data)
+const { profile } = user.value
+	? await useProfile()
+	: { profile: ref<Profile | null>(null) };
+
+// The expected states after each action, the same the API will send
+const withCount = (a: ActivityDetail, count: number): ActivityDetail => ({
+	...a,
+	participantCount: count,
+	full: a.max_participants !== null && count >= a.max_participants,
+});
+const joined = (a: ActivityDetail): ActivityDetail =>
+	a.requires_approval
+		? { ...a, myStatus: "pending" }
+		: {
+				...withCount(a, a.participantCount + 1),
+				myStatus: "accepted",
+				participants: [
+					...a.participants,
+					{
+						// Placeholder until refresh brings the real row
+						id: "me",
+						username: profile.value?.username ?? "",
+						status: "accepted",
+						isMe: true,
+						message: null,
+					},
+				],
+			};
+const left = (a: ActivityDetail): ActivityDetail => ({
+	...(a.myStatus === "accepted" ? withCount(a, a.participantCount - 1) : a),
+	myStatus: null,
+	participants: a.participants.filter((participant) => !participant.isMe),
+});
+const accepted = (a: ActivityDetail, id: string): ActivityDetail => ({
+	...withCount(a, a.participantCount + 1),
+	participants: a.participants.map((participant) =>
+		participant.id === id
+			? { ...participant, status: "accepted" }
+			: participant,
+	),
+});
+const declined = (a: ActivityDetail, id: string): ActivityDetail => ({
+	...a,
+	participants: a.participants.filter((participant) => participant.id !== id),
+});
+
+// Optional message for the owner, only shown when a request is needed.
+// Cleared once sent, kept when it failed
 const requestMessage = ref("");
-const onJoin = () =>
-	run(async () => {
-		await join(
-			slug(),
-			activity.value?.requires_approval ? requestMessage.value : undefined,
-		);
-		requestMessage.value = "";
-		panel.value = null;
-	});
-const onWithdraw = () => run(() => leave(slug()));
-const onLeave = () =>
-	run(async () => {
-		await leave(slug());
-		panel.value = null;
-	});
+const onJoin = async () => {
+	const message = activity.value?.requires_approval
+		? requestMessage.value
+		: undefined;
+	panel.value = null;
+	if (await run(() => join(slug(), message), joined)) requestMessage.value = "";
+};
+const onWithdraw = () => run(() => leave(slug()), left);
+const onLeave = () => {
+	panel.value = null;
+	run(() => leave(slug()), left);
+};
 const onAccept = (participantId: string) =>
-	run(() => acceptRequest(participantId));
+	run(
+		() => acceptRequest(participantId),
+		(a) => accepted(a, participantId),
+	);
 // Decline opens a message field under that request first, one at a time
 const decliningId = ref<string | null>(null);
 const declineMessage = ref("");
@@ -167,11 +228,14 @@ const startDecline = (participantId: string) => {
 const cancelDecline = () => {
 	decliningId.value = null;
 };
-const onDecline = (participantId: string) =>
-	run(async () => {
-		await declineRequest(participantId, declineMessage.value);
-		decliningId.value = null;
-	});
+const onDecline = (participantId: string) => {
+	const message = declineMessage.value;
+	decliningId.value = null;
+	run(
+		() => declineRequest(participantId, message),
+		(a) => declined(a, participantId),
+	);
+};
 </script>
 
 <template>
