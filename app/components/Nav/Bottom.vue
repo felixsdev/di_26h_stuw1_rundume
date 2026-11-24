@@ -56,6 +56,15 @@ watch(shown, (index) => {
 const onEnter = (event: PointerEvent, index: number) => {
 	if (event.pointerType === "mouse") hovered.value = index;
 };
+
+// How far the capsule reaches past its tab. On phones a tab is barely wider
+// than its label, so the capsule always overlaps the tabs next to it (like
+// iOS liquid glass) to give the text room. Wider screens only reach on hover
+const reach = { left: "max-sm:left-[-14%]", right: "max-sm:right-[-14%]" };
+const reachHover = {
+	left: "left-[-2.5%] max-sm:left-[-14%]",
+	right: "right-[-2.5%] max-sm:right-[-14%]",
+};
 </script>
 
 <template>
@@ -81,12 +90,11 @@ const onEnter = (event: PointerEvent, index: number) => {
 				aria-hidden="true"
 			>
 				<span
-					class="absolute inset-y-0 rounded-full bg-ink/15 transition-[left,right] duration-300 ease-out motion-reduce:transition-none"
+					class="absolute inset-0 rounded-full bg-ink/15 transition-[left,right] duration-300 ease-out motion-reduce:transition-none"
 					:class="[
-						hovered !== null && last > 0 ? 'left-[-2.5%]' : 'left-0',
-						hovered !== null && last < tabs.length - 1
-							? 'right-[-2.5%]'
-							: 'right-0',
+						last > 0 && (hovered !== null ? reachHover.left : reach.left),
+						last < tabs.length - 1 &&
+							(hovered !== null ? reachHover.right : reach.right),
 					]"
 				/>
 			</span>
