@@ -1,7 +1,7 @@
 // POST /api/activities → create an activity for the logged-in user
 // Body: { name, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, categoryIds } (at least one category)
 // The checks live in server/utils/validateActivity.ts (shared with PATCH)
-// Response: 201, no body
+// Response: 201, { slug } (the form uploads the photo there next)
 
 // Turns a name into a URL slug: "Zürich Straße Café!" → "zurich-strasse-cafe-x7k2q9"
 // The random suffix keeps slugs apart, so the readable part is only cosmetic
@@ -37,19 +37,23 @@ export default defineEventHandler(async (event) => {
 	// The secret key skips RLS: only write rows for the logged-in user.
 	// Database function (Supabase project): inserts the activity and its
 	// category links in one transaction, so a failure leaves nothing behind
+	let slug = toSlug(values.name);
 	const create = () =>
 		supabase.rpc("create_activity", {
 			p_user_id: user.sub,
-			p_slug: toSlug(values.name),
+			p_slug: slug,
 			...activityParams(values),
 		});
 
 	// 23505: the slug is taken (unique index on activities.slug), so try once
 	// more with a new random suffix
 	let { error } = await create();
-	if (error?.code === "23505") ({ error } = await create());
+	if (error?.code === "23505") {
+		slug = toSlug(values.name);
+		({ error } = await create());
+	}
 	if (error) throw rpcError(error);
 
 	setResponseStatus(event, 201);
-	return null;
+	return { slug };
 });

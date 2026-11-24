@@ -1,4 +1,4 @@
-// Blocks cross-site writes (CSRF): a POST, PATCH or DELETE to /api/ must come
+// Blocks cross-site writes (CSRF): a POST, PUT, PATCH or DELETE to /api/ must come
 // from a page of this app. The SameSite=Lax login cookie alone doesn't stop
 // requests from sibling subdomains.
 // Browsers send Origin with every such request. Requests without one (curl,

@@ -1,6 +1,7 @@
 // DELETE /api/activities/:slug → delete an activity the logged-in user owns
 // Its category links go with it (on delete cascade on
-// activities_has_categories.activity_id, Supabase project)
+// activities_has_categories.activity_id, Supabase project), its photo is
+// removed from R2 afterwards
 // Response: 204, no body
 
 export default defineEventHandler(async (event) => {
@@ -14,5 +15,6 @@ export default defineEventHandler(async (event) => {
 
 	if (error) throw dbError(error);
 
+	await removePhoto(activity.photo_path);
 	return null;
 });

@@ -1,7 +1,8 @@
 // Loads a profile as everyone sees it (PublicProfile), by username or id.
 // Used by GET /api/users/:username and GET /api/profile/public.
-// Secret key: skips RLS, so only public columns leave this function (the id
-// and the birth date stay here, the age goes out instead)
+// Secret key: skips RLS, so only public columns leave this function (the id,
+// the birth date and the photo key stay here, the age and the photo URL go
+// out instead)
 // Returns null when there is no such profile
 // Usage: const profile = await loadPublicProfile({ username }, user.sub);
 
@@ -13,7 +14,7 @@ export const loadPublicProfile = async (
 	const query = supabase
 		.from("profiles")
 		.select(
-			"id, username, likes, like_icons, bio, birth_date, location, instagram_url, facebook_url",
+			"id, username, likes, like_icons, bio, birth_date, location, instagram_url, facebook_url, photo_path",
 		);
 	const { data, error } = await (
 		"id" in by ? query.eq("id", by.id) : query.eq("username", by.username)
@@ -26,7 +27,7 @@ export const loadPublicProfile = async (
 	const { data: rows, error: activitiesError } = await supabase
 		.from("activity_participants")
 		.select(
-			"activities(id, name, slug, user_id, max_participants, starts_at, ends_at)",
+			"activities(id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path)",
 		)
 		.eq("user_id", data.id)
 		.eq("status", "accepted");
@@ -41,9 +42,10 @@ export const loadPublicProfile = async (
 		.filter((activity) => Date.parse(activity.starts_at) > now)
 		.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
 
-	const { id, birth_date, ...fields } = data;
+	const { id, birth_date, photo_path, ...fields } = data;
 	return {
 		...fields,
+		photo: photoUrl(photo_path),
 		age: birth_date ? ageFromBirthDate(birth_date) : null,
 		isMe: id === viewerId,
 		// Tags on the cards are from the viewer's side ("Joined", "Yours", …)

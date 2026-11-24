@@ -16,7 +16,11 @@ export type Profile = Pick<
 	| "location"
 	| "instagram_url"
 	| "facebook_url"
->;
+> & {
+	// Public URL of the profile photo, null = none (letter avatar). Changed
+	// through /api/profile/photo, not PATCH /api/profile
+	photo: string | null;
+};
 
 // A profile as everyone sees it (ProfileView): GET /api/users/:username and
 // GET /api/profile/public. The age instead of the birth date (null = not

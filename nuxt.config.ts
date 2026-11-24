@@ -16,7 +16,8 @@ export default defineNuxtConfig({
 						// what Mapbox GL JS needs (docs.mapbox.com, browsers and testing)
 						"script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
 						"style-src 'self' 'unsafe-inline'",
-						"img-src 'self' data: blob:",
+						// + the photos' public R2 domain (server/utils/photo.ts)
+						`img-src 'self' data: blob: ${process.env.NUXT_PUBLIC_R2_PUBLIC_URL ?? ""}`.trim(),
 						"worker-src blob:",
 						"connect-src 'self' https://*.supabase.co https://api.mapbox.com https://events.mapbox.com",
 						"object-src 'none'",
@@ -38,7 +39,18 @@ export default defineNuxtConfig({
 		],
 	},
 	runtimeConfig: {
+		// Cloudflare R2 for photos (server/utils/photo.ts): NUXT_R2_ACCOUNT_ID,
+		// NUXT_R2_ACCESS_KEY_ID, NUXT_R2_SECRET_ACCESS_KEY, NUXT_R2_BUCKET
+		r2: {
+			accountId: "",
+			accessKeyId: "",
+			secretAccessKey: "",
+			bucket: "",
+		},
 		public: {
+			// Public URL of the R2 bucket (custom domain, no trailing slash), set
+			// with NUXT_PUBLIC_R2_PUBLIC_URL
+			r2PublicUrl: "",
 			// Public Mapbox token (pk...), set with NUXT_PUBLIC_MAPBOX_TOKEN
 			mapboxToken: "",
 		},

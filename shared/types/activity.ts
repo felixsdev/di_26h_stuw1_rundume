@@ -33,6 +33,8 @@ export type ActivityMapPoint = ActivitySummary &
 		lat: number;
 		lng: number;
 		owner: string;
+		// The creator's profile photo for the pin, null = letter avatar
+		ownerPhoto: string | null;
 	};
 
 // Mood filter on Discover: the level picked per mood. 0 = any level
@@ -76,6 +78,8 @@ export type ActivitySummary = Pick<
 	status: ParticipationStatus;
 	// Has a limit and every spot is taken
 	full: boolean;
+	// Public URL of its photo, null = none (gray placeholder)
+	photo: string | null;
 };
 
 // An activity on a category page: /api/categories/:slug. Its categories
@@ -116,4 +120,6 @@ export type ActivityDetail = Pick<
 	declineMessage: string | null;
 	// Creator, then (owner only) open requests, then who joined
 	participants: Participant[];
+	// Public URL of its photo, null = none (gray placeholder)
+	photo: string | null;
 };

@@ -19,7 +19,7 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 		instagram_url: (raw: unknown) => validateSocialUrl(raw, "instagram_url"),
 		facebook_url: (raw: unknown) => validateSocialUrl(raw, "facebook_url"),
 	};
-	const changes: Partial<Profile> = {};
+	const changes: Partial<Omit<Profile, "photo">> = {};
 	for (const [field, validate] of Object.entries(validators)) {
 		if (body?.[field] !== undefined) {
 			Object.assign(changes, { [field]: validate(body[field]) });
@@ -37,7 +37,7 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 		.update(changes)
 		.eq("id", user.sub)
 		.select(
-			"username, likes, like_icons, bio, birth_date, location, instagram_url, facebook_url",
+			"username, likes, like_icons, bio, birth_date, location, instagram_url, facebook_url, photo_path",
 		)
 		.maybeSingle();
 
@@ -54,5 +54,6 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 	}
 	if (!data) throw createError({ status: 404, message: "Profile not found" });
 
-	return data;
+	const { photo_path, ...profile } = data;
+	return { ...profile, photo: photoUrl(photo_path) };
 });

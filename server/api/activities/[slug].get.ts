@@ -13,7 +13,7 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 		supabase
 			.from("activities")
 			.select(
-				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, user_id, activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, request_message, decline_message, profiles(username))",
+				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, user_id, photo_path, activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, request_message, decline_message, profiles(username, photo_path))",
 			)
 			.eq("slug", slug)
 			.maybeSingle(),
@@ -26,6 +26,7 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 		activities_has_categories,
 		activity_participants,
 		user_id,
+		photo_path,
 		...activity
 	} = data;
 	const isOwner = !!user && user.sub === user_id;
@@ -41,6 +42,7 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 
 	return {
 		...activity,
+		photo: photoUrl(photo_path),
 		isOwner,
 		isOver: Date.parse(activity.starts_at) <= Date.now(),
 		// The join table wraps each category: [{ categories: {...} }] → [{...}]
@@ -64,6 +66,7 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 		].map((row) => ({
 			id: row.id,
 			username: row.profiles.username,
+			photo: photoUrl(row.profiles.photo_path),
 			status:
 				row.user_id === user_id
 					? "owner"
