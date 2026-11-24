@@ -51,6 +51,7 @@ const markers = computed<MapMarker[]>(() =>
 			lat: point.lat,
 			label: point.close ? `${point.name} (close match)` : point.name,
 			avatar: point.owner,
+			photo: point.ownerPhoto,
 			faded: point.close,
 		})),
 );
