@@ -111,25 +111,3 @@
 @utility chip {
 	@apply flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-bold whitespace-nowrap text-ink transition-[color,background-color,border-color,scale] duration-300 focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-wait disabled:text-muted aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-cream;
 }
-
-/* Page transitions (experimental.viewTransition in nuxt.config): the whole
-   screen crossfades */
-::view-transition-old(root),
-::view-transition-new(root) {
-	animation-duration: 300ms;
-	animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-/* The sliding capsule of the bottom nav (NavBottom) is shown live instead of
-   crossfaded, so it slides without a ghost of the old one. Only the capsule
-   is named, not the whole nav: a named element is rendered on its own, so
-   glass inside it couldn't blur the page and would flicker on every switch */
-.nav-capsule {
-	view-transition-name: nav-capsule;
-}
-::view-transition-old(nav-capsule) {
-	display: none;
-}
-::view-transition-new(nav-capsule) {
-	animation: none;
-}

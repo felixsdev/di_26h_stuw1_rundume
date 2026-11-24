@@ -80,7 +80,7 @@ const onEnter = (event: PointerEvent, index: number) => {
 			     reaches that far into its neighbours, like iOS liquid glass.
 			     On the outer tabs it ends at the bar's padding, centered -->
 			<span
-				class="nav-capsule absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/5)] max-sm:left-2 max-sm:w-[calc((100%-1rem)/5)] transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none"
+				class="absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/5)] max-sm:left-2 max-sm:w-[calc((100%-1rem)/5)] transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none"
 				:class="shown < 0 && 'opacity-0'"
 				:style="{ translate: `${last * 100}% 0` }"
 				aria-hidden="true"
