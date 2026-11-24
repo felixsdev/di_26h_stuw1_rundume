@@ -15,6 +15,7 @@
 		"@nuxt/icon": "^2.6.2",
 		"@nuxtjs/supabase": "^2.1.0",
 		"@supabase/supabase-js": "^2.119.0",
+		"aws4fetch": "^1.0.20",
 		"mapbox-gl": "^3.35.1",
 		"nuxt": "^4.7.0",
 		"vue": "^3.5.46",
