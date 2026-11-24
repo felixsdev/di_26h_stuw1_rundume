@@ -57,14 +57,6 @@ const onEnter = (event: PointerEvent, index: number) => {
 	if (event.pointerType === "mouse") hovered.value = index;
 };
 
-// How far the capsule reaches past its tab. On phones a tab is barely wider
-// than its label, so the capsule always overlaps the tabs next to it (like
-// iOS liquid glass) to give the text room. Wider screens only reach on hover
-const reach = { left: "max-sm:left-[-14%]", right: "max-sm:right-[-14%]" };
-const reachHover = {
-	left: "left-[-2.5%] max-sm:left-[-14%]",
-	right: "right-[-2.5%] max-sm:right-[-14%]",
-};
 </script>
 
 <template>
@@ -78,27 +70,32 @@ const reachHover = {
 			class="pointer-events-auto relative h-full w-full rounded-full glass p-1 shadow-lg transition-transform duration-300 ease-out has-active:scale-105 motion-reduce:transition-none"
 			@pointerleave="hovered = null"
 		>
-			<!-- Capsule: a fifth of the bar (minus the p-1 padding), moved one tab
+			<!-- Capsule: a fifth of the bar (minus its padding), moved one tab
 			     width (100% of itself) per step. On hover the inner pill widens
 			     (insets, not scale-x, so its rounded ends keep their shape), but
 			     never past the bar's padding on the outer tabs, so it stays
-			     concentric with the bar's corners like the active one -->
+			     concentric with the bar's corners like the active one.
+			     Phones: a tab is barely wider than its label, so the tabs sit
+			     closer together (px-2 more inside the bar) and the pill always
+			     reaches that far into its neighbours, like iOS liquid glass.
+			     On the outer tabs it ends at the bar's padding, centered -->
 			<span
-				class="nav-capsule absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/5)] transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none"
+				class="nav-capsule absolute inset-y-1 left-1 w-[calc((100%-0.5rem)/5)] max-sm:left-3 max-sm:w-[calc((100%-1.5rem)/5)] transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none"
 				:class="shown < 0 && 'opacity-0'"
 				:style="{ translate: `${last * 100}% 0` }"
 				aria-hidden="true"
 			>
 				<span
-					class="absolute inset-0 rounded-full bg-ink/15 transition-[left,right] duration-300 ease-out motion-reduce:transition-none"
+					class="absolute inset-0 rounded-full bg-ink/15 transition-[left,right] duration-300 ease-out max-sm:-inset-x-2 motion-reduce:transition-none"
 					:class="[
-						last > 0 && (hovered !== null ? reachHover.left : reach.left),
-						last < tabs.length - 1 &&
-							(hovered !== null ? reachHover.right : reach.right),
+						hovered !== null && last > 0 ? 'left-[-2.5%]' : 'left-0',
+						hovered !== null && last < tabs.length - 1
+							? 'right-[-2.5%]'
+							: 'right-0',
 					]"
 				/>
 			</span>
-			<ul class="relative grid h-full grid-cols-5">
+			<ul class="relative grid h-full grid-cols-5 max-sm:px-2">
 				<li v-for="(tab, index) in tabs" :key="tab.to">
 					<!-- Icon only: the label goes into aria-label for screen readers -->
 					<NuxtLink
