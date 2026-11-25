@@ -30,8 +30,7 @@ const shown = computed(
 
 <template>
 	<div class="space-y-4">
-		<NavHeader />
-		<UiPageTitle title="Calendar" />
+		<NavHeader title="Calendar" />
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
