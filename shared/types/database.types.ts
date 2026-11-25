@@ -19,6 +19,7 @@ export type Database = {
           created_at: string
           description: string
           ends_at: string | null
+          icon: string | null
           id: string
           lat: number | null
           lng: number | null
@@ -37,6 +38,7 @@ export type Database = {
           created_at?: string
           description: string
           ends_at?: string | null
+          icon?: string | null
           id?: string
           lat?: number | null
           lng?: number | null
@@ -55,6 +57,7 @@ export type Database = {
           created_at?: string
           description?: string
           ends_at?: string | null
+          icon?: string | null
           id?: string
           lat?: number | null
           lng?: number | null
