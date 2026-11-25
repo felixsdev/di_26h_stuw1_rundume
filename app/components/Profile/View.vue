@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // A profile as everyone sees it, on /profile (own) and /users/:username:
-// photo hero (gray without a photo) with name, age and location, a row of round
-// buttons (Instagram, Facebook), bio, likes with their icons, edit and
+// photo hero (gray without a photo) with name, age and location, bio, likes
+// with their icons, a row of round buttons (Instagram, Facebook), edit and
 // settings buttons (own profile) and the next three activities they joined
 const props = defineProps<{ profile: PublicProfile }>();
 
@@ -41,20 +41,6 @@ const socials = computed(() =>
 				</template>
 			</UiHero>
 
-			<div v-if="socials.length" class="flex flex-wrap gap-2">
-				<a
-					v-for="social in socials"
-					:key="social.label"
-					:href="social.href"
-					target="_blank"
-					rel="noopener noreferrer"
-					:aria-label="social.label"
-					class="grid size-11 shrink-0 hover-grow place-items-center rounded-full border border-line bg-white text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-				>
-					<Icon :name="social.icon" class="size-6" />
-				</a>
-			</div>
-
 			<p v-if="profile.bio" class="text-base wrap-break-word text-ink">
 				{{ profile.bio }}
 			</p>
@@ -81,6 +67,20 @@ const socials = computed(() =>
 					{{ like }}
 				</li>
 			</ul>
+
+			<div v-if="socials.length" class="flex flex-wrap gap-2">
+				<a
+					v-for="social in socials"
+					:key="social.label"
+					:href="social.href"
+					target="_blank"
+					rel="noopener noreferrer"
+					:aria-label="social.label"
+					class="grid size-11 shrink-0 hover-grow place-items-center rounded-full border border-line bg-white text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+				>
+					<Icon :name="social.icon" class="size-6" />
+				</a>
+			</div>
 
 			<div v-if="profile.isMe" class="flex gap-2">
 				<UiButton to="/profile/edit" class="flex-1">
