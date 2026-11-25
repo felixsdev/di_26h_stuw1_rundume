@@ -46,7 +46,7 @@ const onClick = (event: MouseEvent) => {
 				</h2>
 				<button
 					type="button"
-					class="grid size-11 shrink-0 place-items-center rounded-full bg-sand hover-grow focus-visible:outline-2 focus-visible:outline-ink"
+					class="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-white text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink"
 					aria-label="Close"
 					autofocus
 					@click="open = false"

@@ -66,7 +66,7 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 				class="relative h-48 w-16 cursor-pointer touch-none overflow-hidden rounded-full border-2 transition-colors duration-300 select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
 				:class="
 					model[mood.key]
-						? 'border-transparent bg-white shadow-lg'
+						? 'border-line bg-white'
 						: 'border-dashed border-muted/40 bg-transparent'
 				"
 				@pointerdown="onPointerDown(mood.key, $event)"
