@@ -44,6 +44,13 @@ const onDelete = async () => {
 // Taken on the server and reused in the browser, so "Today" matches
 const now = useState("activity-now", () => new Date().toISOString());
 
+// Its chat: for the creator and who joined, until it is deleted (chat.ts)
+const canChat = computed(() => {
+	const a = activity.value;
+	if (!a || !(a.isOwner || a.myStatus === "accepted")) return false;
+	return isChatOpen(a, Date.parse(now.value));
+});
+
 // Who is in (creator included), without open requests
 const going = computed(
 	() =>
@@ -242,6 +249,17 @@ const onDecline = (participantId: string) => {
 <template>
 	<div>
 		<NavHeader back="/categories" transparent>
+			<NuxtLink
+				v-if="canChat"
+				:to="`/community/${activity!.slug}`"
+				aria-label="Chat"
+				class="group inline-flex size-11 items-center justify-center rounded-full border border-line bg-white text-ink focus-visible:outline-2 focus-visible:outline-ink"
+			>
+				<Icon
+					name="lucide:message-circle"
+					class="size-6 transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
+				/>
+			</NuxtLink>
 			<UiShareButton
 				v-if="activity"
 				:title="activity.name"
