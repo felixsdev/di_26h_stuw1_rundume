@@ -17,3 +17,10 @@ export const isChatOpen = (activity: ChatTimes, now = Date.now()) =>
 // Realtime topic of an activity's chat. The policy on realtime.messages
 // (Supabase project) expects exactly this form
 export const chatTopic = (activityId: string) => `chat:${activityId}`;
+
+// When a message was sent: "18:05" today, else the day ("Mon 24 Nov").
+// Pass a nowIso taken on the server (useState), like formatDayHeading
+export const formatChatTime = (iso: string, nowIso: string) =>
+	zurichDateKey(iso) === zurichDateKey(nowIso)
+		? isoToZurichLocal(iso).slice(11)
+		: formatDayHeading(iso, nowIso);
