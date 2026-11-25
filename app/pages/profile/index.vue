@@ -16,7 +16,7 @@ const { profile, error } = await usePublicProfile();
 	<div>
 		<!-- Back (to the map without in-app history) and the profile button.
 		     Share and settings sit in ProfileView -->
-		<NavHeader back="/" />
+		<NavHeader back="/" transparent />
 		<UiAlert v-if="error" type="error" class="mt-4">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>

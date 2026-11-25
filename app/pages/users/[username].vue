@@ -21,7 +21,7 @@ useHead({
 	     negative margin -->
 	<div>
 		<!-- Share and settings sit in ProfileView -->
-		<NavHeader back="/calendar" />
+		<NavHeader back="/calendar" transparent />
 		<UiAlert v-if="error" type="error" class="mt-4">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>

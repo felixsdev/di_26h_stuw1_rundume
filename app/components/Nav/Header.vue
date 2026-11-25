@@ -6,15 +6,18 @@
 // back / close: where to go without in-app history (see NavBackButton).
 // profile: false hides the profile button (e.g. /onboarding, where it would lead back).
 // filters: the filter pills (FilterChips) in the row
+// transparent: no background or line at first, the content shows through (the
+// map, photo heroes). The background comes back once a hero has scrolled away
 // Default slot: more round white buttons on the right, before the profile
 // button (e.g. share on activities)
-withDefaults(
+const props = withDefaults(
 	defineProps<{
 		back?: string;
 		close?: string;
 		profile?: boolean;
 		filters?: boolean;
 		title?: string;
+		transparent?: boolean;
 	}>(),
 	{ profile: true },
 );
@@ -22,7 +25,14 @@ withDefaults(
 // Line under the header only once the page is scrolled. false on the
 // server, so the first paint has none
 const scrolled = ref(false);
-const onScroll = () => (scrolled.value = window.scrollY > 0);
+// transparent: scrolled past the hero (min-h-80, 320 px, minus the header's
+// ~80 px), so the page color comes back before text runs under the buttons
+const pastHero = ref(false);
+const onScroll = () => {
+	scrolled.value = window.scrollY > 0;
+	pastHero.value = window.scrollY > 240;
+};
+const solid = computed(() => !props.transparent || pastHero.value);
 onMounted(() => {
 	onScroll();
 	window.addEventListener("scroll", onScroll, { passive: true });
@@ -42,15 +52,26 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 		<header
 			class="pointer-events-none fixed inset-x-0 top-0 z-10 px-4 pt-6 pb-3"
 		>
-			<!-- Always the page color (--page-bg, set by the layout). The thin
-			     line at the bottom (current text color, so it fits the dark page
-			     too) fades in on scroll -->
+			<!-- The page color (--page-bg, set by the layout); when transparent
+			     it fades in only past the hero. The thin line at the bottom
+			     (current text color, so it fits the dark page too) fades in on
+			     scroll -->
 			<div
-				class="absolute inset-0 -z-10 border-b bg-(--page-bg) transition-colors duration-300 ease-out motion-reduce:transition-none"
-				:class="scrolled ? 'border-current/10' : 'border-transparent'"
+				class="absolute inset-0 -z-10 border-b transition-colors duration-300 ease-out motion-reduce:transition-none"
+				:class="[
+					solid ? 'bg-(--page-bg)' : 'bg-transparent',
+					solid && scrolled ? 'border-current/10' : 'border-transparent',
+				]"
 				aria-hidden="true"
 			/>
-			<div class="flex h-11 items-center gap-4 *:pointer-events-auto">
+			<!-- Over the content (no background): a drop shadow lifts the
+			     buttons and pills off it. drop-shadow (a filter) follows their
+			     round shapes; the filter popovers live in the top layer, so it
+			     doesn't touch them -->
+			<div
+				class="flex h-11 items-center gap-4 transition-[filter] duration-300 ease-out *:pointer-events-auto motion-reduce:transition-none"
+				:class="!solid && 'drop-shadow-md'"
+			>
 				<NavBackButton v-if="back" :to="back" class="shrink-0" />
 				<NavBackButton v-else-if="close" :to="close" close class="shrink-0" />
 				<FilterChips v-if="filters" />

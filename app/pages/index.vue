@@ -87,8 +87,8 @@ watch(filterOpen, (open) => {
 
 		<!-- relative: stacks above the fixed map -->
 		<div class="relative space-y-4">
-			<!-- Filters instead of a title -->
-			<NavHeader filters />
+			<!-- Filters instead of a title. transparent: the map shows through -->
+			<NavHeader filters transparent />
 			<UiAlert v-if="error" type="error">
 				{{ apiErrorMessage(error) }}
 			</UiAlert>

@@ -241,7 +241,7 @@ const onDecline = (participantId: string) => {
 
 <template>
 	<div>
-		<NavHeader back="/categories">
+		<NavHeader back="/categories" transparent>
 			<UiShareButton
 				v-if="activity"
 				:title="activity.name"
