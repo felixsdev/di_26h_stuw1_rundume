@@ -253,6 +253,7 @@ export type Database = {
           mood_energy: number
           mood_social: number
           name: string
+          photo_path: string | null
           requires_approval: boolean
           slug: string
           starts_at: string
@@ -297,6 +298,7 @@ export type Database = {
           mood_energy: number
           mood_social: number
           name: string
+          photo_path: string | null
           requires_approval: boolean
           slug: string
           starts_at: string
