@@ -36,7 +36,7 @@ export default defineEventHandler(async (event): Promise<ChatSummary[]> => {
 	);
 
 	const chats = activities.map(
-		({ id, photo_path, starts_at, ends_at, ...activity }, i) => {
+		({ photo_path, starts_at, ends_at, ...activity }, i) => {
 			const { data: message, error: messageError } = latest[i]!;
 			if (messageError) throw dbError(messageError);
 			return {

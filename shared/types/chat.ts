@@ -12,7 +12,11 @@ export type ChatMessage = {
 	photo: string | null;
 };
 
-type ChatActivity = Pick<Tables<"activities">, "slug" | "name" | "icon"> & {
+// id: for the Realtime topic (chatTopic)
+type ChatActivity = Pick<
+	Tables<"activities">,
+	"id" | "slug" | "name" | "icon"
+> & {
 	photo: string | null;
 	// When the chat is deleted (chatExpiresAt)
 	expiresAt: string;
@@ -25,8 +29,7 @@ export type ChatSummary = ChatActivity & {
 
 // A chat with its latest messages, oldest first: GET /api/chats/:slug
 export type ChatDetail = {
-	// id: for the Realtime topic (chatTopic)
-	activity: ChatActivity & Pick<Tables<"activities">, "id">;
+	activity: ChatActivity;
 	// The logged-in user's username, to tell own messages apart
 	me: string;
 	messages: ChatMessage[];
