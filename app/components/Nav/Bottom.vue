@@ -1,14 +1,39 @@
 <script setup lang="ts">
 // Tab bar: a white bar along the bottom edge with four tabs and the Create
 // button (a round ink +, icon only) in the middle. The active tab is ink and
-// bold, the others muted
+// bold, the others muted.
+// Lucide has no filled icons, so `filled` fills the outline shapes of the
+// active tab's icon with CSS (rendered as inline SVG for that); inner details
+// that would vanish are drawn in white (the bar) instead
 const tabs = [
-	{ to: "/", label: "Discover", icon: "lucide:compass" },
-	{ to: "/categories", label: "Categories", icon: "lucide:layout-grid" },
+	{
+		to: "/",
+		label: "Discover",
+		icon: "lucide:compass",
+		filled: "[&_circle]:fill-current [&_path]:stroke-white",
+	},
+	{
+		to: "/categories",
+		label: "Categories",
+		icon: "lucide:layout-grid",
+		filled: "[&_rect]:fill-current",
+	},
 	{ to: "/activities/new", label: "Create", icon: "lucide:plus", create: true },
-	{ to: "/calendar", label: "Calendar", icon: "lucide:calendar" },
-	{ to: "/community", label: "Community", icon: "lucide:users" },
+	{
+		to: "/calendar",
+		label: "Calendar",
+		icon: "lucide:calendar",
+		filled: "[&_rect]:fill-current [&_path:last-child]:stroke-white",
+	},
+	{
+		to: "/community",
+		label: "Community",
+		icon: "lucide:users",
+		filled: "[&_circle]:fill-current [&_path]:fill-current",
+	},
 ];
+
+const route = useRoute();
 </script>
 
 <template>
@@ -40,6 +65,8 @@ const tabs = [
 				>
 					<Icon
 						:name="tab.icon"
+						mode="svg"
+						:class="tab.to === route.path && tab.filled"
 						class="size-6 transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
 					/>
 					<span class="leading-none">{{ tab.label }}</span>
