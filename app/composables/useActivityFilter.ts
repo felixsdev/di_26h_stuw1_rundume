@@ -1,5 +1,5 @@
-// Header filters (FilterChips): one state for Discover, /categories and the
-// category pages, so a filter picked on one page still holds on the others.
+// Header filters (FilterChips): one state for Discover and the category
+// pages, so a filter picked on one page still holds on the others.
 // useState: shared by every component and kept while navigating.
 // Docs: https://nuxt.com/docs/4.x/api/composables/use-state
 //

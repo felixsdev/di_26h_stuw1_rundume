@@ -5,17 +5,14 @@ definePageMeta({
 });
 
 const { categories, error } = await useCategories();
-// Header filters (location, date), shared with Discover and category pages
-const { matches } = useActivityFilter();
-
-// Per category the number of upcoming activities that pass the header
-// filters. Most first; ties stay alphabetical (the API sorts by name).
+// Per category the number of upcoming activities (no header filters on this
+// page). Most first; ties stay alphabetical (the API sorts by name).
 // Sorted here, so the activity form keeps its alphabetical list
 const sorted = computed(() =>
 	(categories.value ?? [])
 		.map((category) => ({
 			...category,
-			count: category.activities.filter(matches).length,
+			count: category.activities.length,
 		}))
 		.sort((a, b) => b.count - a.count),
 );
@@ -30,7 +27,7 @@ const tilts = ["-rotate-1", "rotate-[0.5deg]", "rotate-1", "-rotate-[0.5deg]"];
 
 <template>
 	<div class="space-y-4">
-		<NavHeader filters />
+		<NavHeader />
 		<UiPageTitle title="Categories" subtitle="Browse by topic" dark />
 
 		<UiAlert v-if="error" type="error">
