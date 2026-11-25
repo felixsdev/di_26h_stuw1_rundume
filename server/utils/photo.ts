@@ -49,8 +49,16 @@ const r2 = () => {
 		service: "s3",
 		region: "auto",
 	});
-	const objectUrl = (key: string) =>
-		`https://${config.accountId}.r2.cloudflarestorage.com/${config.bucket}/${key}`;
+	// A bucket with a jurisdiction (e.g. EU) has its own endpoint:
+	// <account>.eu.r2.cloudflarestorage.com
+	const host = [
+		config.accountId,
+		config.jurisdiction,
+		"r2.cloudflarestorage.com",
+	]
+		.filter(Boolean)
+		.join(".");
+	const objectUrl = (key: string) => `https://${host}/${config.bucket}/${key}`;
 	return { client, objectUrl };
 };
 

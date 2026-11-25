@@ -40,9 +40,11 @@ export default defineNuxtConfig({
 	},
 	runtimeConfig: {
 		// Cloudflare R2 for photos (server/utils/photo.ts): NUXT_R2_ACCOUNT_ID,
-		// NUXT_R2_ACCESS_KEY_ID, NUXT_R2_SECRET_ACCESS_KEY, NUXT_R2_BUCKET
+		// NUXT_R2_ACCESS_KEY_ID, NUXT_R2_SECRET_ACCESS_KEY, NUXT_R2_BUCKET and
+		// NUXT_R2_JURISDICTION ("eu" for a bucket in the EU, empty otherwise)
 		r2: {
 			accountId: "",
+			jurisdiction: "",
 			accessKeyId: "",
 			secretAccessKey: "",
 			bucket: "",
