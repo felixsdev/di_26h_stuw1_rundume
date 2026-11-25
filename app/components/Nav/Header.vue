@@ -19,8 +19,8 @@ withDefaults(
 	{ profile: true },
 );
 
-// Background only once the page is scrolled: at the top the header sits on
-// the plain page. false on the server, so the first paint has none
+// Line under the header only once the page is scrolled. false on the
+// server, so the first paint has none
 const scrolled = ref(false);
 const onScroll = () => (scrolled.value = window.scrollY > 0);
 onMounted(() => {
@@ -42,12 +42,12 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 		<header
 			class="pointer-events-none fixed inset-x-0 top-0 z-10 px-4 pt-6 pb-3"
 		>
-			<!-- Page color (--page-bg, set by the layout) with a thin line at the
-			     bottom (current text color, so it fits the dark page too).
-			     Fades in on scroll -->
+			<!-- Always the page color (--page-bg, set by the layout). The thin
+			     line at the bottom (current text color, so it fits the dark page
+			     too) fades in on scroll -->
 			<div
-				class="absolute inset-0 -z-10 border-b border-current/10 bg-(--page-bg) transition-opacity duration-300 ease-out motion-reduce:transition-none"
-				:class="scrolled ? 'opacity-100' : 'opacity-0'"
+				class="absolute inset-0 -z-10 border-b bg-(--page-bg) transition-colors duration-300 ease-out motion-reduce:transition-none"
+				:class="scrolled ? 'border-current/10' : 'border-transparent'"
 				aria-hidden="true"
 			/>
 			<div class="flex h-11 items-center gap-4 *:pointer-events-auto">
