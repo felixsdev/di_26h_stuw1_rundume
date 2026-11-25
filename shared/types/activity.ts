@@ -35,9 +35,6 @@ export type ActivityMapPoint = ActivitySummary &
 	Pick<Tables<"activities">, MoodKey> & {
 		lat: number;
 		lng: number;
-		owner: string;
-		// The creator's profile photo for the pin, null = letter avatar
-		ownerPhoto: string | null;
 	};
 
 // Mood filter on Discover: the level picked per mood. 0 = any level

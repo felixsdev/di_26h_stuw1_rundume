@@ -1,6 +1,6 @@
 // GET /api/activities/map → upcoming activities that have a location, as pins
 // for the Discover map, with their moods for the mood filter, the summary for
-// the preview card and the creator's username and photo for the pin's avatar.
+// the preview card (its photo or icon is also the pin).
 // Public, like the category pages; logged in, each also says how the user
 // relates to it (status tag). Soonest first
 
@@ -28,22 +28,7 @@ export default defineEventHandler(
 
 		if (error) throw dbError(error);
 
-		// activities.user_id has no foreign key to profiles, so the owners come
-		// from a second query (profiles.id is the user id)
-		const ownerIds = [...new Set(data.map((row) => row.user_id))];
-		const [summaries, profiles] = await Promise.all([
-			withParticipation(data, user?.sub ?? null),
-			ownerIds.length
-				? supabase
-						.from("profiles")
-						.select("id, username, photo_path")
-						.in("id", ownerIds)
-				: { data: [], error: null },
-		]);
-		if (profiles.error) throw dbError(profiles.error);
-		const owners = new Map(
-			profiles.data.map((profile) => [profile.id, profile]),
-		);
+		const summaries = await withParticipation(data, user?.sub ?? null);
 
 		// Same order as data. The filters above exclude null lat/lng, the
 		// generated types don't know that
@@ -56,8 +41,6 @@ export default defineEventHandler(
 				mood_energy: row.mood_energy,
 				mood_social: row.mood_social,
 				mood_adventure: row.mood_adventure,
-				owner: owners.get(row.user_id)?.username ?? "?",
-				ownerPhoto: photoUrl(owners.get(row.user_id)?.photo_path ?? null),
 			};
 		});
 	},

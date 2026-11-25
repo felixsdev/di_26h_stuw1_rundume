@@ -32,7 +32,7 @@ const visibleCount = computed(() => {
 	return `${count} ${count === 1 ? "activity" : "activities"}`;
 });
 
-// Each pin shows the creator's avatar. Close matches are faded and passed
+// Each pin shows the activity's photo or icon. Close matches are faded and passed
 // first, so the exact ones lie on top
 const markers = computed<MapMarker[]>(() =>
 	[...visiblePoints.value]
@@ -42,8 +42,8 @@ const markers = computed<MapMarker[]>(() =>
 			lng: point.lng,
 			lat: point.lat,
 			label: point.close ? `${point.name} (close match)` : point.name,
-			avatar: point.owner,
-			photo: point.ownerPhoto,
+			photo: point.photo,
+			icon: point.icon,
 			faded: point.close,
 		})),
 );

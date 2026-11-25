@@ -4,7 +4,7 @@
 // the Mapbox account.
 //
 // Two uses:
-//   <MapView :markers="..." v-model:selected="id" />   avatar pins; tapping
+//   <MapView :markers="..." v-model:selected="id" />   activity pins; tapping
 //                                 one selects its id, tapping the map clears it
 //                                 (center: flies there when it changes)
 //   <MapView v-model:point="..." />   tap the map to set one point (form)
@@ -38,9 +38,17 @@ let map: mapboxgl.Map | null = null;
 let markers: mapboxgl.Marker[] = [];
 let pickedMarker: mapboxgl.Marker | null = null;
 
-// Pin: a round avatar like UiAvatar (photo, or letter: utils/avatar.ts) in a white ring,
-// 44 px for the touch target, with a tip pointing at the spot (anchor bottom).
-// Built from DOM nodes: textContent never runs HTML from the label.
+// The activity icons as SVG text (Vite docs: glob import), each loaded on first
+// use. <Icon> can't be used in pins: Mapbox gets plain DOM nodes
+const ICONS = import.meta.glob<string>("../../assets/icons/activities/*.svg", {
+	query: "?raw",
+	import: "default",
+});
+
+// Pin: the activity's cover like ActivityCover (photo, or icon on its pastel
+// color: utils/iconBlob.ts, or gray) in a white ring, 44 px for the touch
+// target, with a tip pointing at the spot (anchor bottom).
+// Built from DOM nodes: the label never becomes HTML, only our own SVG files do.
 // The selected one grows and turns ink (.pin-selected on the button), with a
 // mouse a hovered one grows a little (hover-grow look). A faded
 // one is half see-through and lies behind the solid ones (stack below).
@@ -58,15 +66,20 @@ const pinElement = (marker: MapMarker) => {
 	body.className = `flex origin-bottom flex-col items-center transition-[scale,opacity] duration-200 group-[:hover:not(.pin-selected)]:scale-105 group-[.pin-selected]:scale-115 group-[.pin-selected]:opacity-100 motion-reduce:transition-none ${marker.faded ? "opacity-50" : ""}`;
 
 	const head = document.createElement("span");
-	head.className = `grid size-11 place-items-center overflow-hidden rounded-full border-2 border-white text-base font-bold text-ink shadow-lg group-[.pin-selected]:border-ink ${marker.photo ? "bg-gray" : avatarColor(marker.avatar)}`;
+	head.className = `grid size-11 place-items-center overflow-hidden rounded-full border-2 border-white text-ink shadow-lg group-[.pin-selected]:border-ink ${!marker.photo && marker.icon ? iconBlob(marker.icon).background : "bg-gray"}`;
 	if (marker.photo) {
 		const photo = document.createElement("img");
 		photo.src = marker.photo;
 		photo.alt = "";
 		photo.className = "size-full object-cover";
 		head.append(photo);
-	} else {
-		head.textContent = avatarLetter(marker.avatar);
+	} else if (marker.icon) {
+		const load = ICONS[`../../assets/icons/activities/${marker.icon}.svg`];
+		load?.().then((svg) => {
+			head.innerHTML = svg;
+			// Same size as in ActivityCover
+			head.firstElementChild?.setAttribute("class", "size-3/5");
+		});
 	}
 
 	// Triangle from borders, in the ring's color
