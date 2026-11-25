@@ -20,7 +20,7 @@ useHead({
 	<!-- No space-y: its gap under the header row would add to the hero's
 	     negative margin -->
 	<div>
-		<!-- Share and settings sit in ProfileView -->
+		<!-- Settings sit in ProfileView -->
 		<NavHeader back="/calendar" transparent />
 		<UiAlert v-if="error" type="error" class="mt-4">
 			{{ apiErrorMessage(error) }}

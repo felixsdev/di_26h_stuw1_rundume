@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // A profile as everyone sees it, on /profile (own) and /users/:username:
 // photo hero (gray without a photo) with name, age and location, a row of round
-// buttons (Instagram, Facebook, share), bio, likes with their icons, edit and
+// buttons (Instagram, Facebook), bio, likes with their icons, edit and
 // settings buttons (own profile) and the next three activities they joined
 const props = defineProps<{ profile: PublicProfile }>();
 
@@ -41,7 +41,7 @@ const socials = computed(() =>
 				</template>
 			</UiHero>
 
-			<div class="flex flex-wrap gap-2">
+			<div v-if="socials.length" class="flex flex-wrap gap-2">
 				<a
 					v-for="social in socials"
 					:key="social.label"
@@ -53,10 +53,6 @@ const socials = computed(() =>
 				>
 					<Icon :name="social.icon" class="size-6" />
 				</a>
-				<UiShareButton
-					:title="profile.username"
-					:path="`/users/${encodeURIComponent(profile.username)}`"
-				/>
 			</div>
 
 			<p v-if="profile.bio" class="text-base wrap-break-word text-ink">
