@@ -54,10 +54,10 @@
 	--font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* One look everywhere: cream page, ink text (also behind overscroll) */
+/* One look everywhere: cream page, ink text. No rubber-band bounce past the page edges */
 @layer base {
 	html {
-		@apply bg-cream font-sans text-ink;
+		@apply overscroll-none bg-cream font-sans text-ink;
 	}
 	/* Tailwind v4 gives buttons the default cursor: every button gets the hand */
 	button:not(:disabled),
