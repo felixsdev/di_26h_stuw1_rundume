@@ -83,7 +83,7 @@ const pinElement = (marker: MapMarker) => {
 };
 
 // Stacks the pins: lower on screen (closer to the viewer) lies in front, faded
-// ones behind all solid ones, the selected one on top. Screen y changes with
+// ones behind all solid ones. Selecting doesn't restack. Screen y changes with
 // pitch and rotation, so this runs on every move. map.project() gives pixels in
 // the container (Mapbox docs: map.project()), MAX_VALUE behind the camera
 const stack = () => {
@@ -91,18 +91,17 @@ const stack = () => {
 	markers.forEach((marker, index) => {
 		const data = props.markers[index];
 		const y = Math.min(Math.max(map!.project(marker.getLngLat()).y, 0), 9999);
-		const layer = data?.id === selected.value ? 2 : data?.faded ? 0 : 1;
+		const layer = data?.faded ? 0 : 1;
 		marker.getElement().style.zIndex = String(layer * 10000 + Math.round(y));
 	});
 };
 
-// Rings the selected pin and restacks so it is on top
+// Rings the selected pin (it keeps its place in the stack)
 const highlight = () => {
 	markers.forEach((marker, index) => {
 		const on = props.markers[index]?.id === selected.value;
 		marker.getElement().classList.toggle("pin-selected", on);
 	});
-	stack();
 };
 
 const drawMarkers = () => {
@@ -115,6 +114,7 @@ const drawMarkers = () => {
 			.addTo(map!),
 	);
 	highlight();
+	stack();
 };
 
 // Moves the single picker pin to the current point, or removes it
