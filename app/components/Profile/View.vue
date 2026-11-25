@@ -2,18 +2,10 @@
 // A profile as everyone sees it, on /profile (own) and /users/:username:
 // photo hero (gray without a photo) with name, age and location, a row of round
 // buttons (Instagram, Facebook, share), bio, likes with their icons, edit and
-// settings buttons (own profile) and the upcoming activities they joined
+// settings buttons (own profile) and the next three activities they joined
 const props = defineProps<{ profile: PublicProfile }>();
 
-// The first three activities, then a button for the rest ("Show 4 more")
-const PREVIEW = 3;
-const showAll = ref(false);
-const shownActivities = computed(() =>
-	showAll.value
-		? props.profile.activities
-		: props.profile.activities.slice(0, PREVIEW),
-);
-const hiddenCount = computed(() => props.profile.activities.length - PREVIEW);
+const nextActivities = computed(() => props.profile.activities.slice(0, 3));
 
 const socials = computed(() =>
 	(["instagram_url", "facebook_url"] as const)
@@ -108,30 +100,16 @@ const socials = computed(() =>
 
 		<section class="space-y-4">
 			<h2 class="font-display text-section font-bold text-ink">
-				Going to {{ profile.activities.length }}
-				{{ profile.activities.length === 1 ? "Event" : "Events" }}
+				Next 3 Events
 			</h2>
-			<p v-if="!profile.activities.length" class="text-base text-muted">
+			<p v-if="!nextActivities.length" class="text-base text-muted">
 				No upcoming activities.
 			</p>
 			<ul v-else class="space-y-2">
-				<li v-for="activity in shownActivities" :key="activity.id">
+				<li v-for="activity in nextActivities" :key="activity.id">
 					<ActivityCard :activity="activity" />
 				</li>
 			</ul>
-			<UiButton
-				v-if="hiddenCount > 0"
-				class="w-full"
-				:aria-expanded="showAll"
-				@click="showAll = !showAll"
-			>
-				{{ showAll ? "Show less" : `Show ${hiddenCount} more` }}
-				<Icon
-					:name="showAll ? 'lucide:chevron-up' : 'lucide:chevron-down'"
-					class="size-5"
-					aria-hidden="true"
-				/>
-			</UiButton>
 		</section>
 	</div>
 </template>
