@@ -1,4 +1,4 @@
-// Header filters (FilterChips): one state for Discover and the category
+// Location and date filters (FilterChips): one state for Discover and the category
 // pages, so a filter picked on one page still holds on the others.
 // useState: shared by every component and kept while navigating.
 // Docs: https://nuxt.com/docs/4.x/api/composables/use-state
@@ -57,8 +57,30 @@ export const useActivityFilter = () => {
 		return DATE_LABELS[when ?? "any"];
 	});
 
-	return { filter, now, filtering, matches, placeLabel, dateLabel };
+	// Quick picks: in the date panel and as a chip row on the category pages
+	const pickWhen = (when: ActivityWhen | null) => {
+		filter.value = { ...filter.value, when, day: null };
+	};
+
+	return {
+		filter,
+		now,
+		filtering,
+		matches,
+		placeLabel,
+		dateLabel,
+		pickWhen,
+	};
 };
+
+// Date quick picks, null = any date
+export const DATE_PRESETS: { value: ActivityWhen | null; label: string }[] = [
+	{ value: null, label: "Any date" },
+	{ value: "today", label: "Today" },
+	{ value: "tomorrow", label: "Tomorrow" },
+	{ value: "weekend", label: "This weekend" },
+	{ value: "week", label: "This week" },
+];
 
 const DATE_LABELS: Record<
 	Exclude<ActivityWhen, "day"> | "any" | "day",

@@ -1,12 +1,22 @@
 <script setup lang="ts">
-// Header filters, shown in NavHeader (filters prop) on Discover, /categories
-// and the category pages: two white pills, location ("Luzern · 10 km") and
+// Location and date filters: in NavHeader (filters prop) on Discover, below
+// the title on the category pages. Two white pills, location ("Luzern · 10 km") and
 // date ("Today"). Each opens a cream panel below the header. The state is
 // shared, see useActivityFilter.
 // Panels use the native popover API: a tap outside or Esc closes them, and
 // only one is open at a time.
 // Docs: https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
-const { filter, now, placeLabel, dateLabel } = useActivityFilter();
+
+// noDate: only the location pill (category pages show date chips instead)
+const { noDate = false } = defineProps<{ noDate?: boolean }>();
+
+const {
+	filter,
+	now,
+	placeLabel,
+	dateLabel,
+	pickWhen: setWhen,
+} = useActivityFilter();
 const { search, nameOf } = usePlaceSearch();
 
 const id = useId();
@@ -94,16 +104,8 @@ const useMyLocation = () => {
 
 // --- Date ---
 
-const PRESETS: { value: ActivityWhen | null; label: string }[] = [
-	{ value: null, label: "Any date" },
-	{ value: "today", label: "Today" },
-	{ value: "tomorrow", label: "Tomorrow" },
-	{ value: "weekend", label: "This weekend" },
-	{ value: "week", label: "This week" },
-];
-
 const pickWhen = (when: ActivityWhen | null) => {
-	update({ when, day: null });
+	setWhen(when);
 	datePanel.value?.hidePopover();
 };
 
@@ -116,41 +118,82 @@ const pickDay = (event: Event) => {
 	datePanel.value?.hidePopover();
 };
 
+// --- Pills ---
+
+const pills = computed(() => [
+	{
+		key: "place",
+		icon: "lucide:map-pin",
+		label: placeLabel.value,
+		name: "Location",
+	},
+	...(noDate
+		? []
+		: [
+				{
+					key: "date",
+					icon: "lucide:calendar-days",
+					label: dateLabel.value,
+					name: "Date",
+				},
+			]),
+]);
+
+// Icons only when the pills with text don't fit the row. An invisible copy
+// with text (measure) says how wide they would be, the row how wide it is.
+// Docs: https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver
+const row = useTemplateRef("row");
+const measure = useTemplateRef("measure");
+const compact = ref(false);
+const check = () => {
+	if (!row.value || !measure.value) return;
+	compact.value = measure.value.offsetWidth > row.value.clientWidth;
+};
+let observer: ResizeObserver | undefined;
+onMounted(() => {
+	observer = new ResizeObserver(check);
+	if (row.value) observer.observe(row.value);
+	if (measure.value) observer.observe(measure.value);
+});
+onBeforeUnmount(() => observer?.disconnect());
+
 // Full class strings so Tailwind can find them
 const pill =
 	"flex h-11 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-bold text-ink transition-transform duration-300 ease-out hover:scale-105 active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
+const iconPill =
+	"flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink transition-transform duration-300 ease-out hover:scale-105 active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
 const panel =
 	"fixed inset-x-4 top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-ink shadow-lg backdrop:bg-transparent";
 </script>
 
 <template>
-	<!-- Scrolls sideways when the row is too narrow. -my-4 py-4: room for the
-	     pills' press swell and focus ring, which the scroll box would cut off -->
-	<div
-		class="-my-4 flex min-w-0 flex-1 scrollbar-none gap-2 overflow-x-auto overflow-y-hidden py-4"
-	>
+	<!-- Takes the free space in the header row. Too narrow for the text: only
+	     the icons (see compact) -->
+	<div ref="row" class="relative flex min-w-0 flex-1 gap-2">
 		<button
+			v-for="item in pills"
+			:key="item.key"
 			type="button"
-			:popovertarget="`${id}-place`"
-			:class="pill"
-			aria-label="Location filter"
+			:popovertarget="`${id}-${item.key}`"
+			:class="compact ? iconPill : pill"
+			:aria-label="`${item.name} filter: ${item.label}`"
+			:title="compact ? item.label : undefined"
 		>
-			<Icon name="lucide:map-pin" class="size-5 shrink-0" aria-hidden="true" />
-			<span class="truncate">{{ placeLabel }}</span>
+			<Icon :name="item.icon" class="size-5 shrink-0" aria-hidden="true" />
+			<span v-if="!compact" class="truncate">{{ item.label }}</span>
 		</button>
-		<button
-			type="button"
-			:popovertarget="`${id}-date`"
-			:class="pill"
-			aria-label="Date filter"
+
+		<!-- Invisible copy with text, only to measure its width -->
+		<div
+			ref="measure"
+			class="pointer-events-none invisible absolute top-0 left-0 flex w-max gap-2"
+			aria-hidden="true"
 		>
-			<Icon
-				name="lucide:calendar-days"
-				class="size-5 shrink-0"
-				aria-hidden="true"
-			/>
-			<span class="truncate">{{ dateLabel }}</span>
-		</button>
+			<span v-for="item in pills" :key="item.key" :class="pill">
+				<Icon :name="item.icon" class="size-5 shrink-0" />
+				<span class="truncate">{{ item.label }}</span>
+			</span>
+		</div>
 	</div>
 
 	<!-- Location panel. No display class on the popover itself: it would show
@@ -179,7 +222,9 @@ const panel =
 						class="group min-h-11 w-full cursor-pointer py-2 text-left"
 						@click="pickPlace(place)"
 					>
-						<span class="block font-bold group-hover:underline">{{ place.name }}</span>
+						<span class="block font-bold group-hover:underline">{{
+							place.name
+						}}</span>
 						<span class="block text-sm text-muted">{{ place.detail }}</span>
 					</button>
 				</li>
@@ -258,11 +303,11 @@ const panel =
 	</div>
 
 	<!-- Date panel -->
-	<div :id="`${id}-date`" ref="datePanel" popover :class="panel">
+	<div v-if="!noDate" :id="`${id}-date`" ref="datePanel" popover :class="panel">
 		<div class="space-y-4">
 			<div class="flex flex-wrap gap-2">
 				<button
-					v-for="preset in PRESETS"
+					v-for="preset in DATE_PRESETS"
 					:key="preset.label"
 					type="button"
 					:aria-pressed="filter.when === preset.value"

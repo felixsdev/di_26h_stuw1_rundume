@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// Big title with the category icon, filter chips for the other categories of
-// its activities, a list of white activity cards
+// Big title with the category icon, below it the location pill and a row of
+// date chips, then the count and a list of white activity cards
 
 const route = useRoute();
-// Header filters (location, date), shared with Discover and /categories
-const { matches } = useActivityFilter();
+// Location and date filters, shared with Discover
+const { filter, matches, pickWhen } = useActivityFilter();
 
 // Pass a getter, so the data is refetched when the slug changes.
 // [slug] matches a single route segment, so it is always a string
@@ -19,125 +19,107 @@ useHead({
 	title: () => category.value?.name,
 });
 
-// Upcoming activities that pass the header filters
+// Upcoming activities that pass the filters
 const matching = computed(() =>
 	(category.value?.activities ?? []).filter(matches),
-);
-
-// Chips: the other categories of the matching activities, most used first
-// (ties alphabetical). null = All
-const filter = ref<string | null>(null);
-const chips = computed(() => {
-	const counts = new Map<string, { chip: CategorySummary; count: number }>();
-	for (const activity of matching.value) {
-		for (const other of activity.categories) {
-			if (other.slug === category.value?.slug) continue;
-			const entry = counts.get(other.slug) ?? { chip: other, count: 0 };
-			entry.count++;
-			counts.set(other.slug, entry);
-		}
-	}
-	return [...counts.values()]
-		.sort((a, b) => b.count - a.count || a.chip.name.localeCompare(b.chip.name))
-		.map((entry) => entry.chip);
-});
-
-// A chip the header filters took away counts as All
-const chipFilter = computed(() =>
-	chips.value.some((chip) => chip.slug === filter.value) ? filter.value : null,
-);
-
-const filtered = computed(() =>
-	matching.value.filter(
-		(activity) =>
-			!chipFilter.value ||
-			activity.categories.some((other) => other.slug === chipFilter.value),
-	),
 );
 
 // The first few, the rest behind "Show more"
 const PREVIEW = 5;
 const showAll = ref(false);
 const shown = computed(() =>
-	showAll.value ? filtered.value : filtered.value.slice(0, PREVIEW),
+	showAll.value ? matching.value : matching.value.slice(0, PREVIEW),
 );
-const hiddenCount = computed(() => filtered.value.length - shown.value.length);
+const hiddenCount = computed(() => matching.value.length - shown.value.length);
 
 // A new filter (or category) starts collapsed again
 watch([filter, () => route.params.slug], () => (showAll.value = false));
-watch(
-	() => route.params.slug,
-	() => (filter.value = null),
-);
 </script>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader back="/categories" filters />
+		<NavHeader back="/categories" />
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
 
 		<template v-else-if="category">
-			<UiPageTitle
-				:title="category.name"
-				:subtitle="`${filtered.length} upcoming ${filtered.length === 1 ? 'event' : 'events'}`"
-			>
+			<!-- Big title with the category icon on the right -->
+			<UiPageTitle :title="category.name">
 				<CategoryIcon
 					:slug="category.slug"
 					:icon="category.icon"
-					class="size-24 shrink-0 rotate-3"
+					class="size-32 shrink-0 rotate-3"
 				/>
 			</UiPageTitle>
 
-			<!-- Scrolls sideways, edge to edge (-mx-4 undoes the page padding) -->
-			<ul
-				v-if="chips.length"
-				class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
-			>
-				<li class="shrink-0">
-					<button
-						type="button"
-						:aria-pressed="chipFilter === null"
-						class="chip hover-grow"
-						@click="filter = null"
+			<!-- Location pill and date chips (same state as the date panel on
+			     Discover) -->
+			<div class="space-y-3">
+				<FilterChips no-date />
+				<!-- Scrolls sideways, edge to edge (-mx-4 undoes the page padding) -->
+				<ul
+					class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
+				>
+					<li
+						v-for="preset in DATE_PRESETS"
+						:key="preset.label"
+						class="shrink-0"
 					>
-						All
-					</button>
-				</li>
-				<li v-for="chip in chips" :key="chip.id" class="shrink-0">
-					<button
-						type="button"
-						:aria-pressed="chipFilter === chip.slug"
-						class="chip pl-1 hover-grow"
-						@click="filter = chip.slug"
-					>
-						<CategoryIcon :slug="chip.slug" :icon="chip.icon" class="size-9" />
-						{{ chip.name }}
-					</button>
-				</li>
-			</ul>
-
-			<p v-if="filtered.length === 0" class="pt-4 text-base text-muted">
-				{{
-					category.activities.length
-						? "Nothing here matches your filters."
-						: "No upcoming activities in this category."
-				}}
-			</p>
-			<!-- Soonest first (the API's order). pt-4 sets the list apart from the chips -->
-			<div v-else class="space-y-6 pt-4">
-				<ul class="space-y-2">
-					<li v-for="activity in shown" :key="activity.id">
-						<ActivityCard :activity="activity" />
+						<button
+							type="button"
+							:aria-pressed="filter.when === preset.value"
+							class="chip hover-grow"
+							@click="pickWhen(preset.value)"
+						>
+							{{ preset.value === null ? "All" : preset.label }}
+						</button>
 					</li>
 				</ul>
+			</div>
 
-				<UiButton v-if="hiddenCount > 0" class="w-full" @click="showAll = true">
-					Show {{ hiddenCount }} more
-					<Icon name="lucide:chevron-down" class="size-5" />
-				</UiButton>
+			<!-- The results: the count heads the list, pt-4 sets it apart from
+			     the filters. The count (or empty text) is read out when a filter
+			     changes it -->
+			<div class="space-y-3 pt-4">
+				<p
+					v-if="matching.length === 0"
+					class="text-base text-muted"
+					aria-live="polite"
+				>
+					{{
+						category.activities.length
+							? "Nothing here matches your filters."
+							: "No upcoming activities in this category."
+					}}
+				</p>
+				<template v-else>
+					<p class="text-sm text-muted" aria-live="polite">
+						<span class="font-bold text-ink">
+							{{ matching.length }}
+							{{ matching.length === 1 ? "event" : "events" }}
+						</span>
+						found
+					</p>
+					<!-- Soonest first (the API's order) -->
+					<div class="space-y-6">
+						<ul class="space-y-2">
+							<li v-for="activity in shown" :key="activity.id">
+								<ActivityCard :activity="activity" />
+							</li>
+						</ul>
+
+						<UiButton
+							v-if="hiddenCount > 0"
+							class="w-full"
+							@click="showAll = true"
+						>
+							Show {{ hiddenCount }} more
+							<Icon name="lucide:chevron-down" class="size-5" />
+						</UiButton>
+					</div>
+				</template>
 			</div>
 		</template>
 		<UiSkeleton v-else />
