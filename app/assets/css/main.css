@@ -66,13 +66,12 @@
 	}
 }
 
-/* Space the floating bottom nav (NavBottom) takes at the bottom of the screen
-   (bar plus the gaps around it), and how much of a closed bottom sheet (UiSheet)
+/* Height of the bottom nav (NavBottom), and how much of a closed bottom sheet (UiSheet)
    peeks out above it */
 :root {
-	--nav-height: 5rem;
+	--nav-height: 4.5rem;
 	--sheet-peek: 2rem;
-	/* Page color, tints the glass header (NavHeader) */
+	/* Page color, the header's background once scrolled (NavHeader) */
 	--page-bg: var(--color-cream);
 }
 
@@ -86,13 +85,6 @@
 }
 @utility hover-grow-card {
 	@apply transition-[scale] duration-300 ease-out hover:scale-102 active:scale-102 motion-reduce:transition-none;
-}
-
-/* Frosted glass like iOS bars: see-through white with blur. Only for floating
-   UI (bottom nav, header buttons). No shadow here: the bottom nav adds its own,
-   the header parts have none */
-@utility glass {
-	@apply border border-ink/5 bg-white/40 backdrop-blur-xl backdrop-saturate-150;
 }
 
 /* Rows that scroll sideways (chip rows) without showing a scrollbar */

@@ -96,7 +96,7 @@ onMounted(() => document.addEventListener("pointerdown", onOutside, true));
 onUnmounted(() => document.removeEventListener("pointerdown", onOutside, true));
 
 // How far open, 0 (closed) to 1 (open). Closed, the title and content are
-// hidden and fade in while pulling up, so nothing shows through the glass nav
+// hidden and fade in while pulling up, so the peek stays a clean edge
 const shown = computed(() => {
 	if (drag.value !== null && start) return 1 - drag.value / start.max;
 	return open.value ? 1 : 0;
@@ -115,13 +115,11 @@ const transform = computed(() => {
 </script>
 
 <template>
-	<!-- after: cream below the sheet down to the screen edge, behind the
-	     floating nav, so no page shows through there when it's open.
-	     z-5: above the map and the page, below the bottom nav (z-10) it slides
+	<!-- z-5: above the map and the page, below the bottom nav (z-10) it slides
 	     out from. Taller content scrolls inside -->
 	<section
 		ref="sheet"
-		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col rounded-t-card bg-cream text-ink shadow-[0_-4px_16px_rgb(0_0_0/0.08)] after:absolute after:inset-x-0 after:top-full after:h-(--nav-height) after:bg-cream"
+		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col rounded-t-card bg-cream text-ink shadow-[0_-4px_16px_rgb(0_0_0/0.08)]"
 		:class="drag === null && 'transition-transform duration-300'"
 		:style="{ transform }"
 		@keydown.esc="open = false"

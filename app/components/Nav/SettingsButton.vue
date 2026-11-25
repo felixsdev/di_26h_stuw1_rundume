@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Round glass settings gear for the header, on the own profile in the
+// Round white settings gear for the header, on the own profile in the
 // profile button's spot
 </script>
 
@@ -7,7 +7,7 @@
 	<NuxtLink
 		to="/settings"
 		aria-label="Settings"
-		class="group inline-flex size-11 items-center justify-center rounded-full glass text-ink transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-ink active:scale-105 motion-reduce:transition-none"
+		class="group inline-flex size-11 items-center justify-center rounded-full border border-line bg-white text-ink transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-ink active:scale-105 motion-reduce:transition-none"
 	>
 		<Icon
 			name="lucide:settings"

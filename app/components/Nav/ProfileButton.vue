@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // Right end of the header. Signed in: a round button with the user's photo or
 // initial (UiAvatar, same as everywhere else) that opens the profile,
-// ringed in ink while on /profile like an active tab. The avatar sits in a glass
+// ringed in ink while on /profile like an active tab. The avatar sits in a white
 // frame like the other header buttons, so on the map it doesn't look like one
 // of the avatar pins (white ring with a tip). Signed out: a "Log in"
-// glass pill to the login page (which links to register). Hidden on /login
+// white pill to the login page (which links to register). Hidden on /login
 // and /register, where it would lead to itself
 const { user } = useAuth();
 const route = useRoute();
@@ -30,7 +30,7 @@ const active = computed(() => route.path === "/profile");
 	>
 		<span
 			v-if="profile?.username"
-			class="inline-grid size-11 place-items-center rounded-full glass transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
+			class="inline-grid size-11 place-items-center rounded-full border border-line bg-white transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
 			:class="active && 'ring-2 ring-ink'"
 		>
 			<UiAvatar
@@ -42,7 +42,7 @@ const active = computed(() => route.path === "/profile");
 		<!-- Before onboarding there is no username yet -->
 		<span
 			v-else
-			class="inline-grid size-11 place-items-center rounded-full glass text-ink"
+			class="inline-grid size-11 place-items-center rounded-full border border-line bg-white text-ink"
 		>
 			<Icon name="lucide:circle-user-round" class="size-6" />
 		</span>
@@ -50,7 +50,7 @@ const active = computed(() => route.path === "/profile");
 	<NuxtLink
 		v-else-if="!hidden"
 		to="/login"
-		class="group inline-flex h-11 items-center gap-2 rounded-full glass px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
+		class="group inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
 	>
 		<Icon
 			name="lucide:log-in"

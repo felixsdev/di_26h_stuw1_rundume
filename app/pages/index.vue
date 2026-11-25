@@ -68,7 +68,7 @@ watch(filterOpen, (open) => {
 	     bottom margin, which shrinks the fixed box and leaves a gap above the nav.
 	     The content below has its own stack -->
 	<div>
-		<!-- The map fills the whole screen, behind the header, the glass nav and
+		<!-- The map fills the whole screen, behind the header, the nav and
 		     the filter sheet. It flies to the location filter's place. The sand shows until the map has loaded. The Mapbox
 		     logo and attribution (bottom corners) move up above the nav and the
 		     sheet's peek, so the nav (z-10) and sheet (z-5) don't cover them.
