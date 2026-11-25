@@ -1,7 +1,9 @@
 <script setup lang="ts">
 // Create and edit form of an activity. The page passes `save`, which sends the
 // values and the photo change and navigates on; anything it throws is shown
-// under the form. initialPhoto: URL of the saved photo (edit)
+// under the form. initialPhoto: URL of the saved photo (edit).
+// The cover is required: a photo or an icon (on its pastel color). With an
+// icon the photo change stays undefined, the API removes a saved photo
 const props = defineProps<{
 	initial?: ActivityInput;
 	initialPhoto?: string | null;
@@ -11,8 +13,12 @@ const props = defineProps<{
 }>();
 
 const { categories, error: categoriesError } = await useCategories();
+const { activityIcons } = useRuntimeConfig().public;
 
 const photo = ref<PhotoChange>();
+const icon = ref<string | null>(props.initial?.icon ?? null);
+// Which cover the form shows and saves. A new activity starts on Photo
+const cover = ref<"photo" | "icon">(icon.value ? "icon" : "photo");
 const name = ref(props.initial?.name ?? "");
 const description = ref(props.initial?.description ?? "");
 const categoryIds = ref<string[]>(props.initial?.categoryIds ?? []);
@@ -66,6 +72,18 @@ const loading = ref(false);
 const errorMessage = ref("");
 
 const onSubmit = async () => {
+	// A new photo picked, or the saved one kept (null = removed)
+	const hasPhoto =
+		photo.value instanceof Blob ||
+		(photo.value === undefined && !!props.initialPhoto);
+	if (cover.value === "photo" && !hasPhoto) {
+		errorMessage.value = "Choose a photo, or an icon instead";
+		return;
+	}
+	if (cover.value === "icon" && !icon.value) {
+		errorMessage.value = "Choose an icon, or a photo instead";
+		return;
+	}
 	// Checked here for a quick message, the API checks it again
 	if (categoryIds.value.length < ACTIVITY_CATEGORIES_MIN) {
 		errorMessage.value = "Choose at least one category";
@@ -113,8 +131,9 @@ const onSubmit = async () => {
 				lat: location.value?.lat ?? null,
 				lng: location.value?.lng ?? null,
 				categoryIds: categoryIds.value,
+				icon: cover.value === "icon" ? icon.value : null,
 			},
-			photo.value,
+			cover.value === "photo" ? photo.value : undefined,
 		);
 	} catch (error) {
 		errorMessage.value = apiErrorMessage(error);
@@ -127,11 +146,54 @@ const onSubmit = async () => {
 <template>
 	<form class="space-y-8" @submit.prevent="onSubmit">
 		<div class="space-y-4">
-			<UiPhotoInput
-				v-model="photo"
-				label="Photo (optional)"
-				:current="initialPhoto"
-			/>
+			<div class="min-w-0 space-y-2">
+				<span class="block text-sm font-medium text-ink">Cover</span>
+				<UiTabs
+					v-model="cover"
+					label="Cover"
+					:tabs="[
+						{ value: 'photo', label: 'Photo' },
+						{ value: 'icon', label: 'Icon' },
+					]"
+				>
+					<UiPhotoInput
+						v-if="cover === 'photo'"
+						v-model="photo"
+						:current="initialPhoto"
+					/>
+					<!-- min-w-0: a fieldset is min-content wide by default, which
+					     would stretch the page to fit the icon row -->
+					<fieldset v-else class="min-w-0 space-y-2">
+						<legend class="sr-only">Icon</legend>
+						<ActivityCover
+							:photo="null"
+							:icon="icon"
+							class="aspect-video w-full rounded-card"
+						/>
+						<!-- Scrolls sideways edge to edge like the likes' icons (py-1:
+						     room for a chip to grow on hover) -->
+						<div
+							class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
+						>
+							<label
+								v-for="name in activityIcons"
+								:key="name"
+								class="relative chip size-11 hover-grow px-0 has-checked:border-ink has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-ink"
+							>
+								<input
+									v-model="icon"
+									type="radio"
+									name="activity-icon"
+									:value="name"
+									class="sr-only"
+								/>
+								<Icon :name="`activity:${name}`" class="size-7" />
+								<span class="sr-only">{{ activityIconLabel(name) }}</span>
+							</label>
+						</div>
+					</fieldset>
+				</UiTabs>
+			</div>
 			<UiInput
 				v-model="name"
 				label="Name"

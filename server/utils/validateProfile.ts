@@ -13,12 +13,14 @@ const optionalText = (raw: unknown, name: string) => {
 	return raw.normalize("NFC").trim() || null;
 };
 
-// One icon per like, each from LIKE_ICONS (the same icon may repeat)
+// One icon per like, each an activity icon (activityIcons.ts), the same icon
+// may repeat
 export const validateLikeIcons = (raw: unknown) => {
+	const { activityIcons } = useRuntimeConfig().public;
 	if (
 		!Array.isArray(raw) ||
 		raw.length !== LIKES_COUNT ||
-		!raw.every((icon) => LIKE_ICONS.includes(icon))
+		!raw.every((icon) => activityIcons.includes(icon))
 	) {
 		throw badRequest("Pick an icon for each like");
 	}

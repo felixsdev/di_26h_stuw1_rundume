@@ -1,5 +1,5 @@
 // POST /api/activities → create an activity for the logged-in user
-// Body: { name, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, categoryIds } (at least one category)
+// Body: { name, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, categoryIds, icon } (at least one category; icon null when a photo follows)
 // The checks live in server/utils/validateActivity.ts (shared with PATCH)
 // Response: 201, { slug } (the form uploads the photo there next)
 
@@ -53,6 +53,18 @@ export default defineEventHandler(async (event) => {
 		({ error } = await create());
 	}
 	if (error) throw rpcError(error);
+
+	// The cover icon isn't part of create_activity, so it's set right after.
+	// The activity exists already: a failure here is only logged, so the form
+	// isn't sent again (that would create it twice). It then shows the gray
+	// placeholder until the owner picks a cover again
+	if (values.icon) {
+		const { error: iconError } = await supabase
+			.from("activities")
+			.update({ icon: values.icon })
+			.eq("slug", slug);
+		if (iconError) console.error(iconError);
+	}
 
 	setResponseStatus(event, 201);
 	return { slug };

@@ -157,6 +157,19 @@ export const validateActivity = (
 		throw createError({ status: 400, message: "Choose a valid location" });
 	}
 
+	// Cover icon: one of the activity icons (activityIcons.ts), or null when the cover is a photo (it goes
+	// up separately, after the activity is saved)
+	const icon = body?.icon ?? null;
+	if (
+		icon !== null &&
+		!(
+			typeof icon === "string" &&
+			useRuntimeConfig().public.activityIcons.includes(icon)
+		)
+	) {
+		throw createError({ status: 400, message: "Choose a valid icon" });
+	}
+
 	return {
 		name,
 		description,
@@ -168,5 +181,6 @@ export const validateActivity = (
 		lat: lat as number,
 		lng: lng as number,
 		categoryIds,
+		icon: icon as string | null,
 	};
 };

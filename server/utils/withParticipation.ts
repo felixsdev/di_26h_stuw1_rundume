@@ -1,7 +1,7 @@
 // Turns activity rows into ActivitySummary for a list: adds how the logged-in
 // user relates to each one (status), how many have joined (participantCount),
 // whether every spot is taken (full), whether it has started (isOver) and the
-// URL of its photo. The owner id and the photo key are only read here, it never reaches the browser.
+// URL of its photo (icon: the cover without one). The owner id and the photo key are only read here, it never reaches the browser.
 // Same order as rows, so callers can add their own fields by index
 // Usage: return withParticipation(rows, user?.sub ?? null);
 
@@ -15,6 +15,7 @@ type ActivityRow = Pick<
 	| "starts_at"
 	| "ends_at"
 	| "photo_path"
+	| "icon"
 >;
 
 export const withParticipation = async (
@@ -62,6 +63,7 @@ export const withParticipation = async (
 			starts_at,
 			ends_at,
 			photo_path,
+			icon,
 		}) => ({
 			id,
 			name,
@@ -76,6 +78,7 @@ export const withParticipation = async (
 			full:
 				max_participants !== null && (counts.get(id) ?? 0) >= max_participants,
 			photo: photoUrl(photo_path),
+			icon,
 		}),
 	);
 };

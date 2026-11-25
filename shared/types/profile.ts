@@ -5,7 +5,7 @@ import type { ActivitySummary } from "#shared/types/activity";
 
 // The logged-in user's own profile, everything they can change:
 // what GET and PATCH /api/profile send back.
-// like_icons: one icon per like (LIKE_ICONS), same order, or empty
+// like_icons: one icon per like (activityIcons.ts), same order, or empty
 export type Profile = Pick<
 	Tables<"profiles">,
 	| "username"

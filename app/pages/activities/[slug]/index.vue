@@ -257,7 +257,12 @@ const onDecline = (participantId: string) => {
 			<!-- Hero, like profiles. -mt-17 undoes the page padding and the
 			     header row, so it starts at the top of the screen, behind the
 			     fixed header -->
-			<UiHero :title="activity.name" :photo="activity.photo" class="-mt-17" />
+			<UiHero
+				:title="activity.name"
+				:photo="activity.photo"
+				:icon="activity.icon"
+				class="-mt-17"
+			/>
 
 			<div class="mt-4 space-y-6">
 				<div class="space-y-4">

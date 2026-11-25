@@ -1,5 +1,16 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { readdirSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
+
+// The icons in app/assets/icons/activities/ (likes and activity covers),
+// read once when the app builds: "nature-fir-trees.svg" → "nature-fir-trees"
+const activityIcons = readdirSync(
+	new URL("./app/assets/icons/activities", import.meta.url),
+)
+	.filter((file) => file.endsWith(".svg"))
+	.map((file) => file.slice(0, -".svg".length))
+	.sort();
+
 export default defineNuxtConfig({
 	compatibilityDate: "2025-07-15",
 	devtools: { enabled: true },
@@ -55,6 +66,8 @@ export default defineNuxtConfig({
 			r2PublicUrl: "",
 			// Public Mapbox token (pk...), set with NUXT_PUBLIC_MAPBOX_TOKEN
 			mapboxToken: "",
+			// The pickers offer these, the API only accepts these (activityIcons.ts)
+			activityIcons,
 		},
 	},
 	supabase: {

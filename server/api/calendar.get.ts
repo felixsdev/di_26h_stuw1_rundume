@@ -9,7 +9,7 @@ export default defineEventHandler(async (event): Promise<ActivitySummary[]> => {
 	const { data, error } = await supabase
 		.from("activity_participants")
 		.select(
-			"activities(id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path)",
+			"activities(id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, icon)",
 		)
 		.eq("user_id", user.sub)
 		.in("status", ["accepted", "pending"]);

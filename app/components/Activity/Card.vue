@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Activity card (category pages, calendar): its photo (gray placeholder
-// without one), tags, bold title, date and time, and a round arrow
+// Activity card (category pages, calendar): its cover (photo or icon,
+// ActivityCover), tags, bold title, date and time, and a round arrow
 const props = defineProps<{ activity: ActivitySummary }>();
 
 const STATUS_TAGS = {
@@ -36,19 +36,11 @@ const tags = computed(() => {
 	>
 		<!-- Photo as high as the text block: tag row 24 + title 24 + time 20
 		     + two 4px gaps = 76 (size-19), without tags 48 (size-12) -->
-		<img
-			v-if="activity.photo"
-			:src="activity.photo"
-			alt=""
-			loading="lazy"
-			class="shrink-0 rounded-small bg-gray object-cover"
+		<ActivityCover
+			:photo="activity.photo"
+			:icon="activity.icon"
+			class="rounded-small"
 			:class="tags.length ? 'size-19' : 'size-12'"
-		/>
-		<span
-			v-else
-			class="shrink-0 rounded-small bg-gray"
-			:class="tags.length ? 'size-19' : 'size-12'"
-			aria-hidden="true"
 		/>
 		<span class="min-w-0 flex-1 space-y-1">
 			<span v-if="tags.length" class="flex gap-1 overflow-hidden">

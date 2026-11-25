@@ -8,7 +8,8 @@
 // Usage: <UiPhotoInput v-model="photo" label="Photo" :current="activity.photo" />
 const props = withDefaults(
 	defineProps<{
-		label: string;
+		// Left out when the field is labelled around it (activity cover tabs)
+		label?: string;
 		current?: string | null;
 		shape?: "wide" | "round";
 	}>(),
@@ -63,7 +64,9 @@ const onRemove = () => {
 
 <template>
 	<div class="space-y-2">
-		<span class="block text-sm font-medium text-ink">{{ label }}</span>
+		<span v-if="label" class="block text-sm font-medium text-ink">
+			{{ label }}
+		</span>
 		<div :class="shape === 'round' ? 'flex items-center gap-4' : 'space-y-2'">
 			<!-- Preview: the photo, or a gray spot like everywhere without one -->
 			<div

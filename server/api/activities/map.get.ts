@@ -14,7 +14,7 @@ export default defineEventHandler(
 			supabase
 				.from("activities")
 				.select(
-					"id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, lat, lng, mood_energy, mood_social, mood_adventure",
+					"id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, icon, lat, lng, mood_energy, mood_social, mood_adventure",
 				)
 				.not("lat", "is", null)
 				.not("lng", "is", null)

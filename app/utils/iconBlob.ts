@@ -1,6 +1,7 @@
-// Blob shape (app/assets/icons/dots/) and color behind a like's icon, always
+// Blob shape (app/assets/icons/dots/) and color behind an activity icon, always
 // the same per icon name (textHash in avatar.ts). Full class names, so
-// Tailwind finds them. Used by ProfileLikeIcon
+// Tailwind finds them. Used by ProfileLikeIcon (likes); background is the same
+// color as a fill, for an activity's icon cover (ActivityCover, UiHero)
 const SHAPES = [
 	"coral",
 	"lavender",
@@ -29,12 +30,25 @@ const COLORS = [
 	"text-sky-blue",
 	"text-vanilla",
 ];
+const BACKGROUNDS = [
+	"bg-coral",
+	"bg-lavender",
+	"bg-lilac",
+	"bg-mint",
+	"bg-peach",
+	"bg-pink",
+	"bg-sage",
+	"bg-sky-blue",
+	"bg-vanilla",
+];
 
-export const likeBlob = (icon: string) => {
+export const iconBlob = (icon: string) => {
 	const hash = textHash(icon);
+	const color = Math.floor(hash / SHAPES.length) % COLORS.length;
 	return {
 		shape: SHAPES[hash % SHAPES.length]!,
 		// Divided first, so shape and color don't always pair up the same way
-		color: COLORS[Math.floor(hash / SHAPES.length) % COLORS.length]!,
+		color: COLORS[color]!,
+		background: BACKGROUNDS[color]!,
 	};
 };

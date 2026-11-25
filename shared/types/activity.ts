@@ -24,6 +24,9 @@ export type ActivityInput = {
 	// Where it happens, picked on the map. Both null = no location
 	lat: number | null;
 	lng: number | null;
+	// Cover icon (activityIcons.ts) on its pastel color. null = the cover is a photo,
+	// which goes up separately once the activity is saved
+	icon: string | null;
 } & Record<MoodKey, number>;
 
 // A pin on the Discover map: /api/activities/map. The moods feed the mood
@@ -69,7 +72,7 @@ export type ParticipationStatus =
 // max_participants: null = no limit
 export type ActivitySummary = Pick<
 	Tables<"activities">,
-	"id" | "name" | "slug" | "starts_at" | "ends_at" | "max_participants"
+	"id" | "name" | "slug" | "starts_at" | "ends_at" | "max_participants" | "icon"
 > & {
 	// Accepted participants, the creator included
 	participantCount: number;
@@ -78,7 +81,7 @@ export type ActivitySummary = Pick<
 	status: ParticipationStatus;
 	// Has a limit and every spot is taken
 	full: boolean;
-	// Public URL of its photo, null = none (gray placeholder)
+	// Public URL of its photo. Without one: its icon (null = none, gray placeholder)
 	photo: string | null;
 };
 
@@ -102,6 +105,7 @@ export type ActivityDetail = Pick<
 	| "ends_at"
 	| "lat"
 	| "lng"
+	| "icon"
 	| MoodKey
 > & {
 	// It has started: nobody can join, the owner can't change it anymore.
@@ -120,6 +124,6 @@ export type ActivityDetail = Pick<
 	declineMessage: string | null;
 	// Creator, then (owner only) open requests, then who joined
 	participants: Participant[];
-	// Public URL of its photo, null = none (gray placeholder)
+	// Public URL of its photo. Without one: its icon (null = none, gray placeholder)
 	photo: string | null;
 };

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // A like's icon (app/assets/icons/activities/) in ink on its colored blob
-// (likeBlob.ts), like CategoryIcon. Square; the size comes from the parent
+// (iconBlob.ts), like CategoryIcon. Square; the size comes from the parent
 const props = defineProps<{ icon: string }>();
 
-const blob = computed(() => likeBlob(props.icon));
+const blob = computed(() => iconBlob(props.icon));
 </script>
 
 <template>

@@ -1,15 +1,18 @@
 <script setup lang="ts">
 // The LIKES_COUNT fields for the words someone likes, each with an icon to
 // pick (app/assets/icons/activities/), used on /onboarding and /profile/edit.
-// Same rules as the API (shared/utils/limits.ts, likeIcons.ts).
+// Same rules as the API (shared/utils/limits.ts, activityIcons.ts).
 // The icons are radio buttons, so the browser asks for one per word
 const likes = defineModel<string[]>({ required: true });
 const icons = defineModel<string[]>("icons", { required: true });
 const examples = ["hiking", "coffee", "jazz"];
+const { activityIcons } = useRuntimeConfig().public;
 </script>
 
 <template>
-	<fieldset class="space-y-8">
+	<!-- min-w-0: a fieldset is min-content wide by default, which would stretch
+	     the page to fit the icon rows instead of letting them scroll -->
+	<fieldset class="min-w-0 space-y-8">
 		<legend class="mb-2 text-base font-medium">
 			{{ LIKES_COUNT }} words you like
 		</legend>
@@ -25,15 +28,19 @@ const examples = ["hiking", "coffee", "jazz"];
 				title="One word: letters, numbers and - only"
 				required
 			/>
-			<fieldset>
+			<fieldset class="min-w-0">
 				<legend class="sr-only">Icon for word {{ index + 1 }}</legend>
 				<!-- Scrolls sideways edge to edge, like the other chip rows (py-1: room
-				     for a chip to grow on hover) -->
-				<div class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto px-4 py-1">
+				     for a chip to grow on hover). relative: keeps each sr-only radio
+				     (absolute) inside its chip, so it's clipped with the row instead
+				     of widening the page -->
+				<div
+					class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
+				>
 					<label
-						v-for="icon in LIKE_ICONS"
+						v-for="icon in activityIcons"
 						:key="icon"
-						class="chip hover-grow size-11 px-0 has-checked:border-ink has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-ink"
+						class="relative chip size-11 hover-grow px-0 has-checked:border-ink has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-ink"
 					>
 						<input
 							v-model="icons[index]"
@@ -44,7 +51,7 @@ const examples = ["hiking", "coffee", "jazz"];
 							required
 						/>
 						<Icon :name="`activity:${icon}`" class="size-7" />
-						<span class="sr-only">{{ likeIconLabel(icon) }}</span>
+						<span class="sr-only">{{ activityIconLabel(icon) }}</span>
 					</label>
 				</div>
 			</fieldset>
