@@ -20,15 +20,8 @@ useHead({
 	<!-- No space-y: its gap under the header row would add to the hero's
 	     negative margin -->
 	<div>
-		<!-- On the own profile the gear takes the profile button's spot -->
-		<NavHeader back="/calendar" :profile="!profile?.isMe">
-			<UiShareButton
-				v-if="profile"
-				:title="profile.username"
-				:path="`/users/${encodeURIComponent(profile.username)}`"
-			/>
-			<NavSettingsButton v-if="profile?.isMe" />
-		</NavHeader>
+		<!-- Share and settings sit in ProfileView -->
+		<NavHeader back="/calendar" />
 		<UiAlert v-if="error" type="error" class="mt-4">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>

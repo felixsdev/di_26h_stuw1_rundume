@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Round white share button for the header (profiles and activities). Opens the
+// Round white share button (activity header, profile button row). Opens the
 // native share sheet where there is one (phones), otherwise copies the link
 // and shows a check for two seconds. Cancelling the share sheet (AbortError)
 // is no error. The share icon is nudged 1px left: its two circles on the right

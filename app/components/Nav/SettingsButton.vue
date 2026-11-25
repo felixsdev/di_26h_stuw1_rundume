@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Round white settings gear for the header, on the own profile in the
-// profile button's spot
+// Round white settings gear, on the own profile next to the social links
+// (ProfileView)
 </script>
 
 <template>

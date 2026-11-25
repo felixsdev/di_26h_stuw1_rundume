@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // A profile as everyone sees it, on /profile (own) and /users/:username:
-// photo hero (gray without a photo) with name, age and location (share and settings sit in the
-// header, see the pages), edit button with Instagram and Facebook links next
-// to it, bio, likes with their icons and the upcoming activities they joined
+// photo hero (gray without a photo) with name, age and location, a row of round
+// buttons (Instagram, Facebook, share, settings on the own profile), bio, likes
+// with their icons, the edit button (own profile) and the upcoming activities they joined
 const props = defineProps<{ profile: PublicProfile }>();
 
 // The first three activities, then a button for the rest ("Show 4 more")
@@ -49,11 +49,7 @@ const socials = computed(() =>
 				</template>
 			</UiHero>
 
-			<div v-if="profile.isMe || socials.length" class="flex gap-2">
-				<UiButton v-if="profile.isMe" to="/profile/edit" class="flex-1">
-					<Icon name="lucide:pencil" class="size-5" />
-					Edit profile
-				</UiButton>
+			<div class="flex flex-wrap gap-2">
 				<a
 					v-for="social in socials"
 					:key="social.label"
@@ -61,10 +57,15 @@ const socials = computed(() =>
 					target="_blank"
 					rel="noopener noreferrer"
 					:aria-label="social.label"
-					class="grid size-12 shrink-0 hover-grow place-items-center rounded-full border border-line bg-white text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+					class="grid size-11 shrink-0 hover-grow place-items-center rounded-full border border-line bg-white text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 				>
-					<Icon :name="social.icon" class="size-5" />
+					<Icon :name="social.icon" class="size-6" />
 				</a>
+				<UiShareButton
+					:title="profile.username"
+					:path="`/users/${encodeURIComponent(profile.username)}`"
+				/>
+				<NavSettingsButton v-if="profile.isMe" />
 			</div>
 
 			<p v-if="profile.bio" class="text-base wrap-break-word text-ink">
@@ -93,6 +94,11 @@ const socials = computed(() =>
 					{{ like }}
 				</li>
 			</ul>
+
+			<UiButton v-if="profile.isMe" to="/profile/edit" class="w-full">
+				<Icon name="lucide:pencil" class="size-5" />
+				Edit profile
+			</UiButton>
 		</div>
 
 		<section class="space-y-4">

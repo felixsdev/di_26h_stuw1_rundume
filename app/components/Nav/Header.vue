@@ -5,7 +5,7 @@
 // profile: false hides the profile button (e.g. /onboarding, where it would lead back).
 // filters: the filter pills (FilterChips) in the row
 // Default slot: more round white buttons on the right, before the profile
-// button (e.g. share, or the settings gear on the own profile)
+// button (e.g. share on activities)
 withDefaults(
 	defineProps<{
 		back?: string;
