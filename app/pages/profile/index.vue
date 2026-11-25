@@ -6,7 +6,7 @@ useHead({
 	title: "Profile",
 });
 
-// The own profile as others see it; settings are behind the gear in ProfileView
+// The own profile as others see it; settings are behind the button in ProfileView
 const { profile, error } = await usePublicProfile();
 </script>
 

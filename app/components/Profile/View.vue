@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // A profile as everyone sees it, on /profile (own) and /users/:username:
 // photo hero (gray without a photo) with name, age and location, a row of round
-// buttons (Instagram, Facebook, share, settings on the own profile), bio, likes
-// with their icons, the edit button (own profile) and the upcoming activities they joined
+// buttons (Instagram, Facebook, share), bio, likes with their icons, edit and
+// settings buttons (own profile) and the upcoming activities they joined
 const props = defineProps<{ profile: PublicProfile }>();
 
 // The first three activities, then a button for the rest ("Show 4 more")
@@ -65,7 +65,6 @@ const socials = computed(() =>
 					:title="profile.username"
 					:path="`/users/${encodeURIComponent(profile.username)}`"
 				/>
-				<NavSettingsButton v-if="profile.isMe" />
 			</div>
 
 			<p v-if="profile.bio" class="text-base wrap-break-word text-ink">
@@ -95,10 +94,16 @@ const socials = computed(() =>
 				</li>
 			</ul>
 
-			<UiButton v-if="profile.isMe" to="/profile/edit" class="w-full">
-				<Icon name="lucide:pencil" class="size-5" />
-				Edit profile
-			</UiButton>
+			<div v-if="profile.isMe" class="flex gap-2">
+				<UiButton to="/profile/edit" class="flex-1">
+					<Icon name="lucide:pencil" class="size-5" />
+					Edit profile
+				</UiButton>
+				<UiButton to="/settings" class="flex-1">
+					<Icon name="lucide:settings" class="size-5" />
+					Settings
+				</UiButton>
+			</div>
 		</div>
 
 		<section class="space-y-4">
