@@ -13,6 +13,12 @@ export const PARTICIPANTS_MAX = 999;
 // Supabase project)
 export const PARTICIPATION_MESSAGE_MAX = 500;
 
+// A chat message (the same check is in the Supabase project)
+export const CHAT_MESSAGE_MAX = 1000;
+// An activity's chat is deleted this long after it ends (ends_at, else
+// starts_at). A cron job in the Supabase project deletes the messages
+export const CHAT_TTL_HOURS = 24;
+
 // Activity times are entered and shown in this time zone, on the server and in
 // the browser alike (activityTime.ts)
 export const ACTIVITY_TIMEZONE = "Europe/Zurich";
