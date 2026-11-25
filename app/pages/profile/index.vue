@@ -11,15 +11,18 @@ const { profile, error } = await usePublicProfile();
 </script>
 
 <template>
-	<div class="space-y-4">
-		<!-- Only the profile button: without back or filters the header row
-		     takes no space. Share and settings sit in ProfileView -->
-		<NavHeader />
-		<UiAlert v-if="error" type="error">
+	<!-- No space-y: its gap under the header row would add to the hero's
+	     negative margin -->
+	<div>
+		<!-- Back (to the map without in-app history) and the profile button.
+		     Share and settings sit in ProfileView -->
+		<NavHeader back="/" />
+		<UiAlert v-if="error" type="error" class="mt-4">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
-		<!-- -mt-6 undoes the page padding, so the hero starts at the top -->
-		<ProfileView v-else-if="profile" :profile="profile" class="-mt-6" />
-		<UiSkeleton v-else variant="hero" class="-mt-6" />
+		<!-- -mt-17 undoes the page padding and the header row, so the
+		     hero starts at the top, behind the fixed header (like /users/:username) -->
+		<ProfileView v-else-if="profile" :profile="profile" class="-mt-17" />
+		<UiSkeleton v-else variant="hero" class="-mt-17" />
 	</div>
 </template>
