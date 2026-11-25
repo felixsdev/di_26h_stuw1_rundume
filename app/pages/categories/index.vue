@@ -28,6 +28,7 @@ const tilts = ["-rotate-1", "rotate-[0.5deg]", "rotate-1", "-rotate-[0.5deg]"];
 <template>
 	<div class="space-y-4">
 		<NavHeader title="Categories" />
+		<p class="text-base text-sand">Browse by topic</p>
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
