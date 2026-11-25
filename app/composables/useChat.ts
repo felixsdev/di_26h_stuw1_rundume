@@ -67,8 +67,11 @@ export const useChat = async (slug: MaybeRefOrGetter<string>) => {
 			)
 			// SUBSCRIBED again after a dropped connection too: load what was
 			// missed in between (also what came between loading and listening)
-			.subscribe((status) => {
+			// A refused subscription (policy on realtime.messages) or a lost
+			// connection shows in the console, the chat then only updates on reload
+			.subscribe((status, err) => {
 				if (status === "SUBSCRIBED") refresh();
+				else if (status !== "CLOSED") console.error("Chat realtime:", status, err);
 			});
 	};
 
