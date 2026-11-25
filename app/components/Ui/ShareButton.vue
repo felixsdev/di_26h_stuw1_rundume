@@ -2,7 +2,8 @@
 // Round glass share button for the header (profiles and activities). Opens the
 // native share sheet where there is one (phones), otherwise copies the link
 // and shows a check for two seconds. Cancelling the share sheet (AbortError)
-// is no error.
+// is no error. The share icon is nudged 1px left: its two circles on the right
+// make it look off-center otherwise (optical centering).
 // path: the page to share, e.g. "/users/anna"
 // Docs: https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
 const props = defineProps<{ title: string; path: string }>();
@@ -35,6 +36,7 @@ const share = async () => {
 		<Icon
 			:name="copied ? 'lucide:check' : 'lucide:share-2'"
 			class="size-6 transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
+			:class="!copied && '-translate-x-px'"
 		/>
 	</button>
 </template>
