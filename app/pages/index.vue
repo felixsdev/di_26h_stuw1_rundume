@@ -5,7 +5,7 @@ useHead({
 
 const { points, error } = await useActivityMap();
 // Header filters (location, date), shared with the category pages
-const { filter, filtering: headerFiltering, matches } = useActivityFilter();
+const { filter, matches } = useActivityFilter();
 
 // Mood filter in the sheet below the map. 0 = any level of that mood
 const moodFilter = ref<MoodFilter>({
@@ -14,12 +14,6 @@ const moodFilter = ref<MoodFilter>({
 	mood_adventure: 0,
 });
 const filterOpen = ref(false);
-
-const filtering = computed(
-	() =>
-		headerFiltering.value ||
-		Object.values(moodFilter.value).some((level) => level > 0),
-);
 
 // An activity shows when it passes the header filters and its moods are at
 // most MOOD_CLOSE steps from the picked levels in total (moodDistance).
@@ -32,12 +26,10 @@ const visiblePoints = computed(() =>
 	}),
 );
 
-// "3 activities", "1 activity · 4 close"
+// "1 activity", "3 activities": all within the chosen distance, close ones too
 const visibleCount = computed(() => {
-	const close = visiblePoints.value.filter((point) => point.close).length;
-	const count = visiblePoints.value.length - close;
-	const text = `${count} ${count === 1 ? "activity" : "activities"}`;
-	return close ? `${text} · ${close} close` : text;
+	const count = visiblePoints.value.length;
+	return `${count} ${count === 1 ? "activity" : "activities"}`;
 });
 
 // Each pin shows the creator's avatar. Close matches are faded and passed
@@ -105,7 +97,7 @@ watch(filterOpen, (open) => {
 		<UiSheet
 			v-model:open="filterOpen"
 			title="What are you in the mood for?"
-			:meta="filtering ? visibleCount : undefined"
+			:meta="visibleCount"
 		>
 			<MoodFilter v-model="moodFilter" />
 		</UiSheet>

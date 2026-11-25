@@ -6,7 +6,7 @@
 //
 //   <UiSheet v-model:open="open" title="Filter">…</UiSheet>
 //
-// meta: short text next to the title, e.g. how many filters are on
+// meta: short text below the title, e.g. how many filters are on
 defineProps<{ title: string; meta?: string }>();
 const open = defineModel<boolean>("open", { default: false });
 
@@ -146,7 +146,7 @@ const transform = computed(() => {
 			>
 				<span class="h-1.5 w-12 rounded-full bg-ink" />
 			</span>
-			<span class="flex items-baseline gap-2" :style="fade">
+			<span class="flex flex-col items-center gap-1" :style="fade">
 				<span class="font-display text-section font-bold text-ink">{{
 					title
 				}}</span>
