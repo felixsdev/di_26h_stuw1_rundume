@@ -47,3 +47,25 @@ export type ChatDetail = {
 	isOwner: boolean;
 	messages: ChatMessage[];
 };
+
+// The other person in a direct chat (from the viewer's side)
+export type DirectPartner = { username: string; photo: string | null };
+
+// A direct chat in the Chats list: GET /api/direct
+export type DirectChatSummary = {
+	partner: DirectPartner;
+	lastMessage: Pick<ChatMessage, "body" | "username" | "createdAt">;
+};
+
+// A direct chat with its latest messages, oldest first: GET /api/direct/:username.
+// No messages yet: the chat starts with the first one
+export type DirectChatDetail = {
+	partner: DirectPartner;
+	// The logged-in user's username, to tell own messages apart
+	me: string;
+	messages: ChatMessage[];
+};
+
+// Payload of the Realtime broadcast on a user's direct topic (directTopic):
+// a new message in one of their direct chats, partner from their side
+export type DirectBroadcast = { partner: DirectPartner; message: ChatMessage };

@@ -24,3 +24,8 @@ export const formatChatTime = (iso: string, nowIso: string) =>
 	zurichDateKey(iso) === zurichDateKey(nowIso)
 		? isoToZurichLocal(iso).slice(11)
 		: formatDayHeading(iso, nowIso);
+
+// Realtime topic of a user's direct chats: every new message in any of them,
+// sent or received. The policy on realtime.messages (Supabase project)
+// expects exactly this form
+export const directTopic = (userId: string) => `direct:${userId}`;
