@@ -94,44 +94,9 @@ const soon = [
 						No chats match “{{ search.trim() }}”.
 					</p>
 					<div v-else class="space-y-4">
-						<ul
-							class="divide-y divide-line rounded-card border border-line bg-white px-4"
-						>
+						<ul class="space-y-2">
 							<li v-for="chat in found" :key="chat.slug">
-								<NuxtLink
-									:to="`/chats/${chat.slug}`"
-									class="group flex items-center gap-4 py-4 focus-visible:outline-2 focus-visible:outline-ink"
-								>
-									<ActivityCover
-										:photo="chat.photo"
-										:icon="chat.icon"
-										class="size-14 rounded-small transition-[scale] duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none"
-									/>
-									<div class="min-w-0 flex-1">
-										<div class="flex items-baseline gap-2">
-											<p class="truncate text-base font-bold text-ink">
-												{{ chat.name }}
-											</p>
-											<span
-												v-if="chat.lastMessage"
-												class="ml-auto shrink-0 text-sm text-muted"
-											>
-												{{ formatChatTime(chat.lastMessage.createdAt, now) }}
-											</span>
-										</div>
-										<p class="truncate text-base text-ink">
-											<template v-if="chat.lastMessage">
-												{{ chat.lastMessage.username }}:
-												{{ chat.lastMessage.body }}
-											</template>
-											<span v-else class="text-muted">No messages yet</span>
-										</p>
-										<p class="truncate text-sm text-muted">
-											{{ formatDayKey(zurichDateKey(chat.startsAt)) }} ·
-											{{ chat.participantCount }} going
-										</p>
-									</div>
-								</NuxtLink>
+								<ChatCard :chat="chat" :now="now" />
 							</li>
 						</ul>
 						<p class="text-center text-sm text-muted">
