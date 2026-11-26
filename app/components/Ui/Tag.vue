@@ -22,9 +22,9 @@ const styles: Record<TagType, string> = {
 	interest: "bg-dot text-ink",
 	warning: "bg-orange-100 text-orange-700",
 	error: "bg-red-100 text-red-700",
-	brown: "bg-mood-fill text-cream",
+	brown: "bg-brown text-cream",
 	taupe: "bg-muted text-cream",
-	beige: "bg-mood-empty text-ink",
+	beige: "bg-beige text-ink",
 	faded: "bg-line text-muted",
 };
 </script>

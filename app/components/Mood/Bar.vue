@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Read-only mood level (activity page), on one row: the mood's icon and
-// label, then a mood-track pill with one segment per level, mood-fill up to
-// the value, the rest mood-empty. MoodScale is the editable version (form)
+// label, then a white pill with one segment per level, ink up to
+// the value, the rest sand. MoodScale is the editable version (form)
 defineProps<{ label: string; icon: string; value: number }>();
 </script>
 
@@ -12,7 +12,7 @@ defineProps<{ label: string; icon: string; value: number }>();
 			{{ label }}
 		</p>
 		<div
-			class="flex flex-1 gap-1 rounded-full bg-mood-track p-1"
+			class="flex flex-1 gap-1 rounded-full border border-line bg-white p-1"
 			role="img"
 			:aria-label="`${label}: ${value} of ${MOOD_MAX}`"
 		>
@@ -20,7 +20,7 @@ defineProps<{ label: string; icon: string; value: number }>();
 				v-for="step in MOOD_STEPS"
 				:key="step"
 				class="h-5 flex-1 rounded-full"
-				:class="step <= value ? 'bg-mood-fill' : 'bg-mood-empty'"
+				:class="step <= value ? 'bg-ink' : 'bg-sand'"
 			/>
 		</div>
 	</div>
