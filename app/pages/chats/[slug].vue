@@ -227,30 +227,35 @@ const onSend = async () => {
 		</template>
 
 		<template v-else-if="chat">
-			<!-- Where to meet, with directions. When is in the header -->
+			<!-- Where to meet, with directions. When is in the header. Sticks
+			     right under the fixed header (pt-6 + h-11 + pb-3 = 80 px, top-20):
+			     mt-3 starts it there, so it doesn't move; the cream edge hides
+			     the messages scrolling under it -->
 			<div
 				v-if="routeUrl"
-				class="flex items-center gap-4 rounded-small bg-sand px-4 py-3"
+				class="sticky top-20 z-5 -mx-4 mt-3 bg-cream px-4 pt-1 pb-3"
 			>
-				<Icon
-					name="lucide:map-pin"
-					class="size-5 shrink-0 text-ink"
-					aria-hidden="true"
-				/>
-				<div class="min-w-0 flex-1">
-					<p class="truncate text-base font-bold text-ink">Meeting point</p>
-					<p class="truncate text-sm text-muted">
-						{{ town ? `Near ${town}` : "Pinned on the map" }}
-					</p>
+				<div class="flex items-center gap-4 rounded-small bg-sand px-4 py-3">
+					<Icon
+						name="lucide:map-pin"
+						class="size-5 shrink-0 text-ink"
+						aria-hidden="true"
+					/>
+					<div class="min-w-0 flex-1">
+						<p class="truncate text-base font-bold text-ink">Meeting point</p>
+						<p class="truncate text-sm text-muted">
+							{{ town ? `Near ${town}` : "Pinned on the map" }}
+						</p>
+					</div>
+					<a
+						:href="routeUrl"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="grid h-11 shrink-0 hover-grow place-items-center rounded-full border border-line bg-white px-4 text-sm font-bold text-ink"
+					>
+						Route
+					</a>
 				</div>
-				<a
-					:href="routeUrl"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="grid h-11 shrink-0 hover-grow place-items-center rounded-full border border-line bg-white px-4 text-sm font-bold text-ink"
-				>
-					Route
-				</a>
 			</div>
 
 			<!-- Room at the bottom, so the composer never covers the last message -->
@@ -282,12 +287,18 @@ const onSend = async () => {
 							<!-- Avatar on the last message of a group (others only);
 						     the same space stays empty on the others -->
 							<template v-if="!row.mine">
-								<UiAvatar
+								<NuxtLink
 									v-if="row.last"
-									:name="row.message.username"
-									:photo="row.message.photo"
-									class="mb-6 size-8 text-sm"
-								/>
+									:to="`/users/${row.message.username}`"
+									:aria-label="`Profile of ${row.message.username}`"
+									class="mb-6 shrink-0 hover-grow rounded-full focus-visible:outline-2 focus-visible:outline-ink"
+								>
+									<UiAvatar
+										:name="row.message.username"
+										:photo="row.message.photo"
+										class="size-8 text-sm"
+									/>
+								</NuxtLink>
 								<span v-else class="size-8 shrink-0" />
 							</template>
 
