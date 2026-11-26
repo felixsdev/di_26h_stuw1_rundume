@@ -73,7 +73,7 @@ const route = useRoute();
 				<NuxtLink
 					v-else
 					:to="tab.to"
-					class="group flex h-full flex-col items-center justify-center gap-1 text-xs text-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
+					class="group flex h-full flex-col items-center justify-center text-xs text-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
 					exact-active-class="font-bold text-ink"
 				>
 					<span class="relative grid size-10 place-items-center">
@@ -91,7 +91,8 @@ const route = useRoute();
 							class="relative size-6 transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
 						/>
 					</span>
-					<span class="leading-none">{{ tab.label }}</span>
+					<!-- -mt-1: the blob box leaves 8px below the icon, pull the label closer -->
+					<span class="-mt-1 leading-none">{{ tab.label }}</span>
 				</NuxtLink>
 			</li>
 		</ul>
