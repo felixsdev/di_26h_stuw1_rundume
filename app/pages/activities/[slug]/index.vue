@@ -251,7 +251,7 @@ const onDecline = (participantId: string) => {
 		<NavHeader back="/categories" transparent>
 			<NuxtLink
 				v-if="canChat"
-				:to="`/community/${activity!.slug}`"
+				:to="`/chats/${activity!.slug}`"
 				aria-label="Chat"
 				class="group inline-flex size-11 items-center justify-center rounded-full border border-line bg-white text-ink focus-visible:outline-2 focus-visible:outline-ink"
 			>

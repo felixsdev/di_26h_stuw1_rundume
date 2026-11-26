@@ -4,18 +4,18 @@
 definePageMeta({ middleware: "auth" });
 
 useHead({
-	title: "Community",
+	title: "Chats",
 });
 
 const { chats, error } = await useChats();
 
 // Taken on the server and reused in the browser, so the times match
-const now = useState("community-now", () => new Date().toISOString());
+const now = useState("chats-now", () => new Date().toISOString());
 </script>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Community" />
+		<NavHeader title="Chats" />
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
@@ -28,7 +28,7 @@ const now = useState("community-now", () => new Date().toISOString());
 			<ul v-else class="space-y-2">
 				<li v-for="chat in chats" :key="chat.slug">
 					<NuxtLink
-						:to="`/community/${chat.slug}`"
+						:to="`/chats/${chat.slug}`"
 						class="flex items-center gap-4 rounded-card border border-line bg-white p-4 hover-grow-card focus-visible:outline-2 focus-visible:outline-ink"
 					>
 						<ActivityCover

@@ -111,7 +111,7 @@ const onSend = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader back="/community" :title="chat?.activity.name" :profile="false">
+		<NavHeader back="/chats" :title="chat?.activity.name" :profile="false">
 			<NuxtLink
 				v-if="chat"
 				:to="`/activities/${chat.activity.slug}`"

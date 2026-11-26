@@ -2,7 +2,7 @@
 // Top of every page: back (or close ×, on forms) top left, filters, a title
 // or nothing in between, slot buttons and the profile button on the right.
 // title: the page title in the fixed row (main tabs: Categories, Calendar,
-// Community); other pages put UiPageTitle below.
+// Chats); other pages put UiPageTitle below.
 // back / close: where to go without in-app history (see NavBackButton).
 // profile: false hides the profile button (e.g. /onboarding, where it would lead back).
 // filters: the filter pills (FilterChips) in the row

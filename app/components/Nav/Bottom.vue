@@ -26,8 +26,8 @@ const tabs = [
 		filled: "[&_rect]:fill-current [&_path:last-child]:stroke-white",
 	},
 	{
-		to: "/community",
-		label: "Community",
+		to: "/chats",
+		label: "Chats",
 		icon: "lucide:users",
 		filled: "[&_circle]:fill-current [&_path]:fill-current",
 	},

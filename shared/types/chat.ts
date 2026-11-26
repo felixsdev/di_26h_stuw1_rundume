@@ -22,7 +22,7 @@ type ChatActivity = Pick<
 	expiresAt: string;
 };
 
-// A chat in the Community list: GET /api/chats
+// A chat in the Chats list: GET /api/chats
 export type ChatSummary = ChatActivity & {
 	lastMessage: Pick<ChatMessage, "body" | "username" | "createdAt"> | null;
 };
