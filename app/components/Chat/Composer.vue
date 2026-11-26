@@ -38,7 +38,7 @@ const onSend = async () => {
 
 <template>
 	<form
-		class="fixed inset-x-0 bottom-0 z-10 space-y-2 border-t border-line bg-cream px-4 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))]"
+		class="fixed inset-x-0 bottom-0 z-10 space-y-2 bg-cream px-4 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))]"
 		@submit.prevent="onSend"
 	>
 		<UiAlert v-if="sendError" type="error">{{ sendError }}</UiAlert>

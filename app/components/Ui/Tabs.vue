@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends string">
-// Segmented tabs, styled like chips: a paper pill track with a line border,
+// Segmented tabs, styled like chips: a paper pill track,
 // the chosen tab cream on an ink pill that slides between them. Arrow keys
 // move between tabs. The content goes in the default slot (the tab panel).
 //

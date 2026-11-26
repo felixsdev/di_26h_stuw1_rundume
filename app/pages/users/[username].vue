@@ -27,7 +27,7 @@ useHead({
 				v-if="profile && !profile.isMe"
 				:to="`/chats/direct/${profile.username}`"
 				aria-label="Chat"
-				class="group inline-flex size-11 items-center justify-center rounded-full border border-line bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
+				class="group inline-flex size-11 items-center justify-center rounded-full bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 			>
 				<Icon
 					name="lucide:message-circle"

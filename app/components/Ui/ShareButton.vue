@@ -30,7 +30,7 @@ const share = async () => {
 	<button
 		type="button"
 		:aria-label="copied ? 'Link copied' : 'Share'"
-		class="group inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-line bg-paper text-ink transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-ink active:scale-105 motion-reduce:transition-none"
+		class="group inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-paper text-ink transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-ink active:scale-105 motion-reduce:transition-none"
 		@click="share"
 	>
 		<Icon

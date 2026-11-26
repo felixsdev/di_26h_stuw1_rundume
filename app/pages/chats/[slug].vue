@@ -76,7 +76,7 @@ const menuOpen = ref(false);
 				v-if="chat"
 				type="button"
 				aria-label="More"
-				class="group inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-line bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
+				class="group inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 				@click="menuOpen = true"
 			>
 				<Icon

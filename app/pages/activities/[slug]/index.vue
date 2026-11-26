@@ -253,7 +253,7 @@ const onDecline = (participantId: string) => {
 				v-if="canChat"
 				:to="`/chats/${activity!.slug}`"
 				aria-label="Chat"
-				class="group inline-flex size-11 items-center justify-center rounded-full border border-line bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
+				class="group inline-flex size-11 items-center justify-center rounded-full bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 			>
 				<Icon
 					name="lucide:message-circle"
@@ -314,7 +314,7 @@ const onDecline = (participantId: string) => {
 				</div>
 
 				<UiDialog v-model:open="goingOpen" title="Who's going">
-					<ul class="divide-y divide-line rounded-card bg-paper px-4">
+					<ul class="rounded-card bg-paper px-4">
 						<li v-for="participant in going" :key="participant.id">
 							<NuxtLink
 								:to="`/users/${encodeURIComponent(participant.username)}`"
@@ -342,7 +342,7 @@ const onDecline = (participantId: string) => {
 					</ul>
 				</UiDialog>
 
-				<div class="divide-y divide-line rounded-card bg-paper px-4">
+				<div class="rounded-card bg-paper px-4">
 					<ActivityInfoRow icon="lucide:calendar" :title="dateLine">
 						<template #detail>
 							{{ statusLine }}
@@ -420,7 +420,7 @@ const onDecline = (participantId: string) => {
 
 					<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
 
-					<ul class="divide-y divide-line rounded-card bg-paper px-4">
+					<ul class="rounded-card bg-paper px-4">
 						<li
 							v-for="participant in requests"
 							:key="participant.id"

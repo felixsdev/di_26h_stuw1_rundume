@@ -51,8 +51,8 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 			:key="mood.key"
 			class="flex flex-col items-center gap-5"
 		>
-			<!-- At 0 (any level) it looks off: an empty dashed pill, faint icon,
-			     muted label. border-2 on both states, so the size never changes -->
+			<!-- At 0 (any level) it looks off: an empty sand pill, faint icon,
+			     muted label -->
 			<label
 				:for="`${id}-${mood.key}`"
 				class="text-base font-medium transition-colors duration-300"
@@ -63,11 +63,11 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 
 			<!-- touch-none: a drag moves the level, not the sheet or the page -->
 			<div
-				class="relative h-48 w-16 cursor-pointer touch-none overflow-hidden rounded-full border-2 transition-colors duration-300 select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+				class="relative h-48 w-16 cursor-pointer touch-none overflow-hidden rounded-full transition-colors duration-300 select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
 				:class="
 					model[mood.key]
-						? 'border-transparent bg-paper'
-						: 'border-dashed border-muted/40 bg-transparent'
+						? 'bg-paper'
+						: 'bg-sand'
 				"
 				@pointerdown="onPointerDown(mood.key, $event)"
 				@pointermove="onPointerMove(mood.key, $event)"

@@ -159,9 +159,9 @@ onBeforeUnmount(() => observer?.disconnect());
 
 // Full class strings so Tailwind can find them
 const pill =
-	"flex h-11 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-line bg-paper px-4 text-sm font-bold text-ink transition-transform duration-300 ease-out hover:scale-105 active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
+	"flex h-11 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-paper px-4 text-sm font-bold text-ink transition-transform duration-300 ease-out hover:scale-105 active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
 const iconPill =
-	"flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-paper text-ink transition-transform duration-300 ease-out hover:scale-105 active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
+	"flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-paper text-ink transition-transform duration-300 ease-out hover:scale-105 active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
 const panel =
 	"fixed inset-x-4 top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-ink shadow-lg backdrop:bg-transparent";
 </script>
@@ -215,7 +215,7 @@ const panel =
 			</div>
 
 			<p v-if="searchError" class="text-sm text-red-700">{{ searchError }}</p>
-			<ul v-else-if="results.length" class="divide-y divide-line">
+			<ul v-else-if="results.length">
 				<li v-for="place in results" :key="`${place.lng},${place.lat}`">
 					<button
 						type="button"
