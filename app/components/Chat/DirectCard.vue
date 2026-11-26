@@ -1,0 +1,36 @@
+<script setup lang="ts">
+// Direct chat row (/chats, Direct tab), laid out like ChatCard: the other
+// person's avatar, bold name with the time of the last message, that message
+// ("You: " when it is your own). now: taken on the server (useState), so the
+// times match
+defineProps<{ chat: DirectChatSummary; now: string }>();
+</script>
+
+<template>
+	<NuxtLink
+		:to="`/chats/direct/${chat.partner.username}`"
+		class="group flex items-center gap-4 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
+	>
+		<UiAvatar
+			:name="chat.partner.username"
+			:photo="chat.partner.photo"
+			class="size-14 text-section transition-[scale] duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none"
+		/>
+		<span class="min-w-0 flex-1 space-y-1 pr-2">
+			<span class="flex items-baseline gap-2">
+				<span class="truncate text-base font-bold text-ink">
+					{{ chat.partner.username }}
+				</span>
+				<span class="ml-auto shrink-0 text-sm text-muted">
+					{{ formatChatTime(chat.lastMessage.createdAt, now) }}
+				</span>
+			</span>
+			<span class="block truncate text-base text-ink">
+				<template v-if="chat.lastMessage.username !== chat.partner.username">
+					You:
+				</template>
+				{{ chat.lastMessage.body }}
+			</span>
+		</span>
+	</NuxtLink>
+</template>

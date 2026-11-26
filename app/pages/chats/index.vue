@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // The chats of the logged-in user, in tabs: Events (one per activity they
-// created or joined, until it is deleted, 24 h after it ends), Groups and
-// Direct (not built yet). Latest message first. The search filters the event
-// chats by name and last message; + will start a group or find people
+// created or joined, until it is deleted, 24 h after it ends), Groups (not
+// built yet) and Direct (one per person, started from their profile). Latest
+// message first. The search filters the chats by name and last message;
+// + will start a group or find people. ?tab=direct opens the Direct tab
 definePageMeta({ middleware: "auth" });
 
 useHead({
@@ -10,11 +11,15 @@ useHead({
 });
 
 const { chats, error } = await useChats();
+const { chats: directChats, error: directError } = await useDirectChats();
 
 // Taken on the server and reused in the browser, so the times match
 const now = useState("chats-now", () => new Date().toISOString());
 
-const tab = ref<"events" | "groups" | "direct">("events");
+const route = useRoute();
+const tab = ref<"events" | "groups" | "direct">(
+	route.query.tab === "direct" ? "direct" : "events",
+);
 const tabs = [
 	{ value: "events" as const, label: "Events" },
 	{ value: "groups" as const, label: "Groups" },
@@ -22,15 +27,20 @@ const tabs = [
 ];
 
 const search = ref("");
-const found = computed(() => {
+const matches = (texts: (string | undefined)[]) => {
 	const query = search.value.trim().toLowerCase();
-	if (!chats.value || !query) return chats.value;
-	return chats.value.filter((chat) =>
-		[chat.name, chat.lastMessage?.body, chat.lastMessage?.username].some(
-			(text) => text?.toLowerCase().includes(query),
-		),
-	);
-});
+	return !query || texts.some((text) => text?.toLowerCase().includes(query));
+};
+const found = computed(() =>
+	chats.value?.filter((chat) =>
+		matches([chat.name, chat.lastMessage?.body, chat.lastMessage?.username]),
+	),
+);
+const foundDirect = computed(() =>
+	directChats.value?.filter((chat) =>
+		matches([chat.partner.username, chat.lastMessage.body]),
+	),
+);
 
 // + : new group or find people, both coming later
 const newOpen = ref(false);
@@ -113,10 +123,35 @@ const soon = [
 				<UiSkeleton v-else />
 			</template>
 
-			<p v-else class="text-base text-muted">
-				{{ tab === "groups" ? "Group chats" : "Direct messages" }} are coming
-				soon.
-			</p>
+			<template v-else-if="tab === 'direct'">
+				<UiAlert v-if="directError" type="error">
+					{{ apiErrorMessage(directError) }}
+				</UiAlert>
+
+				<template v-else-if="foundDirect">
+					<p v-if="directChats?.length === 0" class="text-base text-muted">
+						Open someone's profile and tap the chat button to message them.
+					</p>
+					<p v-else-if="foundDirect.length === 0" class="text-base text-muted">
+						No chats match “{{ search.trim() }}”.
+					</p>
+					<ul
+						v-else
+						class="divide-y divide-line rounded-card border border-line bg-white p-2"
+					>
+						<li
+							v-for="chat in foundDirect"
+							:key="chat.partner.username"
+							class="py-2 first:pt-0 last:pb-0"
+						>
+							<ChatDirectCard :chat="chat" :now="now" />
+						</li>
+					</ul>
+				</template>
+				<UiSkeleton v-else />
+			</template>
+
+			<p v-else class="text-base text-muted">Group chats are coming soon.</p>
 		</UiTabs>
 
 		<UiDialog v-model:open="newOpen" title="New chat">
