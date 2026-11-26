@@ -15,6 +15,8 @@ export const PARTICIPATION_MESSAGE_MAX = 500;
 
 // A chat message (the same check is in the Supabase project)
 export const CHAT_MESSAGE_MAX = 1000;
+// A chat loads its latest messages up to this many, older ones are not loaded
+export const CHAT_MESSAGES_LIMIT = 200;
 // An activity's chat is deleted this long after it ends (ends_at, else
 // starts_at). A cron job in the Supabase project deletes the messages
 export const CHAT_TTL_HOURS = 24;

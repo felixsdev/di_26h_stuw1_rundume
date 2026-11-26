@@ -3,7 +3,7 @@
 // the creator has one too) are in a chat. Throws 401, 404 (no such activity,
 // or the chat is deleted: chatExpiresAt) or 403 (not going).
 // The photo key never leaves the server, photo is its URL
-// Usage: const { user, activity } = await requireChatMember(event);
+// Usage: const { user, activity, joinedAt } = await requireChatMember(event);
 
 import type { H3Event } from "h3";
 
@@ -16,7 +16,7 @@ export const requireChatMember = async (event: H3Event) => {
 	const { data, error } = await supabase
 		.from("activities")
 		.select(
-			"id, slug, name, icon, photo_path, starts_at, ends_at, activity_participants(status)",
+			"id, slug, name, icon, photo_path, starts_at, ends_at, lat, lng, user_id, activity_participants(status, created_at)",
 		)
 		.eq("slug", slug)
 		.eq("activity_participants.user_id", user.sub)
@@ -26,7 +26,8 @@ export const requireChatMember = async (event: H3Event) => {
 	if (!data) throw createError({ status: 404, message: "Activity not found" });
 
 	const { activity_participants, photo_path, ...activity } = data;
-	if (!activity_participants.some((row) => row.status === "accepted")) {
+	const own = activity_participants.find((row) => row.status === "accepted");
+	if (!own) {
 		throw createError({
 			status: 403,
 			message: "Only people going can see this chat",
@@ -38,6 +39,8 @@ export const requireChatMember = async (event: H3Event) => {
 
 	return {
 		user,
+		// When the user joined (the creator: when they created it)
+		joinedAt: own.created_at,
 		activity: {
 			...activity,
 			photo: photoUrl(photo_path),

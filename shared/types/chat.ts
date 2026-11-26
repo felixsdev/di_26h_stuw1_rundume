@@ -32,8 +32,17 @@ export type ChatSummary = ChatActivity & {
 
 // A chat with its latest messages, oldest first: GET /api/chats/:slug
 export type ChatDetail = {
-	activity: ChatActivity;
+	activity: ChatActivity & {
+		startsAt: string;
+		// Accepted participants (the creator included)
+		participantCount: number;
+		// Has a meeting point on the map
+		hasLocation: boolean;
+	};
 	// The logged-in user's username, to tell own messages apart
 	me: string;
+	// When the user joined (or created the activity): a note in the chat
+	joinedAt: string;
+	isOwner: boolean;
 	messages: ChatMessage[];
 };

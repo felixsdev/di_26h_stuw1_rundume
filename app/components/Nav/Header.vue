@@ -8,6 +8,7 @@
 // filters: the filter pills (FilterChips) in the row
 // transparent: no background or line at first, the content shows through (the
 // map, photo heroes). The background comes back once a hero has scrolled away
+// title slot: replaces the title (the chat's activity)
 // Default slot: more round white buttons on the right, before the profile
 // button (e.g. share on activities)
 const props = withDefaults(
@@ -46,7 +47,11 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 	     the profile button (no back, filters or title) the row takes no space (contents:
 	     no box, so no gap either): the page's big title (UiPageTitle) starts
 	     at the top, next to the button -->
-	<div :class="back || close || filters || title ? 'h-11' : 'contents'">
+	<div
+		:class="
+			back || close || filters || title || $slots.title ? 'h-11' : 'contents'
+		"
+	>
 		<!-- Taps go through the header (empty spots of the row) to the page
 		     underneath. Only the buttons and filters in the row catch them -->
 		<header
@@ -76,8 +81,13 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 				<NavBackButton v-else-if="close" :to="close" close class="shrink-0" />
 				<FilterChips v-if="filters" />
 				<!-- Text color from the page (cream on the dark /categories) -->
+				<!-- title slot: own content instead of the big title (the chat:
+				     cover, name and a line below) -->
+				<div v-if="$slots.title" class="min-w-0 flex-1">
+					<slot name="title" />
+				</div>
 				<h1
-					v-if="title"
+					v-else-if="title"
 					class="min-w-0 truncate font-display text-title font-bold"
 				>
 					{{ title }}
