@@ -1,6 +1,7 @@
 // GET /api/chats → the chats of the logged-in user: one per activity they
 // created or joined (accepted), until it is deleted (chatExpiresAt).
-// Latest message first, chats without messages after that, soonest first
+// Latest message first, chats without messages after that, soonest first.
+// With the start time and how many are going (accepted), for the list
 
 export default defineEventHandler(async (event): Promise<ChatSummary[]> => {
 	const user = await requireUser(event);
@@ -9,7 +10,7 @@ export default defineEventHandler(async (event): Promise<ChatSummary[]> => {
 	const { data, error } = await supabase
 		.from("activity_participants")
 		.select(
-			"activities(id, slug, name, icon, photo_path, starts_at, ends_at)",
+			"activities(id, slug, name, icon, photo_path, starts_at, ends_at, activity_participants(status))",
 		)
 		.eq("user_id", user.sub)
 		.eq("status", "accepted");
@@ -36,13 +37,19 @@ export default defineEventHandler(async (event): Promise<ChatSummary[]> => {
 	);
 
 	const chats = activities.map(
-		({ photo_path, starts_at, ends_at, ...activity }, i) => {
+		(
+			{ photo_path, starts_at, ends_at, activity_participants, ...activity },
+			i,
+		) => {
 			const { data: message, error: messageError } = latest[i]!;
 			if (messageError) throw dbError(messageError);
 			return {
 				...activity,
 				startsAt: starts_at,
 				photo: photoUrl(photo_path),
+				participantCount: activity_participants.filter(
+					(row) => row.status === "accepted",
+				).length,
 				expiresAt: chatExpiresAt({ starts_at, ends_at }),
 				lastMessage: message
 					? {
@@ -65,5 +72,5 @@ export default defineEventHandler(async (event): Promise<ChatSummary[]> => {
 		return Date.parse(a.startsAt) - Date.parse(b.startsAt);
 	});
 
-	return chats.map(({ startsAt, ...chat }) => chat);
+	return chats;
 });

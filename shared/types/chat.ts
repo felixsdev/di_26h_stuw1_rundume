@@ -24,6 +24,9 @@ type ChatActivity = Pick<
 
 // A chat in the Chats list: GET /api/chats
 export type ChatSummary = ChatActivity & {
+	startsAt: string;
+	// Accepted participants (the creator included)
+	participantCount: number;
 	lastMessage: Pick<ChatMessage, "body" | "username" | "createdAt"> | null;
 };
 
