@@ -284,7 +284,7 @@ const onDecline = (participantId: string) => {
 
 			<div class="mt-4 space-y-6">
 				<div class="space-y-4">
-					<p class="text-base whitespace-pre-line">
+					<p class="text-lead whitespace-pre-line">
 						{{ activity.description }}
 					</p>
 

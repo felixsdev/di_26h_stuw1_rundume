@@ -41,13 +41,13 @@ const socials = computed(() =>
 				</template>
 			</UiHero>
 
-			<p v-if="profile.bio" class="text-base wrap-break-word text-ink">
+			<p v-if="profile.bio" class="text-lead wrap-break-word text-ink">
 				{{ profile.bio }}
 			</p>
 			<NuxtLink
 				v-else-if="profile.isMe"
 				to="/profile/edit"
-				class="block text-base text-muted underline"
+				class="block text-lead text-muted underline"
 			>
 				Add a short bio
 			</NuxtLink>
