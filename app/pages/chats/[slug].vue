@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The chat of an activity, only for people going. Header: the activity's
 // cover, name, who's going and when (taps lead to the activity), … for more.
-// Below it a bar with the meeting point and when, then the messages oldest
+// Below it the meeting point (its town) with a route link, then the messages oldest
 // first, grouped by day and by sender; own ones on the right (ink), the others
 // on the left (white, with avatar and name), a note where you joined. New ones
 // come in live (useChat).
@@ -99,19 +99,25 @@ const rows = computed(() => {
 	});
 });
 
-// How far away the activity is: "today", "tomorrow", "in 5 days", "started"
-const until = computed(() => {
-	const startsAt = chat.value?.activity.startsAt;
-	if (!startsAt) return "";
-	if (Date.parse(startsAt) <= Date.parse(now.value)) return "started";
-	const days = Math.round(
-		(Date.parse(zurichDateKey(startsAt)) -
-			Date.parse(zurichDateKey(now.value))) /
-			(24 * 60 * 60 * 1000),
-	);
-	if (days === 0) return "today";
-	if (days === 1) return "tomorrow";
-	return `in ${days} days`;
+// The town of the meeting point (Mapbox, only in the browser). Not found or
+// failed: the bar just says "Pinned on the map"
+const { nameOf } = usePlaceSearch();
+const { data: town } = useAsyncData(
+	() => `chat-town-${slug()}`,
+	async () => {
+		const point = chat.value?.activity.point;
+		return point ? await nameOf(point).catch(() => null) : null;
+	},
+	{ server: false, lazy: true, watch: [() => chat.value?.activity.point] },
+);
+
+// Google Maps directions to the pin (like the activity page)
+// Docs: https://developers.google.com/maps/documentation/urls/get-started
+const routeUrl = computed(() => {
+	const point = chat.value?.activity.point;
+	return point
+		? `https://www.google.com/maps/dir/?api=1&destination=${point.lat}%2C${point.lng}`
+		: null;
 });
 
 const menuOpen = ref(false);
@@ -193,7 +199,7 @@ const onSend = async () => {
 						</h1>
 						<span class="block truncate text-sm text-muted">
 							{{ chat.activity.participantCount }} going ·
-							{{ formatDayKey(zurichDateKey(chat.activity.startsAt)) }} ·
+							{{ formatDayKey(zurichDateKey(chat.activity.startsAt)) }},
 							{{ isoToZurichLocal(chat.activity.startsAt).slice(11) }}
 						</span>
 					</span>
@@ -221,31 +227,30 @@ const onSend = async () => {
 		</template>
 
 		<template v-else-if="chat">
-			<!-- Where and when, with a link to the activity -->
-			<div class="flex items-center gap-4 rounded-small bg-sand px-4 py-3">
+			<!-- Where to meet, with directions. When is in the header -->
+			<div
+				v-if="routeUrl"
+				class="flex items-center gap-4 rounded-small bg-sand px-4 py-3"
+			>
 				<Icon
-					:name="
-						chat.activity.hasLocation ? 'lucide:map-pin' : 'lucide:calendar'
-					"
+					name="lucide:map-pin"
 					class="size-5 shrink-0 text-ink"
 					aria-hidden="true"
 				/>
 				<div class="min-w-0 flex-1">
-					<p class="truncate text-base font-bold text-ink">
-						{{ chat.activity.hasLocation ? "Meeting point" : "When" }}
-					</p>
+					<p class="truncate text-base font-bold text-ink">Meeting point</p>
 					<p class="truncate text-sm text-muted">
-						{{ formatDayKey(zurichDateKey(chat.activity.startsAt)) }},
-						{{ isoToZurichLocal(chat.activity.startsAt).slice(11) }} ·
-						{{ until }}
+						{{ town ? `Near ${town}` : "Pinned on the map" }}
 					</p>
 				</div>
-				<NuxtLink
-					:to="`/activities/${chat.activity.slug}`"
-					class="grid h-11 shrink-0 place-items-center text-sm font-bold text-ink underline"
+				<a
+					:href="routeUrl"
+					target="_blank"
+					rel="noopener noreferrer"
+					class="grid h-11 shrink-0 hover-grow place-items-center rounded-full border border-line bg-white px-4 text-sm font-bold text-ink"
 				>
-					Details
-				</NuxtLink>
+					Route
+				</a>
 			</div>
 
 			<!-- Room at the bottom, so the composer never covers the last message -->

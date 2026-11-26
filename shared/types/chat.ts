@@ -1,6 +1,7 @@
 // Chat types shared by the API (server/api/chats) and the pages
 
 import type { Tables } from "#shared/types/database.types";
+import type { MapPoint } from "#shared/types/map";
 
 // One message. Also the payload of the Realtime broadcast, so no user id
 export type ChatMessage = {
@@ -36,8 +37,8 @@ export type ChatDetail = {
 		startsAt: string;
 		// Accepted participants (the creator included)
 		participantCount: number;
-		// Has a meeting point on the map
-		hasLocation: boolean;
+		// The meeting point on the map, null = none
+		point: MapPoint | null;
 	};
 	// The logged-in user's username, to tell own messages apart
 	me: string;
