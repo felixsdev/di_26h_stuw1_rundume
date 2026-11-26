@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Read-only mood level (activity page), on one row: the mood's icon and
-// label, then a white pill with one segment per level, ink up to
+// label, then a paper pill with one segment per level, ink up to
 // the value, the rest sand. MoodScale is the editable version (form)
 defineProps<{ label: string; icon: string; value: number }>();
 </script>
@@ -12,7 +12,7 @@ defineProps<{ label: string; icon: string; value: number }>();
 			{{ label }}
 		</p>
 		<div
-			class="flex flex-1 gap-1 rounded-full bg-white p-1"
+			class="flex flex-1 gap-1 rounded-full bg-paper p-1"
 			role="img"
 			:aria-label="`${label}: ${value} of ${MOOD_MAX}`"
 		>

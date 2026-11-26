@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Location and date filters: in NavHeader (filters prop) on Discover, below
-// the title on the category pages. Two white pills, location ("Luzern · 10 km") and
+// the title on the category pages. Two paper pills, location ("Luzern · 10 km") and
 // date ("Today"). Each opens a cream panel below the header. The state is
 // shared, see useActivityFilter.
 // Panels use the native popover API: a tap outside or Esc closes them, and
@@ -159,9 +159,9 @@ onBeforeUnmount(() => observer?.disconnect());
 
 // Full class strings so Tailwind can find them
 const pill =
-	"flex h-11 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-bold text-ink transition-transform duration-300 ease-out hover:scale-105 active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
+	"flex h-11 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-line bg-paper px-4 text-sm font-bold text-ink transition-transform duration-300 ease-out hover:scale-105 active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
 const iconPill =
-	"flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink transition-transform duration-300 ease-out hover:scale-105 active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
+	"flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-paper text-ink transition-transform duration-300 ease-out hover:scale-105 active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
 const panel =
 	"fixed inset-x-4 top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-ink shadow-lg backdrop:bg-transparent";
 </script>
@@ -272,7 +272,7 @@ const panel =
 					<!-- The knob's center moves from 0.75rem to 100% - 0.75rem, so it
 					     never sticks out at the ends -->
 					<span
-						class="absolute top-1/2 size-6 -translate-y-1/2 rounded-full bg-white shadow-md"
+						class="absolute top-1/2 size-6 -translate-y-1/2 rounded-full bg-paper shadow-md"
 						:style="{
 							left: `calc(${radiusPercent}% - ${radiusPercent * 0.015}rem)`,
 						}"

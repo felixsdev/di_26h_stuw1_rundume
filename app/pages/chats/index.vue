@@ -63,7 +63,7 @@ const soon = [
 		<NavHeader title="Chats">
 			<button
 				type="button"
-				class="group grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-white text-ink focus-visible:outline-2 focus-visible:outline-ink"
+				class="group grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 				aria-label="New chat"
 				@click="newOpen = true"
 			>
@@ -105,7 +105,7 @@ const soon = [
 					</p>
 					<div v-else class="space-y-4">
 						<ul
-							class="divide-y divide-line rounded-card bg-white p-2"
+							class="divide-y divide-line rounded-card bg-paper p-2"
 						>
 							<li
 								v-for="chat in found"
@@ -137,7 +137,7 @@ const soon = [
 					</p>
 					<ul
 						v-else
-						class="divide-y divide-line rounded-card bg-white p-2"
+						class="divide-y divide-line rounded-card bg-paper p-2"
 					>
 						<li
 							v-for="chat in foundDirect"
@@ -156,7 +156,7 @@ const soon = [
 
 		<UiDialog v-model:open="newOpen" title="New chat">
 			<ul
-				class="divide-y divide-line rounded-card bg-white px-4"
+				class="divide-y divide-line rounded-card bg-paper px-4"
 			>
 				<li
 					v-for="item in soon"

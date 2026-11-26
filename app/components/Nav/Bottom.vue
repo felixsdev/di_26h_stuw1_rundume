@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Tab bar: a white bar along the bottom edge with four tabs and the Create
+// Tab bar: a paper bar along the bottom edge with four tabs and the Create
 // button (a cream + on an ink blob, icon only) in the middle. Hand-drawn icons
 // (app/assets/icons/nav/). The active tab is ink and bold, its icon on a
 // pastel blob (like CategoryIcon), the others muted.
@@ -49,7 +49,7 @@ const route = useRoute();
 	<!-- Takes --nav-height (main.css) at the bottom, so full-screen pages can stop
 	     right above it -->
 	<nav
-		class="fixed inset-x-0 bottom-0 z-10 h-(--nav-height) border-t border-line bg-white"
+		class="fixed inset-x-0 bottom-0 z-10 h-(--nav-height) border-t border-line bg-paper"
 	>
 		<ul class="grid h-full grid-cols-5">
 			<li v-for="tab in tabs" :key="tab.to">

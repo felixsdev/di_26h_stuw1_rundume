@@ -9,7 +9,7 @@
 // transparent: no background or line at first, the content shows through (the
 // map, photo heroes). The background comes back once a hero has scrolled away
 // title slot: replaces the title (the chat's activity)
-// Default slot: more round white buttons on the right, before the profile
+// Default slot: more round paper buttons on the right, before the profile
 // button (e.g. share on activities)
 const props = withDefaults(
 	defineProps<{

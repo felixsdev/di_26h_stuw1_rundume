@@ -76,7 +76,7 @@ const menuOpen = ref(false);
 				v-if="chat"
 				type="button"
 				aria-label="More"
-				class="group inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink focus-visible:outline-2 focus-visible:outline-ink"
+				class="group inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-line bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 				@click="menuOpen = true"
 			>
 				<Icon
@@ -118,7 +118,7 @@ const menuOpen = ref(false);
 						:href="routeUrl"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="grid h-11 shrink-0 hover-grow place-items-center rounded-full bg-white px-4 text-sm font-bold text-ink"
+						class="grid h-11 shrink-0 hover-grow place-items-center rounded-full bg-paper px-4 text-sm font-bold text-ink"
 					>
 						Route
 					</a>

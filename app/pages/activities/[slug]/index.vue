@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Share button in the header, a hero photo (UiHero, like profiles) with the title, then chips, the
 // description, who's going (avatars),
-// a white info card, the owner's open requests, and a bar above the bottom
+// a paper info card, the owner's open requests, and a bar above the bottom
 // nav with the date and the main action
 
 const route = useRoute();
@@ -253,7 +253,7 @@ const onDecline = (participantId: string) => {
 				v-if="canChat"
 				:to="`/chats/${activity!.slug}`"
 				aria-label="Chat"
-				class="group inline-flex size-11 items-center justify-center rounded-full border border-line bg-white text-ink focus-visible:outline-2 focus-visible:outline-ink"
+				class="group inline-flex size-11 items-center justify-center rounded-full border border-line bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 			>
 				<Icon
 					name="lucide:message-circle"
@@ -314,7 +314,7 @@ const onDecline = (participantId: string) => {
 				</div>
 
 				<UiDialog v-model:open="goingOpen" title="Who's going">
-					<ul class="divide-y divide-line rounded-card bg-white px-4">
+					<ul class="divide-y divide-line rounded-card bg-paper px-4">
 						<li v-for="participant in going" :key="participant.id">
 							<NuxtLink
 								:to="`/users/${encodeURIComponent(participant.username)}`"
@@ -342,7 +342,7 @@ const onDecline = (participantId: string) => {
 					</ul>
 				</UiDialog>
 
-				<div class="divide-y divide-line rounded-card bg-white px-4">
+				<div class="divide-y divide-line rounded-card bg-paper px-4">
 					<ActivityInfoRow icon="lucide:calendar" :title="dateLine">
 						<template #detail>
 							{{ statusLine }}
@@ -368,7 +368,7 @@ const onDecline = (participantId: string) => {
 							:href="routeUrl"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="grid h-11 shrink-0 hover-grow place-items-center rounded-full bg-white px-4 text-sm font-bold text-ink"
+							class="grid h-11 shrink-0 hover-grow place-items-center rounded-full bg-paper px-4 text-sm font-bold text-ink"
 						>
 							Route
 						</a>
@@ -420,7 +420,7 @@ const onDecline = (participantId: string) => {
 
 					<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
 
-					<ul class="divide-y divide-line rounded-card bg-white px-4">
+					<ul class="divide-y divide-line rounded-card bg-paper px-4">
 						<li
 							v-for="participant in requests"
 							:key="participant.id"
@@ -500,7 +500,7 @@ const onDecline = (participantId: string) => {
 					>
 						Delete activity
 					</UiButton>
-					<div v-else class="space-y-4 rounded-card bg-white p-4">
+					<div v-else class="space-y-4 rounded-card bg-paper p-4">
 						<p class="text-base font-bold">
 							Delete this activity? This can't be undone.
 						</p>
@@ -529,7 +529,7 @@ const onDecline = (participantId: string) => {
 				</UiAlert>
 				<div
 					v-if="panel"
-					class="space-y-4 rounded-card bg-white p-4"
+					class="space-y-4 rounded-card bg-paper p-4"
 				>
 					<UiTextarea
 						v-if="panel === 'request'"

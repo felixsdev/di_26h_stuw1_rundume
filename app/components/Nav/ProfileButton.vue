@@ -2,7 +2,7 @@
 // Right end of the header. Signed in: a round button with the user's photo or
 // initial (UiAvatar, same as everywhere else) that opens the profile,
 // ringed in ink while on /profile like an active tab. Signed out: a "Log in"
-// white pill to the login page (which links to register). Hidden on /login
+// paper pill to the login page (which links to register). Hidden on /login
 // and /register, where it would lead to itself
 const { user } = useAuth();
 const route = useRoute();
@@ -36,7 +36,7 @@ const active = computed(() => route.path === "/profile");
 		<!-- Before onboarding there is no username yet -->
 		<span
 			v-else
-			class="inline-grid size-11 place-items-center rounded-full border border-line bg-white text-ink"
+			class="inline-grid size-11 place-items-center rounded-full border border-line bg-paper text-ink"
 		>
 			<Icon name="lucide:circle-user-round" class="size-6" />
 		</span>
@@ -44,7 +44,7 @@ const active = computed(() => route.path === "/profile");
 	<NuxtLink
 		v-else-if="!hidden"
 		to="/login"
-		class="group inline-flex h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
+		class="group inline-flex h-11 items-center gap-2 rounded-full border border-line bg-paper px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
 	>
 		<Icon
 			name="lucide:log-in"

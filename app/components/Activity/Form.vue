@@ -237,13 +237,13 @@ const onSubmit = async () => {
 							@click="pickerOpen = true"
 						/>
 					</li>
-					<!-- Small round ink button with a thick white plus, a bit apart
+					<!-- Small round ink button with a thick paper plus, a bit apart
 					     from the tiles. Drawn inline: icons are masks, so their
 					     stroke can't be made thicker -->
 					<li class="shrink-0 px-4 first:pl-0">
 						<button
 							type="button"
-							class="grid size-11 hover-grow cursor-pointer place-items-center rounded-full bg-ink text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+							class="grid size-11 hover-grow cursor-pointer place-items-center rounded-full bg-ink text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 							aria-label="Choose categories"
 							@click="pickerOpen = true"
 						>

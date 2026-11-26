@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The messages of a chat (activity or direct), oldest first, grouped by day
-// and by sender; own ones on the right (ink), the others on the left (white,
+// and by sender; own ones on the right (ink), the others on the left (paper,
 // with avatar and name, both linking to the profile). note: a pill at its
 // time between the messages ("You joined the event"), activity chats only.
 // Scrolls the page to the newest message when the chat opens, when one comes
@@ -168,7 +168,7 @@ onMounted(() => {
 							:class="
 								row.mine
 									? 'rounded-br-[0.25rem] bg-ink text-cream'
-									: 'rounded-bl-[0.25rem] bg-white text-ink'
+									: 'rounded-bl-[0.25rem] bg-paper text-ink'
 							"
 						>
 							{{ row.message.body }}

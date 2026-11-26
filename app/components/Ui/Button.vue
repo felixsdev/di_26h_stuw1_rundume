@@ -3,7 +3,7 @@
 // Action colors: success (green) commits something (save, create, join,
 // accept, send), danger (outlined, red text: delete, leave, logout) and
 // danger-solid (the final "yes, delete") remove something. primary (ink) is
-// for main actions that only go somewhere (sign in, edit). secondary: white. Grows on hover (hover-grow in main.css)
+// for main actions that only go somewhere (sign in, edit). secondary: paper. Grows on hover (hover-grow in main.css)
 type Variant = "primary" | "secondary" | "success" | "danger" | "danger-solid";
 
 withDefaults(defineProps<{ to?: string; variant?: Variant }>(), {
@@ -15,10 +15,10 @@ const NuxtLink = resolveComponent("NuxtLink");
 // Full class strings so Tailwind can find them
 const styles: Record<Variant, string> = {
 	primary: "bg-ink text-cream",
-	secondary: "bg-white text-ink",
-	success: "bg-green-700 text-white",
-	danger: "bg-white text-red-700",
-	"danger-solid": "bg-red-700 text-white",
+	secondary: "bg-paper text-ink",
+	success: "bg-green-700 text-paper",
+	danger: "bg-paper text-red-700",
+	"danger-solid": "bg-red-700 text-paper",
 };
 </script>
 

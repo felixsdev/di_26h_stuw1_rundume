@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Big title with the category icon, below it the location pill and a row of
-// date chips, then the count and a list of white activity cards
+// date chips, then the count and a list of paper activity cards
 
 const route = useRoute();
 // Location and date filters, shared with Discover

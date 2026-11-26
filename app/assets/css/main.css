@@ -3,17 +3,17 @@
 @theme {
 	--color-*: initial;
 	/* The palette (docs/STYLEGUIDE.md) */
-	--color-cream: #faf6f1; /* page background */
-	--color-white: #ffffff; /* cards */
-	--color-sand: #f3ede3; /* surfaces, icon tiles */
-	--color-line: #ede6dc; /* dividers, borders */
-	--color-ink: #3a2e28; /* text, titles, main action */
-	--color-muted: #6b5e58; /* secondary text */
+	--color-cream: #eee5d4; /* page background */
+	--color-paper: #fcf9f3; /* cards, light surfaces (no pure white anywhere) */
+	--color-sand: #e4d8c2; /* surfaces, icon tiles */
+	--color-line: #d9cab1; /* dividers, borders */
+	--color-ink: #2b2420; /* pen ink: text, titles, main action */
+	--color-muted: #5f5248; /* secondary text */
 	--color-dot: #e8d9b0; /* pastel: likes, mood filter fill */
-	--color-gray: #e4e2df; /* photo placeholders (no photos yet) */
+	--color-gray: #e2dbcf; /* photo placeholders (no photos yet) */
 	/* Tag tones (UiTag brown, beige) */
-	--color-brown: #634d4d;
-	--color-beige: #faedd6;
+	--color-brown: #6e5440;
+	--color-beige: #f6e3bf;
 	/* Blob colors (category icons, avatars), the original fills of app/assets/icons/dots/ */
 	--color-coral: #f8bbaa;
 	--color-lavender: #cdbdf2;
@@ -95,12 +95,12 @@
 
 /* Text field style, shared by UiInput, UiTextarea and the filter panel */
 @utility field {
-	@apply block w-full rounded-small bg-white px-4 py-3 text-base text-ink transition-colors duration-300 placeholder:text-muted focus:outline-2 focus:outline-ink;
+	@apply block w-full rounded-small bg-paper px-4 py-3 text-base text-ink transition-colors duration-300 placeholder:text-muted focus:outline-2 focus:outline-ink;
 }
 
 /* Chip: pill toggle or small link (filters, categories, form choices).
    Selected via aria-pressed. Clickable ones add hover-grow (not built in:
    likes on a profile are static chips) */
 @utility chip {
-	@apply flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-bold whitespace-nowrap text-ink transition-[color,background-color,scale] duration-300 focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-wait disabled:text-muted aria-pressed:bg-ink aria-pressed:text-cream;
+	@apply flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-paper px-4 text-sm font-bold whitespace-nowrap text-ink transition-[color,background-color,scale] duration-300 focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-wait disabled:text-muted aria-pressed:bg-ink aria-pressed:text-cream;
 }

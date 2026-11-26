@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Back button: goes back in history when the previous page belongs to the app,
 // otherwise (first page in the tab, opened directly or from a link) links to `to`.
-// A round icon-only white button, like the profile button on the other side.
+// A round icon-only paper button, like the profile button on the other side.
 // close: an × instead of the chevron, for forms
 defineProps<{ to: string; close?: boolean }>();
 
@@ -24,7 +24,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 		:to="canGoBack ? undefined : to"
 		:type="canGoBack ? 'button' : undefined"
 		:aria-label="close ? 'Close' : 'Back'"
-		class="group inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-ink active:scale-105 motion-reduce:transition-none"
+		class="group inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-line bg-paper text-ink transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-ink active:scale-105 motion-reduce:transition-none"
 		@click="canGoBack && router.back()"
 	>
 		<Icon

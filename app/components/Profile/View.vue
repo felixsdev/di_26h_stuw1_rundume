@@ -76,7 +76,7 @@ const socials = computed(() =>
 					target="_blank"
 					rel="noopener noreferrer"
 					:aria-label="social.label"
-					class="grid size-11 shrink-0 hover-grow place-items-center rounded-full bg-white text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+					class="grid size-11 shrink-0 hover-grow place-items-center rounded-full bg-paper text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 				>
 					<Icon :name="social.icon" class="size-6" />
 				</a>

@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T extends string">
-// Segmented tabs, styled like chips: a white pill track with a line border,
+// Segmented tabs, styled like chips: a paper pill track with a line border,
 // the chosen tab cream on an ink pill that slides between them. Arrow keys
 // move between tabs. The content goes in the default slot (the tab panel).
 //
@@ -37,7 +37,7 @@ const onKey = (event: KeyboardEvent) => {
 		<div
 			role="tablist"
 			:aria-label="label"
-			class="relative grid auto-cols-fr grid-flow-col rounded-full bg-white p-1"
+			class="relative grid auto-cols-fr grid-flow-col rounded-full bg-paper p-1"
 			@keydown="onKey"
 		>
 			<!-- Ink pill: one tab wide (minus the p-1 padding), moved one tab

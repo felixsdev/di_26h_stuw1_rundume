@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Mood input of the activity form, drawn exactly like MoodBar (activity page):
-// icon and label on one row, then a white pill with one segment per
+// icon and label on one row, then a paper pill with one segment per
 // level, ink up to the value, the rest sand. Tap a segment, or use
 // the arrow keys (hidden radios).
 // The range MOOD_MIN–MOOD_MAX comes from shared/utils/limits.ts, the same values the API checks
@@ -23,7 +23,7 @@ const id = useId();
 		<div
 			role="radiogroup"
 			:aria-labelledby="id"
-			class="flex flex-1 gap-1 rounded-full bg-white p-1"
+			class="flex flex-1 gap-1 rounded-full bg-paper p-1"
 		>
 			<!-- -my-3 + py-3: a 44 px tap area without changing the layout -->
 			<label

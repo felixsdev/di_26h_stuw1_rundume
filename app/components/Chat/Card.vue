@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Chat row (/chats, in one white card with lines between the rows), laid
+// Chat row (/chats, in one paper card with lines between the rows), laid
 // out like ActivityCard: the activity's cover, bold
 // name with the time of the last message, that message, date and how many
 // are going. now: taken on the server (useState), so the times match

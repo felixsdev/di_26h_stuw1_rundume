@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Round white share button (activity header, profile button row). Opens the
+// Round paper share button (activity header, profile button row). Opens the
 // native share sheet where there is one (phones), otherwise copies the link
 // and shows a check for two seconds. Cancelling the share sheet (AbortError)
 // is no error. The share icon is nudged 1px left: its two circles on the right
@@ -30,7 +30,7 @@ const share = async () => {
 	<button
 		type="button"
 		:aria-label="copied ? 'Link copied' : 'Share'"
-		class="group inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-ink active:scale-105 motion-reduce:transition-none"
+		class="group inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-line bg-paper text-ink transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-ink active:scale-105 motion-reduce:transition-none"
 		@click="share"
 	>
 		<Icon
