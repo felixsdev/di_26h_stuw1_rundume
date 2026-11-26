@@ -313,12 +313,13 @@ const onSend = async () => {
 								>
 									{{ row.message.username }}
 								</NuxtLink>
+								<!-- The bottom corner toward the sender is nearly square -->
 								<p
 									class="rounded-card px-4 py-2 text-base break-words whitespace-pre-line"
 									:class="
 										row.mine
-											? 'bg-ink text-cream'
-											: 'border border-line bg-white text-ink'
+											? 'rounded-br-[0.25rem] bg-ink text-cream'
+											: 'rounded-bl-[0.25rem] border border-line bg-white text-ink'
 									"
 								>
 									{{ row.message.body }}
