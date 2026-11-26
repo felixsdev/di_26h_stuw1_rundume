@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Chat card (/chats), built like ActivityCard: the activity's cover, bold
+// Chat row (/chats, in one white card with lines between the rows), laid
+// out like ActivityCard: the activity's cover, bold
 // name with the time of the last message, that message, date and how many
 // are going. now: taken on the server (useState), so the times match
 defineProps<{ chat: ChatSummary; now: string }>();
@@ -8,13 +9,13 @@ defineProps<{ chat: ChatSummary; now: string }>();
 <template>
 	<NuxtLink
 		:to="`/chats/${chat.slug}`"
-		class="flex hover-grow-card items-center gap-4 rounded-card border border-line bg-white p-2 focus-visible:outline-2 focus-visible:outline-ink"
+		class="group flex items-center gap-4 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
 	>
 		<!-- A bit taller than the text block, like on ActivityCard -->
 		<ActivityCover
 			:photo="chat.photo"
 			:icon="chat.icon"
-			class="size-24 rounded-small"
+			class="size-24 rounded-small transition-[scale] duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none"
 		/>
 		<span class="min-w-0 flex-1 space-y-1 pr-2">
 			<span class="flex items-baseline gap-2">

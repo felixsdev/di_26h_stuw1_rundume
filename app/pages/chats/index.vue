@@ -94,8 +94,14 @@ const soon = [
 						No chats match “{{ search.trim() }}”.
 					</p>
 					<div v-else class="space-y-4">
-						<ul class="space-y-2">
-							<li v-for="chat in found" :key="chat.slug">
+						<ul
+							class="divide-y divide-line rounded-card border border-line bg-white p-2"
+						>
+							<li
+								v-for="chat in found"
+								:key="chat.slug"
+								class="py-2 first:pt-0 last:pb-0"
+							>
 								<ChatCard :chat="chat" :now="now" />
 							</li>
 						</ul>
