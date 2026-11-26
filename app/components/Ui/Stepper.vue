@@ -44,7 +44,7 @@ const buttonClass =
 		<button
 			type="button"
 			:class="buttonClass"
-			class="border border-line bg-white text-ink disabled:border-sand disabled:bg-sand"
+			class="bg-white text-ink disabled:bg-sand"
 			:disabled="model === null"
 			:aria-label="`Fewer: ${label}`"
 			@click="decrease"

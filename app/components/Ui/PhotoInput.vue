@@ -84,7 +84,7 @@ const onRemove = () => {
 				<!-- A label around the hidden input opens the file picker. The input
 				     stays focusable, its focus ring shows on the label -->
 				<label
-					class="inline-flex min-h-12 hover-grow cursor-pointer items-center justify-center gap-2 rounded-full border border-line bg-white px-6 text-base font-bold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink"
+					class="inline-flex min-h-12 hover-grow cursor-pointer items-center justify-center gap-2 rounded-full bg-white px-6 text-base font-bold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink"
 				>
 					<Icon name="lucide:camera" class="size-5" aria-hidden="true" />
 					{{ reading ? "Reading..." : shown ? "Change photo" : "Choose photo" }}

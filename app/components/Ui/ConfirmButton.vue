@@ -36,7 +36,7 @@ const confirm = async () => {
 	>
 		{{ label }}
 	</UiButton>
-	<div v-else class="space-y-4 rounded-card border border-line bg-white p-4">
+	<div v-else class="space-y-4 rounded-card bg-white p-4">
 		<p class="text-base font-medium">{{ question }}</p>
 		<UiAlert v-if="errorMessage" type="error">{{ errorMessage }}</UiAlert>
 		<div class="grid grid-cols-2 gap-2">

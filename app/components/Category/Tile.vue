@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Square category tile: icon on its blob on top, name at the bottom.
 // A link with `to`, otherwise a button. `selected` makes it a toggle
-// (aria-pressed): ink border and a check in the corner
+// (aria-pressed): ink edge and a check in the corner
 const props = defineProps<{
 	slug: string;
 	icon: string;
@@ -19,7 +19,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 		:to="to"
 		:type="to ? undefined : 'button'"
 		:aria-pressed="props.selected"
-		class="relative flex size-28 hover-grow cursor-pointer flex-col justify-between rounded-card border border-line bg-white p-3 text-left focus-visible:outline-2 focus-visible:outline-ink aria-pressed:border-2 aria-pressed:border-ink aria-pressed:p-[11px]"
+		class="relative flex size-28 hover-grow cursor-pointer flex-col justify-between rounded-card border-2 border-transparent bg-white p-[10px] text-left focus-visible:outline-2 focus-visible:outline-ink aria-pressed:border-ink"
 	>
 		<CategoryIcon :slug="slug" :icon="icon" class="size-14" />
 		<span class="text-sm leading-tight font-bold text-ink">{{ name }}</span>

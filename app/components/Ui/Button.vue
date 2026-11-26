@@ -14,11 +14,11 @@ const NuxtLink = resolveComponent("NuxtLink");
 
 // Full class strings so Tailwind can find them
 const styles: Record<Variant, string> = {
-	primary: "border-ink bg-ink text-cream",
-	secondary: "border-line bg-white text-ink",
-	success: "border-green-700 bg-green-700 text-white",
-	danger: "border-line bg-white text-red-700",
-	"danger-solid": "border-red-700 bg-red-700 text-white",
+	primary: "bg-ink text-cream",
+	secondary: "bg-white text-ink",
+	success: "bg-green-700 text-white",
+	danger: "bg-white text-red-700",
+	"danger-solid": "bg-red-700 text-white",
 };
 </script>
 
@@ -27,7 +27,7 @@ const styles: Record<Variant, string> = {
 		:is="to ? NuxtLink : 'button'"
 		:to="to"
 		:type="to ? undefined : 'button'"
-		class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border px-6 text-center text-base font-bold hover-grow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:border-sand disabled:bg-sand disabled:text-muted"
+		class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-center text-base font-bold hover-grow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:bg-sand disabled:text-muted"
 		:class="styles[variant]"
 	>
 		<slot />

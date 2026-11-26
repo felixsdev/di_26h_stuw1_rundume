@@ -178,7 +178,7 @@ const onSubmit = async () => {
 							<label
 								v-for="name in activityIcons"
 								:key="name"
-								class="relative chip size-11 hover-grow px-0 has-checked:border-ink has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-ink"
+								class="relative chip size-11 hover-grow px-0 has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-ink"
 							>
 								<input
 									v-model="icon"
@@ -329,7 +329,7 @@ const onSubmit = async () => {
 			</legend>
 			<p class="text-sm text-muted">Tap the map to set where it happens</p>
 			<!-- Same height as the map, so nothing jumps while it loads -->
-			<div class="h-96 overflow-hidden rounded-card border border-line bg-sand">
+			<div class="h-96 overflow-hidden rounded-card bg-sand">
 				<MapView v-model:point="location" class="h-full" />
 			</div>
 		</fieldset>

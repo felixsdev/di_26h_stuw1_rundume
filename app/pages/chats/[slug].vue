@@ -118,7 +118,7 @@ const menuOpen = ref(false);
 						:href="routeUrl"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="grid h-11 shrink-0 hover-grow place-items-center rounded-full border border-line bg-white px-4 text-sm font-bold text-ink"
+						class="grid h-11 shrink-0 hover-grow place-items-center rounded-full bg-white px-4 text-sm font-bold text-ink"
 					>
 						Route
 					</a>

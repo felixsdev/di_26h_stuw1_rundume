@@ -40,7 +40,7 @@ const { activityIcons } = useRuntimeConfig().public;
 					<label
 						v-for="icon in activityIcons"
 						:key="icon"
-						class="relative chip size-11 hover-grow px-0 has-checked:border-ink has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-ink"
+						class="relative chip size-11 hover-grow px-0 has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-ink"
 					>
 						<input
 							v-model="icons[index]"

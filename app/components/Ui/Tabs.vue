@@ -37,7 +37,7 @@ const onKey = (event: KeyboardEvent) => {
 		<div
 			role="tablist"
 			:aria-label="label"
-			class="relative grid auto-cols-fr grid-flow-col rounded-full border border-line bg-white p-1"
+			class="relative grid auto-cols-fr grid-flow-col rounded-full bg-white p-1"
 			@keydown="onKey"
 		>
 			<!-- Ink pill: one tab wide (minus the p-1 padding), moved one tab

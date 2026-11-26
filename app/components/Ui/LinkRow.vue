@@ -6,7 +6,7 @@ defineProps<{ to: string }>();
 <template>
 	<NuxtLink
 		:to="to"
-		class="flex min-h-12 items-center justify-between gap-4 rounded-card border border-line bg-white p-4 text-base font-medium hover-grow-card"
+		class="flex min-h-12 items-center justify-between gap-4 rounded-card bg-white p-4 text-base font-medium hover-grow-card"
 	>
 		<span><slot /></span>
 		<Icon

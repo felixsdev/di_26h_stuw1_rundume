@@ -168,7 +168,7 @@ onMounted(() => {
 							:class="
 								row.mine
 									? 'rounded-br-[0.25rem] bg-ink text-cream'
-									: 'rounded-bl-[0.25rem] border border-line bg-white text-ink'
+									: 'rounded-bl-[0.25rem] bg-white text-ink'
 							"
 						>
 							{{ row.message.body }}

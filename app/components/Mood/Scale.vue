@@ -23,7 +23,7 @@ const id = useId();
 		<div
 			role="radiogroup"
 			:aria-labelledby="id"
-			class="flex flex-1 gap-1 rounded-full border border-line bg-white p-1"
+			class="flex flex-1 gap-1 rounded-full bg-white p-1"
 		>
 			<!-- -my-3 + py-3: a 44 px tap area without changing the layout -->
 			<label

@@ -16,7 +16,7 @@ withDefaults(defineProps<{ variant?: "list" | "hero" | "grid" }>(), {
 		aria-label="Loading"
 	>
 		<ul v-if="variant === 'list'" class="space-y-2">
-			<li v-for="n in 3" :key="n" class="h-32 rounded-card border border-line bg-white" />
+			<li v-for="n in 3" :key="n" class="h-32 rounded-card bg-white" />
 		</ul>
 
 		<template v-else-if="variant === 'hero'">
@@ -32,7 +32,7 @@ withDefaults(defineProps<{ variant?: "list" | "hero" | "grid" }>(), {
 			<li
 				v-for="n in 6"
 				:key="n"
-				class="h-40 rounded-card border border-line bg-white even:translate-y-8"
+				class="h-40 rounded-card bg-white even:translate-y-8"
 			/>
 		</ul>
 	</div>

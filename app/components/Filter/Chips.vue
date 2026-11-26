@@ -272,7 +272,7 @@ const panel =
 					<!-- The knob's center moves from 0.75rem to 100% - 0.75rem, so it
 					     never sticks out at the ends -->
 					<span
-						class="absolute top-1/2 size-6 -translate-y-1/2 rounded-full border border-line bg-white shadow-md"
+						class="absolute top-1/2 size-6 -translate-y-1/2 rounded-full bg-white shadow-md"
 						:style="{
 							left: `calc(${radiusPercent}% - ${radiusPercent * 0.015}rem)`,
 						}"
@@ -327,7 +327,7 @@ const panel =
 					:min="today"
 					:value="filter.when === 'day' ? filter.day : ''"
 					class="field"
-					:class="filter.when === 'day' && 'border-ink'"
+					:class="filter.when === 'day' && 'outline-2 outline-ink'"
 					@change="pickDay"
 				/>
 			</div>

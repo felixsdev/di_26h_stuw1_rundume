@@ -41,7 +41,7 @@ const tags = computed(() => {
 <template>
 	<NuxtLink
 		:to="`/activities/${activity.slug}`"
-		class="flex hover-grow-card items-center gap-4 rounded-card border border-line bg-white p-2"
+		class="flex hover-grow-card items-center gap-4 rounded-card bg-white p-2"
 	>
 		<!-- Photo a bit taller than the text block (76, without tags 48), so it
 		     reads as its own element instead of a line-height match -->
