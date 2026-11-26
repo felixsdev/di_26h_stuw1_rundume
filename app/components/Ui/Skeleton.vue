@@ -2,7 +2,7 @@
 // Gray shapes that stand in for a page's content while its data loads (the
 // fetch composables are lazy, so a page opens before its data is there).
 // Same outline as what comes: list (activity cards), hero (profile or
-// activity: photo hero, then text) or grid (category cards on the dark page).
+// activity: photo hero, then text) or grid (category cards).
 // The page passes its own margins via class (e.g. -mt-17 for the hero)
 withDefaults(defineProps<{ variant?: "list" | "hero" | "grid" }>(), {
 	variant: "list",
@@ -32,7 +32,7 @@ withDefaults(defineProps<{ variant?: "list" | "hero" | "grid" }>(), {
 			<li
 				v-for="n in 6"
 				:key="n"
-				class="h-40 rounded-card bg-cream/10 even:translate-y-8"
+				class="h-40 rounded-card border border-line bg-white even:translate-y-8"
 			/>
 		</ul>
 	</div>

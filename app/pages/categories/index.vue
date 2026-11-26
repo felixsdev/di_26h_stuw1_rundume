@@ -1,9 +1,5 @@
 <script setup lang="ts">
-// Dark page (layout prop), tilted cream cards in two staggered columns
-definePageMeta({
-	layout: { name: "default", props: { background: "dark" } },
-});
-
+// Tilted cards in two staggered columns
 const { categories, error } = await useCategories();
 // Per category the number of upcoming activities (no header filters on this
 // page). Most first; ties stay alphabetical (the API sorts by name).
@@ -28,13 +24,13 @@ const tilts = ["-rotate-1", "rotate-[0.5deg]", "rotate-1", "-rotate-[0.5deg]"];
 <template>
 	<div class="space-y-4">
 		<NavHeader title="Categories" />
-		<p class="text-base text-sand">Browse by topic</p>
+		<p class="text-base text-muted">Browse by topic</p>
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
 		<UiSkeleton v-else-if="!categories" variant="grid" />
-		<p v-else-if="categories.length === 0" class="text-base text-sand">
+		<p v-else-if="categories.length === 0" class="text-base text-muted">
 			No categories yet.
 		</p>
 		<!-- Right column sits lower; pb-8 makes room for its last card -->

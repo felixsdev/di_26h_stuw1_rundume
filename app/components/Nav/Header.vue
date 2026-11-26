@@ -57,10 +57,9 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 		<header
 			class="pointer-events-none fixed inset-x-0 top-0 z-10 px-4 pt-6 pb-3"
 		>
-			<!-- The page color (--page-bg, set by the layout); when transparent
+			<!-- The page color (--page-bg, main.css); when transparent
 			     it fades in only past the hero. The thin line at the bottom
-			     (current text color, so it fits the dark page too) fades in on
-			     scroll -->
+			     fades in on scroll -->
 			<div
 				class="absolute inset-0 -z-10 border-b transition-colors duration-300 ease-out motion-reduce:transition-none"
 				:class="[
@@ -80,7 +79,6 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 				<NavBackButton v-if="back" :to="back" class="shrink-0" />
 				<NavBackButton v-else-if="close" :to="close" close class="shrink-0" />
 				<FilterChips v-if="filters" />
-				<!-- Text color from the page (cream on the dark /categories) -->
 				<!-- title slot: own content instead of the big title (the chat:
 				     cover, name and a line below) -->
 				<div v-if="$slots.title" class="min-w-0 flex-1">
