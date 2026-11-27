@@ -16,7 +16,7 @@ defineProps<{ chat: DirectChatSummary; now: string }>();
 			:photo="chat.partner.photo"
 			class="size-14 text-section"
 		/>
-		<span class="min-w-0 flex-1 space-y-1 pr-2">
+		<span class="min-w-0 flex-1 pr-2">
 			<span class="flex items-baseline gap-2">
 				<span class="truncate text-base font-bold text-ink">
 					{{ chat.partner.username }}
