@@ -280,100 +280,104 @@ const onSubmit = async () => {
 				<ActivityLocationField v-model="location" />
 			</fieldset>
 		</div>
+		<!-- One section for what it is (categories) and how it feels (mood) -->
 		<fieldset class="space-y-4">
-			<!-- Count next to the heading: "1 to 3" before one is chosen (at least one is required), then
-			     "2 of 3" -->
-			<legend class="font-display text-section font-bold text-ink">
-				Categories
-				<span class="ml-2 font-sans text-sm font-normal text-muted">
+			<legend class="font-display text-section font-bold text-ink">Vibe</legend>
+			<fieldset class="space-y-2">
+				<legend class="sr-only">Categories</legend>
+				<!-- "1 to 3 categories" before one is chosen (at least one is
+				     required), then "2 of 3 categories" -->
+				<p class="text-sm text-muted">
 					{{
 						categoryIds.length
 							? `${categoryIds.length} of ${ACTIVITY_CATEGORIES_MAX}`
 							: `${ACTIVITY_CATEGORIES_MIN} to ${ACTIVITY_CATEGORIES_MAX}`
 					}}
-				</span>
-			</legend>
-			<div class="space-y-2">
-				<UiAlert v-if="categoriesError" type="error">
-					{{ apiErrorMessage(categoriesError) }}
-				</UiAlert>
-				<!-- The chosen ones as tiles, + opens the picker. Tapping a tile
-				     opens it too, so nothing is removed by accident -->
-				<ul
-					class="-mx-4 -my-1 flex scrollbar-none items-center gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
-				>
-					<li
-						v-for="category in selectedCategories"
-						:key="category.id"
-						class="shrink-0"
+					categories
+				</p>
+				<div class="space-y-2">
+					<UiAlert v-if="categoriesError" type="error">
+						{{ apiErrorMessage(categoriesError) }}
+					</UiAlert>
+					<!-- The chosen ones as tiles, + opens the picker. Tapping a tile
+					     opens it too, so nothing is removed by accident -->
+					<ul
+						class="-mx-4 -my-1 flex scrollbar-none items-center gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
 					>
-						<CategoryTile
-							:slug="category.slug"
-							:icon="category.icon"
-							:name="category.name"
-							@click="pickerOpen = true"
-						/>
-					</li>
-					<!-- Dashed tile, same size as the chosen ones: a small ink circle
-					     with a thick paper plus over "Add". Gone once the most are
-					     chosen (tapping a tile still opens the picker). The plus is
-					     drawn inline: icons are masks, so their stroke can't be made
-					     thicker -->
-					<li v-if="!categoriesFull" class="shrink-0">
-						<button
-							type="button"
-							class="flex size-28 hover-grow cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-muted/40 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-							aria-label="Add categories"
-							@click="pickerOpen = true"
+						<li
+							v-for="category in selectedCategories"
+							:key="category.id"
+							class="shrink-0"
 						>
-							<span
-								class="grid size-8 place-items-center rounded-pill bg-ink text-paper"
+							<CategoryTile
+								:slug="category.slug"
+								:icon="category.icon"
+								:name="category.name"
+								@click="pickerOpen = true"
+							/>
+						</li>
+						<!-- Dashed tile, same size as the chosen ones: a small ink circle
+						     with a thick paper plus over "Add". Gone once the most are
+						     chosen (tapping a tile still opens the picker). The plus is
+						     drawn inline: icons are masks, so their stroke can't be made
+						     thicker -->
+						<li v-if="!categoriesFull" class="shrink-0">
+							<button
+								type="button"
+								class="flex size-28 hover-grow cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-muted/40 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+								aria-label="Add categories"
+								@click="pickerOpen = true"
 							>
-								<svg
-									viewBox="0 0 16 16"
-									class="size-3"
-									fill="none"
-									stroke="currentColor"
-									stroke-width="3"
-									stroke-linecap="round"
-									aria-hidden="true"
+								<span
+									class="grid size-8 place-items-center rounded-pill bg-ink text-paper"
 								>
-									<path d="M8.1 2.2C7.9 5.7 7.9 10.1 8 13.8M2.2 8.1C5.8 7.8 10.1 7.9 13.8 8.2" />
-								</svg>
-							</span>
-							Add
-						</button>
-					</li>
-				</ul>
-			</div>
-			<UiDialog v-model:open="pickerOpen" title="Categories">
-				<ul class="flex flex-wrap justify-center gap-2">
-					<li v-for="category in categories" :key="category.id">
-						<CategoryTile
-							:slug="category.slug"
-							:icon="category.icon"
-							:name="category.name"
-							:selected="categoryIds.includes(category.id)"
-							:disabled="categoriesFull && !categoryIds.includes(category.id)"
-							@click="toggleCategory(category.id)"
-						/>
-					</li>
-				</ul>
-				<UiButton variant="primary" class="w-full" @click="pickerOpen = false">
-					Done
-				</UiButton>
-			</UiDialog>
-		</fieldset>
-		<fieldset class="space-y-4">
-			<legend class="font-display text-section font-bold text-ink">Mood</legend>
-			<!-- The icon follows the level, like on the activity page -->
-			<MoodScale
-				v-for="mood in MOODS"
-				:key="mood.key"
-				v-model="moods[mood.key]"
-				:label="mood.label"
-				:icon="mood.levels[moods[mood.key] - MOOD_MIN] ?? mood.icon"
-			/>
+									<svg
+										viewBox="0 0 16 16"
+										class="size-3"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="3"
+										stroke-linecap="round"
+										aria-hidden="true"
+									>
+										<path d="M8.1 2.2C7.9 5.7 7.9 10.1 8 13.8M2.2 8.1C5.8 7.8 10.1 7.9 13.8 8.2" />
+									</svg>
+								</span>
+								Add
+							</button>
+						</li>
+					</ul>
+				</div>
+				<UiDialog v-model:open="pickerOpen" title="Categories">
+					<ul class="flex flex-wrap justify-center gap-2">
+						<li v-for="category in categories" :key="category.id">
+							<CategoryTile
+								:slug="category.slug"
+								:icon="category.icon"
+								:name="category.name"
+								:selected="categoryIds.includes(category.id)"
+								:disabled="categoriesFull && !categoryIds.includes(category.id)"
+								@click="toggleCategory(category.id)"
+							/>
+						</li>
+					</ul>
+					<UiButton variant="primary" class="w-full" @click="pickerOpen = false">
+						Done
+					</UiButton>
+				</UiDialog>
+			</fieldset>
+			<!-- pt-2: a bit more room after the categories than between the moods -->
+			<fieldset class="space-y-4 pt-2">
+				<legend class="sr-only">Mood</legend>
+				<!-- The icon follows the level, like on the activity page -->
+				<MoodScale
+					v-for="mood in MOODS"
+					:key="mood.key"
+					v-model="moods[mood.key]"
+					:label="mood.label"
+					:icon="mood.levels[moods[mood.key] - MOOD_MIN] ?? mood.icon"
+				/>
+			</fieldset>
 		</fieldset>
 		<fieldset class="space-y-4">
 			<legend class="font-display text-section font-bold text-ink">
