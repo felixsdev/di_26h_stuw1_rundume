@@ -548,6 +548,7 @@ const onDecline = (participantId: string) => {
 					     edited anymore, only deleted -->
 					<template v-else-if="activity.isOwner">
 						<UiButton
+							on-paper
 							variant="danger"
 							class="flex-1"
 							@click="
@@ -558,6 +559,7 @@ const onDecline = (participantId: string) => {
 							Delete
 						</UiButton>
 						<UiButton
+							on-paper
 							v-if="!activity.isOver"
 							:to="`/activities/${activity.slug}/edit`"
 							variant="primary"
@@ -567,6 +569,7 @@ const onDecline = (participantId: string) => {
 						</UiButton>
 					</template>
 					<UiButton
+						on-paper
 						v-else-if="activity.myStatus === 'accepted'"
 						variant="danger"
 						class="flex-1"
@@ -575,6 +578,7 @@ const onDecline = (participantId: string) => {
 						Leave
 					</UiButton>
 					<UiButton
+						on-paper
 						v-else-if="activity.myStatus === 'pending'"
 						variant="danger"
 						class="flex-1"
@@ -584,6 +588,7 @@ const onDecline = (participantId: string) => {
 						{{ busy ? "Withdrawing..." : "Withdraw request" }}
 					</UiButton>
 					<UiButton
+						on-paper
 						v-else
 						variant="success"
 						class="flex-1"
