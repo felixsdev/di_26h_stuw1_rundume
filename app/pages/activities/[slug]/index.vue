@@ -367,8 +367,9 @@ const onDecline = (participantId: string) => {
 							:href="routeUrl"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="grid h-11 shrink-0 hover-grow place-items-center rounded-pill bg-paper px-4 text-sm font-bold text-ink"
+							class="flex h-11 shrink-0 hover-grow items-center gap-2 rounded-pill bg-cream pr-4 pl-3 text-sm font-bold text-ink"
 						>
+							<Icon name="nav:send" class="size-5" aria-hidden="true" />
 							Route
 						</a>
 					</ActivityInfoRow>
