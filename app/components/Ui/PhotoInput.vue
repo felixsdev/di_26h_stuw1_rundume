@@ -116,7 +116,7 @@ const onRemove = () => {
 			/>
 			<button
 				type="button"
-				class="absolute grid size-11 hover-grow cursor-pointer place-items-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
+				class="absolute grid size-11 hover-grow cursor-pointer place-items-center rounded-pill bg-paper text-ink drop-shadow-md focus-visible:outline-2 focus-visible:outline-ink"
 				:class="shape === 'round' ? '-top-1 -right-3' : 'top-2 right-2'"
 				aria-label="Remove photo"
 				@click="onRemove"
