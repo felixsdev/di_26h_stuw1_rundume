@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Photo field of a form: without a photo a dashed upload card, with one the
-// photo (saved or just picked): a tap picks another, the × in the corner
-// removes it. A picked photo is
+// photo (saved or just picked), the × in the corner removes it. A picked photo is
 // shrunk right away (utils/resizePhoto.ts); the page uploads it on submit.
 // v-model is a PhotoChange: undefined = unchanged, null = remove, Blob = new.
 // current: URL of the saved photo (null = none). shape: wide (activity
@@ -103,34 +102,18 @@ const onRemove = () => {
 				@change="onPick"
 			/>
 		</label>
-		<!-- With a photo: a tap picks another. The × sits beside the label, not
-		     in it (no button inside a label) -->
+		<!-- With a photo: just the photo, the × removes it -->
 		<div v-else class="relative" :class="shape === 'round' && 'w-fit'">
-			<label
-				class="block hover-grow-card cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink"
-				:class="shape === 'round' ? 'rounded-pill' : 'rounded-card'"
-			>
-				<img
-					:src="shown"
-					alt=""
-					class="bg-gray object-cover"
-					:class="
-						shape === 'round'
-							? 'size-24 rounded-pill'
-							: 'aspect-video w-full rounded-card'
-					"
-				/>
-				<span class="sr-only">{{
-					reading ? "Reading..." : "Change photo"
-				}}</span>
-				<input
-					type="file"
-					accept="image/*"
-					class="sr-only"
-					:disabled="reading"
-					@change="onPick"
-				/>
-			</label>
+			<img
+				:src="shown"
+				alt=""
+				class="bg-gray object-cover"
+				:class="
+					shape === 'round'
+						? 'size-24 rounded-pill'
+						: 'aspect-video w-full rounded-card'
+				"
+			/>
 			<button
 				type="button"
 				class="absolute grid size-11 hover-grow cursor-pointer place-items-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
