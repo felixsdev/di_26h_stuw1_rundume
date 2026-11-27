@@ -279,6 +279,39 @@ const onSubmit = async () => {
 				<legend class="sr-only">Where</legend>
 				<ActivityLocationField v-model="location" />
 			</fieldset>
+			<fieldset>
+				<legend class="sr-only">Participants</legend>
+				<!-- One paper card, a line between the rows (like the When card) -->
+				<div class="divide-y divide-line rounded-card bg-paper px-4">
+					<UiStepper
+						v-model="maxParticipants"
+						label="Max. participants"
+						hint="You included"
+						icon="nav:users"
+						empty-label="No limit"
+						:min="PARTICIPANTS_MIN"
+						:max="PARTICIPANTS_MAX"
+					/>
+					<UiRadioList
+						v-model="requiresApproval"
+						label="Who can join"
+						:options="[
+							{
+								value: false,
+								icon: 'nav:globe',
+								title: 'Anyone',
+								description: 'Everyone in the app can join right away',
+							},
+							{
+								value: true,
+								icon: 'nav:user-check',
+								title: 'After request',
+								description: 'You accept each person yourself',
+							},
+						]"
+					/>
+				</div>
+			</fieldset>
 		</div>
 		<!-- One section for what it is (categories) and how it feels (mood) -->
 		<fieldset class="space-y-4">
@@ -378,38 +411,6 @@ const onSubmit = async () => {
 					:icon="mood.levels[moods[mood.key] - MOOD_MIN] ?? mood.icon"
 				/>
 			</fieldset>
-		</fieldset>
-		<fieldset class="space-y-4">
-			<legend class="font-display text-section font-bold text-ink">
-				Participants
-			</legend>
-			<UiStepper
-				v-model="maxParticipants"
-				label="Max. participants"
-				hint="You included"
-				icon="nav:users"
-				empty-label="No limit"
-				:min="PARTICIPANTS_MIN"
-				:max="PARTICIPANTS_MAX"
-			/>
-			<UiRadioList
-				v-model="requiresApproval"
-				label="Who can join"
-				:options="[
-					{
-						value: false,
-						icon: 'nav:globe',
-						title: 'Anyone',
-						description: 'Everyone in the app can join right away',
-					},
-					{
-						value: true,
-						icon: 'nav:user-check',
-						title: 'After request',
-						description: 'You accept each person yourself',
-					},
-				]"
-			/>
 		</fieldset>
 		<!-- Fixed at the bottom in place of the nav, like the activity page -->
 		<UiActionBar fixed>

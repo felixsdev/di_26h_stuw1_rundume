@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends string | number | boolean">
-// Pick one of a few options: rows with an icon on a round sand tile, a bold
-// title, a muted line below and a radio ring on the right (the chosen one
+// Pick one of a few options, rows for a paper card with a line between
+// them: plain icon, a bold title, a muted line below and a radio ring on the right (the chosen one
 // thick ink). Native radios inside labels, so arrow keys and screen readers
 // work.
 //
@@ -18,11 +18,11 @@ const name = useId();
 </script>
 
 <template>
-	<div role="radiogroup" :aria-label="label" class="space-y-2">
+	<div role="radiogroup" :aria-label="label" class="divide-y divide-line">
 		<label
 			v-for="option in options"
 			:key="String(option.value)"
-			class="flex min-h-16 cursor-pointer items-center gap-4 rounded-card press-card has-focus-visible:outline-2 has-focus-visible:outline-ink"
+			class="flex min-h-16 cursor-pointer items-center gap-4 py-3 press-card has-focus-visible:outline-2 has-focus-visible:outline-ink"
 		>
 			<input
 				v-model="model"
@@ -31,12 +31,11 @@ const name = useId();
 				:value="option.value"
 				class="peer sr-only"
 			/>
-			<span
-				class="grid size-12 shrink-0 place-items-center rounded-pill bg-sand"
+			<Icon
+				:name="option.icon"
+				class="size-6 shrink-0 text-ink"
 				aria-hidden="true"
-			>
-				<Icon :name="option.icon" class="size-6" />
-			</span>
+			/>
 			<span class="min-w-0 flex-1">
 				<span class="block text-base font-bold text-ink">
 					{{ option.title }}

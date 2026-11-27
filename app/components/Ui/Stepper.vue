@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// A number picked with − and +: icon on a round sand tile, label and hint on
-// the left, − (sand), the value and + (ink) on the right. null = no number:
+// A number picked with − and +, one row for a paper card: plain icon, label
+// and hint on the left, − (cream), the value and + (ink) on the right. null = no number:
 // shows `emptyLabel` (smaller, same width, so the buttons don't move).
 // − below `min` goes to null, + from null starts at `min`
 //
@@ -30,13 +30,8 @@ const buttonClass =
 </script>
 
 <template>
-	<div class="flex items-center gap-4">
-		<span
-			class="grid size-12 shrink-0 place-items-center rounded-pill bg-sand"
-			aria-hidden="true"
-		>
-			<Icon :name="icon" class="size-6" />
-		</span>
+	<div class="flex items-center gap-4 py-3">
+		<Icon :name="icon" class="size-6 shrink-0 text-ink" aria-hidden="true" />
 		<span class="min-w-0 flex-1">
 			<span class="block text-sm text-muted">{{ label }}</span>
 			<span class="block text-base text-ink">{{ hint }}</span>
@@ -44,7 +39,7 @@ const buttonClass =
 		<button
 			type="button"
 			:class="buttonClass"
-			class="bg-paper text-ink disabled:bg-sand"
+			class="bg-cream text-ink disabled:bg-sand"
 			:disabled="model === null"
 			:aria-label="`Fewer: ${label}`"
 			@click="decrease"
