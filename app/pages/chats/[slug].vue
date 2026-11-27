@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // The chat of an activity, only for people going. Header: the activity's
 // cover, name, who's going and when (taps lead to the activity), … for more.
-// Below it the meeting point (its town) with a route link, then the messages
-// (ChatMessages) with a note where you joined. New ones come in live (useChat).
+// Below it the meeting point (its address, as in the form) with a route
+// link, then the messages (ChatMessages) with a note where you joined. New
+// ones come in live (useChat).
 // No bottom nav (focus layout): the composer sits at the bottom instead
 definePageMeta({ middleware: "auth", layout: "focus" });
 
@@ -22,11 +23,12 @@ useHead({
 // Taken on the server and reused in the browser, so the times match
 const now = useState("chat-now", () => new Date().toISOString());
 
-// The town of the meeting point (Mapbox, only in the browser). Not found or
-// failed: the bar just says "Pinned on the map"
-const { nameOf } = usePlaceSearch();
-const { data: town } = useAsyncData(
-	() => `chat-town-${slug()}`,
+// The address of the meeting point, the same lookup as ActivityLocationField
+// so it reads like when the activity was created (Mapbox, only in the
+// browser). Not found or failed: the bar just says "Pinned on the map"
+const { nameOf } = usePlaceSearch({ addresses: true });
+const { data: place } = useAsyncData(
+	() => `chat-place-${slug()}`,
 	async () => {
 		const point = chat.value?.activity.point;
 		return point ? await nameOf(point).catch(() => null) : null;
@@ -111,7 +113,7 @@ const menuOpen = ref(false);
 					<div class="min-w-0 flex-1">
 						<p class="truncate text-base font-bold text-ink">Meeting point</p>
 						<p class="truncate text-sm text-muted">
-							{{ town ? `Near ${town}` : "Pinned on the map" }}
+							{{ place ?? "Pinned on the map" }}
 						</p>
 					</div>
 					<a
