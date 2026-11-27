@@ -60,6 +60,14 @@ const going = computed(
 		) ?? [],
 );
 
+// The levels for the mood pills
+const moods = computed(
+	() =>
+		Object.fromEntries(
+			MOODS.map(({ key }) => [key, activity.value?.[key] ?? MOOD_MIN]),
+		) as MoodFilter,
+);
+
 // Popup with everyone going, opened from the avatars in the info card
 const goingOpen = ref(false);
 
@@ -274,12 +282,12 @@ const onDecline = (participantId: string) => {
 				class="-mt-17 motion-safe:animate-fade-in"
 			/>
 
-			<div class="mt-6 space-y-6 motion-safe:animate-fade-in">
-				<!-- The next thing after the title: bigger and with more room
-				     below (mb-2 + space-y-6 = 32) than the cards -->
+			<!-- Sections 32 px apart (styleguide), the description is the first -->
+			<div class="mt-8 space-y-8 motion-safe:animate-fade-in">
+				<!-- The next thing after the title: bigger than the cards -->
 				<p
 					v-if="activity.description"
-					class="mb-2 text-intro font-medium whitespace-pre-line text-ink"
+					class="text-intro font-medium whitespace-pre-line text-ink"
 				>
 					{{ activity.description }}
 				</p>
@@ -374,14 +382,15 @@ const onDecline = (participantId: string) => {
 
 				<section class="space-y-4">
 					<h2 class="font-display text-section font-bold text-ink">Mood</h2>
-					<!-- The icon matches the level, like the mood filter on Discover -->
-					<MoodBar
-						v-for="mood in MOODS"
-						:key="mood.key"
-						:label="mood.label"
-						:icon="mood.levels[activity[mood.key] - MOOD_MIN] ?? mood.icon"
-						:value="activity[mood.key]"
-					/>
+					<!-- The same pills as in the activity form, only shown -->
+					<div class="rounded-card bg-paper p-4">
+						<MoodSliders
+							:model-value="moods"
+							:min="MOOD_MIN"
+							on-paper
+							readonly
+						/>
+					</div>
 				</section>
 
 				<!-- Only the owner sees open requests (the API checks this again),

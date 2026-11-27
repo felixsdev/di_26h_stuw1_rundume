@@ -3,15 +3,17 @@
 // filter, min 0) all the way down means any level (0); in the activity form
 // (min MOOD_MIN) every mood always has a level.
 // Usage: <MoodSliders v-model="moodFilter" />  <MoodSliders v-model="moods" :min="MOOD_MIN" />
-// Moods and steps come from shared/utils/limits.ts, the same as MoodBar.
+// readonly (activity page): the same pills, shown only, not movable
+// Moods and steps come from shared/utils/limits.ts.
 // The icon grows with the level (MOODS levels), at 0 it's the mood's own.
 // Touch and mouse: tap anywhere on a pill to jump to that level, or drag
 // (iOS Safari only moves a native range by its thumb, so the pill handles the
 // pointer itself). Keyboard and screen readers: a hidden range input per pill.
 // onPaper: on a paper card (activity form) the pills are cream
-const props = withDefaults(defineProps<{ min?: number; onPaper?: boolean }>(), {
-	min: 0,
-});
+const props = withDefaults(
+	defineProps<{ min?: number; onPaper?: boolean; readonly?: boolean }>(),
+	{ min: 0 },
+);
 const model = defineModel<MoodFilter>({ required: true });
 
 const id = useId();
@@ -31,7 +33,7 @@ const levelAt = (y: number) => {
 };
 
 const onPointerDown = (key: MoodKey, event: PointerEvent) => {
-	if (event.button !== 0) return;
+	if (props.readonly || event.button !== 0) return;
 	const element = event.currentTarget as HTMLElement;
 	pill = element.getBoundingClientRect();
 	// Keeps the moves coming when the finger leaves the pill
@@ -60,19 +62,26 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 		>
 			<!-- At 0 (any level) it looks off: an empty sand pill, faint icon,
 			     muted label -->
-			<label
-				:for="`${id}-${mood.key}`"
+			<component
+				:is="readonly ? 'p' : 'label'"
+				:for="readonly ? undefined : `${id}-${mood.key}`"
 				class="text-base font-medium transition-colors duration-300"
 				:class="model[mood.key] ? 'text-ink' : 'text-muted'"
+				:aria-hidden="readonly || undefined"
 			>
 				{{ mood.label }}
-			</label>
+			</component>
 
 			<!-- touch-none: a drag moves the level, not the sheet or the page -->
 			<div
-				class="relative h-48 w-16 cursor-pointer touch-none overflow-hidden rounded-pill transition-colors duration-300 select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
-				:class="
-					model[mood.key] ? (onPaper ? 'bg-cream' : 'bg-paper') : 'bg-sand'
+				class="relative h-48 w-16 overflow-hidden rounded-pill transition-colors duration-300 select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+				:class="[
+					model[mood.key] ? (onPaper ? 'bg-cream' : 'bg-paper') : 'bg-sand',
+					!readonly && 'cursor-pointer touch-none',
+				]"
+				:role="readonly ? 'img' : undefined"
+				:aria-label="
+					readonly ? `${mood.label}: ${levelText(model[mood.key])}` : undefined
 				"
 				@pointerdown="onPointerDown(mood.key, $event)"
 				@pointermove="onPointerMove(mood.key, $event)"
@@ -80,7 +89,7 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 				@pointercancel="onPointerUp"
 			>
 				<!-- Ink fill grows from the bottom, one step per level (ink like
-				     MoodBar and chosen chips). At the top level it reaches the icon,
+				     chosen chips). At the top level it reaches the icon,
 				     which turns cream -->
 				<span
 					class="absolute inset-x-0 bottom-0 bg-ink transition-[height] duration-300"
@@ -102,6 +111,7 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 				<!-- Keyboard (arrow keys) and screen readers only: the pill above
 				     handles taps and drags -->
 				<input
+					v-if="!readonly"
 					:id="`${id}-${mood.key}`"
 					type="range"
 					:min="min"
