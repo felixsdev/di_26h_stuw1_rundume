@@ -58,7 +58,7 @@ const menuOpen = ref(false);
 					<ActivityCover
 						:photo="chat.activity.photo"
 						:icon="chat.activity.icon"
-						class="size-11 rounded-small"
+						class="size-11 rounded-pill"
 					/>
 					<span class="min-w-0">
 						<h1 class="truncate text-base font-bold text-ink">

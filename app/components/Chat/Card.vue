@@ -14,7 +14,7 @@ defineProps<{ chat: ChatSummary; now: string }>();
 		<ActivityCover
 			:photo="chat.photo"
 			:icon="chat.icon"
-			class="size-24 rounded-small"
+			class="size-24 rounded-pill"
 		/>
 		<span class="min-w-0 flex-1 space-y-1 pr-2">
 			<span class="flex items-baseline gap-2">
