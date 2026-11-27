@@ -3,7 +3,7 @@
 export const ACTIVITY_NAME_MAX = 80;
 export const ACTIVITY_DESCRIPTION_MAX = 2000;
 export const ACTIVITY_CATEGORIES_MIN = 1;
-export const ACTIVITY_CATEGORIES_MAX = 10;
+export const ACTIVITY_CATEGORIES_MAX = 3;
 // Spots on an activity when it has a limit. The creator takes one, so at least
 // 2 (the same check is in the Supabase project)
 export const PARTICIPANTS_MIN = 2;

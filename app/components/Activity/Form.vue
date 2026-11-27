@@ -62,6 +62,10 @@ const selectedCategories = computed(() =>
 	(categories.value ?? []).filter((c) => categoryIds.value.includes(c.id)),
 );
 
+// At the most: the other tiles in the picker are disabled
+const categoriesFull = computed(
+	() => categoryIds.value.length >= ACTIVITY_CATEGORIES_MAX,
+);
 const toggleCategory = (id: string) => {
 	categoryIds.value = categoryIds.value.includes(id)
 		? categoryIds.value.filter((c) => c !== id)
@@ -221,7 +225,9 @@ const onSubmit = async () => {
 				<UiAlert v-if="categoriesError" type="error">
 					{{ apiErrorMessage(categoriesError) }}
 				</UiAlert>
-				<p v-else class="text-sm text-muted">Choose at least one</p>
+				<p v-else class="text-sm text-muted">
+					Choose {{ ACTIVITY_CATEGORIES_MIN }} to {{ ACTIVITY_CATEGORIES_MAX }}
+				</p>
 				<!-- The chosen ones as tiles, + opens the picker. Tapping a tile
 				     opens it too, so nothing is removed by accident -->
 				<ul
@@ -240,9 +246,11 @@ const onSubmit = async () => {
 						/>
 					</li>
 					<!-- Dashed tile, same size as the chosen ones: a small ink circle
-					     with a thick paper plus over "Add". The plus is drawn inline:
-					     icons are masks, so their stroke can't be made thicker -->
-					<li class="shrink-0">
+					     with a thick paper plus over "Add". Gone once the most are
+					     chosen (tapping a tile still opens the picker). The plus is
+					     drawn inline: icons are masks, so their stroke can't be made
+					     thicker -->
+					<li v-if="!categoriesFull" class="shrink-0">
 						<button
 							type="button"
 							class="flex size-28 hover-grow cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-muted/40 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
@@ -277,6 +285,9 @@ const onSubmit = async () => {
 							:icon="category.icon"
 							:name="category.name"
 							:selected="categoryIds.includes(category.id)"
+							:disabled="
+								categoriesFull && !categoryIds.includes(category.id)
+							"
 							@click="toggleCategory(category.id)"
 						/>
 					</li>
