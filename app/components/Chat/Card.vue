@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Chat card (/chats), laid out like ActivityCard: the activity's cover, bold
-// name with the time of the last message, that message, date and how many
-// are going. now: taken on the server (useState), so the times match
+// name with the time of the last message, that message. now: taken on the
+// server (useState), so the times match
 defineProps<{ chat: ChatSummary; now: string }>();
 </script>
 
@@ -33,10 +33,6 @@ defineProps<{ chat: ChatSummary; now: string }>();
 					{{ chat.lastMessage.username }}: {{ chat.lastMessage.body }}
 				</template>
 				<span v-else class="text-muted">No messages yet</span>
-			</span>
-			<span class="block truncate text-sm text-muted">
-				{{ formatDayKey(zurichDateKey(chat.startsAt)) }} ·
-				{{ chat.participantCount }} going
 			</span>
 		</span>
 	</NuxtLink>
