@@ -30,11 +30,26 @@ const maxParticipants = ref<number | null>(
 );
 const requiresApproval = ref(props.initial?.requires_approval ?? false);
 
-// When: wall time in ACTIVITY_TIMEZONE, the value format of datetime-local
-// ("YYYY-MM-DDTHH:mm"). The end is optional
-const startsAt = ref(props.initial?.starts_at ?? "");
-const hasEnd = ref(props.initial?.ends_at != null);
-const endsAt = ref(props.initial?.ends_at ?? "");
+// When: one day, a start time and an optional end time, as wall time in
+// ACTIVITY_TIMEZONE. The API gets "YYYY-MM-DDTHH:mm" (like datetime-local).
+// An end not after the start is on the next day (an evening that runs past
+// midnight). "" = not set
+const date = ref(props.initial?.starts_at?.slice(0, 10) ?? "");
+const startTime = ref(props.initial?.starts_at?.slice(11, 16) ?? "");
+const endTime = ref(props.initial?.ends_at?.slice(11, 16) ?? "");
+const hasEnd = computed(() => endTime.value !== "");
+const endsNextDay = computed(
+	() =>
+		hasEnd.value && startTime.value !== "" && endTime.value <= startTime.value,
+);
+const startsAt = computed(() =>
+	date.value && startTime.value ? `${date.value}T${startTime.value}` : "",
+);
+const endsAt = computed(() =>
+	date.value && hasEnd.value
+		? `${endsNextDay.value ? addDays(date.value, 1) : date.value}T${endTime.value}`
+		: "",
+);
 
 // Earliest start the picker offers. Set after mounting, so the server-rendered
 // attribute doesn't differ from the browser's (the clock moves on in between)
@@ -104,8 +119,9 @@ const onSubmit = async () => {
 	const start = zurichLocalToIso(startsAt.value);
 	const end = hasEnd.value ? zurichLocalToIso(endsAt.value) : null;
 	if (!start || (hasEnd.value && !end)) {
-		errorMessage.value =
-			"Enter a valid date and time (it may fall in a clock change)";
+		errorMessage.value = !startsAt.value
+			? "Choose a date and a start time"
+			: "Enter a valid time (it may fall in a clock change)";
 		return;
 	}
 	if (!location.value) {
@@ -291,9 +307,7 @@ const onSubmit = async () => {
 							:icon="category.icon"
 							:name="category.name"
 							:selected="categoryIds.includes(category.id)"
-							:disabled="
-								categoriesFull && !categoryIds.includes(category.id)
-							"
+							:disabled="categoriesFull && !categoryIds.includes(category.id)"
 							@click="toggleCategory(category.id)"
 						/>
 					</li>
@@ -305,47 +319,44 @@ const onSubmit = async () => {
 		</fieldset>
 		<fieldset class="space-y-4">
 			<legend class="font-display text-section font-bold text-ink">When</legend>
-			<!-- Timeline: From and To rows, a dashed line between their dots
-			     (from the first dot's center to the last's: rows are h-12) -->
-			<div class="relative space-y-2">
-				<span
-					class="absolute top-6 bottom-6 left-[7px] border-l-2 border-dashed border-muted/40"
-					aria-hidden="true"
-				/>
-				<ActivityWhenField v-model="startsAt" label="From" :min="minStart" />
+			<!-- Like a calendar event: the day, then the times -->
+			<UiFieldGroup>
 				<ActivityWhenField
-					v-if="hasEnd"
-					v-model="endsAt"
-					label="To"
-					filled
-					:min="startsAt || minStart"
+					v-model="date"
+					type="date"
+					icon="nav:calendar"
+					label="Date"
+					placeholder="Choose a day"
+					:min="minStart?.slice(0, 10)"
+					required
+				/>
+				<ActivityWhenField
+					v-model="startTime"
+					type="time"
+					icon="nav:clock"
+					label="Starts"
+					placeholder="Choose a time"
+					required
+				/>
+				<ActivityWhenField
+					v-model="endTime"
+					type="time"
+					icon="nav:clock"
+					label="Ends · optional"
+					placeholder="Add an end time"
+					:note="endsNextDay ? 'next day' : undefined"
 				>
 					<button
+						v-if="hasEnd"
 						type="button"
-						aria-label="Remove end"
+						aria-label="Remove end time"
 						class="-mr-3 grid size-11 shrink-0 hover-grow cursor-pointer place-items-center text-muted"
-						@click="hasEnd = false"
+						@click="endTime = ''"
 					>
 						<Icon name="nav:close" class="size-5" />
 					</button>
 				</ActivityWhenField>
-				<!-- The end is optional: an empty To row until it's added -->
-				<div v-else class="flex min-h-12 items-center gap-3">
-					<span
-						class="relative size-4 shrink-0 rounded-pill border-3 border-line bg-cream"
-						aria-hidden="true"
-					/>
-					<span class="flex-1 text-base text-muted">To</span>
-					<button
-						type="button"
-						class="flex h-12 hover-grow cursor-pointer items-center gap-2 rounded-small bg-sand px-4 text-base text-ink"
-						@click="hasEnd = true"
-					>
-						<Icon name="nav:create" class="size-5" />
-						Add end
-					</button>
-				</div>
-			</div>
+			</UiFieldGroup>
 		</fieldset>
 		<fieldset class="space-y-4">
 			<legend class="font-display text-section font-bold text-ink">

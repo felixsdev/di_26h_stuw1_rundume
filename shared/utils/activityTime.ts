@@ -114,7 +114,7 @@ export const formatTimeRange = (startsAt: string, endsAt: string | null) => {
 };
 
 // A date key n days later: addDays("2026-11-30", 1) → "2026-12-01"
-const addDays = (key: string, n: number) => {
+export const addDays = (key: string, n: number) => {
 	const [y, m, d] = key.split("-").map(Number) as [number, number, number];
 	return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 };
