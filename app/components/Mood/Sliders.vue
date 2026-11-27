@@ -8,7 +8,10 @@
 // Touch and mouse: tap anywhere on a pill to jump to that level, or drag
 // (iOS Safari only moves a native range by its thumb, so the pill handles the
 // pointer itself). Keyboard and screen readers: a hidden range input per pill.
-const props = withDefaults(defineProps<{ min?: number }>(), { min: 0 });
+// onPaper: on a paper card (activity form) the pills are cream
+const props = withDefaults(defineProps<{ min?: number; onPaper?: boolean }>(), {
+	min: 0,
+});
 const model = defineModel<MoodFilter>({ required: true });
 
 const id = useId();
@@ -49,7 +52,7 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 </script>
 
 <template>
-	<div class="grid grid-cols-3 gap-4 pt-4">
+	<div class="grid grid-cols-3 gap-4" :class="!onPaper && 'pt-4'">
 		<div
 			v-for="mood in MOODS"
 			:key="mood.key"
@@ -68,7 +71,9 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 			<!-- touch-none: a drag moves the level, not the sheet or the page -->
 			<div
 				class="relative h-48 w-16 cursor-pointer touch-none overflow-hidden rounded-pill transition-colors duration-300 select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
-				:class="model[mood.key] ? 'bg-paper' : 'bg-sand'"
+				:class="
+					model[mood.key] ? (onPaper ? 'bg-cream' : 'bg-paper') : 'bg-sand'
+				"
 				@pointerdown="onPointerDown(mood.key, $event)"
 				@pointermove="onPointerMove(mood.key, $event)"
 				@pointerup="onPointerUp"

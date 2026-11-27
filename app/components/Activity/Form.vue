@@ -317,17 +317,20 @@ const onSubmit = async () => {
 		<!-- One section for what it is (categories) and how it feels (mood) -->
 		<fieldset class="space-y-4">
 			<legend class="font-display text-section font-bold text-ink">Vibe</legend>
-			<fieldset class="space-y-2">
+			<!-- Two paper cards, each with a small label row like the fields -->
+			<fieldset class="space-y-3 rounded-card bg-paper p-4">
 				<legend class="sr-only">Categories</legend>
-				<!-- "1 to 3 categories" before one is chosen (at least one is
-				     required), then "2 of 3 categories" -->
-				<p class="text-sm text-muted">
-					{{
-						categoryIds.length
-							? `${categoryIds.length} of ${ACTIVITY_CATEGORIES_MAX}`
-							: `${ACTIVITY_CATEGORIES_MIN} to ${ACTIVITY_CATEGORIES_MAX}`
-					}}
-					categories
+				<!-- The count: "1 to 3" before one is chosen (at least one is
+				     required), then "2 of 3" -->
+				<p class="flex justify-between text-sm text-muted">
+					<span aria-hidden="true">Categories</span>
+					<span>
+						{{
+							categoryIds.length
+								? `${categoryIds.length} of ${ACTIVITY_CATEGORIES_MAX}`
+								: `${ACTIVITY_CATEGORIES_MIN} to ${ACTIVITY_CATEGORIES_MAX}`
+						}}
+					</span>
 				</p>
 				<div class="space-y-2">
 					<UiAlert v-if="categoriesError" type="error">
@@ -347,6 +350,7 @@ const onSubmit = async () => {
 								:slug="category.slug"
 								:icon="category.icon"
 								:name="category.name"
+								on-paper
 								@click="pickerOpen = true"
 							/>
 						</li>
@@ -400,10 +404,10 @@ const onSubmit = async () => {
 					</UiButton>
 				</UiDialog>
 			</fieldset>
-			<!-- pt-2: a bit more room after the categories -->
-			<fieldset class="pt-2">
+			<fieldset class="space-y-3 rounded-card bg-paper p-4">
 				<legend class="sr-only">Mood</legend>
-				<MoodSliders v-model="moods" :min="MOOD_MIN" />
+				<p class="text-sm text-muted" aria-hidden="true">Mood</p>
+				<MoodSliders v-model="moods" :min="MOOD_MIN" on-paper />
 			</fieldset>
 		</fieldset>
 		<!-- Fixed at the bottom in place of the nav, like the activity page -->
