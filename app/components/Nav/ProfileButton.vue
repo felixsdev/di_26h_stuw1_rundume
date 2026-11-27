@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // Right end of the header. Signed in: a round button with the user's photo or
-// initial (UiAvatar, same as everywhere else) that opens the profile,
-// ringed in ink while on /profile like an active tab. Signed out: a "Log in"
-// paper pill to the login page (which links to register). Hidden on /login
-// and /register, where it would lead to itself
+// initial (UiAvatar, same as everywhere else) in an ink ring that opens the
+// profile. Signed out: a "Log in" paper pill to the login page (which links
+// to register). Hidden where it would lead to itself: /profile when signed
+// in, /login and /register when signed out
 const { user } = useAuth();
 const route = useRoute();
 
@@ -13,15 +13,16 @@ const { profile } = user.value
 	? await useProfile()
 	: { profile: ref<Profile | null>(null) };
 
-const hidden = computed(
-	() => !user.value && ["/login", "/register"].includes(route.path),
+const hidden = computed(() =>
+	user.value
+		? route.path === "/profile"
+		: ["/login", "/register"].includes(route.path),
 );
-const active = computed(() => route.path === "/profile");
 </script>
 
 <template>
 	<NuxtLink
-		v-if="user"
+		v-if="user && !hidden"
 		to="/profile"
 		aria-label="Profile"
 		class="inline-flex size-11 items-center justify-center rounded-pill hover-grow focus-visible:outline-2 focus-visible:outline-ink"
@@ -30,19 +31,18 @@ const active = computed(() => route.path === "/profile");
 			v-if="profile?.username"
 			:name="profile.username"
 			:photo="profile.photo"
-			class="size-11 text-base"
-			:class="active && 'ring-2 ring-ink'"
+			class="size-11 text-base ring-2 ring-ink"
 		/>
 		<!-- Before onboarding there is no username yet -->
 		<span
 			v-else
-			class="inline-grid size-11 place-items-center rounded-pill bg-paper text-ink"
+			class="inline-grid size-11 place-items-center rounded-pill bg-paper text-ink ring-2 ring-ink"
 		>
 			<Icon name="nav:profile" class="size-6" />
 		</span>
 	</NuxtLink>
 	<NuxtLink
-		v-else-if="!hidden"
+		v-else-if="!user && !hidden"
 		to="/login"
 		class="inline-flex h-11 items-center gap-2 rounded-pill bg-paper px-4 text-sm font-bold text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink"
 	>
