@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Share button in the header, a hero photo (UiHero, like profiles) with the title, then chips, the
+// Share button in the header, a hero photo (UiHero, like profiles) with the title, then the
 // description, a paper info card (date, meeting point, who's going), the owner's open requests, and a bar fixed at the
 // bottom (in place of the nav) with the actions
 
@@ -370,29 +370,6 @@ const onDecline = (participantId: string) => {
 							All
 						</button>
 					</ActivityInfoRow>
-				</div>
-
-				<!-- Categories, under date and place. Scrolls sideways, edge to edge
-				     (-mx-4 undoes the page padding). py-1 leaves room for a tile to
-				     grow on hover, -my-1 undoes it (inside a wrapper, so the
-				     space-y gap to the next section stays) -->
-				<div>
-					<ul
-						class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
-					>
-						<li
-							v-for="category in activity.categories"
-							:key="category.id"
-							class="shrink-0"
-						>
-							<CategoryTile
-								:to="`/categories/${category.slug}`"
-								:slug="category.slug"
-								:icon="category.icon"
-								:name="category.name"
-							/>
-						</li>
-					</ul>
 				</div>
 
 				<section class="space-y-4">
