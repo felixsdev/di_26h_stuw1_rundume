@@ -1,8 +1,11 @@
 <script setup lang="ts">
 // Share button in the header, a hero photo (UiHero, like profiles) with the title, then chips, the
 // description, who's going (avatars),
-// a paper info card, the owner's open requests, and a bar fixed above the
-// bottom nav with the actions
+// a paper info card, the owner's open requests, and a bar fixed at the
+// bottom (in place of the nav) with the actions
+
+// No bottom nav (focus layout): the action bar sits at the bottom instead
+definePageMeta({ layout: "focus" });
 
 const route = useRoute();
 
@@ -486,7 +489,7 @@ const onDecline = (participantId: string) => {
 				</section>
 			</div>
 
-			<!-- The actions, fixed above the bottom nav, side by side when there
+			<!-- The actions, fixed at the bottom in place of the nav, side by side when there
 			     are several (owner: Delete and Edit). Opens into a card for a
 			     request message or to confirm leaving or deleting -->
 			<UiActionBar v-if="hasAction" fixed class="motion-safe:animate-fade-in">
