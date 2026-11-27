@@ -50,7 +50,7 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 				<CategoryIcon
 					:slug="category.slug"
 					:icon="category.icon"
-					class="size-32 shrink-0 rotate-3"
+					class="mt-4 size-36 shrink-0 rotate-3"
 				/>
 			</UiPageTitle>
 
