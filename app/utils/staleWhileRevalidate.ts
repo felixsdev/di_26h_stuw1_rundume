@@ -11,6 +11,12 @@
 import type { NuxtApp } from "#app";
 import type { AsyncDataRefreshCause } from "#app/composables/asyncData";
 
+// Data preloaded just now (app/plugins/prefetch.client.ts): key → when it came.
+// Fresh enough to skip the background refresh, so hover + tap fetches once
+const FRESH_FOR = 30_000;
+const fetchedAt = new Map<string, number>();
+export const markFresh = (key: string) => fetchedAt.set(key, Date.now());
+
 export const staleWhileRevalidate = (
 	key: string,
 	nuxtApp: NuxtApp,
@@ -21,7 +27,8 @@ export const staleWhileRevalidate = (
 	const cached = nuxtApp.payload.data[key];
 	// Data from the server render is fresh already. After that, show the old
 	// data and load the new one once the page is open
-	if (cached !== undefined && !nuxtApp.isHydrating) {
+	const fresh = Date.now() - (fetchedAt.get(key) ?? 0) < FRESH_FOR;
+	if (cached !== undefined && !nuxtApp.isHydrating && !fresh) {
 		setTimeout(() => refreshNuxtData(key));
 	}
 	return cached;
