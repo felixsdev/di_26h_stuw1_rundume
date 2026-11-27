@@ -99,7 +99,7 @@ watch(filterOpen, (open) => {
 			title="What are you in the mood for?"
 			:meta="visibleCount"
 		>
-			<MoodFilter v-model="moodFilter" />
+			<MoodSliders v-model="moodFilter" />
 		</UiSheet>
 
 		<!-- Preview of the tapped pin, fixed above the nav and over the sheet's

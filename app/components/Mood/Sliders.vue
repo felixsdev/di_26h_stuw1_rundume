@@ -1,11 +1,14 @@
 <script setup lang="ts">
-// Mood filter on Discover: one vertical pill slider per mood, side by side.
-// Drag up to pick a level, all the way down means any level (0).
+// Mood sliders: one vertical pill per mood, side by side. On Discover (the
+// filter, min 0) all the way down means any level (0); in the activity form
+// (min MOOD_MIN) every mood always has a level.
+// Usage: <MoodSliders v-model="moodFilter" />  <MoodSliders v-model="moods" :min="MOOD_MIN" />
 // Moods and steps come from shared/utils/limits.ts, the same as MoodBar.
 // The icon grows with the level (MOODS levels), at 0 it's the mood's own.
 // Touch and mouse: tap anywhere on a pill to jump to that level, or drag
 // (iOS Safari only moves a native range by its thumb, so the pill handles the
 // pointer itself). Keyboard and screen readers: a hidden range input per pill.
+const props = withDefaults(defineProps<{ min?: number }>(), { min: 0 });
 const model = defineModel<MoodFilter>({ required: true });
 
 const id = useId();
@@ -15,12 +18,13 @@ const set = (key: MoodKey, value: number) => {
 		model.value = { ...model.value, [key]: value };
 };
 
-// The pill is split into equal bands, bottom = 0 (any) up to MOOD_MAX
+// The pill is split into equal bands, bottom = min up to MOOD_MAX
 let pill: DOMRect | null = null;
 const levelAt = (y: number) => {
-	if (!pill) return 0;
-	const band = Math.floor(((pill.bottom - y) / pill.height) * (MOOD_MAX + 1));
-	return Math.min(Math.max(band, 0), MOOD_MAX);
+	if (!pill) return props.min;
+	const bands = MOOD_MAX - props.min + 1;
+	const band = Math.floor(((pill.bottom - y) / pill.height) * bands);
+	return props.min + Math.min(Math.max(band, 0), bands - 1);
 };
 
 const onPointerDown = (key: MoodKey, event: PointerEvent) => {
@@ -87,7 +91,7 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 				<input
 					:id="`${id}-${mood.key}`"
 					type="range"
-					:min="0"
+					:min="min"
 					:max="MOOD_MAX"
 					step="1"
 					:value="model[mood.key]"

@@ -251,7 +251,7 @@ const panel =
 					</span>
 				</div>
 				<!-- Drawn track, fill and knob, with the real range input stretched
-				     invisibly over it (like MoodFilter), so dragging, tapping and arrow
+				     invisibly over it (like MoodSliders), so dragging, tapping and arrow
 				     keys work natively. Faded while Anywhere is on; moving it turns
 				     the radius back on. touch-pan-y: the panel still scrolls -->
 				<div

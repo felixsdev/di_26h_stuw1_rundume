@@ -65,10 +65,11 @@ const location = ref<MapPoint | null>(
 		: null,
 );
 
-const moods = reactive(
+// Moods: one level each, set with the same sliders as the Discover filter
+const moods = ref(
 	Object.fromEntries(
 		MOODS.map(({ key }) => [key, props.initial?.[key] ?? MOOD_DEFAULT]),
-	) as Record<MoodKey, number>,
+	) as MoodFilter,
 );
 
 // Picker popup: tap a category to select it, tap again to deselect
@@ -143,7 +144,7 @@ const onSubmit = async () => {
 			{
 				name: name.value,
 				description: description.value,
-				...moods,
+				...moods.value,
 				max_participants: max,
 				requires_approval: requiresApproval.value,
 				starts_at: startsAt.value,
@@ -399,17 +400,10 @@ const onSubmit = async () => {
 					</UiButton>
 				</UiDialog>
 			</fieldset>
-			<!-- pt-2: a bit more room after the categories than between the moods -->
-			<fieldset class="space-y-4 pt-2">
+			<!-- pt-2: a bit more room after the categories -->
+			<fieldset class="pt-2">
 				<legend class="sr-only">Mood</legend>
-				<!-- The icon follows the level, like on the activity page -->
-				<MoodScale
-					v-for="mood in MOODS"
-					:key="mood.key"
-					v-model="moods[mood.key]"
-					:label="mood.label"
-					:icon="mood.levels[moods[mood.key] - MOOD_MIN] ?? mood.icon"
-				/>
+				<MoodSliders v-model="moods" :min="MOOD_MIN" />
 			</fieldset>
 		</fieldset>
 		<!-- Fixed at the bottom in place of the nav, like the activity page -->

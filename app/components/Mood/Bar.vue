@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Read-only mood level (activity page), on one row: the mood's icon and
 // label, then a paper pill with one segment per level, ink up to
-// the value, the rest sand. MoodScale is the editable version (form)
+// the value, the rest sand. MoodSliders is the input (Discover filter, activity form)
 defineProps<{ label: string; icon: string; value: number }>();
 </script>
 
