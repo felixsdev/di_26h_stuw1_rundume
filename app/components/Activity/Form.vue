@@ -43,7 +43,7 @@ onMounted(() => {
 	minStart.value = isoToZurichLocal(new Date().toISOString());
 });
 
-// Where: required, set by tapping the map. null = not set yet
+// Where: required, set in the location popup (search or map). null = not set yet
 const location = ref<MapPoint | null>(
 	props.initial?.lat != null && props.initial?.lng != null
 		? { lat: props.initial.lat, lng: props.initial.lng }
@@ -109,7 +109,7 @@ const onSubmit = async () => {
 		return;
 	}
 	if (!location.value) {
-		errorMessage.value = "Tap the map to choose a location";
+		errorMessage.value = "Choose a location";
 		return;
 	}
 	if (Date.parse(start) <= Date.now()) {
@@ -351,11 +351,7 @@ const onSubmit = async () => {
 			<legend class="font-display text-section font-bold text-ink">
 				Where
 			</legend>
-			<p class="text-sm text-muted">Tap the map to set where it happens</p>
-			<!-- Same height as the map, so nothing jumps while it loads -->
-			<div class="h-96 overflow-hidden rounded-card bg-sand">
-				<MapView v-model:point="location" class="h-full" />
-			</div>
+			<ActivityLocationField v-model="location" />
 		</fieldset>
 		<fieldset class="space-y-4">
 			<legend class="font-display text-section font-bold text-ink">Mood</legend>

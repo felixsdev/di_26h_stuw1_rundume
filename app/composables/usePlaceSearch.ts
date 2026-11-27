@@ -1,6 +1,7 @@
-// Finds places for the location filter (FilterChips) with the Mapbox
-// Geocoding API, the same token as the map. Towns and villages in Switzerland,
-// English names. Results are only shown, never stored (Mapbox terms:
+// Finds places with the Mapbox Geocoding API, the same token as the map.
+// Towns and villages in Switzerland (location filter, FilterChips), with
+// `{ addresses: true }` also streets and addresses (activity location,
+// ActivityLocationField). English names. No POIs: v6 doesn't have them. Results are only shown, never stored (Mapbox terms:
 // temporary results). Errors are thrown.
 // Docs: https://docs.mapbox.com/api/search/geocoding/
 //
@@ -8,6 +9,7 @@
 //   const { search, nameOf } = usePlaceSearch();
 //   const places = await search("Kriens");
 //   const name = await nameOf({ lng, lat }); // "Kriens", or null
+//   const { search } = usePlaceSearch({ addresses: true });
 
 const GEOCODING = "https://api.mapbox.com/search/geocode/v6";
 
@@ -19,12 +21,12 @@ type Feature = {
 	};
 };
 
-export const usePlaceSearch = () => {
+export const usePlaceSearch = ({ addresses = false } = {}) => {
 	const token = useRuntimeConfig().public.mapboxToken;
 	const common = {
 		access_token: token,
 		country: "ch",
-		types: "place,locality",
+		types: addresses ? "address,street,place,locality" : "place,locality",
 		language: "en",
 	};
 
@@ -49,7 +51,7 @@ export const usePlaceSearch = () => {
 		}));
 	};
 
-	// The town at a point (the device location), null when there is none
+	// The town (or address) at a point, null when there is none
 	const nameOf = async (point: MapPoint) => {
 		const { features } = await $fetch<{ features: Feature[] }>(
 			`${GEOCODING}/reverse`,

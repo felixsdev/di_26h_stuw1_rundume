@@ -37,6 +37,7 @@ const container = useTemplateRef("container");
 let map: mapboxgl.Map | null = null;
 let markers: mapboxgl.Marker[] = [];
 let pickedMarker: mapboxgl.Marker | null = null;
+let resizeObserver: ResizeObserver | null = null;
 
 // The activity icons as SVG text (Vite docs: glob import), each loaded on first
 // use. <Icon> can't be used in pins: Mapbox gets plain DOM nodes
@@ -188,6 +189,12 @@ onMounted(async () => {
 	map.on("move", stack);
 	drawMarkers();
 	drawPoint();
+
+	// Mapbox only follows window resizes (trackResize). A map in a popup
+	// starts at 0 px while the popup is closed, so follow the container too
+	// (Mapbox docs: map.resize())
+	resizeObserver = new ResizeObserver(() => map?.resize());
+	resizeObserver.observe(container.value);
 });
 
 watch(() => props.markers, drawMarkers, { deep: true });
@@ -204,6 +211,7 @@ watch(
 // Frees the map's WebGL context and listeners (Mapbox docs: map.remove())
 onUnmounted(() => {
 	unmounted = true;
+	resizeObserver?.disconnect();
 	map?.remove();
 	map = null;
 });
