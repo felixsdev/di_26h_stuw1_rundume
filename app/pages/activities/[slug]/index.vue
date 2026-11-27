@@ -211,12 +211,15 @@ const declined = (a: ActivityDetail, id: string): ActivityDetail => ({
 // Optional message for the owner, only shown when a request is needed.
 // Cleared once sent, kept when it failed
 const requestMessage = ref("");
+// Toast after joining without a request (that adds you to the group chat)
+const joinedToast = ref(false);
 const onJoin = async () => {
-	const message = activity.value?.requires_approval
-		? requestMessage.value
-		: undefined;
+	const needsRequest = activity.value?.requires_approval;
+	const message = needsRequest ? requestMessage.value : undefined;
 	panel.value = null;
-	if (await run(() => join(slug(), message), joined)) requestMessage.value = "";
+	if (!(await run(() => join(slug(), message), joined))) return;
+	requestMessage.value = "";
+	if (!needsRequest) joinedToast.value = true;
 };
 const onWithdraw = () => run(() => leave(slug()), left);
 const onLeave = () => {
@@ -607,6 +610,13 @@ const onDecline = (participantId: string) => {
 					</UiButton>
 				</div>
 			</UiActionBar>
+			<!-- Just above the action bar -->
+			<UiToast
+				v-model:open="joinedToast"
+				title="You're in!"
+				text="We added you to the group chat."
+				class="bottom-[calc(--spacing(20)+env(safe-area-inset-bottom))]"
+			/>
 		</template>
 		<UiSkeleton v-else variant="hero" class="-mt-17" />
 	</div>
