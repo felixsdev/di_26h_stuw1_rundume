@@ -218,16 +218,22 @@ const onSubmit = async () => {
 			</UiFieldGroup>
 		</div>
 		<fieldset class="space-y-4">
+			<!-- Count next to the heading: "up to 3" before one is chosen, then
+			     "2 of 3" -->
 			<legend class="font-display text-section font-bold text-ink">
 				Categories
+				<span class="ml-2 font-sans text-sm font-normal text-muted">
+					{{
+						categoryIds.length
+							? `${categoryIds.length} of ${ACTIVITY_CATEGORIES_MAX}`
+							: `up to ${ACTIVITY_CATEGORIES_MAX}`
+					}}
+				</span>
 			</legend>
 			<div class="space-y-2">
 				<UiAlert v-if="categoriesError" type="error">
 					{{ apiErrorMessage(categoriesError) }}
 				</UiAlert>
-				<p v-else class="text-sm text-muted">
-					Choose {{ ACTIVITY_CATEGORIES_MIN }} to {{ ACTIVITY_CATEGORIES_MAX }}
-				</p>
 				<!-- The chosen ones as tiles, + opens the picker. Tapping a tile
 				     opens it too, so nothing is removed by accident -->
 				<ul
