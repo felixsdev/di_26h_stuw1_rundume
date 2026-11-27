@@ -32,7 +32,8 @@
 	--color-orange-700: #8a5a1c;
 	--color-red-100: #f1d9cf;
 	--color-red-700: #a3412d;
-	/* Type scale: title 32, section 20, body 15, small 13, never below 12 */
+	/* Type scale: title 32, section and intro 20, lead 18, body 15, small 13,
+	   never below 12 */
 	--text-*: initial;
 	--text-xs: 0.75rem;
 	--text-xs--line-height: 1rem;
@@ -42,6 +43,8 @@
 	--text-base--line-height: 1.5rem;
 	--text-lead: 1.125rem;
 	--text-lead--line-height: 1.75rem;
+	--text-intro: 1.25rem;
+	--text-intro--line-height: 1.875rem;
 	--text-section: 1.25rem;
 	--text-section--line-height: 1.75rem;
 	--text-title: 2rem;

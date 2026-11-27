@@ -274,8 +274,13 @@ const onDecline = (participantId: string) => {
 				class="-mt-17 motion-safe:animate-fade-in"
 			/>
 
-			<div class="mt-4 space-y-6 motion-safe:animate-fade-in">
-				<p v-if="activity.description" class="text-lead whitespace-pre-line">
+			<div class="mt-6 space-y-6 motion-safe:animate-fade-in">
+				<!-- The next thing after the title: bigger and with more room
+				     below (mb-2 + space-y-6 = 32) than the cards -->
+				<p
+					v-if="activity.description"
+					class="mb-2 text-intro font-medium whitespace-pre-line text-ink"
+				>
 					{{ activity.description }}
 				</p>
 
