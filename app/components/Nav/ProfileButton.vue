@@ -2,8 +2,9 @@
 // Right end of the header. Signed in: a round button with the user's photo or
 // initial (UiAvatar, same as everywhere else) in an ink ring that opens the
 // profile. Signed out: a "Log in" paper pill to the login page (which links
-// to register). Hidden where it would lead to itself: /profile when signed
-// in, /login and /register when signed out
+// to register). Hidden on the own profile and its subpages (/profile,
+// /profile/edit, /settings) when signed in, /login and /register when signed
+// out
 const { user } = useAuth();
 const route = useRoute();
 
@@ -15,7 +16,7 @@ const { profile } = user.value
 
 const hidden = computed(() =>
 	user.value
-		? route.path === "/profile"
+		? ["/profile", "/profile/edit", "/settings"].includes(route.path)
 		: ["/login", "/register"].includes(route.path),
 );
 </script>
