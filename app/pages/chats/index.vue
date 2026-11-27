@@ -63,15 +63,11 @@ const soon = [
 		<NavHeader title="Chats">
 			<button
 				type="button"
-				class="grid size-11 cursor-pointer place-items-center rounded-pill bg-paper text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink"
+				class="grid size-11 hover-grow cursor-pointer place-items-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 				aria-label="New chat"
 				@click="newOpen = true"
 			>
-				<Icon
-					name="nav:create"
-					class="size-6"
-					aria-hidden="true"
-				/>
+				<Icon name="nav:create" class="size-6" aria-hidden="true" />
 			</button>
 		</NavHeader>
 

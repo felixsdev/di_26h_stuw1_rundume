@@ -24,12 +24,9 @@ const NuxtLink = resolveComponent("NuxtLink");
 		:to="canGoBack ? undefined : to"
 		:type="canGoBack ? 'button' : undefined"
 		:aria-label="close ? 'Close' : 'Back'"
-		class="inline-flex size-11 cursor-pointer items-center justify-center rounded-pill bg-paper text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink"
+		class="inline-flex size-11 hover-grow cursor-pointer items-center justify-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 		@click="canGoBack && router.back()"
 	>
-		<Icon
-			:name="close ? 'nav:close' : 'nav:back'"
-			class="size-6"
-		/>
+		<Icon :name="close ? 'nav:close' : 'nav:back'" class="size-6" />
 	</component>
 </template>

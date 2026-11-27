@@ -55,7 +55,7 @@ const menuOpen = ref(false);
 				<NuxtLink
 					v-if="chat"
 					:to="`/activities/${chat.activity.slug}`"
-					class="flex min-w-0 items-center gap-2 rounded-small hover-grow-card focus-visible:outline-2 focus-visible:outline-ink"
+					class="flex min-w-0 hover-grow-card items-center gap-2 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
 				>
 					<ActivityCover
 						:photo="chat.activity.photo"
@@ -78,14 +78,10 @@ const menuOpen = ref(false);
 				v-if="chat"
 				type="button"
 				aria-label="More"
-				class="inline-flex size-11 cursor-pointer items-center justify-center rounded-pill bg-paper text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink"
+				class="inline-flex size-11 hover-grow cursor-pointer items-center justify-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 				@click="menuOpen = true"
 			>
-				<Icon
-					name="nav:more"
-					class="size-6"
-					aria-hidden="true"
-				/>
+				<Icon name="nav:more" class="size-6" aria-hidden="true" />
 			</button>
 		</NavHeader>
 

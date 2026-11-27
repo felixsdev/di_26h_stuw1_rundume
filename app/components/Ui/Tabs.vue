@@ -60,7 +60,7 @@ const onKey = (event: KeyboardEvent) => {
 				:aria-selected="index === active"
 				:aria-controls="`${id}-panel`"
 				:tabindex="index === active ? 0 : -1"
-				class="relative h-11 cursor-pointer rounded-pill text-sm font-bold press focus-visible:outline-2 focus-visible:outline-ink"
+				class="relative h-11 press cursor-pointer rounded-pill text-sm font-bold focus-visible:outline-2 focus-visible:outline-ink"
 				:class="index === active ? 'text-cream' : 'text-ink'"
 				@click="model = tab.value"
 			>

@@ -26,7 +26,7 @@ const hidden = computed(() =>
 		v-if="user && !hidden"
 		to="/profile"
 		aria-label="Profile"
-		class="inline-flex size-11 items-center justify-center rounded-pill hover-grow focus-visible:outline-2 focus-visible:outline-ink"
+		class="inline-flex size-11 hover-grow items-center justify-center rounded-pill focus-visible:outline-2 focus-visible:outline-ink"
 	>
 		<UiAvatar
 			v-if="profile?.username"
@@ -45,12 +45,9 @@ const hidden = computed(() =>
 	<NuxtLink
 		v-else-if="!user && !hidden"
 		to="/login"
-		class="inline-flex h-11 items-center gap-2 rounded-pill bg-paper px-4 text-sm font-bold text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink"
+		class="inline-flex h-11 hover-grow items-center gap-2 rounded-pill bg-paper px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
 	>
-		<Icon
-			name="nav:log-in"
-			class="size-5"
-		/>
+		<Icon name="nav:log-in" class="size-5" />
 		Log in
 	</NuxtLink>
 </template>

@@ -85,7 +85,9 @@ const buttonClass =
 				stroke-linecap="round"
 				aria-hidden="true"
 			>
-				<path d="M8.1 2.2C7.9 5.7 7.9 10.1 8 13.8M2.2 8.1C5.8 7.8 10.1 7.9 13.8 8.2" />
+				<path
+					d="M8.1 2.2C7.9 5.7 7.9 10.1 8 13.8M2.2 8.1C5.8 7.8 10.1 7.9 13.8 8.2"
+				/>
 			</svg>
 		</button>
 	</div>

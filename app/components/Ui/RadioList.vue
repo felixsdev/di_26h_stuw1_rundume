@@ -22,7 +22,7 @@ const name = useId();
 		<label
 			v-for="option in options"
 			:key="String(option.value)"
-			class="flex min-h-16 cursor-pointer items-center gap-4 py-3 press-card has-focus-visible:outline-2 has-focus-visible:outline-ink"
+			class="flex min-h-16 press-card cursor-pointer items-center gap-4 py-3 has-focus-visible:outline-2 has-focus-visible:outline-ink"
 		>
 			<input
 				v-model="model"
