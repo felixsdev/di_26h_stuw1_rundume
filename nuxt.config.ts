@@ -88,9 +88,6 @@ export default defineNuxtConfig({
 		// list plus ts: the mood icons are named in shared/utils/limits.ts
 		clientBundle: {
 			scan: { globInclude: ["**/*.{vue,jsx,tsx,md,mdc,mdx,yml,yaml,ts}"] },
-			// Activity icons are named at runtime (`activity:${icon}`), so the scan
-			// misses them and fetching them can time out (cards stay empty): ship all
-			icons: activityIcons.map((icon) => `activity:${icon}`),
 		},
 		// Own icons: app/assets/icons/categories/outdoor.svg -> "category:outdoor",
 		// app/assets/icons/dots/coral.svg -> "dot:coral" (blob shape, fill currentColor),
