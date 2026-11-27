@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Photo field of a form: without a photo a dashed upload card, with one the
-// photo (saved or just picked), a button to choose another and one to remove it. A picked photo is
+// photo (saved or just picked): a tap picks another, the × in the corner
+// removes it. A picked photo is
 // shrunk right away (utils/resizePhoto.ts); the page uploads it on submit.
 // v-model is a PhotoChange: undefined = unchanged, null = remove, Blob = new.
 // current: URL of the saved photo (null = none). shape: wide (activity
@@ -8,7 +9,7 @@
 // Usage: <UiPhotoInput v-model="photo" label="Photo" :current="activity.photo" />
 const props = withDefaults(
 	defineProps<{
-		// Left out when the field is labelled around it (activity cover tabs)
+		// Left out when the field is labelled around it
 		label?: string;
 		current?: string | null;
 		shape?: "wide" | "round";
@@ -102,36 +103,43 @@ const onRemove = () => {
 				@change="onPick"
 			/>
 		</label>
-		<div
-			v-else
-			:class="shape === 'round' ? 'flex items-center gap-4' : 'space-y-2'"
-		>
-			<img
-				:src="shown"
-				alt=""
-				class="shrink-0 bg-gray object-cover"
-				:class="
-					shape === 'round'
-						? 'size-24 rounded-pill'
-						: 'aspect-video w-full rounded-card'
-				"
-			/>
-			<div class="flex flex-wrap gap-2">
-				<label
-					class="inline-flex min-h-12 hover-grow cursor-pointer items-center justify-center gap-2 rounded-pill bg-paper px-6 text-base font-bold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink"
-				>
-					<Icon name="nav:camera" class="size-5" aria-hidden="true" />
-					{{ reading ? "Reading..." : "Change photo" }}
-					<input
-						type="file"
-						accept="image/*"
-						class="sr-only"
-						:disabled="reading"
-						@change="onPick"
-					/>
-				</label>
-				<UiButton variant="danger" @click="onRemove">Remove</UiButton>
-			</div>
+		<!-- With a photo: a tap picks another. The × sits beside the label, not
+		     in it (no button inside a label) -->
+		<div v-else class="relative" :class="shape === 'round' && 'w-fit'">
+			<label
+				class="block hover-grow-card cursor-pointer focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink"
+				:class="shape === 'round' ? 'rounded-pill' : 'rounded-card'"
+			>
+				<img
+					:src="shown"
+					alt=""
+					class="bg-gray object-cover"
+					:class="
+						shape === 'round'
+							? 'size-24 rounded-pill'
+							: 'aspect-video w-full rounded-card'
+					"
+				/>
+				<span class="sr-only">{{
+					reading ? "Reading..." : "Change photo"
+				}}</span>
+				<input
+					type="file"
+					accept="image/*"
+					class="sr-only"
+					:disabled="reading"
+					@change="onPick"
+				/>
+			</label>
+			<button
+				type="button"
+				class="absolute grid size-11 hover-grow cursor-pointer place-items-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
+				:class="shape === 'round' ? '-top-1 -right-3' : 'top-2 right-2'"
+				aria-label="Remove photo"
+				@click="onRemove"
+			>
+				<Icon name="nav:close" class="size-5" aria-hidden="true" />
+			</button>
 		</div>
 		<UiAlert v-if="errorMessage" type="error">{{ errorMessage }}</UiAlert>
 	</div>
