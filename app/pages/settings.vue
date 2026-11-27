@@ -7,7 +7,7 @@ useHead({
 });
 
 // Account settings, behind the gear on /profile
-const { user, signOut } = useAuth();
+const { signOut } = useAuth();
 const { deleteAccount } = useProfileActions();
 const loggingOut = ref(false);
 
@@ -40,9 +40,8 @@ const onDeleteAccount = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader back="/profile" />
-		<UiPageTitle title="Settings" :subtitle="user?.email" />
-		<div class="space-y-6">
+		<NavHeader back="/profile" title="Settings" />
+		<div class="space-y-8">
 			<UiSettingsGroup title="General">
 				<UiSettingsRow
 					icon="nav:globe"
@@ -114,7 +113,12 @@ const onDeleteAccount = async () => {
 				>
 					Blocked profiles
 				</UiSettingsRow>
-				<UiSettingsRow icon="nav:shield" blob="dot:sage" color="text-sage" soon>
+				<UiSettingsRow
+					icon="nav:shield"
+					blob="dot:sage"
+					color="text-sage"
+					to="/safety"
+				>
 					Tips for safe meetups
 				</UiSettingsRow>
 			</UiSettingsGroup>
