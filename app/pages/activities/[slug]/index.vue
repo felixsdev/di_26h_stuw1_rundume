@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Share button in the header, a hero photo (UiHero, like profiles) with the title, then chips, the
-// description, who's going (avatars),
-// a paper info card, the owner's open requests, and a bar fixed at the
+// description, a paper info card (date, meeting point, who's going), the owner's open requests, and a bar fixed at the
 // bottom (in place of the nav) with the actions
 
 // No bottom nav (focus layout): the action bar sits at the bottom instead
@@ -61,7 +60,7 @@ const going = computed(
 		) ?? [],
 );
 
-// Popup with everyone going, opened from the avatar row
+// Popup with everyone going, opened from the avatars in the info card
 const goingOpen = ref(false);
 
 // Open requests, only sent to the owner
@@ -72,17 +71,17 @@ const requests = computed(
 		) ?? [],
 );
 
-// "4 of 8 joined" (avatar row) + "4 spots left" (bar), or "3 joined" +
-// "open to all"
+// Who's going row: "4 of 8 joined" + "4 spots left", or "3 joined" +
+// "Open to all"
 const spots = computed(() => {
 	if (!activity.value) return { count: "", rest: "" };
 	const { participantCount, max_participants, full } = activity.value;
 	if (max_participants === null)
-		return { count: `${participantCount} joined`, rest: "open to all" };
+		return { count: `${participantCount} joined`, rest: "Open to all" };
 	const left = max_participants - participantCount;
 	return {
 		count: `${participantCount} of ${max_participants} joined`,
-		rest: full ? "full" : `${left} ${left === 1 ? "spot" : "spots"} left`,
+		rest: full ? "Full" : `${left} ${left === 1 ? "spot" : "spots"} left`,
 	};
 });
 
@@ -110,9 +109,8 @@ const statusLine = computed(() => {
 	if (a.myStatus === "declined") return "Your request was declined";
 	if (a.isOver) return "Has started";
 	if (a.full) return "No spots left";
-	// Spots and how joining works ("14 spots left · no request needed")
-	const room = spots.value.rest.replace(/^./, (c) => c.toUpperCase());
-	return `${room} · ${a.requires_approval ? "creator accepts requests" : "no request needed"}`;
+	// How joining works (the spots are in the who's going row)
+	return a.requires_approval ? "Creator accepts requests" : "No request needed";
 });
 
 // Whether there is an action at the bottom (none for a declined request)
@@ -159,7 +157,7 @@ const run = async (
 	}
 };
 
-// The own username for the avatar row after joining. Usually loaded already
+// The own username for the avatars after joining. Usually loaded already
 // (the header's profile button uses the same data)
 const { profile } = user.value
 	? await useProfile()
@@ -277,35 +275,9 @@ const onDecline = (participantId: string) => {
 			/>
 
 			<div class="mt-4 space-y-6 motion-safe:animate-fade-in">
-				<div class="space-y-4">
-					<p class="text-lead whitespace-pre-line">
-						{{ activity.description }}
-					</p>
-
-					<!-- Opens the list of everyone going. On hover the
-					     arrow moves right instead of the row growing, a press shrinks it -->
-					<button
-						type="button"
-						class="group flex min-h-11 press cursor-pointer items-center gap-2 rounded-pill pr-4 focus-visible:outline-2 focus-visible:outline-ink"
-						@click="goingOpen = true"
-					>
-						<span class="flex -space-x-2">
-							<UiAvatar
-								v-for="participant in going.slice(0, 4)"
-								:key="participant.id"
-								:name="participant.username"
-								:photo="participant.photo"
-								class="size-8 border-2 border-cream text-sm"
-							/>
-						</span>
-						<span class="text-sm font-bold">{{ spots.count }}</span>
-						<Icon
-							name="nav:chevron-right"
-							class="size-4 text-muted transition-[translate] duration-300 ease-out group-hover:translate-x-1 motion-reduce:transition-none"
-							aria-hidden="true"
-						/>
-					</button>
-				</div>
+				<p class="text-lead whitespace-pre-line">
+					{{ activity.description }}
+				</p>
 
 				<UiDialog v-model:open="goingOpen" title="Who's going">
 					<ul class="rounded-card bg-paper px-4">
@@ -367,6 +339,31 @@ const onDecline = (participantId: string) => {
 							<Icon name="nav:send" class="size-5" aria-hidden="true" />
 							Route
 						</a>
+					</ActivityInfoRow>
+					<!-- Who's going: a cream pill with the avatars opens the list,
+					     like the Route pill above -->
+					<ActivityInfoRow
+						icon="nav:users"
+						:title="spots.count"
+						:detail="spots.rest"
+					>
+						<button
+							type="button"
+							class="flex h-11 shrink-0 hover-grow cursor-pointer items-center gap-2 rounded-pill bg-cream pr-4 pl-3 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
+							@click="goingOpen = true"
+						>
+							<!-- Small avatars in place of Route's icon -->
+							<span class="flex -space-x-1.5" aria-hidden="true">
+								<UiAvatar
+									v-for="participant in going.slice(0, 3)"
+									:key="participant.id"
+									:name="participant.username"
+									:photo="participant.photo"
+									class="size-6 border-2 border-cream text-xs"
+								/>
+							</span>
+							All
+						</button>
 					</ActivityInfoRow>
 				</div>
 
