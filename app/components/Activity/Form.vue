@@ -146,8 +146,7 @@ const onSubmit = async () => {
 <template>
 	<form class="space-y-8" @submit.prevent="onSubmit">
 		<div class="space-y-4">
-			<div class="min-w-0 space-y-2">
-				<span class="block text-sm font-medium text-ink">Cover</span>
+			<div class="min-w-0">
 				<UiTabs
 					v-model="cover"
 					label="Cover"
@@ -240,27 +239,32 @@ const onSubmit = async () => {
 							@click="pickerOpen = true"
 						/>
 					</li>
-					<!-- Small round ink button with a thick paper plus, a bit apart
-					     from the tiles. Drawn inline: icons are masks, so their
-					     stroke can't be made thicker -->
-					<li class="shrink-0 px-4 first:pl-0">
+					<!-- Dashed tile, same size as the chosen ones: a small ink circle
+					     with a thick paper plus over "Add". The plus is drawn inline:
+					     icons are masks, so their stroke can't be made thicker -->
+					<li class="shrink-0">
 						<button
 							type="button"
-							class="grid size-11 hover-grow cursor-pointer place-items-center rounded-pill bg-ink text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-							aria-label="Choose categories"
+							class="flex size-28 hover-grow cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-muted/40 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+							aria-label="Add categories"
 							@click="pickerOpen = true"
 						>
-							<svg
-								viewBox="0 0 16 16"
-								class="size-4"
-								fill="none"
-								stroke="currentColor"
-								stroke-width="3"
-								stroke-linecap="round"
-								aria-hidden="true"
+							<span
+								class="grid size-8 place-items-center rounded-pill bg-ink text-paper"
 							>
-								<path d="M8.1 2.2C7.9 5.7 7.9 10.1 8 13.8M2.2 8.1C5.8 7.8 10.1 7.9 13.8 8.2" />
-							</svg>
+								<svg
+									viewBox="0 0 16 16"
+									class="size-3"
+									fill="none"
+									stroke="currentColor"
+									stroke-width="3"
+									stroke-linecap="round"
+									aria-hidden="true"
+								>
+									<path d="M8.1 2.2C7.9 5.7 7.9 10.1 8 13.8M2.2 8.1C5.8 7.8 10.1 7.9 13.8 8.2" />
+								</svg>
+							</span>
+							Add
 						</button>
 					</li>
 				</ul>
