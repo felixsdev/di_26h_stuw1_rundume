@@ -234,7 +234,8 @@ const onSubmit = async () => {
 			</UiFieldGroup>
 		</div>
 		<fieldset class="space-y-4">
-			<legend class="font-display text-section font-bold text-ink">When</legend>
+			<!-- The rows name themselves, the heading is only for screen readers -->
+			<legend class="sr-only">When</legend>
 			<!-- Like a calendar event: the day, then the times -->
 			<UiFieldGroup>
 				<ActivityWhenField
@@ -275,9 +276,7 @@ const onSubmit = async () => {
 			</UiFieldGroup>
 		</fieldset>
 		<fieldset class="space-y-4">
-			<legend class="font-display text-section font-bold text-ink">
-				Where
-			</legend>
+			<legend class="sr-only">Where</legend>
 			<ActivityLocationField v-model="location" />
 		</fieldset>
 		<fieldset class="space-y-4">
