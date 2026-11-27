@@ -207,11 +207,10 @@ const onSubmit = async () => {
 				/>
 				<UiTextarea
 					v-model="description"
-					label="Description"
+					label="Description · optional"
 					placeholder="What's it about? What should people bring?"
 					rows="3"
 					:maxlength="ACTIVITY_DESCRIPTION_MAX"
-					required
 				/>
 			</UiFieldGroup>
 		</div>

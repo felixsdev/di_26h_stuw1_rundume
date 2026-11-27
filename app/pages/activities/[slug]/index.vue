@@ -275,7 +275,7 @@ const onDecline = (participantId: string) => {
 			/>
 
 			<div class="mt-4 space-y-6 motion-safe:animate-fade-in">
-				<p class="text-lead whitespace-pre-line">
+				<p v-if="activity.description" class="text-lead whitespace-pre-line">
 					{{ activity.description }}
 				</p>
 

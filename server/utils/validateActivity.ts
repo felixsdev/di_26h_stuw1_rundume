@@ -50,9 +50,8 @@ export const validateActivity = (
 		});
 	}
 
+	// Optional: an empty description is stored as "" (the column is not null)
 	const description = cleanMultilineText(body?.description);
-	if (!description)
-		throw createError({ status: 400, message: "Description is required" });
 	if (EMOJI_PATTERN.test(description)) {
 		throw createError({
 			status: 400,
