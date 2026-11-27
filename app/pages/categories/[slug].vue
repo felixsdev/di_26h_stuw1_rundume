@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Big title with the category icon, below it the location pill and a row of
-// date chips, then the count and a list of paper activity cards
+// date chips, then a list of paper activity cards
 
 const route = useRoute();
 // Location and date filters, shared with Discover
@@ -79,9 +79,8 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 				</ul>
 			</div>
 
-			<!-- The results: the count heads the list, pt-4 sets it apart from
-			     the filters. The count (or empty text) is read out when a filter
-			     changes it -->
+			<!-- The results, pt-4 sets them apart from the filters. The empty
+			     text is read out when a filter changes it -->
 			<div class="space-y-3 pt-4">
 				<p
 					v-if="matching.length === 0"
@@ -94,32 +93,23 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 							: "No upcoming activities in this category."
 					}}
 				</p>
-				<template v-else>
-					<p class="text-sm text-muted" aria-live="polite">
-						<span class="font-bold text-ink">
-							{{ matching.length }}
-							{{ matching.length === 1 ? "event" : "events" }}
-						</span>
-						found
-					</p>
-					<!-- Soonest first (the API's order) -->
-					<div class="space-y-6">
-						<ul class="space-y-2">
-							<li v-for="activity in shown" :key="activity.id">
-								<ActivityCard :activity="activity" />
-							</li>
-						</ul>
+				<!-- Soonest first (the API's order) -->
+				<div v-else class="space-y-6">
+					<ul class="space-y-2">
+						<li v-for="activity in shown" :key="activity.id">
+							<ActivityCard :activity="activity" />
+						</li>
+					</ul>
 
-						<UiButton
-							v-if="hiddenCount > 0"
-							class="w-full"
-							@click="showAll = true"
-						>
-							Show {{ hiddenCount }} more
-							<Icon name="nav:chevron-down" class="size-5" />
-						</UiButton>
-					</div>
-				</template>
+					<UiButton
+						v-if="hiddenCount > 0"
+						class="w-full"
+						@click="showAll = true"
+					>
+						Show {{ hiddenCount }} more
+						<Icon name="nav:chevron-down" class="size-5" />
+					</UiButton>
+				</div>
 			</div>
 		</template>
 		<UiSkeleton v-else />
