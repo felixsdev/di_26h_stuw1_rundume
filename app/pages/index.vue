@@ -64,10 +64,10 @@ watch(filterOpen, (open) => {
 </script>
 
 <template>
-	<!-- No space-y-4 on the root (styleguide exception): it would give the map a
-	     bottom margin, which shrinks the fixed box and leaves a gap above the nav.
-	     The content below has its own stack -->
 	<div>
+		<!-- No space-y-4 on the root (styleguide exception): it would give the map a
+		     bottom margin, which shrinks the fixed box and leaves a gap above the nav.
+		     The content below has its own stack -->
 		<!-- The map fills the whole screen, behind the header, the nav and
 		     the filter sheet. It flies to the location filter's place. The sand shows until the map has loaded. The Mapbox
 		     logo and attribution (bottom corners) move up above the nav and the
@@ -104,11 +104,19 @@ watch(filterOpen, (open) => {
 
 		<!-- Preview of the tapped pin, fixed above the nav and over the sheet's
 		     peek (z-10 > the sheet's z-5) -->
-		<div
-			v-if="selected"
-			class="fixed inset-x-0 bottom-(--nav-height) z-10 px-4 pb-2"
+		<!-- It slides up a little and fades in, and back down when closed -->
+		<Transition
+			enter-active-class="transition-[opacity,translate] duration-200 ease-out motion-reduce:transition-none"
+			leave-active-class="transition-[opacity,translate] duration-150 ease-in motion-reduce:transition-none"
+			enter-from-class="translate-y-4 opacity-0"
+			leave-to-class="translate-y-4 opacity-0"
 		>
-			<ActivityCard :activity="selected" class="shadow-lg" />
-		</div>
+			<div
+				v-if="selected"
+				class="fixed inset-x-0 bottom-(--nav-height) z-10 px-4 pb-2"
+			>
+				<ActivityCard :activity="selected" class="shadow-lg" />
+			</div>
+		</Transition>
 	</div>
 </template>

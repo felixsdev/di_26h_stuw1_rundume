@@ -23,13 +23,13 @@ const id = useId();
 		<div
 			role="radiogroup"
 			:aria-labelledby="id"
-			class="flex flex-1 gap-1 rounded-full bg-paper p-1"
+			class="flex flex-1 gap-1 rounded-pill bg-paper p-1"
 		>
 			<!-- -my-3 + py-3: a 44 px tap area without changing the layout -->
 			<label
 				v-for="step in MOOD_STEPS"
 				:key="step"
-				class="-my-3 flex-1 cursor-pointer rounded-full py-3 has-focus-visible:outline-2 has-focus-visible:outline-ink"
+				class="group -my-3 flex-1 cursor-pointer rounded-pill py-3 has-focus-visible:outline-2 has-focus-visible:outline-ink"
 			>
 				<input
 					v-model="model"
@@ -39,7 +39,7 @@ const id = useId();
 					class="sr-only"
 				/>
 				<span
-					class="block h-5 rounded-full transition-colors duration-300"
+					class="block h-5 rounded-pill transition-[background-color,scale] duration-300 ease-out group-active:scale-y-75 group-active:duration-100 motion-reduce:transition-none"
 					:class="step <= model ? 'bg-ink' : 'bg-sand'"
 				/>
 				<span class="sr-only">{{ step }}</span>

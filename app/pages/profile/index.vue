@@ -11,9 +11,9 @@ const { profile, error } = await usePublicProfile();
 </script>
 
 <template>
-	<!-- No space-y: its gap under the header row would add to the hero's
-	     negative margin -->
 	<div>
+		<!-- No space-y: its gap under the header row would add to the hero's
+		     negative margin -->
 		<!-- Back (to the map without in-app history) and the profile button.
 		     Settings sit in ProfileView -->
 		<NavHeader back="/" transparent />

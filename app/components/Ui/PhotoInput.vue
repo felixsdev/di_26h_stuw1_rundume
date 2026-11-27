@@ -73,20 +73,20 @@ const onRemove = () => {
 				class="grid shrink-0 place-items-center overflow-hidden bg-gray text-muted"
 				:class="
 					shape === 'round'
-						? 'size-24 rounded-full'
+						? 'size-24 rounded-pill'
 						: 'aspect-video w-full rounded-card'
 				"
 			>
 				<img v-if="shown" :src="shown" alt="" class="size-full object-cover" />
-				<Icon v-else name="lucide:image" class="size-8" aria-hidden="true" />
+				<Icon v-else name="nav:image" class="size-8" aria-hidden="true" />
 			</div>
 			<div class="flex flex-wrap gap-2">
 				<!-- A label around the hidden input opens the file picker. The input
 				     stays focusable, its focus ring shows on the label -->
 				<label
-					class="inline-flex min-h-12 hover-grow cursor-pointer items-center justify-center gap-2 rounded-full bg-paper px-6 text-base font-bold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink"
+					class="inline-flex min-h-12 hover-grow cursor-pointer items-center justify-center gap-2 rounded-pill bg-paper px-6 text-base font-bold text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink"
 				>
-					<Icon name="lucide:camera" class="size-5" aria-hidden="true" />
+					<Icon name="nav:camera" class="size-5" aria-hidden="true" />
 					{{ reading ? "Reading..." : shown ? "Change photo" : "Choose photo" }}
 					<input
 						type="file"

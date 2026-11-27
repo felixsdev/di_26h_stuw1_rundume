@@ -5,6 +5,7 @@
 //
 //   <UiDialog v-model:open="open" title="Who's going">…</UiDialog>
 //
+// Fades and grows in a little when it opens (@starting-style), and back out.
 // Docs: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog
 defineProps<{ title: string }>();
 const open = defineModel<boolean>("open", { default: false });
@@ -34,24 +35,26 @@ const onClick = (event: MouseEvent) => {
 	<!-- @close: Escape and close() both end here, so the model follows -->
 	<dialog
 		ref="dialog"
-		class="m-auto w-[calc(100%-2rem)] max-w-md bg-transparent p-0 text-ink backdrop:bg-ink/40"
+		class="m-auto w-[calc(100%-2rem)] max-w-md scale-95 bg-transparent p-0 text-ink opacity-0 transition-[opacity,scale,display,overlay] transition-discrete duration-200 ease-out backdrop:bg-ink/40 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 open:scale-100 open:opacity-100 open:backdrop:opacity-100 motion-reduce:transition-none motion-reduce:backdrop:transition-none starting:open:scale-95 starting:open:opacity-0 starting:open:backdrop:opacity-0"
 		:aria-labelledby="titleId"
 		@close="open = false"
 		@click="onClick"
 	>
-		<div class="max-h-[80dvh] space-y-4 overflow-y-auto rounded-card bg-cream p-4">
+		<div
+			class="max-h-[80dvh] space-y-4 overflow-y-auto rounded-card bg-cream p-4"
+		>
 			<div class="flex items-center justify-between gap-4">
 				<h2 :id="titleId" class="font-display text-section font-bold text-ink">
 					{{ title }}
 				</h2>
 				<button
 					type="button"
-					class="grid size-11 shrink-0 place-items-center rounded-full bg-paper text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink"
+					class="grid size-11 shrink-0 hover-grow place-items-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 					aria-label="Close"
 					autofocus
 					@click="open = false"
 				>
-					<Icon name="lucide:x" class="size-5" aria-hidden="true" />
+					<Icon name="nav:close" class="size-5" aria-hidden="true" />
 				</button>
 			</div>
 			<slot />

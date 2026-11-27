@@ -5,7 +5,7 @@
 // work.
 //
 //   <UiRadioList v-model="limited" label="Spots" :options="[
-//     { value: false, icon: "lucide:infinity", title: "No limit", description: "…" },
+//     { value: false, icon: "nav:infinity", title: "No limit", description: "…" },
 //   ]" />
 defineProps<{
 	label: string;
@@ -22,7 +22,7 @@ const name = useId();
 		<label
 			v-for="option in options"
 			:key="String(option.value)"
-			class="flex min-h-16 cursor-pointer items-center gap-4 rounded-card has-focus-visible:outline-2 has-focus-visible:outline-ink"
+			class="flex min-h-16 cursor-pointer items-center gap-4 rounded-card press-card has-focus-visible:outline-2 has-focus-visible:outline-ink"
 		>
 			<input
 				v-model="model"
@@ -32,7 +32,7 @@ const name = useId();
 				class="peer sr-only"
 			/>
 			<span
-				class="grid size-12 shrink-0 place-items-center rounded-full bg-sand"
+				class="grid size-12 shrink-0 place-items-center rounded-pill bg-sand"
 				aria-hidden="true"
 			>
 				<Icon :name="option.icon" class="size-6" />
@@ -45,7 +45,7 @@ const name = useId();
 			</span>
 			<!-- Ring: thin muted when free, thick ink when chosen -->
 			<span
-				class="size-7 shrink-0 rounded-full border-2 border-muted transition-[border] duration-300 peer-checked:border-8 peer-checked:border-ink motion-reduce:transition-none"
+				class="size-7 shrink-0 rounded-pill border-2 border-muted transition-[border] duration-300 peer-checked:border-8 peer-checked:border-ink motion-reduce:transition-none"
 				aria-hidden="true"
 			/>
 		</label>

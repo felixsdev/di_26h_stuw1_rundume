@@ -53,12 +53,12 @@ const menuOpen = ref(false);
 				<NuxtLink
 					v-if="chat"
 					:to="`/activities/${chat.activity.slug}`"
-					class="group flex min-w-0 items-center gap-2 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
+					class="flex min-w-0 items-center gap-2 rounded-small hover-grow-card focus-visible:outline-2 focus-visible:outline-ink"
 				>
 					<ActivityCover
 						:photo="chat.activity.photo"
 						:icon="chat.activity.icon"
-						class="size-11 rounded-small transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none"
+						class="size-11 rounded-small"
 					/>
 					<span class="min-w-0">
 						<h1 class="truncate text-base font-bold text-ink">
@@ -76,12 +76,12 @@ const menuOpen = ref(false);
 				v-if="chat"
 				type="button"
 				aria-label="More"
-				class="group inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
+				class="inline-flex size-11 cursor-pointer items-center justify-center rounded-pill bg-paper text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink"
 				@click="menuOpen = true"
 			>
 				<Icon
-					name="lucide:ellipsis"
-					class="size-6 transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
+					name="nav:more"
+					class="size-6"
 					aria-hidden="true"
 				/>
 			</button>
@@ -104,7 +104,7 @@ const menuOpen = ref(false);
 			>
 				<div class="flex items-center gap-4 rounded-small bg-sand px-4 py-3">
 					<Icon
-						name="lucide:map-pin"
+						name="nav:map-pin"
 						class="size-5 shrink-0 text-ink"
 						aria-hidden="true"
 					/>
@@ -118,7 +118,7 @@ const menuOpen = ref(false);
 						:href="routeUrl"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="grid h-11 shrink-0 hover-grow place-items-center rounded-full bg-paper px-4 text-sm font-bold text-ink"
+						class="grid h-11 shrink-0 hover-grow place-items-center rounded-pill bg-paper px-4 text-sm font-bold text-ink"
 					>
 						Route
 					</a>

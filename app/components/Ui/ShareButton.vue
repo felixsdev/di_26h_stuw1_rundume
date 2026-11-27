@@ -30,12 +30,12 @@ const share = async () => {
 	<button
 		type="button"
 		:aria-label="copied ? 'Link copied' : 'Share'"
-		class="group inline-flex size-11 cursor-pointer items-center justify-center rounded-full bg-paper text-ink transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-ink active:scale-105 motion-reduce:transition-none"
+		class="inline-flex size-11 cursor-pointer items-center justify-center rounded-pill bg-paper text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink"
 		@click="share"
 	>
 		<Icon
-			:name="copied ? 'lucide:check' : 'lucide:share-2'"
-			class="size-6 transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
+			:name="copied ? 'nav:check' : 'nav:share'"
+			class="size-6"
 			:class="!copied && '-translate-x-px'"
 		/>
 	</button>

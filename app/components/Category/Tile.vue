@@ -25,10 +25,10 @@ const NuxtLink = resolveComponent("NuxtLink");
 		<span class="text-sm leading-tight font-bold text-ink">{{ name }}</span>
 		<span
 			v-if="selected"
-			class="absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-ink text-cream"
+			class="absolute top-2 right-2 grid size-6 place-items-center rounded-pill bg-ink text-cream motion-safe:animate-pop-in"
 			aria-hidden="true"
 		>
-			<Icon name="lucide:check" class="size-4" />
+			<Icon name="nav:check" class="size-4" />
 		</span>
 	</component>
 </template>

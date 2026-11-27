@@ -37,13 +37,13 @@ const onKey = (event: KeyboardEvent) => {
 		<div
 			role="tablist"
 			:aria-label="label"
-			class="relative grid auto-cols-fr grid-flow-col rounded-full bg-paper p-1"
+			class="relative grid auto-cols-fr grid-flow-col rounded-pill bg-paper p-1"
 			@keydown="onKey"
 		>
 			<!-- Ink pill: one tab wide (minus the p-1 padding), moved one tab
 			     width (100% of itself) per step -->
 			<span
-				class="absolute inset-y-1 left-1 rounded-full bg-ink transition-[translate] duration-300 ease-out motion-reduce:transition-none"
+				class="absolute inset-y-1 left-1 rounded-pill bg-ink transition-[translate] duration-300 ease-out motion-reduce:transition-none"
 				:style="{
 					width: `calc((100% - 0.5rem) / ${tabs.length})`,
 					translate: `${active * 100}% 0`,
@@ -60,7 +60,7 @@ const onKey = (event: KeyboardEvent) => {
 				:aria-selected="index === active"
 				:aria-controls="`${id}-panel`"
 				:tabindex="index === active ? 0 : -1"
-				class="relative h-11 cursor-pointer rounded-full text-sm font-bold transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-ink"
+				class="relative h-11 cursor-pointer rounded-pill text-sm font-bold press focus-visible:outline-2 focus-visible:outline-ink"
 				:class="index === active ? 'text-cream' : 'text-ink'"
 				@click="model = tab.value"
 			>

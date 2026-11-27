@@ -59,9 +59,9 @@ const onSend = async () => {
 				type="submit"
 				aria-label="Send"
 				:disabled="!draft.trim() || sending"
-				class="inline-flex size-12 shrink-0 hover-grow cursor-pointer items-center justify-center rounded-full bg-ink text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:bg-sand disabled:text-muted"
+				class="inline-flex size-12 shrink-0 hover-grow cursor-pointer items-center justify-center rounded-pill bg-ink text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:bg-sand disabled:text-muted"
 			>
-				<Icon name="lucide:send" class="size-5" />
+				<Icon name="nav:send" class="size-5" />
 			</button>
 		</div>
 	</form>

@@ -62,11 +62,7 @@ const savePassword = async () => {
 				This link has expired, request a new one.
 			</UiAlert>
 			<UiActionBar>
-				<UiButton
-					to="/password/reset"
-					variant="primary"
-					class="w-full"
-				>
+				<UiButton to="/password/reset" variant="primary" class="w-full">
 					Request new link
 				</UiButton>
 			</UiActionBar>

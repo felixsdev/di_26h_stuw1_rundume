@@ -76,6 +76,10 @@ export default defineNuxtConfig({
 		redirect: false,
 	},
 	css: ["~/assets/css/main.css"],
+	app: {
+		// Quick crossfade between pages (CSS: .page-* in main.css)
+		pageTransition: { name: "page", mode: "out-in" },
+	},
 	icon: {
 		fallbackToApi: false,
 		cssLayer: "base",
@@ -89,7 +93,7 @@ export default defineNuxtConfig({
 		// app/assets/icons/dots/coral.svg -> "dot:coral" (blob shape, fill currentColor),
 		// app/assets/icons/activities/yoga.svg -> "activity:yoga" (like icons),
 		// app/assets/icons/moods/energy-2.svg -> "mood:energy-2" (mood levels),
-		// app/assets/icons/nav/chats.svg -> "nav:chats" (bottom nav, hand-drawn)
+		// app/assets/icons/nav/chats.svg -> "nav:chats" (bottom nav and header, hand-drawn)
 		customCollections: [
 			{ prefix: "category", dir: "./app/assets/icons/categories" },
 			{ prefix: "activity", dir: "./app/assets/icons/activities" },

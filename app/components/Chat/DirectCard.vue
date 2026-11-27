@@ -9,12 +9,12 @@ defineProps<{ chat: DirectChatSummary; now: string }>();
 <template>
 	<NuxtLink
 		:to="`/chats/direct/${chat.partner.username}`"
-		class="group flex items-center gap-4 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
+		class="flex items-center gap-4 rounded-small hover-grow-card focus-visible:outline-2 focus-visible:outline-ink motion-safe:animate-fade-in"
 	>
 		<UiAvatar
 			:name="chat.partner.username"
 			:photo="chat.partner.photo"
-			class="size-14 text-section transition-[scale] duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none"
+			class="size-14 text-section"
 		/>
 		<span class="min-w-0 flex-1 space-y-1 pr-2">
 			<span class="flex items-baseline gap-2">

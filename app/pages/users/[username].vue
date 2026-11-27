@@ -17,9 +17,9 @@ useHead({
 </script>
 
 <template>
-	<!-- No space-y: its gap under the header row would add to the hero's
-	     negative margin -->
 	<div>
+		<!-- No space-y: its gap under the header row would add to the hero's
+		     negative margin -->
 		<!-- Settings sit in ProfileView. The chat button opens a direct chat -->
 		<NavHeader back="/calendar" transparent>
 			<!-- Message them (not on your own profile) -->
@@ -27,11 +27,11 @@ useHead({
 				v-if="profile && !profile.isMe"
 				:to="`/chats/direct/${profile.username}`"
 				aria-label="Chat"
-				class="group inline-flex size-11 items-center justify-center rounded-full bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
+				class="inline-flex size-11 items-center justify-center rounded-pill bg-paper hover-grow text-ink focus-visible:outline-2 focus-visible:outline-ink"
 			>
 				<Icon
-					name="lucide:message-circle"
-					class="size-6 transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
+					name="nav:chats"
+					class="size-6"
 				/>
 			</NuxtLink>
 		</NavHeader>

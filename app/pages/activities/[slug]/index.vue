@@ -253,11 +253,11 @@ const onDecline = (participantId: string) => {
 				v-if="canChat"
 				:to="`/chats/${activity!.slug}`"
 				aria-label="Chat"
-				class="group inline-flex size-11 items-center justify-center rounded-full bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
+				class="inline-flex size-11 items-center justify-center rounded-pill bg-paper hover-grow text-ink focus-visible:outline-2 focus-visible:outline-ink"
 			>
 				<Icon
-					name="lucide:message-circle"
-					class="size-6 transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
+					name="nav:chats"
+					class="size-6"
 				/>
 			</NuxtLink>
 			<UiShareButton
@@ -279,20 +279,20 @@ const onDecline = (participantId: string) => {
 				:title="activity.name"
 				:photo="activity.photo"
 				:icon="activity.icon"
-				class="-mt-17"
+				class="-mt-17 motion-safe:animate-fade-in"
 			/>
 
-			<div class="mt-4 space-y-6">
+			<div class="mt-4 space-y-6 motion-safe:animate-fade-in">
 				<div class="space-y-4">
 					<p class="text-lead whitespace-pre-line">
 						{{ activity.description }}
 					</p>
 
-					<!-- Opens the list of everyone going. On hover (press on touch) the
-					     arrow moves right instead of the row growing -->
+					<!-- Opens the list of everyone going. On hover the
+					     arrow moves right instead of the row growing, a press shrinks it -->
 					<button
 						type="button"
-						class="group flex min-h-11 cursor-pointer items-center gap-2 rounded-full pr-4 focus-visible:outline-2 focus-visible:outline-ink"
+						class="group flex min-h-11 cursor-pointer items-center gap-2 rounded-pill pr-4 press focus-visible:outline-2 focus-visible:outline-ink"
 						@click="goingOpen = true"
 					>
 						<span class="flex -space-x-2">
@@ -306,8 +306,8 @@ const onDecline = (participantId: string) => {
 						</span>
 						<span class="text-sm font-bold">{{ spots.count }}</span>
 						<Icon
-							name="lucide:chevron-right"
-							class="size-4 text-muted transition-[translate] duration-300 ease-out group-hover:translate-x-1 group-active:translate-x-1 motion-reduce:transition-none"
+							name="nav:chevron-right"
+							class="size-4 text-muted transition-[translate] duration-300 ease-out group-hover:translate-x-1 motion-reduce:transition-none"
 							aria-hidden="true"
 						/>
 					</button>
@@ -333,7 +333,7 @@ const onDecline = (participantId: string) => {
 									Creator
 								</UiTag>
 								<Icon
-									name="lucide:chevron-right"
+									name="nav:chevron-right"
 									class="size-5 shrink-0 text-muted"
 									aria-hidden="true"
 								/>
@@ -343,7 +343,7 @@ const onDecline = (participantId: string) => {
 				</UiDialog>
 
 				<div class="rounded-card bg-paper px-4">
-					<ActivityInfoRow icon="lucide:calendar" :title="dateLine">
+					<ActivityInfoRow icon="nav:calendar" :title="dateLine">
 						<template #detail>
 							{{ statusLine }}
 							<!-- The creator's reason, if they gave one -->
@@ -360,7 +360,7 @@ const onDecline = (participantId: string) => {
 					</ActivityInfoRow>
 					<ActivityInfoRow
 						v-if="routeUrl"
-						icon="lucide:map-pin"
+						icon="nav:map-pin"
 						title="Meeting point"
 						detail="Pinned on the map"
 					>
@@ -368,7 +368,7 @@ const onDecline = (participantId: string) => {
 							:href="routeUrl"
 							target="_blank"
 							rel="noopener noreferrer"
-							class="grid h-11 shrink-0 hover-grow place-items-center rounded-full bg-paper px-4 text-sm font-bold text-ink"
+							class="grid h-11 shrink-0 hover-grow place-items-center rounded-pill bg-paper px-4 text-sm font-bold text-ink"
 						>
 							Route
 						</a>
@@ -433,7 +433,7 @@ const onDecline = (participantId: string) => {
 							/>
 							<NuxtLink
 								:to="`/users/${encodeURIComponent(participant.username)}`"
-								class="min-w-0 flex-1 truncate text-base font-bold hover:underline"
+								class="min-w-0 flex-1 truncate text-base font-bold hover:underline active:underline"
 							>
 								{{ participant.username }}
 							</NuxtLink>
@@ -523,14 +523,11 @@ const onDecline = (participantId: string) => {
 
 			<!-- The main action, full width at the end of the page. Opens into a
 			     card for a request message or to confirm leaving -->
-			<UiActionBar v-if="hasAction">
+			<UiActionBar v-if="hasAction" class="motion-safe:animate-fade-in">
 				<UiAlert v-if="!activity.isOwner && actionError" type="error">
 					{{ actionError }}
 				</UiAlert>
-				<div
-					v-if="panel"
-					class="space-y-4 rounded-card bg-paper p-4"
-				>
+				<div v-if="panel" class="space-y-4 rounded-card bg-paper p-4">
 					<UiTextarea
 						v-if="panel === 'request'"
 						v-model="requestMessage"

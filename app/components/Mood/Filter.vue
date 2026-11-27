@@ -63,12 +63,8 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 
 			<!-- touch-none: a drag moves the level, not the sheet or the page -->
 			<div
-				class="relative h-48 w-16 cursor-pointer touch-none overflow-hidden rounded-full transition-colors duration-300 select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
-				:class="
-					model[mood.key]
-						? 'bg-paper'
-						: 'bg-sand'
-				"
+				class="relative h-48 w-16 cursor-pointer touch-none overflow-hidden rounded-pill transition-colors duration-300 select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+				:class="model[mood.key] ? 'bg-paper' : 'bg-sand'"
 				@pointerdown="onPointerDown(mood.key, $event)"
 				@pointermove="onPointerMove(mood.key, $event)"
 				@pointerup="onPointerUp"

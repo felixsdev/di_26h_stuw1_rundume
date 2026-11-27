@@ -46,12 +46,12 @@ const foundDirect = computed(() =>
 const newOpen = ref(false);
 const soon = [
 	{
-		icon: "lucide:users",
+		icon: "nav:users",
 		title: "New group",
 		text: "Start a chat with friends",
 	},
 	{
-		icon: "lucide:user-search",
+		icon: "nav:user-search",
 		title: "Find people",
 		text: "Meet people with the same likes",
 	},
@@ -63,13 +63,13 @@ const soon = [
 		<NavHeader title="Chats">
 			<button
 				type="button"
-				class="group grid size-11 cursor-pointer place-items-center rounded-full bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
+				class="grid size-11 cursor-pointer place-items-center rounded-pill bg-paper text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink"
 				aria-label="New chat"
 				@click="newOpen = true"
 			>
 				<Icon
-					name="lucide:plus"
-					class="size-6 transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
+					name="nav:create"
+					class="size-6"
 					aria-hidden="true"
 				/>
 			</button>
@@ -78,7 +78,7 @@ const soon = [
 		<label class="relative block">
 			<span class="sr-only">Search chats and people</span>
 			<Icon
-				name="lucide:search"
+				name="nav:search"
 				class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink"
 				aria-hidden="true"
 			/>
@@ -86,7 +86,7 @@ const soon = [
 				v-model="search"
 				type="search"
 				placeholder="Search chats and people"
-				class="field rounded-full! pl-12"
+				class="field rounded-pill! pl-12"
 			/>
 		</label>
 
@@ -104,9 +104,7 @@ const soon = [
 						No chats match “{{ search.trim() }}”.
 					</p>
 					<div v-else class="space-y-4">
-						<ul
-							class="rounded-card bg-paper p-2"
-						>
+						<ul class="rounded-card bg-paper p-2">
 							<li
 								v-for="chat in found"
 								:key="chat.slug"
@@ -135,10 +133,7 @@ const soon = [
 					<p v-else-if="foundDirect.length === 0" class="text-base text-muted">
 						No chats match “{{ search.trim() }}”.
 					</p>
-					<ul
-						v-else
-						class="rounded-card bg-paper p-2"
-					>
+					<ul v-else class="rounded-card bg-paper p-2">
 						<li
 							v-for="chat in foundDirect"
 							:key="chat.partner.username"
@@ -155,16 +150,14 @@ const soon = [
 		</UiTabs>
 
 		<UiDialog v-model:open="newOpen" title="New chat">
-			<ul
-				class="rounded-card bg-paper px-4"
-			>
+			<ul class="rounded-card bg-paper px-4">
 				<li
 					v-for="item in soon"
 					:key="item.title"
 					class="flex items-center gap-4 py-4"
 				>
 					<span
-						class="grid size-11 shrink-0 place-items-center rounded-full bg-sand text-ink"
+						class="grid size-11 shrink-0 place-items-center rounded-pill bg-sand text-ink"
 						aria-hidden="true"
 					>
 						<Icon :name="item.icon" class="size-5" />

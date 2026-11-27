@@ -14,7 +14,7 @@ defineProps<{ title: string; photo?: string | null; icon?: string | null }>();
 
 <template>
 	<section
-		class="relative -mx-4 flex min-h-80 flex-col justify-end gap-4 overflow-hidden rounded-b-card px-4 pt-20 pb-6"
+		class="relative -mx-4 flex min-h-80 flex-col justify-end gap-4 overflow-hidden rounded-b-edge px-4 pt-20 pb-6"
 		:class="!photo && icon ? iconBlob(icon).background : 'bg-gray'"
 	>
 		<template v-if="photo">

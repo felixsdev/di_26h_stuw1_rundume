@@ -31,7 +31,7 @@ const styles: Record<TagType, string> = {
 
 <template>
 	<span
-		class="inline-block shrink-0 rounded-full px-2 py-1 text-xs font-bold whitespace-nowrap"
+		class="inline-block shrink-0 rounded-pill px-2 py-1 text-xs font-bold whitespace-nowrap"
 		:class="styles[type]"
 	>
 		<slot />

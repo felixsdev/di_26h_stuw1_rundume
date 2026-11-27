@@ -243,7 +243,7 @@ const onSubmit = async () => {
 					<li class="shrink-0 px-4 first:pl-0">
 						<button
 							type="button"
-							class="grid size-11 hover-grow cursor-pointer place-items-center rounded-full bg-ink text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+							class="grid size-11 hover-grow cursor-pointer place-items-center rounded-pill bg-ink text-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 							aria-label="Choose categories"
 							@click="pickerOpen = true"
 						>
@@ -256,7 +256,7 @@ const onSubmit = async () => {
 								stroke-linecap="round"
 								aria-hidden="true"
 							>
-								<path d="M8 2v12M2 8h12" />
+								<path d="M8.1 2.2C7.9 5.7 7.9 10.1 8 13.8M2.2 8.1C5.8 7.8 10.1 7.9 13.8 8.2" />
 							</svg>
 						</button>
 					</li>
@@ -302,13 +302,13 @@ const onSubmit = async () => {
 						class="-mr-3 grid size-11 shrink-0 hover-grow cursor-pointer place-items-center text-muted"
 						@click="hasEnd = false"
 					>
-						<Icon name="lucide:x" class="size-5" />
+						<Icon name="nav:close" class="size-5" />
 					</button>
 				</ActivityWhenField>
 				<!-- The end is optional: an empty To row until it's added -->
 				<div v-else class="flex min-h-12 items-center gap-3">
 					<span
-						class="relative size-4 shrink-0 rounded-full border-3 border-line bg-cream"
+						class="relative size-4 shrink-0 rounded-pill border-3 border-line bg-cream"
 						aria-hidden="true"
 					/>
 					<span class="flex-1 text-base text-muted">To</span>
@@ -317,7 +317,7 @@ const onSubmit = async () => {
 						class="flex h-12 hover-grow cursor-pointer items-center gap-2 rounded-small bg-sand px-4 text-base text-ink"
 						@click="hasEnd = true"
 					>
-						<Icon name="lucide:plus" class="size-5" />
+						<Icon name="nav:create" class="size-5" />
 						Add end
 					</button>
 				</div>
@@ -352,7 +352,7 @@ const onSubmit = async () => {
 				v-model="maxParticipants"
 				label="Max. participants"
 				hint="You included"
-				icon="lucide:users"
+				icon="nav:users"
 				empty-label="No limit"
 				:min="PARTICIPANTS_MIN"
 				:max="PARTICIPANTS_MAX"
@@ -363,13 +363,13 @@ const onSubmit = async () => {
 				:options="[
 					{
 						value: false,
-						icon: 'lucide:globe',
+						icon: 'nav:globe',
 						title: 'Anyone',
 						description: 'Everyone in the app can join right away',
 					},
 					{
 						value: true,
-						icon: 'lucide:user-check',
+						icon: 'nav:user-check',
 						title: 'After request',
 						description: 'You accept each person yourself',
 					},

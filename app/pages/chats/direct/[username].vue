@@ -30,12 +30,12 @@ const now = useState("direct-now", () => new Date().toISOString());
 				<NuxtLink
 					v-if="chat"
 					:to="`/users/${chat.partner.username}`"
-					class="group flex min-w-0 items-center gap-2 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
+					class="flex min-w-0 items-center gap-2 rounded-small hover-grow-card focus-visible:outline-2 focus-visible:outline-ink"
 				>
 					<UiAvatar
 						:name="chat.partner.username"
 						:photo="chat.partner.photo"
-						class="size-11 text-base transition-transform duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none"
+						class="size-11 text-base"
 					/>
 					<span class="min-w-0">
 						<h1 class="truncate text-base font-bold text-ink">

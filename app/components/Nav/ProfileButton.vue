@@ -24,31 +24,31 @@ const active = computed(() => route.path === "/profile");
 		v-if="user"
 		to="/profile"
 		aria-label="Profile"
-		class="group inline-flex size-11 items-center justify-center rounded-full transition-transform duration-300 ease-out focus-visible:outline-2 focus-visible:outline-ink active:scale-105 motion-reduce:transition-none"
+		class="inline-flex size-11 items-center justify-center rounded-pill hover-grow focus-visible:outline-2 focus-visible:outline-ink"
 	>
 		<UiAvatar
 			v-if="profile?.username"
 			:name="profile.username"
 			:photo="profile.photo"
-			class="size-11 text-base transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
+			class="size-11 text-base"
 			:class="active && 'ring-2 ring-ink'"
 		/>
 		<!-- Before onboarding there is no username yet -->
 		<span
 			v-else
-			class="inline-grid size-11 place-items-center rounded-full bg-paper text-ink"
+			class="inline-grid size-11 place-items-center rounded-pill bg-paper text-ink"
 		>
-			<Icon name="lucide:circle-user-round" class="size-6" />
+			<Icon name="nav:profile" class="size-6" />
 		</span>
 	</NuxtLink>
 	<NuxtLink
 		v-else-if="!hidden"
 		to="/login"
-		class="group inline-flex h-11 items-center gap-2 rounded-full bg-paper px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
+		class="inline-flex h-11 items-center gap-2 rounded-pill bg-paper px-4 text-sm font-bold text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink"
 	>
 		<Icon
-			name="lucide:log-in"
-			class="size-5 transition-transform duration-300 ease-out group-hover:scale-110 motion-reduce:transition-none"
+			name="nav:log-in"
+			class="size-5"
 		/>
 		Log in
 	</NuxtLink>

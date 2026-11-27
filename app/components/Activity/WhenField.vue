@@ -34,7 +34,7 @@ const openPicker = (event: MouseEvent) => {
 	<div class="flex min-h-12 items-center gap-3">
 		<!-- relative: sits over the dashed line between the rows -->
 		<span
-			class="relative size-4 shrink-0 rounded-full border-3 border-ink"
+			class="relative size-4 shrink-0 rounded-pill border-3 border-ink"
 			:class="filled ? 'bg-ink' : 'bg-cream'"
 			aria-hidden="true"
 		/>

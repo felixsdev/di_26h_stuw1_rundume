@@ -123,7 +123,7 @@ const pickDay = (event: Event) => {
 const pills = computed(() => [
 	{
 		key: "place",
-		icon: "lucide:map-pin",
+		icon: "nav:map-pin",
 		label: placeLabel.value,
 		name: "Location",
 	},
@@ -132,7 +132,7 @@ const pills = computed(() => [
 		: [
 				{
 					key: "date",
-					icon: "lucide:calendar-days",
+					icon: "nav:calendar",
 					label: dateLabel.value,
 					name: "Date",
 				},
@@ -159,9 +159,9 @@ onBeforeUnmount(() => observer?.disconnect());
 
 // Full class strings so Tailwind can find them
 const pill =
-	"flex h-11 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-paper px-4 text-sm font-bold text-ink transition-transform duration-300 ease-out hover:scale-105 active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
+	"flex h-11 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-pill bg-paper px-4 text-sm font-bold text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink";
 const iconPill =
-	"flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-paper text-ink transition-transform duration-300 ease-out hover:scale-105 active:scale-105 focus-visible:outline-2 focus-visible:outline-ink motion-reduce:transition-none";
+	"flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-paper text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink";
 const panel =
 	"fixed inset-x-4 top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-ink shadow-lg backdrop:bg-transparent";
 </script>
@@ -222,7 +222,7 @@ const panel =
 						class="group min-h-11 w-full cursor-pointer py-2 text-left"
 						@click="pickPlace(place)"
 					>
-						<span class="block font-bold group-hover:underline">{{
+						<span class="block font-bold group-hover:underline group-active:underline">{{
 							place.name
 						}}</span>
 						<span class="block text-sm text-muted">{{ place.detail }}</span>
@@ -236,7 +236,7 @@ const panel =
 				:disabled="locating"
 				@click="useMyLocation"
 			>
-				<Icon name="lucide:locate-fixed" class="size-4" aria-hidden="true" />
+				<Icon name="nav:locate" class="size-4" aria-hidden="true" />
 				{{ locating ? "Finding you…" : "Use my location" }}
 			</button>
 			<p v-if="locateError" class="text-sm text-red-700">{{ locateError }}</p>
@@ -255,15 +255,15 @@ const panel =
 				     keys work natively. Faded while Anywhere is on; moving it turns
 				     the radius back on. touch-pan-y: the panel still scrolls -->
 				<div
-					class="relative h-11 transition-opacity duration-300 has-focus-visible:rounded-full has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
+					class="relative h-11 transition-opacity duration-300 has-focus-visible:rounded-pill has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
 					:class="!filter.place && 'opacity-40'"
 				>
 					<span
-						class="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-full bg-line"
+						class="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-pill bg-line"
 						aria-hidden="true"
 					/>
 					<span
-						class="absolute top-1/2 left-0 h-2 -translate-y-1/2 rounded-full bg-ink"
+						class="absolute top-1/2 left-0 h-2 -translate-y-1/2 rounded-pill bg-ink"
 						:style="{
 							width: `calc(${radiusPercent}% - ${radiusPercent * 0.015}rem + 0.75rem)`,
 						}"
@@ -272,7 +272,7 @@ const panel =
 					<!-- The knob's center moves from 0.75rem to 100% - 0.75rem, so it
 					     never sticks out at the ends -->
 					<span
-						class="absolute top-1/2 size-6 -translate-y-1/2 rounded-full bg-paper shadow-md"
+						class="absolute top-1/2 size-6 -translate-y-1/2 rounded-pill bg-paper shadow-md"
 						:style="{
 							left: `calc(${radiusPercent}% - ${radiusPercent * 0.015}rem)`,
 						}"

@@ -5,7 +5,7 @@
 // − below `min` goes to null, + from null starts at `min`
 //
 //   <UiStepper v-model="max" label="Max. participants" hint="You included"
-//     icon="lucide:users" empty-label="No limit" :min="2" :max="999" />
+//     icon="nav:users" empty-label="No limit" :min="2" :max="999" />
 const props = defineProps<{
 	label: string;
 	hint: string;
@@ -26,13 +26,13 @@ const increase = () => {
 };
 
 const buttonClass =
-	"grid size-12 shrink-0 cursor-pointer place-items-center rounded-full hover-grow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:text-muted";
+	"grid size-12 shrink-0 cursor-pointer place-items-center rounded-pill hover-grow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:text-muted";
 </script>
 
 <template>
 	<div class="flex items-center gap-4">
 		<span
-			class="grid size-12 shrink-0 place-items-center rounded-full bg-sand"
+			class="grid size-12 shrink-0 place-items-center rounded-pill bg-sand"
 			aria-hidden="true"
 		>
 			<Icon :name="icon" class="size-6" />
@@ -59,7 +59,7 @@ const buttonClass =
 				stroke-linecap="round"
 				aria-hidden="true"
 			>
-				<path d="M2 8h12" />
+				<path d="M2.2 8.2C5.8 7.8 10.1 7.9 13.8 8.1" />
 			</svg>
 		</button>
 		<output
@@ -68,7 +68,10 @@ const buttonClass =
 			aria-live="polite"
 			:aria-label="label"
 		>
-			{{ model ?? emptyLabel }}
+			<!-- key: a new value is a new span, so it pops in -->
+			<span :key="model ?? -1" class="inline-block motion-safe:animate-pop-in">
+				{{ model ?? emptyLabel }}
+			</span>
 		</output>
 		<button
 			type="button"
@@ -87,7 +90,7 @@ const buttonClass =
 				stroke-linecap="round"
 				aria-hidden="true"
 			>
-				<path d="M8 2v12M2 8h12" />
+				<path d="M8.1 2.2C7.9 5.7 7.9 10.1 8 13.8M2.2 8.1C5.8 7.8 10.1 7.9 13.8 8.2" />
 			</svg>
 		</button>
 	</div>

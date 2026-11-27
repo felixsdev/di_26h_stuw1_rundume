@@ -19,7 +19,7 @@ const rules = computed(() =>
 			:class="rule.met ? 'text-ink' : 'text-muted'"
 		>
 			<Icon
-				:name="rule.met ? 'lucide:check' : 'lucide:circle'"
+				:name="rule.met ? 'nav:check' : 'nav:circle'"
 				class="size-4 shrink-0"
 			/>
 			{{ rule.label }}

@@ -12,14 +12,14 @@ defineProps<{ label: string; icon: string; value: number }>();
 			{{ label }}
 		</p>
 		<div
-			class="flex flex-1 gap-1 rounded-full bg-paper p-1"
+			class="flex flex-1 gap-1 rounded-pill bg-paper p-1"
 			role="img"
 			:aria-label="`${label}: ${value} of ${MOOD_MAX}`"
 		>
 			<span
 				v-for="step in MOOD_STEPS"
 				:key="step"
-				class="h-5 flex-1 rounded-full"
+				class="h-5 flex-1 rounded-pill"
 				:class="step <= value ? 'bg-ink' : 'bg-sand'"
 			/>
 		</div>

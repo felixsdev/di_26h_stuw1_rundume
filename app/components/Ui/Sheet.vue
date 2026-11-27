@@ -119,7 +119,7 @@ const transform = computed(() => {
 	     out from. Taller content scrolls inside -->
 	<section
 		ref="sheet"
-		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col rounded-t-card bg-cream text-ink shadow-[0_-4px_16px_rgb(0_0_0/0.08)]"
+		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col rounded-t-edge bg-cream text-ink shadow-[0_-4px_16px_rgb(0_0_0/0.08)]"
 		:class="drag === null && 'transition-transform duration-300'"
 		:style="{ transform }"
 		@keydown.esc="open = false"
@@ -142,7 +142,7 @@ const transform = computed(() => {
 				class="flex h-(--sheet-peek) items-center"
 				aria-hidden="true"
 			>
-				<span class="h-1.5 w-12 rounded-full bg-ink" />
+				<span class="h-1.5 w-12 rounded-pill bg-ink" />
 			</span>
 			<span class="flex flex-col items-center gap-1" :style="fade">
 				<span class="font-display text-section font-bold text-ink">{{

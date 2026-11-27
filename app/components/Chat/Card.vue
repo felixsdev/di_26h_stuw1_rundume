@@ -9,13 +9,13 @@ defineProps<{ chat: ChatSummary; now: string }>();
 <template>
 	<NuxtLink
 		:to="`/chats/${chat.slug}`"
-		class="group flex items-center gap-4 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
+		class="flex items-center gap-4 rounded-small hover-grow-card focus-visible:outline-2 focus-visible:outline-ink motion-safe:animate-fade-in"
 	>
 		<!-- A bit taller than the text block, like on ActivityCard -->
 		<ActivityCover
 			:photo="chat.photo"
 			:icon="chat.icon"
-			class="size-24 rounded-small transition-[scale] duration-300 ease-out group-hover:scale-105 motion-reduce:transition-none"
+			class="size-24 rounded-small"
 		/>
 		<span class="min-w-0 flex-1 space-y-1 pr-2">
 			<span class="flex items-baseline gap-2">

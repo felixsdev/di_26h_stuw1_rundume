@@ -116,7 +116,7 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 							@click="showAll = true"
 						>
 							Show {{ hiddenCount }} more
-							<Icon name="lucide:chevron-down" class="size-5" />
+							<Icon name="nav:chevron-down" class="size-5" />
 						</UiButton>
 					</div>
 				</template>

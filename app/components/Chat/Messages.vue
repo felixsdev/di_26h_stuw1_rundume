@@ -114,16 +114,21 @@ onMounted(() => {
 <template>
 	<!-- Room at the bottom, so the composer never covers the last message -->
 	<div class="pb-28">
-		<ol>
+		<!-- New messages rise in softly (not the ones there when the chat opens) -->
+		<TransitionGroup
+			tag="ol"
+			enter-active-class="transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none"
+			enter-from-class="translate-y-2 opacity-0"
+		>
 			<li v-for="row in rows" :key="row.key">
 				<h2 v-if="row.day" class="flex justify-center pt-4 pb-2">
-					<span class="rounded-full bg-sand px-3 py-1 text-sm text-muted">
+					<span class="rounded-pill bg-sand px-3 py-1 text-sm text-muted">
 						{{ row.day }}
 					</span>
 				</h2>
 
 				<p v-if="row.kind === 'note'" class="flex justify-center py-2">
-					<span class="rounded-full bg-sand px-3 py-1 text-sm text-muted">
+					<span class="rounded-pill bg-sand px-3 py-1 text-sm text-muted">
 						{{ note?.text }} · {{ formatChatTime(row.at, now) }}
 					</span>
 				</p>
@@ -140,7 +145,7 @@ onMounted(() => {
 							v-if="row.last"
 							:to="`/users/${row.message.username}`"
 							:aria-label="`Profile of ${row.message.username}`"
-							class="mb-6 shrink-0 hover-grow rounded-full focus-visible:outline-2 focus-visible:outline-ink"
+							class="mb-6 shrink-0 hover-grow rounded-pill focus-visible:outline-2 focus-visible:outline-ink"
 						>
 							<UiAvatar
 								:name="row.message.username"
@@ -158,7 +163,7 @@ onMounted(() => {
 						<NuxtLink
 							v-if="!row.mine && row.first"
 							:to="`/users/${row.message.username}`"
-							class="mb-1 px-4 text-sm font-bold text-ink hover:underline"
+							class="mb-1 px-4 text-sm font-bold text-ink hover:underline active:underline"
 						>
 							{{ row.message.username }}
 						</NuxtLink>
@@ -183,7 +188,7 @@ onMounted(() => {
 					</div>
 				</div>
 			</li>
-		</ol>
+		</TransitionGroup>
 		<p
 			v-if="messages.length === 0"
 			class="py-8 text-center text-base text-muted"

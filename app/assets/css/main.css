@@ -24,13 +24,14 @@
 	--color-sage: #c9ddb0;
 	--color-sky-blue: #aed6f1;
 	--color-vanilla: #fce7a2;
-	/* State colors only (alerts, destructive buttons). Tailwind defaults */
-	--color-green-100: oklch(96.2% 0.044 156.743);
-	--color-green-700: oklch(52.7% 0.154 150.069);
-	--color-orange-100: oklch(95.4% 0.038 75.164);
-	--color-orange-700: oklch(55.3% 0.195 38.402);
-	--color-red-100: oklch(93.6% 0.032 17.717);
-	--color-red-700: oklch(50.5% 0.213 27.518);
+	/* State and action colors (alerts, action buttons), earthy like the rest.
+	   All pairs at least 4.5 : 1 (700 on 100, paper on 700, 700 on paper) */
+	--color-green-100: #e3e6cf;
+	--color-green-700: #4f6b3a;
+	--color-orange-100: #f3e2c2;
+	--color-orange-700: #8a5a1c;
+	--color-red-100: #f1d9cf;
+	--color-red-700: #a3412d;
 	/* Type scale: title 32, section 20, body 15, small 13, never below 12 */
 	--text-*: initial;
 	--text-xs: 0.75rem;
@@ -45,10 +46,15 @@
 	--text-section--line-height: 1.75rem;
 	--text-title: 2rem;
 	--text-title--line-height: 2.5rem;
-	/* Corners: small 12, cards 20, pills via rounded-full */
+	/* Corners, a bit uneven like drawn by hand (horizontal / vertical radius
+	   per corner): small ~12, cards ~20, pill for buttons, chips and circles
+	   (radii larger than the box shrink to fit, so it stays round). edge: plain
+	   20, for one side only (rounded-b-edge, rounded-t-edge), those take no "/" */
 	--radius-*: initial;
-	--radius-small: 0.75rem;
-	--radius-card: 1.25rem;
+	--radius-small: 1rem 0.625rem 0.875rem 0.5rem / 0.5rem 0.875rem 0.625rem 1rem;
+	--radius-card: 1.75rem 1rem 1.5rem 0.875rem / 0.875rem 1.5rem 1rem 1.75rem;
+	--radius-pill: 2rem 1.625rem 2.25rem 1.75rem / 1.75rem 2.25rem 1.625rem 2rem;
+	--radius-edge: 1.25rem;
 	/* Self-hosted by @nuxt/fonts (nuxt.config): Bricolage Grotesque for titles,
 	   Satoshi for everything else */
 	--font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;
@@ -59,6 +65,8 @@
 @layer base {
 	html {
 		@apply overscroll-none bg-cream font-sans text-ink;
+		/* No gray tap flash on mobile: the press shrink is the feedback */
+		-webkit-tap-highlight-color: transparent;
 	}
 	/* Tailwind v4 gives buttons the default cursor: every button gets the hand */
 	button:not(:disabled),
@@ -76,18 +84,39 @@
 	--page-bg: var(--color-cream);
 }
 
-/* Hover style for the whole app: the element grows a little, never a color
-   change or shadow (works on every background). Touch has no hover, so a press
-   grows it too. hover-grow for buttons, chips and tiles; hover-grow-card grows
-   less, for cards and link rows (a wide card would jump). Disabled stays put.
-   Colors are in the transition so chips still fade when selected */
+/* Hover and press for the whole app: hover grows a little, a press shrinks
+   (quick in, soft back), so a tap on touch is felt. Never a color change or
+   shadow (works on every background). Tailwind's hover: only fires with a
+   mouse, so touch never gets stuck grown. Disabled stays put.
+   - hover-grow: buttons, chips, tiles
+   - hover-grow-card: less, for cards and link rows (a wide card would jump)
+   - press / press-card: only the press, when the element should not grow
+     (tabs in their track, radio rows, a row whose chevron moves instead)
+   - child-grow: on a group's visible part, when the group is a bigger tap
+     area than what you see (bottom nav: the blob grows, not the whole cell)
+   iOS Safari needs a touchstart listener for :active, the prefetch plugin
+   has one on document. Colors are in the transition so chips still fade */
 @utility hover-grow {
-	@apply transition-[color,background-color,scale] duration-300 ease-out not-disabled:hover:scale-105 not-disabled:active:scale-105 motion-reduce:transition-none;
+	@apply transition-[color,background-color,scale] duration-300 ease-out not-disabled:hover:scale-105 not-disabled:active:scale-95 not-disabled:active:duration-100 motion-reduce:transition-none;
 }
 @utility hover-grow-card {
-	@apply transition-[scale] duration-300 ease-out hover:scale-102 active:scale-102 motion-reduce:transition-none;
+	@apply transition-[scale] duration-300 ease-out hover:scale-102 active:scale-98 active:duration-100 motion-reduce:transition-none;
 }
-
+@utility press {
+	@apply transition-[color,background-color,scale] duration-300 ease-out not-disabled:active:scale-95 not-disabled:active:duration-100 motion-reduce:transition-none;
+}
+@utility press-card {
+	@apply transition-[scale] duration-300 ease-out active:scale-98 active:duration-100 motion-reduce:transition-none;
+}
+@utility child-grow {
+	@apply transition-[scale] duration-300 ease-out motion-reduce:transition-none;
+	/* group-hover by hand (@apply group-hover: here is circular in v4) */
+	@media (hover: hover) {
+		:where(.group):hover & {
+			scale: 105%;
+		}
+	}
+}
 /* Rows that scroll sideways (chip rows) without showing a scrollbar */
 @utility scrollbar-none {
 	scrollbar-width: none;
@@ -102,5 +131,45 @@
    Selected via aria-pressed. Clickable ones add hover-grow (not built in:
    likes on a profile are static chips) */
 @utility chip {
-	@apply flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-paper px-4 text-sm font-bold whitespace-nowrap text-ink transition-[color,background-color,scale] duration-300 focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-wait disabled:text-muted aria-pressed:bg-ink aria-pressed:text-cream;
+	@apply flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-pill bg-paper px-4 text-sm font-bold whitespace-nowrap text-ink transition-[color,background-color,scale] duration-300 focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-wait disabled:text-muted aria-pressed:bg-ink aria-pressed:text-cream;
+}
+
+/* Motion: short and soft, only opacity, a few px or a small scale (never
+   layout). Everything respects prefers-reduced-motion (use motion-safe:).
+   fade-in: content that replaces a skeleton, alerts. pop-in: small badges
+   and values that change (check, stepper) */
+@theme {
+	--animate-fade-in: fade-in 300ms ease-out;
+	--animate-pop-in: pop-in 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+	@keyframes fade-in {
+		from {
+			opacity: 0;
+		}
+	}
+	@keyframes pop-in {
+		from {
+			opacity: 0;
+			scale: 0.6;
+		}
+	}
+}
+
+/* Page change (app.pageTransition in nuxt.config): a quick crossfade, opacity
+   only, so the pages' fixed headers keep their place */
+.page-leave-active {
+	transition: opacity 100ms ease-in;
+}
+.page-enter-active {
+	transition: opacity 200ms ease-out;
+}
+.page-enter-from,
+.page-leave-to {
+	opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+	.page-enter-active,
+	.page-leave-active {
+		transition: none;
+	}
 }

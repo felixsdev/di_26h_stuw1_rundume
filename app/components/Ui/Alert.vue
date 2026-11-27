@@ -14,7 +14,10 @@ const styles: Record<Type, string> = {
 </script>
 
 <template>
-	<p class="rounded-small p-4 text-base" :class="styles[type]">
+	<p
+		class="rounded-small p-4 text-base motion-safe:animate-fade-in"
+		:class="styles[type]"
+	>
 		<slot />
 	</p>
 </template>

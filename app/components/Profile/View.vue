@@ -13,13 +13,13 @@ const socials = computed(() =>
 		.map((site) => ({
 			href: props.profile[site]!,
 			label: SOCIAL_SITES[site].label,
-			icon: site === "instagram_url" ? "lucide:instagram" : "lucide:facebook",
+			icon: site === "instagram_url" ? "nav:instagram" : "nav:facebook",
 		})),
 );
 </script>
 
 <template>
-	<div class="space-y-8">
+	<div class="space-y-8 motion-safe:animate-fade-in">
 		<div class="space-y-4">
 			<!-- The page pulls the hero up with a negative margin on this
 			     component (see the pages) -->
@@ -35,7 +35,7 @@ const socials = computed(() =>
 						class="flex items-center gap-1 text-base font-medium"
 						:class="dark ? 'text-cream' : 'text-ink'"
 					>
-						<Icon name="lucide:map-pin" class="size-4 shrink-0" />
+						<Icon name="nav:map-pin" class="size-4 shrink-0" />
 						{{ profile.location }}
 					</p>
 				</template>
@@ -76,7 +76,7 @@ const socials = computed(() =>
 					target="_blank"
 					rel="noopener noreferrer"
 					:aria-label="social.label"
-					class="grid size-11 shrink-0 hover-grow place-items-center rounded-full bg-paper text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+					class="grid size-11 shrink-0 hover-grow place-items-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
 				>
 					<Icon :name="social.icon" class="size-6" />
 				</a>
@@ -84,11 +84,11 @@ const socials = computed(() =>
 
 			<div v-if="profile.isMe" class="flex gap-2">
 				<UiButton to="/profile/edit" class="flex-1">
-					<Icon name="lucide:pencil" class="size-5" />
+					<Icon name="nav:pencil" class="size-5" />
 					Edit profile
 				</UiButton>
 				<UiButton to="/settings" class="flex-1">
-					<Icon name="lucide:settings" class="size-5" />
+					<Icon name="nav:settings" class="size-5" />
 					Settings
 				</UiButton>
 			</div>

@@ -27,7 +27,7 @@ const styles: Record<Variant, string> = {
 		:is="to ? NuxtLink : 'button'"
 		:to="to"
 		:type="to ? undefined : 'button'"
-		class="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-6 text-center text-base font-bold hover-grow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:bg-sand disabled:text-muted"
+		class="inline-flex min-h-12 hover-grow cursor-pointer items-center justify-center gap-2 rounded-pill px-6 text-center text-base font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:bg-sand disabled:text-muted"
 		:class="styles[variant]"
 	>
 		<slot />
