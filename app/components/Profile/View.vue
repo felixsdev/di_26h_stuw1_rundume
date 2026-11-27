@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // A profile as everyone sees it, on /profile (own) and /users/:username:
 // photo hero (gray without a photo) with name, age and location, bio, likes
-// with their icons, a row of round buttons (Instagram, Facebook), edit and
-// settings buttons (own profile) and the next three activities they joined
+// with their icons, a row of round buttons (Instagram, Facebook), the next
+// three activities they joined and a bar fixed at the bottom (in place of the
+// nav, the pages use the focus layout): edit and settings (own profile) or chat
 const props = defineProps<{ profile: PublicProfile }>();
 
 const nextActivities = computed(() => props.profile.activities.slice(0, 3));
@@ -86,17 +87,6 @@ const socials = computed(() =>
 					<Icon :name="social.icon" class="size-6" />
 				</a>
 			</div>
-
-			<div v-if="profile.isMe" class="flex gap-2">
-				<UiButton to="/profile/edit" class="flex-1">
-					<Icon name="nav:pencil" class="size-5" />
-					Edit profile
-				</UiButton>
-				<UiButton to="/settings" class="flex-1">
-					<Icon name="nav:settings" class="size-5" />
-					Settings
-				</UiButton>
-			</div>
 		</div>
 
 		<section class="space-y-4">
@@ -112,5 +102,36 @@ const socials = computed(() =>
 				</li>
 			</ul>
 		</section>
+
+		<UiActionBar fixed>
+			<div class="flex gap-2">
+				<template v-if="profile.isMe">
+					<UiButton
+						on-paper
+						to="/profile/edit"
+						variant="primary"
+						class="flex-1"
+					>
+						<Icon name="nav:pencil" class="size-5" aria-hidden="true" />
+						Edit profile
+					</UiButton>
+					<UiButton on-paper to="/settings" class="flex-1">
+						<Icon name="nav:settings" class="size-5" aria-hidden="true" />
+						Settings
+					</UiButton>
+				</template>
+				<!-- Opens the direct chat -->
+				<UiButton
+					v-else
+					on-paper
+					:to="`/chats/direct/${profile.username}`"
+					variant="primary"
+					class="flex-1"
+				>
+					<Icon name="nav:chats" class="size-5" aria-hidden="true" />
+					Chat
+				</UiButton>
+			</div>
+		</UiActionBar>
 	</div>
 </template>

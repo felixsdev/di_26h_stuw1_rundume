@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Only for logged-in users, see app/middleware/auth.ts
-definePageMeta({ middleware: "auth" });
+// No bottom nav (focus layout): ProfileView's action bar sits there instead
+definePageMeta({ middleware: "auth", layout: "focus" });
 
 useHead({
 	title: "Profile",
@@ -14,8 +15,8 @@ const { profile, error } = await usePublicProfile();
 	<div>
 		<!-- No space-y: its gap under the header row would add to the hero's
 		     negative margin -->
-		<!-- Back (to the map without in-app history) and the profile button.
-		     Settings sit in ProfileView -->
+		<!-- Back (to the map without in-app history). Edit and settings sit in
+		     ProfileView's action bar -->
 		<NavHeader back="/" transparent />
 		<UiAlert v-if="error" type="error" class="mt-4">
 			{{ apiErrorMessage(error) }}

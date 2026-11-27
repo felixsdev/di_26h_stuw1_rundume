@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Only for logged-in users, see app/middleware/auth.ts
-definePageMeta({ middleware: "auth" });
+// No bottom nav (focus layout): ProfileView's action bar sits there instead
+definePageMeta({ middleware: "auth", layout: "focus" });
 
 const route = useRoute();
 
@@ -20,21 +21,8 @@ useHead({
 	<div>
 		<!-- No space-y: its gap under the header row would add to the hero's
 		     negative margin -->
-		<!-- Settings sit in ProfileView. The chat button opens a direct chat -->
-		<NavHeader back="/calendar" transparent>
-			<!-- Message them (not on your own profile) -->
-			<NuxtLink
-				v-if="profile && !profile.isMe"
-				:to="`/chats/direct/${profile.username}`"
-				aria-label="Chat"
-				class="inline-flex size-11 items-center justify-center rounded-pill bg-paper hover-grow text-ink focus-visible:outline-2 focus-visible:outline-ink"
-			>
-				<Icon
-					name="nav:chats"
-					class="size-6"
-				/>
-			</NuxtLink>
-		</NavHeader>
+		<!-- The chat button sits in ProfileView's action bar -->
+		<NavHeader back="/calendar" transparent />
 		<UiAlert v-if="error" type="error" class="mt-4">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
