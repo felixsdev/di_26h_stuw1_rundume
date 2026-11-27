@@ -71,28 +71,13 @@ const onRemove = () => {
 		     stays focusable, its focus ring shows on the label -->
 		<label
 			v-if="!shown"
-			class="flex hover-grow-card cursor-pointer flex-col items-center gap-1 rounded-card border-2 border-dashed border-muted/40 bg-paper px-4 py-6 text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink"
+			class="flex hover-grow-card cursor-pointer flex-col items-center justify-center gap-1 rounded-card border-2 border-dashed border-muted/40 bg-paper px-4 py-6 text-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink"
 		>
-			<span
-				class="mb-2 grid size-14 place-items-center rounded-pill bg-cream text-ink"
-			>
+			<span class="mb-2 grid size-14 place-items-center rounded-pill bg-cream">
 				<Icon name="nav:image" class="size-6" aria-hidden="true" />
 			</span>
-			<span class="font-bold text-ink">
-				{{
-					reading
-						? "Reading..."
-						: shape === "round"
-							? "Upload profile photo"
-							: "Upload cover photo"
-				}}
-			</span>
-			<span class="text-sm text-muted">
-				{{
-					shape === "round"
-						? "A square photo works best"
-						: "Optional · landscape works best"
-				}}
+			<span class="font-bold">
+				{{ reading ? "Reading..." : "Upload photo" }}
 			</span>
 			<input
 				type="file"

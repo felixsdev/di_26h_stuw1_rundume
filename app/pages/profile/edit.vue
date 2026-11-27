@@ -6,8 +6,8 @@ useHead({
 	title: "Edit profile",
 });
 
-// The photo, the likes (3 words with an icon each) and the optional details
-// on the profile. An empty detail field clears it (the API stores null). The
+// The photo, the bio, the optional details and the likes (3 words with an
+// icon each) on the profile. An empty detail field clears it (the API stores null). The
 // username has its own page (/settings)
 const { profile, error: loadError } = await useProfile({ lazy: false });
 const { updateProfile, saveProfilePhoto } = useProfileActions();
@@ -58,23 +58,18 @@ const save = async () => {
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>
 		<form v-else class="space-y-8" @submit.prevent="save">
-			<UiPhotoInput
-				v-model="photo"
-				label="Photo (optional)"
-				shape="round"
-				:current="profile?.photo"
+			<!-- Like the activity form: the photo field first, no label above it -->
+			<UiPhotoInput v-model="photo" shape="round" :current="profile?.photo" />
+			<UiTextarea
+				v-model="fields.bio"
+				label="Bio · optional"
+				placeholder="What should others know about you?"
+				rows="3"
+				:maxlength="BIO_MAX"
 			/>
-			<ProfileLikesInputs v-model="likes" v-model:icons="likeIcons" />
 			<fieldset class="space-y-4">
 				<legend class="mb-4 type-section">About you (optional)</legend>
 				<UiFieldGroup>
-					<UiTextarea
-						v-model="fields.bio"
-						label="Bio"
-						placeholder="What should others know about you?"
-						rows="3"
-						:maxlength="BIO_MAX"
-					/>
 					<UiInput
 						v-model="fields.birth_date"
 						label="Birth date (only your age is shown)"
@@ -111,7 +106,9 @@ const save = async () => {
 					/>
 				</UiFieldGroup>
 			</fieldset>
-			<UiActionBar>
+			<ProfileLikesInputs v-model="likes" v-model:icons="likeIcons" />
+			<!-- On a bar above the bottom nav, like the activity form -->
+			<UiActionBar fixed>
 				<UiAlert v-if="errorMessage" type="error">
 					{{ errorMessage }}
 				</UiAlert>
