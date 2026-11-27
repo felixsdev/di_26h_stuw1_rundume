@@ -1,49 +1,60 @@
 <script setup lang="ts">
-// Mood input of the activity form, drawn exactly like MoodBar (activity page):
-// icon and label on one row, then a paper pill with one segment per
-// level, ink up to the value, the rest sand. Tap a segment, or use
-// the arrow keys (hidden radios).
+// Mood input of the activity form: icon and label, then a slider. Paper
+// track, ink fill up to the value, a dot at each level and a round ink knob
+// that snaps to them. A native range input lies over it, invisible, so
+// dragging, tapping and the arrow keys work everywhere.
+// Docs: https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/input/range
 // The range MOOD_MIN–MOOD_MAX comes from shared/utils/limits.ts, the same values the API checks
 defineProps<{ label: string; icon: string }>();
 const model = defineModel<number>({ required: true });
 
-// Links the label to the radio group and groups the radios by name
+// Position of a level along the track, 0–100 %
+const percent = (step: number) =>
+	((step - MOOD_MIN) / (MOOD_MAX - MOOD_MIN)) * 100;
+
 const id = useId();
 </script>
 
 <template>
 	<div class="flex items-center gap-4">
-		<p
-			:id="id"
+		<label
+			:for="id"
 			class="flex w-28 shrink-0 items-center gap-2 text-base font-medium"
 		>
 			<Icon :name="icon" class="size-5 shrink-0" aria-hidden="true" />
 			{{ label }}
-		</p>
-		<div
-			role="radiogroup"
-			:aria-labelledby="id"
-			class="flex flex-1 gap-1 rounded-pill bg-paper p-1"
-		>
-			<!-- -my-3 + py-3: a 44 px tap area without changing the layout -->
-			<label
-				v-for="step in MOOD_STEPS"
-				:key="step"
-				class="group -my-3 flex-1 cursor-pointer rounded-pill py-3 has-focus-visible:outline-2 has-focus-visible:outline-ink"
-			>
-				<input
-					v-model="model"
-					type="radio"
-					:name="id"
-					:value="step"
-					class="sr-only"
+		</label>
+		<!-- h-11: the touch target. px-3: room for half the knob at both ends -->
+		<div class="group relative h-11 flex-1 px-3">
+			<div class="relative top-1/2 h-3 -translate-y-1/2 rounded-pill bg-paper">
+				<span
+					class="absolute inset-y-0 left-0 rounded-pill bg-ink transition-[width] duration-300 ease-out motion-reduce:transition-none"
+					:style="{ width: `${percent(model)}%` }"
 				/>
 				<span
-					class="block h-5 rounded-pill transition-[background-color,scale] duration-300 ease-out group-active:scale-y-75 group-active:duration-100 motion-reduce:transition-none"
-					:class="step <= model ? 'bg-ink' : 'bg-sand'"
+					v-for="step in MOOD_STEPS"
+					:key="step"
+					class="absolute top-1/2 size-1.5 -translate-1/2 rounded-pill"
+					:class="step <= model ? 'bg-paper' : 'bg-line'"
+					:style="{ left: `${percent(step)}%` }"
+					aria-hidden="true"
 				/>
-				<span class="sr-only">{{ step }}</span>
-			</label>
+				<span
+					class="absolute top-1/2 size-7 -translate-1/2 rounded-pill border-4 border-paper bg-ink transition-[left,scale] duration-300 ease-out group-hover:scale-110 group-has-focus-visible:outline-2 group-has-focus-visible:outline-offset-2 group-has-focus-visible:outline-ink group-has-active:scale-90 group-has-active:duration-100 motion-reduce:transition-none"
+					:style="{ left: `${percent(model)}%` }"
+					aria-hidden="true"
+				/>
+			</div>
+			<input
+				:id="id"
+				v-model.number="model"
+				type="range"
+				:min="MOOD_MIN"
+				:max="MOOD_MAX"
+				step="1"
+				:aria-valuetext="`${model} of ${MOOD_MAX}`"
+				class="absolute inset-0 size-full cursor-pointer opacity-0"
+			/>
 		</div>
 	</div>
 </template>
