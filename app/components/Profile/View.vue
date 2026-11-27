@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A profile as everyone sees it, on /profile (own) and /users/:username:
-// photo hero (gray without a photo) with name, age and location as tags, bio, social
+// photo hero (the username's letter on its color without a photo) with name, age and location as tags, bio, social
 // link chips (Instagram, Facebook), likes with their icons, the next
 // three activities they joined and a bar above the bottom nav: edit
 // and settings (own profile) or chat, then share
@@ -26,7 +26,11 @@ const socials = computed(() =>
 		<div class="space-y-4">
 			<!-- The page pulls the hero up with a negative margin on this
 			     component (see the pages) -->
-			<UiHero :title="profile.username" :photo="profile.photo">
+			<UiHero
+				:title="profile.username"
+				:photo="profile.photo"
+				:avatar="profile.username"
+			>
 				<template #aside>
 					<p
 						v-if="profile.age !== null || profile.location"
