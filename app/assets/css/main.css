@@ -55,6 +55,8 @@
 	--radius-card: 1.75rem 1rem 1.5rem 0.875rem / 0.875rem 1.5rem 1rem 1.75rem;
 	--radius-pill: 2rem 1.625rem 2.25rem 1.75rem / 1.75rem 2.25rem 1.625rem 2rem;
 	--radius-edge: 1.25rem;
+	/* The bottom bars' small shadow upward (NavBottom, fixed UiActionBar) */
+	--shadow-bar: 0 -2px 8px rgb(0 0 0 / 0.06);
 	/* Self-hosted by @nuxt/fonts (nuxt.config): Bricolage Grotesque for titles,
 	   Satoshi for everything else */
 	--font-sans: "Satoshi", ui-sans-serif, system-ui, sans-serif;

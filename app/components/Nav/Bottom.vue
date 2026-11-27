@@ -48,7 +48,9 @@ const route = useRoute();
 <template>
 	<!-- Takes --nav-height (main.css) at the bottom, so full-screen pages can stop
 	     right above it -->
-	<nav class="fixed inset-x-0 bottom-0 z-10 h-(--nav-height) bg-paper">
+	<nav
+		class="fixed inset-x-0 bottom-0 z-10 h-(--nav-height) bg-paper shadow-bar"
+	>
 		<ul class="grid h-full grid-cols-5">
 			<li v-for="tab in tabs" :key="tab.to">
 				<!-- Create: icon only, the label goes into aria-label for screen readers -->
@@ -59,7 +61,7 @@ const route = useRoute();
 					class="group flex h-full items-center justify-center focus-visible:outline-none"
 				>
 					<span
-						class="relative grid size-14 place-items-center rounded-pill text-cream child-grow group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-ink group-active:scale-95 group-active:duration-100"
+						class="relative grid size-14 child-grow place-items-center rounded-pill text-cream group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-ink group-active:scale-95 group-active:duration-100"
 					>
 						<Icon
 							:name="tab.blob"
@@ -74,7 +76,9 @@ const route = useRoute();
 					class="group flex h-full flex-col items-center justify-center text-xs text-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
 					exact-active-class="font-bold text-ink"
 				>
-					<span class="relative grid size-10 place-items-center child-grow group-active:scale-95 group-active:duration-100">
+					<span
+						class="relative grid size-10 child-grow place-items-center group-active:scale-95 group-active:duration-100"
+					>
 						<!-- The blob pops in behind the active tab's icon -->
 						<Icon
 							:name="tab.blob"
@@ -84,10 +88,7 @@ const route = useRoute();
 								tab.to === route.path ? 'scale-100' : 'scale-0',
 							]"
 						/>
-						<Icon
-							:name="tab.icon"
-							class="relative size-6"
-						/>
+						<Icon :name="tab.icon" class="relative size-6" />
 					</span>
 					<!-- -mt-1: the blob box leaves 8px below the icon, pull the label closer -->
 					<span class="-mt-1 leading-none">{{ tab.label }}</span>
