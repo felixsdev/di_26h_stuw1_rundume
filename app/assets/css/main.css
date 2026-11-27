@@ -127,9 +127,9 @@
 }
 
 /* Form field card (UiInput, UiTextarea): small label on top, the text below
-   in field-text. The card shows the focus ring */
+   in field-text. The focused field's label turns ink */
 @utility field-card {
-	@apply block cursor-text space-y-1 py-3 focus-within:outline-2 focus-within:outline-ink;
+	@apply block cursor-text space-y-1 py-3;
 }
 @utility field-text {
 	@apply block w-full bg-transparent text-lead text-ink outline-none placeholder:text-muted;
