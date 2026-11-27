@@ -499,7 +499,7 @@ const onDecline = (participantId: string) => {
 				<UiAlert v-if="panel === 'delete' && deleteError" type="error">
 					{{ deleteError }}
 				</UiAlert>
-				<div v-if="panel" class="space-y-4 rounded-card bg-paper p-4">
+				<div v-if="panel" class="space-y-4 rounded-card bg-cream p-4">
 					<UiTextarea
 						v-if="panel === 'request'"
 						v-model="requestMessage"
