@@ -39,20 +39,22 @@ const register = async () => {
 		</UiAlert>
 
 		<form v-else class="space-y-4" @submit.prevent="register">
-			<UiInput
-				v-model="email"
-				label="Email"
-				type="email"
-				autocomplete="email"
-				required
-			/>
-			<UiInput
-				v-model="password"
-				label="Password"
-				type="password"
-				autocomplete="new-password"
-				required
-			/>
+			<UiFieldGroup>
+				<UiInput
+					v-model="email"
+					label="Email"
+					type="email"
+					autocomplete="email"
+					required
+				/>
+				<UiInput
+					v-model="password"
+					label="Password"
+					type="password"
+					autocomplete="new-password"
+					required
+				/>
+			</UiFieldGroup>
 			<AuthPasswordRules :password="password" />
 			<UiActionBar>
 				<UiAlert v-if="errorMessage" type="error">

@@ -68,47 +68,49 @@ const save = async () => {
 			<ProfileLikesInputs v-model="likes" v-model:icons="likeIcons" />
 			<fieldset class="space-y-4">
 				<legend class="mb-2 text-base font-medium">About you (optional)</legend>
-				<UiTextarea
-					v-model="fields.bio"
-					label="Bio"
-					placeholder="What should others know about you?"
-					rows="3"
-					:maxlength="BIO_MAX"
-				/>
-				<UiInput
-					v-model="fields.birth_date"
-					label="Birth date (only your age is shown)"
-					type="date"
-					min="1900-01-01"
-					:max="latestBirthDate"
-				/>
-				<UiInput
-					v-model="fields.location"
-					label="Location"
-					placeholder="Luzern, CH"
-					type="text"
-					:minlength="LOCATION_MIN"
-					:maxlength="LOCATION_MAX"
-					autocomplete="address-level2"
-				/>
-				<UiInput
-					v-model="fields.instagram_url"
-					label="Instagram link"
-					placeholder="instagram.com/yourname"
-					type="text"
-					inputmode="url"
-					autocapitalize="off"
-					:maxlength="SOCIAL_URL_MAX"
-				/>
-				<UiInput
-					v-model="fields.facebook_url"
-					label="Facebook link"
-					placeholder="facebook.com/yourname"
-					type="text"
-					inputmode="url"
-					autocapitalize="off"
-					:maxlength="SOCIAL_URL_MAX"
-				/>
+				<UiFieldGroup>
+					<UiTextarea
+						v-model="fields.bio"
+						label="Bio"
+						placeholder="What should others know about you?"
+						rows="3"
+						:maxlength="BIO_MAX"
+					/>
+					<UiInput
+						v-model="fields.birth_date"
+						label="Birth date (only your age is shown)"
+						type="date"
+						min="1900-01-01"
+						:max="latestBirthDate"
+					/>
+					<UiInput
+						v-model="fields.location"
+						label="Location"
+						placeholder="Luzern, CH"
+						type="text"
+						:minlength="LOCATION_MIN"
+						:maxlength="LOCATION_MAX"
+						autocomplete="address-level2"
+					/>
+					<UiInput
+						v-model="fields.instagram_url"
+						label="Instagram link"
+						placeholder="instagram.com/yourname"
+						type="text"
+						inputmode="url"
+						autocapitalize="off"
+						:maxlength="SOCIAL_URL_MAX"
+					/>
+					<UiInput
+						v-model="fields.facebook_url"
+						label="Facebook link"
+						placeholder="facebook.com/yourname"
+						type="text"
+						inputmode="url"
+						autocapitalize="off"
+						:maxlength="SOCIAL_URL_MAX"
+					/>
+				</UiFieldGroup>
 			</fieldset>
 			<UiActionBar>
 				<UiAlert v-if="errorMessage" type="error">

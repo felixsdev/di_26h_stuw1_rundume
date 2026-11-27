@@ -38,20 +38,22 @@ const savePassword = async () => {
 			Your password has been updated.
 		</UiAlert>
 		<form v-else class="space-y-4" @submit.prevent="savePassword">
-			<UiInput
-				v-model="currentPassword"
-				label="Current password"
-				type="password"
-				autocomplete="current-password"
-				required
-			/>
-			<UiInput
-				v-model="newPassword"
-				label="New password"
-				type="password"
-				autocomplete="new-password"
-				required
-			/>
+			<UiFieldGroup>
+				<UiInput
+					v-model="currentPassword"
+					label="Current password"
+					type="password"
+					autocomplete="current-password"
+					required
+				/>
+				<UiInput
+					v-model="newPassword"
+					label="New password"
+					type="password"
+					autocomplete="new-password"
+					required
+				/>
+			</UiFieldGroup>
 			<AuthPasswordRules :password="newPassword" />
 			<UiActionBar>
 				<UiAlert v-if="errorMessage" type="error">

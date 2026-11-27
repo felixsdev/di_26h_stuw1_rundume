@@ -29,20 +29,22 @@ const login = async () => {
 		<UiPageTitle title="Sign in" />
 
 		<form class="space-y-4" @submit.prevent="login">
-			<UiInput
-				v-model="email"
-				label="Email"
-				type="email"
-				autocomplete="email"
-				required
-			/>
-			<UiInput
-				v-model="password"
-				label="Password"
-				type="password"
-				autocomplete="current-password"
-				required
-			/>
+			<UiFieldGroup>
+				<UiInput
+					v-model="email"
+					label="Email"
+					type="email"
+					autocomplete="email"
+					required
+				/>
+				<UiInput
+					v-model="password"
+					label="Password"
+					type="password"
+					autocomplete="current-password"
+					required
+				/>
+			</UiFieldGroup>
 			<UiActionBar>
 				<UiAlert v-if="errorMessage" type="error">
 					{{ errorMessage }}

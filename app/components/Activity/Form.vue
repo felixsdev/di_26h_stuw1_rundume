@@ -194,22 +194,26 @@ const onSubmit = async () => {
 					</fieldset>
 				</UiTabs>
 			</div>
-			<UiInput
-				v-model="name"
-				label="Name"
-				type="text"
-				:maxlength="ACTIVITY_NAME_MAX"
-				:pattern="`${NO_EMOJI_CHARACTERS}*`"
-				title="No emoji"
-				required
-			/>
-			<UiTextarea
-				v-model="description"
-				label="Description"
-				rows="4"
-				:maxlength="ACTIVITY_DESCRIPTION_MAX"
-				required
-			/>
+			<UiFieldGroup>
+				<UiInput
+					v-model="name"
+					label="Name"
+					placeholder="e.g. Sunset hike on the Rigi"
+					type="text"
+					:maxlength="ACTIVITY_NAME_MAX"
+					:pattern="`${NO_EMOJI_CHARACTERS}*`"
+					title="No emoji"
+					required
+				/>
+				<UiTextarea
+					v-model="description"
+					label="Description"
+					placeholder="What's it about? What should people bring?"
+					rows="3"
+					:maxlength="ACTIVITY_DESCRIPTION_MAX"
+					required
+				/>
+			</UiFieldGroup>
 		</div>
 		<fieldset class="space-y-4">
 			<legend class="font-display text-section font-bold text-ink">
