@@ -376,7 +376,8 @@ const onSubmit = async () => {
 				]"
 			/>
 		</fieldset>
-		<UiActionBar>
+		<!-- Fixed at the bottom in place of the nav, like the activity page -->
+		<UiActionBar fixed>
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}
 			</UiAlert>

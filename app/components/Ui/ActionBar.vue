@@ -3,7 +3,7 @@
 // the <form>, so a submit button in it still submits. Its slot is usually an
 // error alert and a UiButton (several side by side in a flex row).
 // fixed: stays on screen at the bottom on a paper bar (like the nav), in place of the bottom
-// nav (activity page, focus layout).
+// nav (activity pages, focus layout).
 // A spacer keeps the end of the page from hiding behind it
 defineProps<{ fixed?: boolean }>();
 // Classes go to the bar itself, not the spacer
