@@ -165,6 +165,7 @@ const onSubmit = async () => {
 
 <template>
 	<form class="space-y-8" @submit.prevent="onSubmit">
+		<!-- The plain field cards, 16 px apart. Titled sections below are 32 apart -->
 		<div class="space-y-4">
 			<div class="min-w-0">
 				<UiTabs
@@ -232,53 +233,53 @@ const onSubmit = async () => {
 					:maxlength="ACTIVITY_DESCRIPTION_MAX"
 				/>
 			</UiFieldGroup>
-		</div>
-		<fieldset class="space-y-4">
-			<!-- The rows name themselves, the heading is only for screen readers -->
-			<legend class="sr-only">When</legend>
-			<!-- Like a calendar event: the day, then the times -->
-			<UiFieldGroup>
-				<ActivityWhenField
-					v-model="date"
-					type="date"
-					icon="nav:calendar"
-					label="Date"
-					placeholder="Choose a day"
-					:min="minStart?.slice(0, 10)"
-					required
-				/>
-				<ActivityWhenField
-					v-model="startTime"
-					type="time"
-					icon="nav:clock"
-					label="Starts"
-					placeholder="Choose a time"
-					required
-				/>
-				<ActivityWhenField
-					v-model="endTime"
-					type="time"
-					icon="nav:clock"
-					label="Ends · optional"
-					placeholder="Add an end time"
-					:note="endsNextDay ? 'next day' : undefined"
-				>
-					<button
-						v-if="hasEnd"
-						type="button"
-						aria-label="Remove end time"
-						class="-mr-3 grid size-11 shrink-0 hover-grow cursor-pointer place-items-center text-muted"
-						@click="endTime = ''"
+			<fieldset>
+				<!-- The rows name themselves, the heading is only for screen readers -->
+				<legend class="sr-only">When</legend>
+				<!-- Like a calendar event: the day, then the times -->
+				<UiFieldGroup>
+					<ActivityWhenField
+						v-model="date"
+						type="date"
+						icon="nav:calendar"
+						label="Date"
+						placeholder="Choose a day"
+						:min="minStart?.slice(0, 10)"
+						required
+					/>
+					<ActivityWhenField
+						v-model="startTime"
+						type="time"
+						icon="nav:clock"
+						label="Starts"
+						placeholder="Choose a time"
+						required
+					/>
+					<ActivityWhenField
+						v-model="endTime"
+						type="time"
+						icon="nav:clock"
+						label="Ends · optional"
+						placeholder="Add an end time"
+						:note="endsNextDay ? 'next day' : undefined"
 					>
-						<Icon name="nav:close" class="size-5" />
-					</button>
-				</ActivityWhenField>
-			</UiFieldGroup>
-		</fieldset>
-		<fieldset class="space-y-4">
-			<legend class="sr-only">Where</legend>
-			<ActivityLocationField v-model="location" />
-		</fieldset>
+						<button
+							v-if="hasEnd"
+							type="button"
+							aria-label="Remove end time"
+							class="-mr-3 grid size-11 shrink-0 hover-grow cursor-pointer place-items-center text-muted"
+							@click="endTime = ''"
+						>
+							<Icon name="nav:close" class="size-5" />
+						</button>
+					</ActivityWhenField>
+				</UiFieldGroup>
+			</fieldset>
+			<fieldset>
+				<legend class="sr-only">Where</legend>
+				<ActivityLocationField v-model="location" />
+			</fieldset>
+		</div>
 		<fieldset class="space-y-4">
 			<!-- Count next to the heading: "1 to 3" before one is chosen (at least one is required), then
 			     "2 of 3" -->
