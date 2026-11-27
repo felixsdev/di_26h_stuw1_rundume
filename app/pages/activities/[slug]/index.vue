@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Share button in the header, a hero photo (UiHero, like profiles) with the title, then chips, the
 // description, who's going (avatars),
-// a paper info card, the owner's open requests, and a bar above the bottom
-// nav with the date and the main action
+// a paper info card, the owner's open requests, and a bar fixed above the
+// bottom nav with the actions
 
 const route = useRoute();
 
@@ -23,8 +23,7 @@ useHead({
 	title: () => activity.value?.name,
 });
 
-// Delete asks inside the page first
-const confirmingDelete = ref(false);
+// Delete asks in the action bar first (panel "delete")
 const deleteError = ref("");
 const deleting = ref(false);
 const onDelete = async () => {
@@ -113,18 +112,18 @@ const statusLine = computed(() => {
 	return `${room} · ${a.requires_approval ? "creator accepts requests" : "no request needed"}`;
 });
 
-// Whether there is a main action at the bottom (none for a declined request
-// or the owner once it has started)
+// Whether there is an action at the bottom (none for a declined request)
 const hasAction = computed(() => {
 	const a = activity.value;
 	if (!a) return false;
 	if (!user.value) return true;
-	if (a.isOwner) return !a.isOver;
+	if (a.isOwner) return true;
 	return a.myStatus !== "declined";
 });
 
-// The action opens into a small panel for a request message or to confirm leaving
-const panel = ref<"request" | "leave" | null>(null);
+// The action opens into a small panel for a request message or to confirm
+// leaving or deleting
+const panel = ref<"request" | "leave" | "delete" | null>(null);
 
 // Join, leave and remove share one loading state and error message
 const busy = ref(false);
@@ -253,12 +252,9 @@ const onDecline = (participantId: string) => {
 				v-if="canChat"
 				:to="`/chats/${activity!.slug}`"
 				aria-label="Chat"
-				class="inline-flex size-11 items-center justify-center rounded-pill bg-paper hover-grow text-ink focus-visible:outline-2 focus-visible:outline-ink"
+				class="inline-flex size-11 hover-grow items-center justify-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 			>
-				<Icon
-					name="nav:chats"
-					class="size-6"
-				/>
+				<Icon name="nav:chats" class="size-6" />
 			</NuxtLink>
 			<UiShareButton
 				v-if="activity"
@@ -292,7 +288,7 @@ const onDecline = (participantId: string) => {
 					     arrow moves right instead of the row growing, a press shrinks it -->
 					<button
 						type="button"
-						class="group flex min-h-11 cursor-pointer items-center gap-2 rounded-pill pr-4 press focus-visible:outline-2 focus-visible:outline-ink"
+						class="group flex min-h-11 press cursor-pointer items-center gap-2 rounded-pill pr-4 focus-visible:outline-2 focus-visible:outline-ink"
 						@click="goingOpen = true"
 					>
 						<span class="flex -space-x-2">
@@ -488,44 +484,17 @@ const onDecline = (participantId: string) => {
 						</li>
 					</ul>
 				</section>
-
-				<!-- Only the owner sees this (the API checks this again). A started
-				     activity can't be edited anymore (bar), only deleted -->
-				<div v-if="activity.isOwner" class="space-y-2">
-					<UiButton
-						v-if="!confirmingDelete"
-						variant="danger"
-						class="w-full"
-						@click="confirmingDelete = true"
-					>
-						Delete activity
-					</UiButton>
-					<div v-else class="space-y-4 rounded-card bg-paper p-4">
-						<p class="text-base font-bold">
-							Delete this activity? This can't be undone.
-						</p>
-						<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>
-						<div class="grid grid-cols-2 gap-2">
-							<UiButton :disabled="deleting" @click="confirmingDelete = false">
-								Cancel
-							</UiButton>
-							<UiButton
-								variant="danger-solid"
-								:disabled="deleting"
-								@click="onDelete"
-							>
-								{{ deleting ? "Deleting..." : "Yes, delete" }}
-							</UiButton>
-						</div>
-					</div>
-				</div>
 			</div>
 
-			<!-- The main action, full width at the end of the page. Opens into a
-			     card for a request message or to confirm leaving -->
-			<UiActionBar v-if="hasAction" class="motion-safe:animate-fade-in">
+			<!-- The actions, fixed above the bottom nav, side by side when there
+			     are several (owner: Delete and Edit). Opens into a card for a
+			     request message or to confirm leaving or deleting -->
+			<UiActionBar v-if="hasAction" fixed class="motion-safe:animate-fade-in">
 				<UiAlert v-if="!activity.isOwner && actionError" type="error">
 					{{ actionError }}
+				</UiAlert>
+				<UiAlert v-if="panel === 'delete' && deleteError" type="error">
+					{{ deleteError }}
 				</UiAlert>
 				<div v-if="panel" class="space-y-4 rounded-card bg-paper p-4">
 					<UiTextarea
@@ -535,45 +504,69 @@ const onDecline = (participantId: string) => {
 						rows="3"
 						:maxlength="PARTICIPATION_MESSAGE_MAX"
 					/>
-					<p v-else class="text-base font-bold">
+					<p v-else-if="panel === 'leave'" class="text-base font-bold">
 						Leave this activity? If it's full or needs a request, you may not
 						get back in.
 					</p>
+					<p v-else class="text-base font-bold">
+						Delete this activity? This can't be undone.
+					</p>
 					<div class="grid grid-cols-2 gap-2">
-						<UiButton :disabled="busy" @click="panel = null">
+						<UiButton :disabled="busy || deleting" @click="panel = null">
 							{{ panel === "leave" ? "Stay" : "Cancel" }}
 						</UiButton>
 						<UiButton
-							:variant="panel === 'leave' ? 'danger-solid' : 'success'"
-							:disabled="busy"
-							@click="panel === 'leave' ? onLeave() : onJoin()"
+							v-if="panel === 'delete'"
+							variant="danger-solid"
+							:disabled="deleting"
+							@click="onDelete"
 						>
-							<template v-if="panel === 'leave'">
-								{{ busy ? "Leaving..." : "Yes, leave" }}
-							</template>
-							<template v-else>{{
-								busy ? "Sending..." : "Send request"
-							}}</template>
+							{{ deleting ? "Deleting..." : "Yes, delete" }}
+						</UiButton>
+						<UiButton
+							v-else-if="panel === 'leave'"
+							variant="danger-solid"
+							:disabled="busy"
+							@click="onLeave"
+						>
+							{{ busy ? "Leaving..." : "Yes, leave" }}
+						</UiButton>
+						<UiButton v-else variant="success" :disabled="busy" @click="onJoin">
+							{{ busy ? "Sending..." : "Send request" }}
 						</UiButton>
 					</div>
 				</div>
 
-				<template v-else>
-					<UiButton v-if="!user" to="/login" variant="primary" class="w-full">
+				<div v-else class="flex gap-2">
+					<UiButton v-if="!user" to="/login" variant="primary" class="flex-1">
 						Sign in to join
 					</UiButton>
-					<UiButton
-						v-else-if="activity.isOwner"
-						:to="`/activities/${activity.slug}/edit`"
-						variant="primary"
-						class="w-full"
-					>
-						Edit
-					</UiButton>
+					<!-- The API checks the owner again. A started activity can't be
+					     edited anymore, only deleted -->
+					<template v-else-if="activity.isOwner">
+						<UiButton
+							variant="danger"
+							class="flex-1"
+							@click="
+								deleteError = '';
+								panel = 'delete';
+							"
+						>
+							Delete
+						</UiButton>
+						<UiButton
+							v-if="!activity.isOver"
+							:to="`/activities/${activity.slug}/edit`"
+							variant="primary"
+							class="flex-1"
+						>
+							Edit
+						</UiButton>
+					</template>
 					<UiButton
 						v-else-if="activity.myStatus === 'accepted'"
 						variant="danger"
-						class="w-full"
+						class="flex-1"
 						@click="panel = 'leave'"
 					>
 						Leave
@@ -581,7 +574,7 @@ const onDecline = (participantId: string) => {
 					<UiButton
 						v-else-if="activity.myStatus === 'pending'"
 						variant="danger"
-						class="w-full"
+						class="flex-1"
 						:disabled="busy"
 						@click="onWithdraw"
 					>
@@ -590,7 +583,7 @@ const onDecline = (participantId: string) => {
 					<UiButton
 						v-else
 						variant="success"
-						class="w-full"
+						class="flex-1"
 						:disabled="busy || activity.isOver || activity.full"
 						@click="activity.requires_approval ? (panel = 'request') : onJoin()"
 					>
@@ -601,7 +594,7 @@ const onDecline = (participantId: string) => {
 						>
 						<template v-else>{{ busy ? "Joining..." : "Join" }}</template>
 					</UiButton>
-				</template>
+				</div>
 			</UiActionBar>
 		</template>
 		<UiSkeleton v-else variant="hero" class="-mt-17" />

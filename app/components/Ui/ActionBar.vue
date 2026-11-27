@@ -1,11 +1,24 @@
 <script setup lang="ts">
-// The one main action of a screen, at the end of the page (scrolls with it,
-// never fixed above the bottom nav). Place it inside the <form>, so a submit
-// button in it still submits. Its slot is usually an error alert and a UiButton
+// The one main action of a screen, at the end of the page. Place it inside
+// the <form>, so a submit button in it still submits. Its slot is usually an
+// error alert and a UiButton (several side by side in a flex row).
+// fixed: stays on screen above the bottom nav (activity page), on a cream bar.
+// A spacer keeps the end of the page from hiding behind it
+defineProps<{ fixed?: boolean }>();
+// Classes go to the bar itself, not the spacer
+defineOptions({ inheritAttrs: false });
 </script>
 
 <template>
-	<div class="space-y-2 pt-4">
+	<div v-if="fixed" class="h-18">
+		<div
+			class="fixed inset-x-0 bottom-(--nav-height) z-10 space-y-2 bg-cream px-4 py-3"
+			v-bind="$attrs"
+		>
+			<slot />
+		</div>
+	</div>
+	<div v-else class="space-y-2 pt-4" v-bind="$attrs">
 		<slot />
 	</div>
 </template>
