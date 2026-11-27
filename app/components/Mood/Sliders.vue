@@ -74,16 +74,24 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 				@pointerup="onPointerUp"
 				@pointercancel="onPointerUp"
 			>
-				<!-- Fill grows from the bottom, one step per level -->
+				<!-- Ink fill grows from the bottom, one step per level (ink like
+				     MoodBar and chosen chips). At the top level it reaches the icon,
+				     which turns cream -->
 				<span
-					class="absolute inset-x-0 bottom-0 bg-dot transition-[height] duration-300"
+					class="absolute inset-x-0 bottom-0 bg-ink transition-[height] duration-300"
 					:style="{ height: `${(model[mood.key] / MOOD_MAX) * 100}%` }"
 					aria-hidden="true"
 				/>
 				<Icon
 					:name="mood.levels[model[mood.key] - MOOD_MIN] ?? mood.icon"
 					class="absolute top-4 left-1/2 size-6 -translate-x-1/2 transition-colors duration-300"
-					:class="model[mood.key] ? 'text-ink' : 'text-muted/50'"
+					:class="
+						model[mood.key] === MOOD_MAX
+							? 'text-cream'
+							: model[mood.key]
+								? 'text-ink'
+								: 'text-muted/50'
+					"
 					aria-hidden="true"
 				/>
 				<!-- Keyboard (arrow keys) and screen readers only: the pill above
