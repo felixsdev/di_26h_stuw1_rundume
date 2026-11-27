@@ -25,7 +25,7 @@ const login = async () => {
 </script>
 <template>
 	<div class="space-y-4">
-		<NavHeader />
+		<NavHeader back="/" />
 		<UiPageTitle title="Sign in" />
 
 		<form class="space-y-4" @submit.prevent="login">

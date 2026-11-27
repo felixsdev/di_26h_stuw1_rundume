@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Share button in the header, a hero photo (UiHero, like profiles) with the title, then the
-// description, a paper info card (date, meeting point, who's going), the owner's open requests, and a bar fixed at the
+// description, a paper info card (date, meeting point, who's going), who organizes it, the mood,
+// the owner's open requests, and a bar fixed at the
 // bottom (in place of the nav) with the actions
 
 // No bottom nav (focus layout): the action bar sits at the bottom instead
@@ -379,6 +380,42 @@ const onDecline = (participantId: string) => {
 						</button>
 					</ActivityInfoRow>
 				</div>
+
+				<!-- The creator: the card opens their profile, the round button
+				     the direct chat (not on the own activity) -->
+				<section v-if="activity.organizer" class="space-y-4">
+					<h2 class="font-display text-section font-bold text-ink">
+						Organized by
+					</h2>
+					<div class="flex items-center gap-4 rounded-card bg-paper p-4">
+						<NuxtLink
+							:to="`/users/${encodeURIComponent(activity.organizer.username)}`"
+							class="flex min-w-0 flex-1 hover-grow-card items-center gap-4"
+						>
+							<UiAvatar
+								:name="activity.organizer.username"
+								:photo="activity.organizer.photo"
+								class="size-14 text-section"
+							/>
+							<span class="min-w-0">
+								<span class="block truncate text-base font-bold">
+									{{ activity.organizer.username }}
+								</span>
+								<span class="block truncate text-sm text-muted">
+									{{ activity.organizer.location ?? "Creator" }}
+								</span>
+							</span>
+						</NuxtLink>
+						<NuxtLink
+							v-if="!activity.isOwner"
+							:to="`/chats/direct/${encodeURIComponent(activity.organizer.username)}`"
+							:aria-label="`Chat with ${activity.organizer.username}`"
+							class="grid size-11 shrink-0 hover-grow place-items-center rounded-pill bg-cream text-ink"
+						>
+							<Icon name="nav:chats" class="size-5" aria-hidden="true" />
+						</NuxtLink>
+					</div>
+				</section>
 
 				<section class="space-y-4">
 					<h2 class="font-display text-section font-bold text-ink">Mood</h2>
