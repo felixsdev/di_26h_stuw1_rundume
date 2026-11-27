@@ -27,7 +27,7 @@ export const loadPublicProfile = async (
 	const { data: rows, error: activitiesError } = await supabase
 		.from("activity_participants")
 		.select(
-			"activities(id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path)",
+			"activities(id, name, slug, user_id, max_participants, starts_at, ends_at, icon, photo_path)",
 		)
 		.eq("user_id", data.id)
 		.eq("status", "accepted");
