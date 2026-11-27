@@ -6,7 +6,7 @@
 // back / close: where to go without in-app history (see NavBackButton).
 // profile: false hides the profile button (e.g. /onboarding, where it would lead back).
 // filters: the filter pills (FilterChips) in the row
-// transparent: no background or line at first, the content shows through (the
+// transparent: no background or shadow at first, the content shows through (the
 // map, photo heroes). The background comes back once a hero has scrolled away
 // title slot: replaces the title (the chat's activity)
 // Default slot: more round paper buttons on the right, before the profile
@@ -23,7 +23,7 @@ const props = withDefaults(
 	{ profile: true },
 );
 
-// Line under the header only once the page is scrolled. false on the
+// Shadow under the header only once the page is scrolled. false on the
 // server, so the first paint has none
 const scrolled = ref(false);
 // transparent: scrolled past the hero (min-h-80, 320 px, minus the header's
@@ -58,13 +58,13 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 			class="pointer-events-none fixed inset-x-0 top-0 z-10 px-4 pt-6 pb-3"
 		>
 			<!-- The page color (--page-bg, main.css); when transparent
-			     it fades in only past the hero. The thin line at the bottom
-			     fades in on scroll -->
+			     it fades in only past the hero. The small shadow below
+			     (shadow-header, like the bottom nav's) fades in on scroll -->
 			<div
-				class="absolute inset-0 -z-10 border-b transition-colors duration-300 ease-out motion-reduce:transition-none"
+				class="absolute inset-0 -z-10 transition-[background-color,box-shadow] duration-300 ease-out motion-reduce:transition-none"
 				:class="[
 					solid ? 'bg-(--page-bg)' : 'bg-transparent',
-					solid && scrolled ? 'border-current/10' : 'border-transparent',
+					solid && scrolled && 'shadow-header',
 				]"
 				aria-hidden="true"
 			/>
