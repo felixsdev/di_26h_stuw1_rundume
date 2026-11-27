@@ -46,8 +46,7 @@ useHead({
 
 <template>
 	<div class="space-y-4">
-		<NavHeader />
-		<UiPageTitle :title="title" />
+		<NavHeader :title="title" />
 
 		<template v-if="isConfirmed">
 			<UiAlert type="success"> Your email address has been changed. </UiAlert>

@@ -13,9 +13,7 @@ const { activityIcons } = useRuntimeConfig().public;
 	<!-- min-w-0: a fieldset is min-content wide by default, which would stretch
 	     the page to fit the icon rows instead of letting them scroll -->
 	<fieldset class="min-w-0 space-y-8">
-		<legend class="mb-2 text-base font-medium">
-			{{ LIKES_COUNT }} words you like
-		</legend>
+		<legend class="mb-4 type-section">{{ LIKES_COUNT }} words you like</legend>
 		<div v-for="(_, index) in likes" :key="index" class="space-y-2">
 			<UiInput
 				v-model="likes[index]!"

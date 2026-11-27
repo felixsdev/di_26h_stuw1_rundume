@@ -31,8 +31,7 @@ const register = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader />
-		<UiPageTitle title="Register" />
+		<NavHeader title="Register" />
 
 		<UiAlert v-if="emailSent" type="success">
 			Check your email and click the link to confirm your account.

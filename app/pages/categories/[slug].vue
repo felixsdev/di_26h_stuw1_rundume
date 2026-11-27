@@ -38,21 +38,21 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 
 <template>
 	<div class="space-y-4">
-		<NavHeader back="/categories" />
+		<NavHeader back="/categories" :title="category?.name" />
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
 
 		<template v-else-if="category">
-			<!-- Big title with the category icon on the right -->
-			<UiPageTitle :title="category.name">
+			<!-- The category icon, big, on the right (the name is in the header) -->
+			<div class="flex justify-end">
 				<CategoryIcon
 					:slug="category.slug"
 					:icon="category.icon"
-					class="mt-4 size-36 shrink-0 rotate-3"
+					class="size-36 shrink-0 rotate-3"
 				/>
-			</UiPageTitle>
+			</div>
 
 			<!-- Location pill and date chips (same state as the date panel on
 			     Discover) -->

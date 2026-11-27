@@ -64,7 +64,7 @@ const onRemove = () => {
 
 <template>
 	<div class="space-y-2">
-		<span v-if="label" class="block text-sm font-medium text-ink">
+		<span v-if="label" class="block type-label">
 			{{ label }}
 		</span>
 		<!-- No photo yet: the whole dashed card opens the file picker. The input

@@ -201,7 +201,7 @@ const panel =
 	<div :id="`${id}-place`" ref="placePanel" popover :class="panel">
 		<div class="space-y-4">
 			<div class="space-y-2">
-				<label :for="`${id}-search`" class="text-sm font-medium">
+				<label :for="`${id}-search`" class="type-label">
 					Town or village
 				</label>
 				<input
@@ -222,9 +222,10 @@ const panel =
 						class="group min-h-11 w-full cursor-pointer py-2 text-left"
 						@click="pickPlace(place)"
 					>
-						<span class="block font-bold group-hover:underline group-active:underline">{{
-							place.name
-						}}</span>
+						<span
+							class="block font-bold group-hover:underline group-active:underline"
+							>{{ place.name }}</span
+						>
 						<span class="block text-sm text-muted">{{ place.detail }}</span>
 					</button>
 				</li>
@@ -243,9 +244,7 @@ const panel =
 
 			<div class="space-y-3">
 				<div class="flex items-baseline justify-between">
-					<label :for="`${id}-radius`" class="text-sm font-medium">
-						Distance
-					</label>
+					<label :for="`${id}-radius`" class="type-label"> Distance </label>
 					<span class="text-sm text-muted" aria-hidden="true">
 						{{ filter.place ? `${filter.radius} km` : "Anywhere" }}
 					</span>
@@ -318,9 +317,7 @@ const panel =
 				</button>
 			</div>
 			<div class="space-y-2">
-				<label :for="`${id}-day`" class="text-sm font-medium">
-					Pick a day
-				</label>
+				<label :for="`${id}-day`" class="type-label"> Pick a day </label>
 				<input
 					:id="`${id}-day`"
 					type="date"

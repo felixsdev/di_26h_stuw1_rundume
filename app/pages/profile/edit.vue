@@ -53,8 +53,7 @@ const save = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/profile" />
-		<UiPageTitle title="Edit profile" />
+		<NavHeader close="/profile" title="Edit profile" />
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>
@@ -67,7 +66,7 @@ const save = async () => {
 			/>
 			<ProfileLikesInputs v-model="likes" v-model:icons="likeIcons" />
 			<fieldset class="space-y-4">
-				<legend class="mb-2 text-base font-medium">About you (optional)</legend>
+				<legend class="mb-4 type-section">About you (optional)</legend>
 				<UiFieldGroup>
 					<UiTextarea
 						v-model="fields.bio"

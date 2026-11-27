@@ -32,8 +32,7 @@ const savePassword = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/settings" />
-		<UiPageTitle title="Change password" />
+		<NavHeader close="/settings" title="Change password" />
 		<UiAlert v-if="updated" type="success">
 			Your password has been updated.
 		</UiAlert>

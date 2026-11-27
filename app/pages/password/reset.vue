@@ -25,8 +25,7 @@ const sendLink = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader :close="user ? '/settings' : '/login'" />
-		<UiPageTitle title="Reset password" />
+		<NavHeader :close="user ? '/settings' : '/login'" title="Reset password" />
 		<UiAlert v-if="sent" type="success">
 			Check your inbox: we sent a link to {{ email }} to set a new password.
 		</UiAlert>

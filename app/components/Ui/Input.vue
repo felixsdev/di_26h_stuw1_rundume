@@ -17,7 +17,7 @@ const inGroup = inject(FIELD_GROUP, false);
 		"
 	>
 		<span
-			class="block text-sm text-muted transition-colors duration-300 group-focus-within/field:text-ink"
+			class="block type-label transition-colors duration-300 group-focus-within/field:text-ink"
 			>{{ label }}</span
 		>
 		<input v-model="model" v-bind="$attrs" class="field-text" />

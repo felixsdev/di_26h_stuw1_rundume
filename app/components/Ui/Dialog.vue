@@ -44,7 +44,7 @@ const onClick = (event: MouseEvent) => {
 			class="max-h-[80dvh] space-y-4 overflow-y-auto rounded-card bg-cream p-4"
 		>
 			<div class="flex items-center justify-between gap-4">
-				<h2 :id="titleId" class="font-display text-section font-bold text-ink">
+				<h2 :id="titleId" class="type-section">
 					{{ title }}
 				</h2>
 				<button

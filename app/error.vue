@@ -19,11 +19,10 @@ const goHome = () => clearError({ redirect: "/" });
 	<!-- Nuxt renders this file instead of app.vue, so it uses the layout itself -->
 	<NuxtLayout>
 		<div class="space-y-4">
-			<NavHeader />
-			<UiPageTitle
+			<NavHeader
 				:title="isNotFound ? 'Page not found' : 'Something went wrong'"
-				:subtitle="`Error ${error.status}`"
 			/>
+			<p class="text-base text-muted">Error {{ error.status }}</p>
 
 			<p v-if="isNotFound" class="text-base">
 				The page you are looking for does not exist or has been moved.

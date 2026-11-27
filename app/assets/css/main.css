@@ -45,8 +45,8 @@
 	--text-lead--line-height: 1.75rem;
 	--text-intro: 1.25rem;
 	--text-intro--line-height: 1.875rem;
-	--text-section: 1.25rem;
-	--text-section--line-height: 1.75rem;
+	--text-section: 1.125rem;
+	--text-section--line-height: 1.5rem;
 	--text-title: 2rem;
 	--text-title--line-height: 2.5rem;
 	/* Corners, a bit uneven like drawn by hand (horizontal / vertical radius
@@ -124,6 +124,20 @@
 		}
 	}
 }
+/* Type: the two heading styles, everything else is plain text sizes
+   (styleguide "Type"). type-title: page and hero titles (header,
+   UiHero). type-section: section headings, form groups, dialogs */
+@utility type-title {
+	@apply font-display text-title font-bold text-ink;
+}
+@utility type-section {
+	@apply font-display text-section font-bold text-ink;
+}
+/* Small label above a field or control */
+@utility type-label {
+	@apply text-sm text-muted;
+}
+
 /* Rows that scroll sideways (chip rows) without showing a scrollbar */
 @utility scrollbar-none {
 	scrollbar-width: none;
@@ -174,10 +188,10 @@
 /* Page change (app.pageTransition in nuxt.config): a quick crossfade, opacity
    only, so the pages' fixed headers keep their place */
 .page-leave-active {
-	transition: opacity 100ms ease-in;
+	transition: opacity 60ms ease-in;
 }
 .page-enter-active {
-	transition: opacity 200ms ease-out;
+	transition: opacity 120ms ease-out;
 }
 .page-enter-from,
 .page-leave-to {

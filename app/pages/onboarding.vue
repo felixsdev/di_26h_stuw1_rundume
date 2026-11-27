@@ -50,11 +50,10 @@ const onLogout = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader :profile="false" />
-		<UiPageTitle
-			title="Welcome"
-			subtitle="Pick your name and tell others what you like."
-		/>
+		<NavHeader :profile="false" title="Welcome" />
+		<p class="text-base text-muted">
+			Pick your name and tell others what you like.
+		</p>
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>

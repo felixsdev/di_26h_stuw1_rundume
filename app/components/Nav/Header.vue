@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Top of every page: back (or close ×, on forms) top left, filters, a title
 // or nothing in between, slot buttons and the profile button on the right.
-// title: the page title in the fixed row (main tabs: Categories, Calendar,
-// Chats); other pages put UiPageTitle below.
+// title: the page title in the fixed row (every page except profiles and
+// activities, which show theirs under the photo, UiHero)
 // back / close: where to go without in-app history (see NavBackButton).
 // profile: false hides the profile button (e.g. /onboarding, where it would lead back).
 // filters: the filter pills (FilterChips) in the row
@@ -45,8 +45,7 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 	<!-- Keeps the header's row free in the page flow (h-11 like the row), since
 	     the header itself is fixed and the page scrolls underneath. With only
 	     the profile button (no back, filters or title) the row takes no space (contents:
-	     no box, so no gap either): the page's big title (UiPageTitle) starts
-	     at the top, next to the button -->
+	     no box, so no gap either): the page (a hero) starts at the top -->
 	<div
 		:class="
 			back || close || filters || title || $slots.title ? 'h-11' : 'contents'
@@ -84,10 +83,7 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 				<div v-if="$slots.title" class="min-w-0 flex-1">
 					<slot name="title" />
 				</div>
-				<h1
-					v-else-if="title"
-					class="min-w-0 truncate font-display text-title font-bold"
-				>
+				<h1 v-else-if="title" class="min-w-0 truncate type-title">
 					{{ title }}
 				</h1>
 				<div class="ml-auto flex shrink-0 gap-2">

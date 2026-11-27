@@ -29,8 +29,7 @@ const saveUsername = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/settings" />
-		<UiPageTitle title="Change username" />
+		<NavHeader close="/settings" title="Change username" />
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>

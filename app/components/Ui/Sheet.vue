@@ -145,9 +145,7 @@ const transform = computed(() => {
 				<span class="h-1.5 w-12 rounded-pill bg-ink" />
 			</span>
 			<span class="flex flex-col items-center gap-1" :style="fade">
-				<span class="font-display text-section font-bold text-ink">{{
-					title
-				}}</span>
+				<span class="type-section">{{ title }}</span>
 				<span v-if="meta" class="text-sm text-muted">{{ meta }}</span>
 			</span>
 		</button>
