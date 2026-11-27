@@ -166,55 +166,56 @@ const onSubmit = async () => {
 
 <template>
 	<form class="space-y-8" @submit.prevent="onSubmit">
-		<!-- The plain field cards, 16 px apart. Titled sections below are 32 apart -->
-		<div class="space-y-4">
-			<div class="min-w-0">
-				<UiTabs
-					v-model="cover"
-					label="Cover"
-					:tabs="[
-						{ value: 'photo', label: 'Photo' },
-						{ value: 'icon', label: 'Icon' },
-					]"
-				>
-					<UiPhotoInput
-						v-if="cover === 'photo'"
-						v-model="photo"
-						:current="initialPhoto"
+		<div class="min-w-0">
+			<UiTabs
+				v-model="cover"
+				label="Cover"
+				:tabs="[
+					{ value: 'photo', label: 'Photo' },
+					{ value: 'icon', label: 'Icon' },
+				]"
+			>
+				<UiPhotoInput
+					v-if="cover === 'photo'"
+					v-model="photo"
+					:current="initialPhoto"
+				/>
+				<!-- min-w-0: a fieldset is min-content wide by default, which
+				     would stretch the page to fit the icon row -->
+				<fieldset v-else class="min-w-0 space-y-2">
+					<legend class="sr-only">Icon</legend>
+					<ActivityCover
+						:photo="null"
+						:icon="icon"
+						class="aspect-video w-full rounded-card"
 					/>
-					<!-- min-w-0: a fieldset is min-content wide by default, which
-					     would stretch the page to fit the icon row -->
-					<fieldset v-else class="min-w-0 space-y-2">
-						<legend class="sr-only">Icon</legend>
-						<ActivityCover
-							:photo="null"
-							:icon="icon"
-							class="aspect-video w-full rounded-card"
-						/>
-						<!-- Scrolls sideways edge to edge like the likes' icons (py-1:
-						     room for a chip to grow on hover) -->
-						<div
-							class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
+					<!-- Scrolls sideways edge to edge like the likes' icons (py-1:
+					     room for a chip to grow on hover) -->
+					<div
+						class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
+					>
+						<label
+							v-for="name in activityIcons"
+							:key="name"
+							class="relative chip size-11 hover-grow px-0 has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-ink"
 						>
-							<label
-								v-for="name in activityIcons"
-								:key="name"
-								class="relative chip size-11 hover-grow px-0 has-checked:bg-ink has-checked:text-cream has-focus-visible:outline-2 has-focus-visible:outline-ink"
-							>
-								<input
-									v-model="icon"
-									type="radio"
-									name="activity-icon"
-									:value="name"
-									class="sr-only"
-								/>
-								<Icon :name="`activity:${name}`" class="size-7" />
-								<span class="sr-only">{{ activityIconLabel(name) }}</span>
-							</label>
-						</div>
-					</fieldset>
-				</UiTabs>
-			</div>
+							<input
+								v-model="icon"
+								type="radio"
+								name="activity-icon"
+								:value="name"
+								class="sr-only"
+							/>
+							<Icon :name="`activity:${name}`" class="size-7" />
+							<span class="sr-only">{{ activityIconLabel(name) }}</span>
+						</label>
+					</div>
+				</fieldset>
+			</UiTabs>
+		</div>
+		<!-- Details: plain field cards 16 px apart under one heading, like Vibe -->
+		<section class="space-y-4">
+			<h2 class="font-display text-section font-bold text-ink">Details</h2>
 			<UiFieldGroup>
 				<UiInput
 					v-model="name"
@@ -313,7 +314,7 @@ const onSubmit = async () => {
 					/>
 				</div>
 			</fieldset>
-		</div>
+		</section>
 		<!-- One section for what it is (categories) and how it feels (mood) -->
 		<fieldset class="space-y-4">
 			<legend class="font-display text-section font-bold text-ink">Vibe</legend>
