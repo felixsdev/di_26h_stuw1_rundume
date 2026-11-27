@@ -10,11 +10,11 @@ defineProps<{ chat: ChatSummary; now: string }>();
 		:to="`/chats/${chat.slug}`"
 		class="flex items-center gap-4 rounded-card bg-paper p-2 hover-grow-card focus-visible:outline-2 focus-visible:outline-ink motion-safe:animate-fade-in"
 	>
-		<!-- A bit taller than the text block, like on ActivityCard -->
+		<!-- Same round size-14 as the avatar on ChatDirectCard -->
 		<ActivityCover
 			:photo="chat.photo"
 			:icon="chat.icon"
-			class="size-24 rounded-pill"
+			class="size-14 rounded-pill"
 		/>
 		<span class="min-w-0 flex-1 space-y-1 pr-2">
 			<span class="flex items-baseline gap-2">
