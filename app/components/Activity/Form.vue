@@ -218,7 +218,7 @@ const onSubmit = async () => {
 			</UiFieldGroup>
 		</div>
 		<fieldset class="space-y-4">
-			<!-- Count next to the heading: "up to 3" before one is chosen, then
+			<!-- Count next to the heading: "1 to 3" before one is chosen (at least one is required), then
 			     "2 of 3" -->
 			<legend class="font-display text-section font-bold text-ink">
 				Categories
@@ -226,7 +226,7 @@ const onSubmit = async () => {
 					{{
 						categoryIds.length
 							? `${categoryIds.length} of ${ACTIVITY_CATEGORIES_MAX}`
-							: `up to ${ACTIVITY_CATEGORIES_MAX}`
+							: `${ACTIVITY_CATEGORIES_MIN} to ${ACTIVITY_CATEGORIES_MAX}`
 					}}
 				</span>
 			</legend>
