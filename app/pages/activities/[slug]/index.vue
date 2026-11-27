@@ -251,14 +251,6 @@ const onDecline = (participantId: string) => {
 <template>
 	<div>
 		<NavHeader back="/categories" transparent>
-			<NuxtLink
-				v-if="canChat"
-				:to="`/chats/${activity!.slug}`"
-				aria-label="Chat"
-				class="inline-flex size-11 hover-grow items-center justify-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
-			>
-				<Icon name="nav:chats" class="size-6" />
-			</NuxtLink>
 			<UiShareButton
 				v-if="activity"
 				:title="activity.name"
@@ -602,6 +594,16 @@ const onDecline = (participantId: string) => {
 							>Request to join</template
 						>
 						<template v-else>{{ busy ? "Joining..." : "Join" }}</template>
+					</UiButton>
+					<!-- The chat, next to the other actions (creator and who joined) -->
+					<UiButton
+						v-if="canChat"
+						on-paper
+						:to="`/chats/${activity.slug}`"
+						class="flex-1"
+					>
+						<Icon name="nav:chats" class="size-5" aria-hidden="true" />
+						Chat
 					</UiButton>
 				</div>
 			</UiActionBar>
