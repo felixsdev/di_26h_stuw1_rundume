@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Direct chat row (/chats, Direct tab), laid out like ChatCard: the other
+// Direct chat card (/chats, Direct tab), laid out like ChatCard: the other
 // person's avatar, bold name with the time of the last message, that message
 // ("You: " when it is your own). now: taken on the server (useState), so the
 // times match
@@ -9,7 +9,7 @@ defineProps<{ chat: DirectChatSummary; now: string }>();
 <template>
 	<NuxtLink
 		:to="`/chats/direct/${chat.partner.username}`"
-		class="flex items-center gap-4 rounded-small hover-grow-card focus-visible:outline-2 focus-visible:outline-ink motion-safe:animate-fade-in"
+		class="flex items-center gap-4 rounded-card bg-paper p-2 hover-grow-card focus-visible:outline-2 focus-visible:outline-ink motion-safe:animate-fade-in"
 	>
 		<UiAvatar
 			:name="chat.partner.username"

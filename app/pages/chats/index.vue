@@ -104,12 +104,8 @@ const soon = [
 						No chats match “{{ search.trim() }}”.
 					</p>
 					<div v-else class="space-y-4">
-						<ul class="rounded-card bg-paper p-2">
-							<li
-								v-for="chat in found"
-								:key="chat.slug"
-								class="py-2 first:pt-0 last:pb-0"
-							>
+						<ul class="space-y-2">
+							<li v-for="chat in found" :key="chat.slug">
 								<ChatCard :chat="chat" :now="now" />
 							</li>
 						</ul>
@@ -133,12 +129,8 @@ const soon = [
 					<p v-else-if="foundDirect.length === 0" class="text-base text-muted">
 						No chats match “{{ search.trim() }}”.
 					</p>
-					<ul v-else class="rounded-card bg-paper p-2">
-						<li
-							v-for="chat in foundDirect"
-							:key="chat.partner.username"
-							class="py-2 first:pt-0 last:pb-0"
-						>
+					<ul v-else class="space-y-2">
+						<li v-for="chat in foundDirect" :key="chat.partner.username">
 							<ChatDirectCard :chat="chat" :now="now" />
 						</li>
 					</ul>
