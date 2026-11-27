@@ -121,6 +121,12 @@ export type ActivityDetail = Pick<
 	declineMessage: string | null;
 	// Creator, then (owner only) open requests, then who joined
 	participants: Participant[];
+	// The creator, shown in "Organized by" (null if their row is missing)
+	organizer:
+		| (Pick<Tables<"profiles">, "username" | "location"> & {
+				photo: string | null;
+		  })
+		| null;
 	// Public URL of its photo. Without one: its icon (null = none, gray placeholder)
 	photo: string | null;
 };

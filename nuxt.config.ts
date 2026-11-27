@@ -27,8 +27,9 @@ export default defineNuxtConfig({
 						// what Mapbox GL JS needs (docs.mapbox.com, browsers and testing)
 						"script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
 						"style-src 'self' 'unsafe-inline'",
-						// + the photos' public R2 domain (server/utils/photo.ts)
-						`img-src 'self' data: blob: ${process.env.NUXT_PUBLIC_R2_PUBLIC_URL ?? ""}`.trim(),
+						// + the photos' public R2 domain (server/utils/photo.ts) and Mapbox
+						// static maps (ActivityMeetingPoint)
+						`img-src 'self' data: blob: https://api.mapbox.com ${process.env.NUXT_PUBLIC_R2_PUBLIC_URL ?? ""}`.trim(),
 						"worker-src blob:",
 						// wss: Supabase Realtime (chats, app/composables/useChat.ts)
 						"connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.mapbox.com https://events.mapbox.com",

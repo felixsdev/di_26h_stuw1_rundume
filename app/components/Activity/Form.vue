@@ -175,7 +175,7 @@ const onSubmit = async () => {
 		/>
 		<!-- Details: plain field cards 16 px apart under one heading, like Vibe -->
 		<section class="space-y-4">
-			<h2 class="font-display text-section font-bold text-ink">Details</h2>
+			<h2 class="type-section">Details</h2>
 			<UiFieldGroup>
 				<UiInput
 					v-model="name"
@@ -190,7 +190,7 @@ const onSubmit = async () => {
 				<UiTextarea
 					v-model="description"
 					label="Description · optional"
-					placeholder="What's it about? What should people bring?"
+					placeholder="What will you do? What should people bring?"
 					rows="3"
 					:maxlength="ACTIVITY_DESCRIPTION_MAX"
 				/>
@@ -277,7 +277,7 @@ const onSubmit = async () => {
 		</section>
 		<!-- One section for what it is (categories) and how it feels (mood) -->
 		<fieldset class="space-y-4">
-			<legend class="font-display text-section font-bold text-ink">Vibe</legend>
+			<legend class="type-section">Vibe</legend>
 			<!-- Two paper cards, each with a small label row like the fields -->
 			<fieldset class="space-y-3 rounded-card bg-paper p-4">
 				<legend class="sr-only">Categories</legend>
@@ -362,7 +362,11 @@ const onSubmit = async () => {
 							/>
 						</li>
 					</ul>
-					<UiButton variant="primary" class="w-full" @click="pickerOpen = false">
+					<UiButton
+						variant="primary"
+						class="w-full"
+						@click="pickerOpen = false"
+					>
 						Done
 					</UiButton>
 				</UiDialog>
@@ -373,7 +377,7 @@ const onSubmit = async () => {
 				<MoodSliders v-model="moods" :min="MOOD_MIN" on-paper />
 			</fieldset>
 		</fieldset>
-		<!-- Fixed at the bottom in place of the nav, like the activity page -->
+		<!-- On a bar above the bottom nav, like the activity page -->
 		<UiActionBar fixed>
 			<UiAlert v-if="errorMessage" type="error">
 				{{ errorMessage }}

@@ -9,6 +9,7 @@
 //   const { search, nameOf } = usePlaceSearch();
 //   const places = await search("Kriens");
 //   const name = await nameOf({ lng, lat }); // "Kriens", or null
+//   const place = await placeAt({ lng, lat }); // { name, detail }, or null
 //   const { search } = usePlaceSearch({ addresses: true });
 
 const GEOCODING = "https://api.mapbox.com/search/geocode/v6";
@@ -51,14 +52,22 @@ export const usePlaceSearch = ({ addresses = false } = {}) => {
 		}));
 	};
 
-	// The town (or address) at a point, null when there is none
-	const nameOf = async (point: MapPoint) => {
+	// The place at a point: its name (town or address) and the line below it
+	// (e.g. "6003 Lucerne, Switzerland"), null when there is none
+	const placeAt = async (point: MapPoint) => {
 		const { features } = await $fetch<{ features: Feature[] }>(
 			`${GEOCODING}/reverse`,
 			{ query: { ...common, longitude: point.lng, latitude: point.lat } },
 		);
-		return features[0]?.properties.name ?? null;
+		const properties = features[0]?.properties;
+		return properties
+			? { name: properties.name, detail: properties.place_formatted ?? "" }
+			: null;
 	};
 
-	return { search, nameOf };
+	// Only the name of the place at a point, null when there is none
+	const nameOf = async (point: MapPoint) =>
+		(await placeAt(point))?.name ?? null;
+
+	return { search, nameOf, placeAt };
 };

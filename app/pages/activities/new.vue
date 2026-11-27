@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Only for logged-in users, see app/middleware/auth.ts. No bottom nav (focus
-// layout): the form's action bar sits at the bottom instead
-definePageMeta({ middleware: "auth", layout: "focus" });
+// Only for logged-in users, see app/middleware/auth.ts. The form's action
+// bar sits above the bottom nav
+definePageMeta({ middleware: "auth" });
 
 useHead({
 	title: "New activity",
@@ -27,8 +27,7 @@ const onCreate = async (values: ActivityInput, photo: PhotoChange) => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/calendar" />
-		<UiPageTitle title="New activity" />
+		<NavHeader close="/calendar" title="New activity" />
 		<ActivityForm
 			submit-label="Create activity"
 			loading-label="Creating..."

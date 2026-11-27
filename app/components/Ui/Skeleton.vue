@@ -20,8 +20,10 @@ withDefaults(defineProps<{ variant?: "list" | "hero" | "grid" }>(), {
 		</ul>
 
 		<template v-else-if="variant === 'hero'">
-			<div class="-mx-4 min-h-80 rounded-b-edge bg-gray" />
+			<div class="-mx-4 h-80 rounded-b-edge bg-gray" />
 			<div class="mt-4 space-y-2">
+				<!-- The title under the photo -->
+				<div class="h-8 w-3/4 rounded-pill bg-sand" />
 				<div class="h-4 rounded-pill bg-sand" />
 				<div class="h-4 w-2/3 rounded-pill bg-sand" />
 			</div>

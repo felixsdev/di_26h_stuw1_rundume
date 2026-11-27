@@ -1,55 +1,40 @@
 <script setup lang="ts">
-// Photo hero at the top of a profile or an activity: the photo (or a gray
-// placeholder without one), edge to edge, rounded at the bottom, big title at
-// its bottom. With a photo, an ink gradient rises from the bottom and the
-// text turns cream so it stays readable. An activity without a photo can
-// have an icon instead: big and ink above the title, on the icon's pastel
-// color (iconBlob.ts).
+// Hero at the top of a profile or an activity: the photo (or a gray
+// placeholder without one), edge to edge, rounded at the bottom, then the big
+// title below it on the page color. An activity without a photo can have an
+// icon instead: big and ink in the middle, on the icon's pastel color
+// (iconBlob.ts).
 // The page pulls it up to the top of the screen with a negative margin.
-// Slots: above (over the title), suffix (inside the
-// title, e.g. the age), default (under the title, e.g. the location). Each
-// gets `dark` (true over a photo) to pick light text
+// Slots: aside (right of the title, wraps below a long one, e.g. age and
+// location tags), default (under the title, e.g. the description)
 defineProps<{ title: string; photo?: string | null; icon?: string | null }>();
 </script>
 
 <template>
-	<section
-		class="relative -mx-4 flex min-h-80 flex-col justify-end gap-4 overflow-hidden rounded-b-edge px-4 pt-20 pb-6"
-		:class="!photo && icon ? iconBlob(icon).background : 'bg-gray'"
-	>
-		<template v-if="photo">
+	<section class="space-y-1">
+		<div
+			class="relative -mx-4 mb-4 grid h-80 place-items-center overflow-hidden rounded-b-edge"
+			:class="!photo && icon ? iconBlob(icon).background : 'bg-gray'"
+		>
 			<!-- The first thing on the page, so it loads right away -->
 			<img
+				v-if="photo"
 				:src="photo"
 				alt=""
 				fetchpriority="high"
 				class="absolute inset-0 size-full object-cover"
 			/>
-			<div
-				class="absolute inset-0 bg-linear-to-t from-ink/80 via-ink/20 to-transparent"
+			<Icon
+				v-else-if="icon"
+				:name="`activity:${icon}`"
+				class="size-28 text-ink"
 				aria-hidden="true"
 			/>
-		</template>
-		<!-- In the free space above the title, so a long title never covers it -->
-		<div
-			v-else-if="icon"
-			class="grid flex-1 place-items-center text-ink"
-			aria-hidden="true"
-		>
-			<Icon :name="`activity:${icon}`" class="size-28" />
 		</div>
-		<div class="relative space-y-4">
-			<slot name="above" :dark="!!photo" />
-			<div class="space-y-1">
-				<h1
-					class="font-display text-title font-bold wrap-break-word"
-					:class="photo ? 'text-cream' : 'text-ink'"
-				>
-					{{ title }}
-					<slot name="suffix" :dark="!!photo" />
-				</h1>
-				<slot :dark="!!photo" />
-			</div>
+		<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+			<h1 class="type-title min-w-0 wrap-break-word">{{ title }}</h1>
+			<slot name="aside" />
 		</div>
+		<slot />
 	</section>
 </template>

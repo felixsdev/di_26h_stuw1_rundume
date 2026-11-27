@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Only for logged-in users, see app/middleware/auth.ts. No bottom nav (focus
-// layout): the form's action bar sits at the bottom instead
-definePageMeta({ middleware: "auth", layout: "focus" });
+// Only for logged-in users, see app/middleware/auth.ts. The form's action
+// bar sits above the bottom nav
+definePageMeta({ middleware: "auth" });
 
 useHead({
 	title: "Edit activity",
@@ -50,8 +50,10 @@ const saveActivity = async (values: ActivityInput, photo: PhotoChange) => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader :close="`/activities/${route.params.slug}`" />
-		<UiPageTitle title="Edit activity" />
+		<NavHeader
+			:close="`/activities/${route.params.slug}`"
+			title="Edit activity"
+		/>
 		<UiAlert v-if="photoFailed" type="warning">
 			Your activity was created, but its photo couldn't be saved. Try again
 			here.

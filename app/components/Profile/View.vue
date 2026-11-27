@@ -1,10 +1,12 @@
 <script setup lang="ts">
 // A profile as everyone sees it, on /profile (own) and /users/:username:
-// photo hero (gray without a photo) with name, age and location, bio, likes
-// with their icons, a row of round buttons (Instagram, Facebook), the next
-// three activities they joined and a bar fixed at the bottom (in place of the
-// nav, the pages use the focus layout): edit and settings (own profile) or chat
+// photo hero (gray without a photo) with name, age and location as tags, bio, social
+// link chips (Instagram, Facebook), likes with their icons, the next
+// three activities they joined and a bar above the bottom nav: edit
+// and settings (own profile) or chat, then share
 const props = defineProps<{ profile: PublicProfile }>();
+
+const { copied, share } = useShare();
 
 const nextActivities = computed(() => props.profile.activities.slice(0, 3));
 
@@ -25,74 +27,75 @@ const socials = computed(() =>
 			<!-- The page pulls the hero up with a negative margin on this
 			     component (see the pages) -->
 			<UiHero :title="profile.username" :photo="profile.photo">
-				<template #suffix>
-					<span v-if="profile.age !== null" class="text-section">
-						({{ profile.age }})
-					</span>
-				</template>
-				<template #default="{ dark }">
+				<template #aside>
 					<p
-						v-if="profile.location"
-						class="flex items-center gap-1 text-base font-medium"
-						:class="dark ? 'text-cream' : 'text-ink'"
+						v-if="profile.age !== null || profile.location"
+						class="flex flex-wrap gap-2"
 					>
-						<Icon name="nav:map-pin" class="size-4 shrink-0" />
-						{{ profile.location }}
+						<UiTag v-if="profile.age !== null">{{ profile.age }} years</UiTag>
+						<UiTag v-if="profile.location">
+							<Icon name="nav:map-pin" class="size-3.5" aria-hidden="true" />
+							{{ profile.location }}
+						</UiTag>
 					</p>
 				</template>
 			</UiHero>
 
-			<!-- The next thing after the name: bigger, py-2 gives it more room
-			     (24 px) than the rows below -->
 			<p
 				v-if="profile.bio"
-				class="py-2 text-intro font-medium wrap-break-word text-ink"
+				class="text-intro font-medium wrap-break-word text-ink"
 			>
 				{{ profile.bio }}
 			</p>
 			<NuxtLink
 				v-else-if="profile.isMe"
 				to="/profile/edit"
-				class="block py-2 text-intro text-muted underline"
+				class="block text-intro text-muted underline"
 			>
 				Add a short bio
 			</NuxtLink>
+		</div>
 
-			<ul v-if="profile.likes.length" class="flex flex-wrap gap-2">
-				<li
-					v-for="(like, index) in profile.likes"
-					:key="like"
-					class="chip cursor-default"
-					:class="profile.like_icons[index] && 'pl-1'"
-				>
-					<ProfileLikeIcon
-						v-if="profile.like_icons[index]"
-						:icon="profile.like_icons[index]"
-						class="size-9"
-					/>
-					{{ like }}
-				</li>
-			</ul>
-
-			<div v-if="socials.length" class="flex flex-wrap gap-2">
+		<!-- Chips with icon and name, so they read as links (not likes) -->
+		<section v-if="socials.length" class="space-y-4">
+			<h2 class="type-section">Socials</h2>
+			<div class="flex flex-wrap gap-2">
 				<a
 					v-for="social in socials"
 					:key="social.label"
 					:href="social.href"
 					target="_blank"
 					rel="noopener noreferrer"
-					:aria-label="social.label"
-					class="grid size-11 shrink-0 hover-grow place-items-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+					class="chip hover-grow pl-3"
 				>
-					<Icon :name="social.icon" class="size-6" />
+					<Icon :name="social.icon" class="size-5" aria-hidden="true" />
+					{{ social.label }}
 				</a>
 			</div>
-		</div>
+		</section>
+
+		<section v-if="profile.likes.length" class="space-y-4">
+			<h2 class="type-section">Likes</h2>
+			<ul class="flex flex-wrap gap-2">
+				<!-- The blob sits 6 px from the edge, like above and below -->
+				<li
+					v-for="(like, index) in profile.likes"
+					:key="like"
+					class="chip cursor-default"
+					:class="profile.like_icons[index] && 'pl-1.5'"
+				>
+					<ProfileLikeIcon
+						v-if="profile.like_icons[index]"
+						:icon="profile.like_icons[index]"
+						class="size-8"
+					/>
+					{{ like }}
+				</li>
+			</ul>
+		</section>
 
 		<section class="space-y-4">
-			<h2 class="font-display text-section font-bold text-ink">
-				Next 3 Events
-			</h2>
+			<h2 class="type-section">Next 3 Events</h2>
 			<p v-if="!nextActivities.length" class="text-base text-muted">
 				No upcoming activities.
 			</p>
@@ -106,16 +109,11 @@ const socials = computed(() =>
 		<UiActionBar fixed>
 			<div class="flex gap-2">
 				<template v-if="profile.isMe">
-					<UiButton
-						on-paper
-						to="/profile/edit"
-						variant="primary"
-						class="flex-1"
-					>
+					<UiButton to="/profile/edit" variant="soft" class="flex-1">
 						<Icon name="nav:pencil" class="size-5" aria-hidden="true" />
 						Edit profile
 					</UiButton>
-					<UiButton on-paper to="/settings" class="flex-1">
+					<UiButton to="/settings" variant="soft" class="flex-1">
 						<Icon name="nav:settings" class="size-5" aria-hidden="true" />
 						Settings
 					</UiButton>
@@ -123,13 +121,26 @@ const socials = computed(() =>
 				<!-- Opens the direct chat -->
 				<UiButton
 					v-else
-					on-paper
 					:to="`/chats/direct/${profile.username}`"
 					variant="primary"
 					class="flex-1"
 				>
 					<Icon name="nav:chats" class="size-5" aria-hidden="true" />
 					Chat
+				</UiButton>
+				<!-- Share sheet or copied link (useShare), a check while copied -->
+				<UiButton
+					variant="soft"
+					icon
+					:aria-label="copied ? 'Link copied' : 'Share profile'"
+					@click="share(profile.username, `/users/${profile.username}`)"
+				>
+					<Icon
+						:name="copied ? 'nav:check' : 'nav:share'"
+						class="size-6"
+						:class="!copied && '-translate-x-px'"
+						aria-hidden="true"
+					/>
 				</UiButton>
 			</div>
 		</UiActionBar>

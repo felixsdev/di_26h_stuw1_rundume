@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Small pill label, e.g. the status on an activity card.
 // info: neutral, dark: emphasis, interest: a like (pastel dot color),
-// warning / error: state colors, brown tones: activity card tags
+// warning / error: state colors, brown tones: activity card tags.
+// An icon before the text gets a 4 px gap
 export type TagType =
 	| "info"
 	| "dark"
@@ -31,7 +32,7 @@ const styles: Record<TagType, string> = {
 
 <template>
 	<span
-		class="inline-block shrink-0 rounded-pill px-2 py-1 text-xs font-bold whitespace-nowrap"
+		class="inline-flex shrink-0 items-center gap-1 rounded-pill px-2 py-1 text-xs font-bold whitespace-nowrap"
 		:class="styles[type]"
 	>
 		<slot />

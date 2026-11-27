@@ -13,7 +13,7 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 		supabase
 			.from("activities")
 			.select(
-				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, user_id, photo_path, icon, activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, request_message, decline_message, profiles(username, photo_path))",
+				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, user_id, photo_path, icon, activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, request_message, decline_message, profiles(username, photo_path, location))",
 			)
 			.eq("slug", slug)
 			.maybeSingle(),
@@ -37,6 +37,8 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 	const pending = activity_participants.filter(
 		(row) => row.status === "pending",
 	);
+	// The creator joins their own activity as accepted
+	const owner = accepted.find((row) => row.user_id === user_id);
 	const own =
 		user && activity_participants.find((row) => row.user_id === user.sub);
 
@@ -57,6 +59,13 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 			: ((own?.status as ParticipationStatus | undefined) ?? null),
 		declineMessage:
 			own?.status === "declined" ? (own.decline_message ?? null) : null,
+		organizer: owner
+			? {
+					username: owner.profiles.username,
+					location: owner.profiles.location,
+					photo: photoUrl(owner.profiles.photo_path),
+				}
+			: null,
 		// Everybody sees the creator (first) and who joined. Open requests only
 		// go to the owner. Declined requests aren't listed
 		participants: [

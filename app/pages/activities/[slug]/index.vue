@@ -1,11 +1,8 @@
 <script setup lang="ts">
 // Share button in the header, a hero photo (UiHero, like profiles) with the title, then the
-// description, a paper info card (date, meeting point, who's going), who organizes it, the mood,
-// the owner's open requests, and a bar fixed at the
-// bottom (in place of the nav) with the actions
-
-// No bottom nav (focus layout): the action bar sits at the bottom instead
-definePageMeta({ layout: "focus" });
+// description, a paper info card (date, who's going), who organizes it, the meeting point
+// (map preview), the mood,
+// the owner's open requests, and the actions on a bar above the bottom nav
 
 const route = useRoute();
 
@@ -69,7 +66,7 @@ const moods = computed(
 		) as MoodFilter,
 );
 
-// Popup with everyone going, opened from the avatars in the info card
+// Popup with everyone going, opened from the pill in the info card
 const goingOpen = ref(false);
 
 // Open requests, only sent to the owner
@@ -94,33 +91,18 @@ const spots = computed(() => {
 	};
 });
 
-// Google Maps directions to the pin
-// Docs: https://developers.google.com/maps/documentation/urls/get-started
-const routeUrl = computed(() => {
+// The pin, for the meeting point section (null: none set)
+const point = computed<MapPoint | null>(() => {
 	const { lat, lng } = activity.value ?? {};
-	if (lat == null || lng == null) return null;
-	return `https://www.google.com/maps/dir/?api=1&destination=${lat}%2C${lng}`;
+	return lat == null || lng == null ? null : { lat, lng };
 });
 
-// Date row of the info card: "Tomorrow · 18:00–20:00" and a line about where
-// the user stands
+// Date row of the info card: "Tomorrow · 18:00–20:00"
 const dateLine = computed(() =>
 	activity.value
 		? `${formatDayHeading(activity.value.starts_at, now.value)} · ${formatTimeRange(activity.value.starts_at, activity.value.ends_at)}`
 		: "",
 );
-const statusLine = computed(() => {
-	const a = activity.value;
-	if (!a) return "";
-	if (a.isOwner) return "Your activity";
-	if (a.myStatus === "accepted") return "You're in";
-	if (a.myStatus === "pending") return "Request sent, waiting for an answer";
-	if (a.myStatus === "declined") return "Your request was declined";
-	if (a.isOver) return "Has started";
-	if (a.full) return "No spots left";
-	// How joining works (the spots are in the who's going row)
-	return a.requires_approval ? "Creator accepts requests" : "No request needed";
-});
 
 // Whether there is an action at the bottom (none for a declined request)
 const hasAction = computed(() => {
@@ -281,20 +263,22 @@ const onDecline = (participantId: string) => {
 				:photo="activity.photo"
 				:icon="activity.icon"
 				class="-mt-17 motion-safe:animate-fade-in"
-			/>
-
-			<!-- Sections 32 px apart (styleguide), the description is the first -->
-			<div class="mt-8 space-y-8 motion-safe:animate-fade-in">
-				<!-- The next thing after the title: bigger than the cards -->
+			>
+				<!-- Right under the title like the profile bio (text-intro), no heading or card (12 px with the
+				     hero's 4 px gap) -->
 				<p
 					v-if="activity.description"
-					class="text-intro font-medium whitespace-pre-line text-ink"
+					class="pt-2 text-intro font-medium whitespace-pre-line text-ink"
 				>
 					{{ activity.description }}
 				</p>
+			</UiHero>
 
+			<!-- 24 px under the title, sections 32 px apart, each heading 12 px
+			     above its card (styleguide) -->
+			<div class="mt-6 space-y-8 motion-safe:animate-fade-in">
 				<UiDialog v-model:open="goingOpen" title="Who's going">
-					<ul class="rounded-card bg-paper px-4">
+					<ul class="rounded-card bg-paper px-4 py-1">
 						<li v-for="participant in going" :key="participant.id">
 							<NuxtLink
 								:to="`/users/${encodeURIComponent(participant.username)}`"
@@ -322,40 +306,11 @@ const onDecline = (participantId: string) => {
 					</ul>
 				</UiDialog>
 
-				<div class="rounded-card bg-paper px-4">
+				<div class="rounded-card bg-paper px-4 py-2">
 					<ActivityInfoRow icon="nav:calendar" :title="dateLine">
-						<template #detail>
-							{{ statusLine }}
-							<!-- The creator's reason, if they gave one -->
-							<p
-								v-if="
-									activity.myStatus === 'declined' && activity.declineMessage
-								"
-								class="mt-1 whitespace-pre-line text-ink"
-							>
-								{{ activity.declineMessage }}
-							</p>
-						</template>
 						<UiTag v-if="activity.isOver" type="dark">Started</UiTag>
 					</ActivityInfoRow>
-					<ActivityInfoRow
-						v-if="routeUrl"
-						icon="nav:map-pin"
-						title="Meeting point"
-						detail="Pinned on the map"
-					>
-						<a
-							:href="routeUrl"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="flex h-11 shrink-0 hover-grow items-center gap-2 rounded-pill bg-cream pr-4 pl-3 text-sm font-bold text-ink"
-						>
-							<Icon name="nav:send" class="size-5" aria-hidden="true" />
-							Route
-						</a>
-					</ActivityInfoRow>
-					<!-- Who's going: a cream pill with the avatars opens the list,
-					     like the Route pill above -->
+					<!-- Who's going: a cream pill opens the list, like the Route pill -->
 					<ActivityInfoRow
 						icon="nav:users"
 						:title="spots.count"
@@ -363,70 +318,58 @@ const onDecline = (participantId: string) => {
 					>
 						<button
 							type="button"
-							class="flex h-11 shrink-0 hover-grow cursor-pointer items-center gap-2 rounded-pill bg-cream pr-4 pl-3 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
+							class="flex h-11 shrink-0 hover-grow cursor-pointer items-center rounded-pill bg-cream px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
 							@click="goingOpen = true"
 						>
-							<!-- Small avatars in place of Route's icon -->
-							<span class="flex -space-x-1.5" aria-hidden="true">
-								<UiAvatar
-									v-for="participant in going.slice(0, 3)"
-									:key="participant.id"
-									:name="participant.username"
-									:photo="participant.photo"
-									class="size-6 border-2 border-cream text-xs"
-								/>
-							</span>
-							All
+							View Participants
 						</button>
 					</ActivityInfoRow>
+					<!-- The creator, laid out like the rows above with their avatar
+					     as the icon. Only the round buttons are links: their profile
+					     and the direct chat (not on the own activity) -->
+					<div v-if="activity.organizer" class="flex items-center gap-4 py-2">
+						<UiAvatar
+							:name="activity.organizer.username"
+							:photo="activity.organizer.photo"
+							square
+							class="size-12 shrink-0 text-section"
+						/>
+						<div class="min-w-0 flex-1">
+							<p class="text-base font-bold">Organizer</p>
+							<p class="truncate text-sm text-muted">
+								{{ activity.organizer.username }}
+							</p>
+						</div>
+						<div class="flex shrink-0 gap-2">
+							<NuxtLink
+								:to="`/users/${encodeURIComponent(activity.organizer.username)}`"
+								:aria-label="`Profile of ${activity.organizer.username}`"
+								class="grid size-11 hover-grow place-items-center rounded-pill bg-cream text-ink focus-visible:outline-2 focus-visible:outline-ink"
+							>
+								<Icon name="nav:profile" class="size-5" aria-hidden="true" />
+							</NuxtLink>
+							<NuxtLink
+								v-if="!activity.isOwner"
+								:to="`/chats/direct/${encodeURIComponent(activity.organizer.username)}`"
+								:aria-label="`Chat with ${activity.organizer.username}`"
+								class="grid size-11 hover-grow place-items-center rounded-pill bg-cream text-ink focus-visible:outline-2 focus-visible:outline-ink"
+							>
+								<Icon name="nav:chats" class="size-5" aria-hidden="true" />
+							</NuxtLink>
+						</div>
+					</div>
 				</div>
 
-				<!-- The creator: the card opens their profile, the round button
-				     the direct chat (not on the own activity) -->
-				<section v-if="activity.organizer" class="space-y-4">
-					<h2 class="font-display text-section font-bold text-ink">
-						Organized by
-					</h2>
-					<div class="flex items-center gap-4 rounded-card bg-paper p-4">
-						<NuxtLink
-							:to="`/users/${encodeURIComponent(activity.organizer.username)}`"
-							class="flex min-w-0 flex-1 hover-grow-card items-center gap-4"
-						>
-							<UiAvatar
-								:name="activity.organizer.username"
-								:photo="activity.organizer.photo"
-								class="size-14 text-section"
-							/>
-							<span class="min-w-0">
-								<span class="block truncate text-base font-bold">
-									{{ activity.organizer.username }}
-								</span>
-								<span class="block truncate text-sm text-muted">
-									{{ activity.organizer.location ?? "Creator" }}
-								</span>
-							</span>
-						</NuxtLink>
-						<NuxtLink
-							v-if="!activity.isOwner"
-							:to="`/chats/direct/${encodeURIComponent(activity.organizer.username)}`"
-							:aria-label="`Chat with ${activity.organizer.username}`"
-							class="grid size-11 shrink-0 hover-grow place-items-center rounded-pill bg-cream text-ink"
-						>
-							<Icon name="nav:chats" class="size-5" aria-hidden="true" />
-						</NuxtLink>
-					</div>
+				<section v-if="point" class="space-y-3">
+					<h2 class="type-section">Meeting point</h2>
+					<ActivityMeetingPoint :point="point" />
 				</section>
 
-				<section class="space-y-4">
-					<h2 class="font-display text-section font-bold text-ink">Mood</h2>
+				<section class="space-y-3">
+					<h2 class="type-section">Mood</h2>
 					<!-- The same pills as in the activity form, only shown -->
 					<div class="rounded-card bg-paper p-4">
-						<MoodSliders
-							:model-value="moods"
-							:min="MOOD_MIN"
-							on-paper
-							readonly
-						/>
+						<MoodSliders :model-value="moods" :min="MOOD_MIN" readonly />
 					</div>
 				</section>
 
@@ -434,13 +377,13 @@ const onDecline = (participantId: string) => {
 				     until the activity has started -->
 				<section
 					v-if="activity.isOwner && !activity.isOver && requests.length"
-					class="space-y-4"
+					class="space-y-3"
 				>
-					<h2 class="font-display text-section font-bold text-ink">Requests</h2>
+					<h2 class="type-section">Requests</h2>
 
 					<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
 
-					<ul class="rounded-card bg-paper px-4">
+					<ul class="rounded-card bg-paper px-4 py-1">
 						<li
 							v-for="participant in requests"
 							:key="participant.id"
@@ -508,9 +451,12 @@ const onDecline = (participantId: string) => {
 						</li>
 					</ul>
 				</section>
+
+				<!-- Safety reminder, last on every activity -->
+				<ActivitySafetyNote />
 			</div>
 
-			<!-- The actions, fixed at the bottom in place of the nav, side by side when there
+			<!-- The actions, on a bar above the bottom nav, side by side when there
 			     are several (owner: Delete and Edit). Opens into a card for a
 			     request message or to confirm leaving or deleting -->
 			<UiActionBar v-if="hasAction" fixed class="motion-safe:animate-fade-in">
@@ -536,7 +482,11 @@ const onDecline = (participantId: string) => {
 						Delete this activity? This can't be undone.
 					</p>
 					<div class="grid grid-cols-2 gap-2">
-						<UiButton :disabled="busy || deleting" @click="panel = null">
+						<UiButton
+							variant="soft"
+							:disabled="busy || deleting"
+							@click="panel = null"
+						>
 							{{ panel === "leave" ? "Stay" : "Cancel" }}
 						</UiButton>
 						<UiButton
@@ -569,8 +519,7 @@ const onDecline = (participantId: string) => {
 					     edited anymore, only deleted -->
 					<template v-else-if="activity.isOwner">
 						<UiButton
-							on-paper
-							variant="danger"
+							variant="danger-soft"
 							class="flex-1"
 							@click="
 								deleteError = '';
@@ -580,28 +529,25 @@ const onDecline = (participantId: string) => {
 							Delete
 						</UiButton>
 						<UiButton
-							on-paper
 							v-if="!activity.isOver"
 							:to="`/activities/${activity.slug}/edit`"
-							variant="primary"
+							variant="soft"
 							class="flex-1"
 						>
 							Edit
 						</UiButton>
 					</template>
 					<UiButton
-						on-paper
 						v-else-if="activity.myStatus === 'accepted'"
-						variant="danger"
+						variant="danger-soft"
 						class="flex-1"
 						@click="panel = 'leave'"
 					>
 						Leave
 					</UiButton>
 					<UiButton
-						on-paper
 						v-else-if="activity.myStatus === 'pending'"
-						variant="danger"
+						variant="danger-soft"
 						class="flex-1"
 						:disabled="busy"
 						@click="onWithdraw"
@@ -609,7 +555,6 @@ const onDecline = (participantId: string) => {
 						{{ busy ? "Withdrawing..." : "Withdraw request" }}
 					</UiButton>
 					<UiButton
-						on-paper
 						v-else
 						variant="success"
 						class="flex-1"
@@ -626,8 +571,8 @@ const onDecline = (participantId: string) => {
 					<!-- The chat, next to the other actions (creator and who joined) -->
 					<UiButton
 						v-if="canChat"
-						on-paper
 						:to="`/chats/${activity.slug}`"
+						variant="primary"
 						class="flex-1"
 					>
 						<Icon name="nav:chats" class="size-5" aria-hidden="true" />
@@ -640,7 +585,7 @@ const onDecline = (participantId: string) => {
 				v-model:open="joinedToast"
 				title="You're in!"
 				text="We added you to the group chat."
-				class="bottom-[calc(--spacing(20)+env(safe-area-inset-bottom))]"
+				class="bottom-[calc(var(--nav-height)+--spacing(20))]"
 			/>
 		</template>
 		<UiSkeleton v-else variant="hero" class="-mt-17" />

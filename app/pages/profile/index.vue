@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Only for logged-in users, see app/middleware/auth.ts
-// No bottom nav (focus layout): ProfileView's action bar sits there instead
-definePageMeta({ middleware: "auth", layout: "focus" });
+// ProfileView's action bar sits above the bottom nav
+definePageMeta({ middleware: "auth" });
 
 useHead({
 	title: "Profile",
