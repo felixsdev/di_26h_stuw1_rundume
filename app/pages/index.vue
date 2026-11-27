@@ -15,6 +15,10 @@ const moodFilter = ref<MoodFilter>({
 });
 const filterOpen = ref(false);
 
+// Last map view: useState outlives the page, so after opening an activity and
+// coming back the map shows the same spot (null = default view)
+const camera = useState<MapCamera | null>("discover-camera", () => null);
+
 // An activity shows when it passes the header filters and its moods are at
 // most MOOD_CLOSE steps from the picked levels in total (moodDistance).
 // close: not an exact match
@@ -79,8 +83,10 @@ watch(filterOpen, (open) => {
 		>
 			<MapView
 				v-model:selected="selectedId"
+				v-model:camera="camera"
 				:markers="markers"
 				:center="filter.place ?? undefined"
+				:radius="filter.radius"
 				class="h-full"
 			/>
 		</div>

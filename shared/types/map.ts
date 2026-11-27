@@ -20,3 +20,12 @@ export type MapMarker = MapPoint & {
 // A place found by the location filter's search (usePlaceSearch). detail:
 // where it is, e.g. "Lucerne, Switzerland"
 export type PlaceResult = FilterPlace & { detail: string };
+
+// Where the camera looks (Mapbox: center, zoom, pitch, bearing), to bring a map
+// back to the same view
+export type MapCamera = {
+	center: MapPoint;
+	zoom: number;
+	pitch: number;
+	bearing: number;
+};

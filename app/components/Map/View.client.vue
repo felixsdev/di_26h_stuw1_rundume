@@ -8,6 +8,10 @@
 //                                 one selects its id, tapping the map clears it
 //                                 (center: flies there when it changes)
 //   <MapView v-model:point="..." />   tap the map to set one point (form)
+//   v-model:camera: the parent keeps the last view, the map reopens on it
+//   radius (km, with center): draws that circle around the center. The map
+//                                 starts at street level as usual and frames
+//                                 the circle only when center or radius change
 // Main build, not mapbox-gl/esm (used in the Mapbox npm guide): with
 // fingerprinting protection (private mode) the ESM build never loads its
 // Lite module and crashes on every frame (setupElevationDraw, v3.35)
@@ -15,7 +19,7 @@ import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
 const props = withDefaults(
-	defineProps<{ markers?: MapMarker[]; center?: MapPoint }>(),
+	defineProps<{ markers?: MapMarker[]; center?: MapPoint; radius?: number }>(),
 	{ markers: () => [] },
 );
 
@@ -29,6 +33,11 @@ const picker = point.value !== undefined;
 
 // Id of the tapped pin, null = none
 const selected = defineModel<string | null>("selected", { default: null });
+
+// Last camera, kept by the parent so the map opens on the same view after
+// coming back. Only used with v-model:camera; null = not moved yet (default
+// view)
+const camera = defineModel<MapCamera | null>("camera");
 
 // Same as ink in main.css; Mapbox colors the pin's SVG itself
 const PIN_COLOR = "#2b2420";
@@ -143,6 +152,41 @@ const drawPoint = () => {
 	pickedMarker.setLngLat([point.value.lng, point.value.lat]).addTo(map);
 };
 
+// Radius circle: a GeoJSON polygon around the center, null = none (no center
+// or radius). Its bounds, [west, south, east, north], frame the view on it
+const circle = computed(() => {
+	if (!props.center || !props.radius) return null;
+	const ring = circleRing(props.center, props.radius);
+	const lngs = ring.map(([lng]) => lng);
+	const lats = ring.map(([, lat]) => lat);
+	return {
+		feature: {
+			type: "Feature",
+			properties: {},
+			geometry: { type: "Polygon", coordinates: [ring] },
+		} satisfies GeoJSON.Feature,
+		bounds: [
+			Math.min(...lngs),
+			Math.min(...lats),
+			Math.max(...lngs),
+			Math.max(...lats),
+		] as [number, number, number, number],
+	};
+});
+// Room around the circle when framing it, in px (Mapbox docs: fitBounds padding)
+const CIRCLE_PADDING = 24;
+const EMPTY: GeoJSON.FeatureCollection = {
+	type: "FeatureCollection",
+	features: [],
+};
+
+// Sets the circle source's shape. Runs only once the style has loaded: sources
+// and layers can't be added before (Mapbox example: GeoJSON polygon)
+const drawCircle = () => {
+	const source = map?.getSource<mapboxgl.GeoJSONSource>("radius");
+	source?.setData(circle.value?.feature ?? EMPTY);
+};
+
 // Read once during setup: composables can't be called after the await below
 const accessToken = useRuntimeConfig().public.mapboxToken;
 let unmounted = false;
@@ -156,15 +200,19 @@ onMounted(async () => {
 	map = new mapboxgl.Map({
 		accessToken,
 		container: container.value,
-		// An existing point (edit form) is shown instead of the default center
-		center: point.value
-			? [point.value.lng, point.value.lat]
-			: props.center
-				? [props.center.lng, props.center.lat]
-				: CENTER,
-		zoom: ZOOM,
+		// A saved camera (back on the page) comes first, then an existing point
+		// (edit form), then the default center
+		center: camera.value
+			? [camera.value.center.lng, camera.value.center.lat]
+			: point.value
+				? [point.value.lng, point.value.lat]
+				: props.center
+					? [props.center.lng, props.center.lat]
+					: CENTER,
+		zoom: camera.value?.zoom ?? ZOOM,
 		// Start tilted (0 = straight down, max 85) for a slight 3D view
-		pitch: 50,
+		pitch: camera.value?.pitch ?? 50,
+		bearing: camera.value?.bearing ?? 0,
 		// Mapbox logo (bottom left) and text attribution (bottom right) stay at
 		// their defaults: both are required and must stay visible. The text
 		// collapses to an (i) button by itself on maps under 640 px wide
@@ -187,6 +235,38 @@ onMounted(async () => {
 	}
 	// Fires on every frame of a drag, zoom, rotate or flyTo
 	map.on("move", stack);
+	// Saves the camera once a move has ended (Mapbox docs: moveend), for
+	// v-model:camera
+	map.on("moveend", () => {
+		if (!map || camera.value === undefined) return;
+		const center = map.getCenter();
+		camera.value = {
+			center: { lng: center.lng, lat: center.lat },
+			zoom: map.getZoom(),
+			pitch: map.getPitch(),
+			bearing: map.getBearing(),
+		};
+	});
+	// Radius circle: a light ink fill with an ink outline, under the pins
+	// (markers are DOM nodes, always above the map's layers)
+	map.on("load", () => {
+		map?.addSource("radius", {
+			type: "geojson",
+			data: circle.value?.feature ?? EMPTY,
+		});
+		map?.addLayer({
+			id: "radius-fill",
+			type: "fill",
+			source: "radius",
+			paint: { "fill-color": PIN_COLOR, "fill-opacity": 0.08 },
+		});
+		map?.addLayer({
+			id: "radius-line",
+			type: "line",
+			source: "radius",
+			paint: { "line-color": PIN_COLOR, "line-width": 2, "line-opacity": 0.6 },
+		});
+	});
 	drawMarkers();
 	drawPoint();
 
@@ -200,11 +280,15 @@ onMounted(async () => {
 watch(() => props.markers, drawMarkers, { deep: true });
 watch(point, drawPoint, { deep: true });
 watch(selected, highlight);
-// Same zoom, animated (Mapbox docs: map.flyTo())
+// New center or radius: with a circle, redraw it and frame it (Mapbox docs:
+// map.fitBounds()), else fly there at the same zoom (map.flyTo())
+watch(circle, drawCircle);
 watch(
-	() => props.center,
-	(center) => {
-		if (center) map?.flyTo({ center: [center.lng, center.lat] });
+	() => [props.center, props.radius] as const,
+	([center]) => {
+		if (circle.value)
+			map?.fitBounds(circle.value.bounds, { padding: CIRCLE_PADDING });
+		else if (center) map?.flyTo({ center: [center.lng, center.lat] });
 	},
 );
 
