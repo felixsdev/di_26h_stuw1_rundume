@@ -102,9 +102,9 @@ watch(step, () => {
 </script>
 
 <template>
-	<!-- Full screen height (minus the layout's py-6), so the button sits at the
-	     bottom of every step -->
 	<div class="flex min-h-[calc(100dvh-3rem)] flex-col gap-4">
+		<!-- Full screen height (minus the layout's py-6), so the button sits at the
+		     bottom of every step -->
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>

@@ -34,9 +34,9 @@ const register = async () => {
 </script>
 
 <template>
-	<!-- Full screen height (minus the layout's py-6), so the button sits at the
-	     bottom -->
 	<div class="flex min-h-[calc(100dvh-3rem)] flex-col gap-4">
+		<!-- Full screen height (minus the layout's py-6), so the button sits at the
+		     bottom -->
 		<NavSteps :step="1" :total="ONBOARDING_STEPS" back="/welcome" />
 
 		<!-- After signing up: the link in the email continues the signup -->

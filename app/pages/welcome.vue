@@ -15,9 +15,9 @@ if (user.value) {
 </script>
 
 <template>
-	<!-- Full screen height (minus the layout's py-6), so the buttons sit at the
-	     bottom like on the onboarding steps -->
 	<div class="flex min-h-[calc(100dvh-3rem)] flex-col gap-4">
+		<!-- Full screen height (minus the layout's py-6), so the buttons sit at the
+		     bottom like on the onboarding steps -->
 		<!-- Placeholder illustration: one blob with an activity icon on it -->
 		<div
 			class="relative mx-auto grid h-80 w-64 place-items-center"
