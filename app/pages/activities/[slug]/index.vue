@@ -309,16 +309,6 @@ const onDecline = (participantId: string) => {
 				<div class="rounded-card bg-paper px-4 py-2">
 					<ActivityInfoRow icon="nav:calendar" :title="dateLine">
 						<UiTag v-if="activity.isOver" type="dark">Started</UiTag>
-						<!-- .ics file, a cream pill like View Participants. external:
-						     a server route, not a page -->
-						<NuxtLink
-							v-else
-							:to="activityCalendarUrl(activity.slug)"
-							external
-							class="flex h-11 shrink-0 hover-grow items-center rounded-pill bg-cream px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
-						>
-							Add to calendar
-						</NuxtLink>
 					</ActivityInfoRow>
 					<!-- Who's going: a cream pill opens the list, like the Route pill -->
 					<ActivityInfoRow
