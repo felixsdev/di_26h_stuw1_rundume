@@ -24,14 +24,6 @@ const likeIcons = ref(likeIconsToEdit(profile.value));
 const errorMessage = ref("");
 const loading = ref(false);
 
-// Latest birth date allowed: AGE_MIN years ago today. A hint for the date
-// picker only, the API checks it
-const latestBirthDate = (() => {
-	const today = new Date();
-	today.setFullYear(today.getFullYear() - AGE_MIN);
-	return today.toISOString().slice(0, 10);
-})();
-
 const save = async () => {
 	errorMessage.value = "";
 	loading.value = true;
@@ -75,7 +67,7 @@ const save = async () => {
 						label="Birth date (only your age is shown)"
 						type="date"
 						min="1900-01-01"
-						:max="latestBirthDate"
+						:max="latestBirthDate()"
 					/>
 					<UiInput
 						v-model="fields.location"
