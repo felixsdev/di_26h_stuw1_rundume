@@ -9,7 +9,7 @@
 // Touch and mouse: tap anywhere on a pill to jump to that level, or drag
 // (iOS Safari only moves a native range by its thumb, so the pill handles the
 // pointer itself). Keyboard and screen readers: a hidden range input per pill.
-// onPaper: on a paper card (activity form) the pills are cream
+// onPaper: on a paper card (activity form and page) the pills are sand
 const props = withDefaults(
 	defineProps<{ min?: number; onPaper?: boolean; readonly?: boolean }>(),
 	{ min: 0 },
@@ -76,7 +76,7 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 			<div
 				class="relative h-48 w-16 overflow-hidden rounded-pill transition-colors duration-300 select-none has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
 				:class="[
-					model[mood.key] ? (onPaper ? 'bg-cream' : 'bg-paper') : 'bg-sand',
+					model[mood.key] ? (onPaper ? 'bg-sand' : 'bg-paper') : 'bg-sand',
 					!readonly && 'cursor-pointer touch-none',
 				]"
 				:role="readonly ? 'img' : undefined"

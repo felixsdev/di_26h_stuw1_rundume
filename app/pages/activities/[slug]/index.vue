@@ -369,7 +369,7 @@ const onDecline = (participantId: string) => {
 					<h2 class="type-section">Mood</h2>
 					<!-- The same pills as in the activity form, only shown -->
 					<div class="rounded-card bg-paper p-4">
-						<MoodSliders :model-value="moods" :min="MOOD_MIN" readonly />
+						<MoodSliders :model-value="moods" :min="MOOD_MIN" on-paper readonly />
 					</div>
 				</section>
 
