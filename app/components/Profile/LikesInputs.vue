@@ -2,7 +2,10 @@
 // The LIKES_COUNT fields for the words someone likes, each with an icon to
 // pick (app/assets/icons/activities/), used on /onboarding and /profile/edit.
 // Same rules as the API (shared/utils/limits.ts, activityIcons.ts).
-// The icons are radio buttons, so the browser asks for one per word
+// The icons are radio buttons, so the browser asks for one per word.
+// heading: false keeps the legend for screen readers only, when the page
+// already has a title for it (the onboarding step)
+withDefaults(defineProps<{ heading?: boolean }>(), { heading: true });
 const likes = defineModel<string[]>({ required: true });
 const icons = defineModel<string[]>("icons", { required: true });
 const examples = ["hiking", "coffee", "jazz"];
@@ -13,7 +16,9 @@ const { activityIcons } = useRuntimeConfig().public;
 	<!-- min-w-0: a fieldset is min-content wide by default, which would stretch
 	     the page to fit the icon rows instead of letting them scroll -->
 	<fieldset class="min-w-0 space-y-8">
-		<legend class="mb-4 type-section">{{ LIKES_COUNT }} words you like</legend>
+		<legend :class="heading ? 'mb-4 type-section' : 'sr-only'">
+			{{ LIKES_COUNT }} words you like
+		</legend>
 		<div v-for="(_, index) in likes" :key="index" class="space-y-2">
 			<UiInput
 				v-model="likes[index]!"
