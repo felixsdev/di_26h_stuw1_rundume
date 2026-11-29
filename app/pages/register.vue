@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// Step 1 of the signup (NavSteps): email and password. Supabase then sends a
+// confirmation link; its landing page continues with /onboarding (steps 2–4)
+definePageMeta({ layout: "focus" });
+
 useHead({
 	title: "Register",
 });
@@ -30,14 +34,35 @@ const register = async () => {
 </script>
 
 <template>
-	<div class="space-y-4">
-		<NavHeader title="Register" />
+	<!-- Full screen height (minus the layout's py-6), so the button sits at the
+	     bottom -->
+	<div class="flex min-h-[calc(100dvh-3rem)] flex-col gap-4">
+		<NavSteps :step="1" :total="ONBOARDING_STEPS" back="/welcome" />
 
-		<UiAlert v-if="emailSent" type="success">
-			Check your email and click the link to confirm your account.
-		</UiAlert>
+		<!-- After signing up: the link in the email continues the signup -->
+		<template v-if="emailSent">
+			<span
+				class="relative mx-auto mt-8 size-24 motion-safe:animate-pop-in"
+				aria-hidden="true"
+			>
+				<Icon
+					name="dot:sky-blue"
+					class="absolute inset-0 size-full text-sky-blue"
+				/>
+				<Icon name="nav:mail" class="relative m-6 size-12" />
+			</span>
+			<h1 class="text-center type-title">Check your email</h1>
+			<p class="text-center text-base text-muted">
+				We sent a link to <strong class="text-ink">{{ email }}</strong>. Open it
+				to continue.
+			</p>
+		</template>
 
-		<form v-else class="space-y-4" @submit.prevent="register">
+		<form v-else class="flex flex-1 flex-col gap-4" @submit.prevent="register">
+			<h1 class="type-title">What's your email?</h1>
+			<p class="text-base text-muted">
+				We'll send you a link to confirm it's really you.
+			</p>
 			<UiFieldGroup>
 				<UiInput
 					v-model="email"
@@ -55,7 +80,16 @@ const register = async () => {
 				/>
 			</UiFieldGroup>
 			<AuthPasswordRules :password="password" />
-			<UiActionBar>
+			<p class="text-base text-muted">
+				Already have an account?
+				<NuxtLink to="/login" class="font-bold text-ink underline">
+					Sign in
+				</NuxtLink>
+			</p>
+			<UiActionBar class="mt-auto">
+				<p class="text-center text-sm text-muted">
+					No spam, only your link and news about your events.
+				</p>
 				<UiAlert v-if="errorMessage" type="error">
 					{{ errorMessage }}
 				</UiAlert>
@@ -65,16 +99,9 @@ const register = async () => {
 					:disabled="loading || !isStrongPassword(password)"
 					type="submit"
 				>
-					{{ loading ? "Creating..." : "Create account" }}
+					{{ loading ? "Creating..." : "Continue" }}
 				</UiButton>
 			</UiActionBar>
 		</form>
-
-		<p class="text-base text-muted">
-			Already have an account?
-			<NuxtLink to="/login" class="font-bold text-ink underline">
-				Sign in
-			</NuxtLink>
-		</p>
 	</div>
 </template>
