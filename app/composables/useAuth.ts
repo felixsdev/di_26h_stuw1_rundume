@@ -46,8 +46,8 @@ export const useAuth = () => {
 		return !data.session;
 	};
 
-	// The 6-digit code from the signup email ({{ .Token }} in the "Confirm
-	// signup" template). A right code confirms the email and signs in.
+	// The code from the signup email (SIGNUP_CODE_LENGTH digits, {{ .Token }} in the
+	// "Confirm signup" template). A right code confirms the email and signs in.
 	// Docs: https://supabase.com/docs/reference/javascript/auth-verifyotp
 	const verifySignupCode = async (email: string, token: string) => {
 		const { error } = await supabase.auth.verifyOtp({

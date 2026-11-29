@@ -139,7 +139,8 @@ export const SOCIAL_SITES = {
 // register, profile, likes, permissions (the "Thanks" screen has none)
 export const ONBOARDING_STEPS = 4;
 
-// The code in the signup email ({{ .Token }}): its digits, and how long
-// Supabase makes you wait before sending a new one
-export const SIGNUP_CODE_LENGTH = 6;
+// The code in the signup email ({{ .Token }}): its digits (must match
+// Supabase dashboard → Auth → Providers → Email → "Email OTP length"), and
+// how long Supabase makes you wait before sending a new one
+export const SIGNUP_CODE_LENGTH = 8;
 export const RESEND_SECONDS = 60;

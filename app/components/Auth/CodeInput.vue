@@ -28,7 +28,7 @@ const onInput = (event: Event) => {
 			<span
 				v-for="index in SIGNUP_CODE_LENGTH"
 				:key="index"
-				class="grid h-16 flex-1 place-items-center rounded-small bg-paper font-display text-[1.75rem] font-bold text-ink"
+				class="grid h-14 min-w-0 flex-1 place-items-center rounded-small bg-paper font-display text-[1.5rem] font-bold text-ink"
 				:class="
 					focused &&
 					index - 1 === Math.min(code.length, SIGNUP_CODE_LENGTH - 1) &&

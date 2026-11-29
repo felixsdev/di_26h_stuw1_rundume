@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Step 1 of the signup (NavSteps): email and password, then on the same
-// screen the 6-digit code from the confirmation email. A right code signs
+// screen the code (SIGNUP_CODE_LENGTH digits) from the confirmation email. A right code signs
 // in and the onboarding (steps 2–4) follows. The link in the same email
 // still works too (/auth/confirm)
 definePageMeta({ layout: "focus" });
