@@ -134,3 +134,7 @@ export const SOCIAL_SITES = {
 	instagram_url: { label: "Instagram", host: "instagram.com" },
 	facebook_url: { label: "Facebook", host: "facebook.com" },
 } as const;
+
+// Steps with a progress bar (NavSteps) from signup to the end of onboarding:
+// register, profile, likes, permissions (the "Thanks" screen has none)
+export const ONBOARDING_STEPS = 4;
