@@ -19,6 +19,7 @@
 //   const { activity, error } = await useActivity(slug, { lazy: false });
 //   const { createActivity, updateActivity, deleteActivity, saveActivityPhoto } = useActivityActions();
 //   const { join, leave, removeParticipant, acceptRequest, declineRequest } = useParticipationActions();
+//   <a :href="activityCalendarUrl(slug)">Add to calendar</a>
 
 // lazy: false waits for the data before the page opens (what await does
 // without lazy). Docs: https://nuxt.com/docs/4.x/api/composables/use-fetch
@@ -72,6 +73,11 @@ export const useActivity = async (
 // Typed as a plain string: the URL pattern also matches the GET-only
 // /api/activities/map, so Nuxt would only allow GET on it
 const activityUrl = (slug: string): string => `/api/activities/${slug}`;
+
+// The activity as an .ics file, for a plain link ("Add to calendar"): phones
+// open it in their calendar app
+export const activityCalendarUrl = (slug: string): string =>
+	`${activityUrl(slug)}/calendar`;
 
 export const useActivityActions = () => {
 	// Returns { slug } of the new activity
