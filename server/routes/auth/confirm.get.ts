@@ -1,9 +1,10 @@
-// GET /auth/confirm → link from the signup, password reset and email change emails
+// GET /auth/confirm → link from the password reset and email change emails
 // Docs: https://supabase.com/docs/guides/auth/server-side/email-based-auth-with-pkce-flow-for-ssr
 //
+// Signup has no link, only a code ({{ .Token }}, entered on /register). A
+// signup link sent before that change still works here (type=email)
+//
 // Email template links (Supabase dashboard → Auth → Email Templates):
-// - Confirm signup:
-//   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email
 // - Reset password:
 //   {{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery
 // - Change email address:
@@ -19,8 +20,8 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { serverSupabaseClient } from "#supabase/server";
 
-// Next page per email type. Signup goes to the home page, which sends new
-// users on to /onboarding (onboarding.global.ts)
+// Next page per email type. An old signup link goes to the home page, which
+// sends new users on to /onboarding (onboarding.global.ts)
 const NEXT: Partial<Record<EmailOtpType, string>> = {
 	recovery: "/password/update",
 	email_change: "/confirm?confirmed=true&type=email_change",

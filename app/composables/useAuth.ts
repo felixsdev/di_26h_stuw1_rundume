@@ -36,8 +36,8 @@ export const useAuth = () => {
 		await loadUser();
 	};
 
-	// The confirmation email has a code (verifySignupCode) and a link to
-	// /auth/confirm (email template), either one works.
+	// The confirmation email only has a code ({{ .Token }} in the "Confirm
+	// signup" template, no link), entered on /register (verifySignupCode).
 	// Returns true when Supabase sent that email first, so there is no session yet
 	const signUp = async (email: string, password: string) => {
 		const { data, error } = await supabase.auth.signUp({ email, password });
