@@ -11,7 +11,7 @@
 //   signing in
 //
 // Usage:
-//   const { user, signIn, signUp, signOut } = useAuth();
+//   const { user, signIn, signUp, verifySignupCode, signOut } = useAuth();
 
 export const useAuth = () => {
 	const supabase = useSupabaseClient();
@@ -36,13 +36,35 @@ export const useAuth = () => {
 		await loadUser();
 	};
 
-	// The confirmation email links to /auth/confirm (email template).
+	// The confirmation email has a code (verifySignupCode) and a link to
+	// /auth/confirm (email template), either one works.
 	// Returns true when Supabase sent that email first, so there is no session yet
 	const signUp = async (email: string, password: string) => {
 		const { data, error } = await supabase.auth.signUp({ email, password });
 		if (error) throw error;
 		if (data.session) await loadUser();
 		return !data.session;
+	};
+
+	// The 6-digit code from the signup email ({{ .Token }} in the "Confirm
+	// signup" template). A right code confirms the email and signs in.
+	// Docs: https://supabase.com/docs/reference/javascript/auth-verifyotp
+	const verifySignupCode = async (email: string, token: string) => {
+		const { error } = await supabase.auth.verifyOtp({
+			email,
+			token,
+			type: "email",
+		});
+		if (error) throw error;
+		await loadUser();
+	};
+
+	// Sends the signup email again, with a new code. Supabase allows it once
+	// every 60 seconds (RESEND_SECONDS).
+	// Docs: https://supabase.com/docs/reference/javascript/auth-resend
+	const resendSignupCode = async (email: string) => {
+		const { error } = await supabase.auth.resend({ type: "signup", email });
+		if (error) throw error;
 	};
 
 	// Never throws: with scope "local" the session is cleared even on error (only
@@ -89,6 +111,8 @@ export const useAuth = () => {
 		user,
 		signIn,
 		signUp,
+		verifySignupCode,
+		resendSignupCode,
 		signOut,
 		requestPasswordReset,
 		updatePassword,

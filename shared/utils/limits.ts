@@ -138,3 +138,8 @@ export const SOCIAL_SITES = {
 // Steps with a progress bar (NavSteps) from signup to the end of onboarding:
 // register, profile, likes, permissions (the "Thanks" screen has none)
 export const ONBOARDING_STEPS = 4;
+
+// The code in the signup email ({{ .Token }}): its digits, and how long
+// Supabase makes you wait before sending a new one
+export const SIGNUP_CODE_LENGTH = 6;
+export const RESEND_SECONDS = 60;

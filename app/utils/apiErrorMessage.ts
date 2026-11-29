@@ -11,7 +11,8 @@ import { isAuthApiError } from "@supabase/supabase-js";
 const AUTH_MESSAGES: Record<string, string> = {
 	invalid_credentials: "Wrong email or password",
 	email_not_confirmed:
-		"Confirm your email first, with the link we sent you when you registered",
+		"Confirm your email first: register again with this address to get a new code",
+	otp_expired: "This code is wrong or has expired",
 	current_password_mismatch: "Your current password is wrong",
 	current_password_required: "Enter your current password",
 	same_password: "Your new password must be different from the current one",
