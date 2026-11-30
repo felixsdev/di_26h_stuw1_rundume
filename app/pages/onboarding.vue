@@ -20,7 +20,7 @@ const STEPS = ["profile", "likes", "done"] as const;
 type Step = (typeof STEPS)[number];
 
 const route = useRoute();
-const { user, signOut } = useAuth();
+const { user } = useAuth();
 // Only fetched when logged in (the API answers 401 otherwise)
 const { profile, error: loadError } = user.value
 	? await useProfile({ lazy: false })
@@ -90,16 +90,6 @@ const saveLikes = () =>
 
 // The last step ends here
 const finish = () => navigateTo("/", { replace: true });
-
-// Every other page leads back to the steps until the likes are saved, so logging out
-// has to be possible. signOut never throws (useAuth.ts)
-const loggingOut = ref(false);
-const onLogout = async () => {
-	loggingOut.value = true;
-	await signOut();
-	loggingOut.value = false;
-	return navigateTo("/onboarding");
-};
 
 // A step changed: its error doesn't belong to the next one
 watch(step, () => {
@@ -186,16 +176,6 @@ watch(step, () => {
 				>
 					{{ loading ? "Saving..." : "Continue" }}
 				</UiButton>
-				<!-- Every page leads back here, so logging out has to be possible.
-				     Not in the header: its right side is only for Skip -->
-				<button
-					type="button"
-					class="flex min-h-12 w-full cursor-pointer items-center justify-center text-sm font-bold text-muted hover:underline active:underline disabled:cursor-default"
-					:disabled="loggingOut"
-					@click="onLogout"
-				>
-					{{ loggingOut ? "Logging out..." : "Log out" }}
-				</button>
 			</UiActionBar>
 		</form>
 
