@@ -23,7 +23,8 @@ useHead({
 	title: () => activity.value?.name,
 });
 
-// Delete asks in the action bar first (panel "delete")
+// Delete asks in a popup first
+const deleteOpen = ref(false);
 const deleteError = ref("");
 const deleting = ref(false);
 const onDelete = async () => {
@@ -113,9 +114,10 @@ const hasAction = computed(() => {
 	return a.myStatus !== "declined";
 });
 
-// The action opens into a small panel for a request message or to confirm
-// leaving or deleting
-const panel = ref<"request" | "leave" | "delete" | null>(null);
+// Request to join opens into a small panel for a message. Leaving asks in a
+// popup first
+const panel = ref<"request" | null>(null);
+const leaveOpen = ref(false);
 
 // Join, leave and remove share one loading state and error message
 const busy = ref(false);
@@ -212,7 +214,7 @@ const onJoin = async () => {
 };
 const onWithdraw = () => run(() => leave(slug()), left);
 const onLeave = () => {
-	panel.value = null;
+	leaveOpen.value = false;
 	run(() => leave(slug()), left);
 };
 const onAccept = (participantId: string) =>
@@ -458,54 +460,23 @@ const onDecline = (participantId: string) => {
 
 			<!-- The actions, on a bar above the bottom nav, side by side when there
 			     are several (owner: Delete and Edit). Opens into a card for a
-			     request message or to confirm leaving or deleting -->
+			     request message -->
 			<UiActionBar v-if="hasAction" fixed class="motion-safe:animate-fade-in">
 				<UiAlert v-if="!activity.isOwner && actionError" type="error">
 					{{ actionError }}
 				</UiAlert>
-				<UiAlert v-if="panel === 'delete' && deleteError" type="error">
-					{{ deleteError }}
-				</UiAlert>
 				<div v-if="panel" class="space-y-4 rounded-card bg-cream p-4">
 					<UiTextarea
-						v-if="panel === 'request'"
 						v-model="requestMessage"
 						label="Message to the creator (optional)"
 						rows="3"
 						:maxlength="PARTICIPATION_MESSAGE_MAX"
 					/>
-					<p v-else-if="panel === 'leave'" class="text-base font-bold">
-						Leave this activity? If it's full or needs a request, you may not
-						get back in.
-					</p>
-					<p v-else class="text-base font-bold">
-						Delete this activity? This can't be undone.
-					</p>
 					<div class="grid grid-cols-2 gap-2">
-						<UiButton
-							variant="soft"
-							:disabled="busy || deleting"
-							@click="panel = null"
-						>
-							{{ panel === "leave" ? "Stay" : "Cancel" }}
+						<UiButton variant="soft" :disabled="busy" @click="panel = null">
+							Cancel
 						</UiButton>
-						<UiButton
-							v-if="panel === 'delete'"
-							variant="danger-solid"
-							:disabled="deleting"
-							@click="onDelete"
-						>
-							{{ deleting ? "Deleting..." : "Yes, delete" }}
-						</UiButton>
-						<UiButton
-							v-else-if="panel === 'leave'"
-							variant="danger-solid"
-							:disabled="busy"
-							@click="onLeave"
-						>
-							{{ busy ? "Leaving..." : "Yes, leave" }}
-						</UiButton>
-						<UiButton v-else variant="success" :disabled="busy" @click="onJoin">
+						<UiButton variant="success" :disabled="busy" @click="onJoin">
 							{{ busy ? "Sending..." : "Send request" }}
 						</UiButton>
 					</div>
@@ -523,7 +494,7 @@ const onDecline = (participantId: string) => {
 							class="flex-1"
 							@click="
 								deleteError = '';
-								panel = 'delete';
+								deleteOpen = true;
 							"
 						>
 							Delete
@@ -541,7 +512,7 @@ const onDecline = (participantId: string) => {
 						v-else-if="activity.myStatus === 'accepted'"
 						variant="danger-soft"
 						class="flex-1"
-						@click="panel = 'leave'"
+						@click="leaveOpen = true"
 					>
 						Leave
 					</UiButton>
@@ -587,6 +558,44 @@ const onDecline = (participantId: string) => {
 				text="We added you to the group chat."
 				class="bottom-[calc(var(--nav-height)+--spacing(20))]"
 			/>
+
+			<!-- Leave and delete ask in a popup first -->
+			<UiDialog v-model:open="leaveOpen" title="Leave activity">
+				<div class="space-y-4">
+					<p class="text-base font-medium">
+						Leave this activity? If it's full or needs a request, you may not
+						get back in.
+					</p>
+					<div class="grid grid-cols-2 gap-2">
+						<UiButton :disabled="busy" @click="leaveOpen = false">
+							Stay
+						</UiButton>
+						<UiButton variant="danger-solid" :disabled="busy" @click="onLeave">
+							{{ busy ? "Leaving..." : "Yes, leave" }}
+						</UiButton>
+					</div>
+				</div>
+			</UiDialog>
+			<UiDialog v-model:open="deleteOpen" title="Delete activity">
+				<div class="space-y-4">
+					<p class="text-base font-medium">
+						Delete this activity? This can't be undone.
+					</p>
+					<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>
+					<div class="grid grid-cols-2 gap-2">
+						<UiButton :disabled="deleting" @click="deleteOpen = false">
+							Cancel
+						</UiButton>
+						<UiButton
+							variant="danger-solid"
+							:disabled="deleting"
+							@click="onDelete"
+						>
+							{{ deleting ? "Deleting..." : "Yes, delete" }}
+						</UiButton>
+					</div>
+				</div>
+			</UiDialog>
 		</template>
 		<UiSkeleton v-else variant="hero" class="-mt-17" />
 	</div>
