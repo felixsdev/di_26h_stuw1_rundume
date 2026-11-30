@@ -219,15 +219,7 @@ watch(step, () => {
 				:step="4"
 				:total="ONBOARDING_STEPS"
 				back="/onboarding?step=likes"
-			>
-				<button
-					type="button"
-					class="min-h-11 cursor-pointer text-sm font-bold text-ink hover:underline active:underline"
-					@click="goTo('done')"
-				>
-					Skip
-				</button>
-			</NavSteps>
+			/>
 			<h1 class="type-title">Almost done!</h1>
 			<p class="text-base text-muted">
 				Two permissions so the app works better for you. Both are coming soon,
@@ -270,6 +262,13 @@ watch(step, () => {
 				</li>
 			</ul>
 			<UiActionBar class="mt-auto">
+				<button
+					type="button"
+					class="flex min-h-12 w-full cursor-pointer items-center justify-center text-base font-bold text-ink hover:underline active:underline"
+					@click="goTo('done')"
+				>
+					Skip
+				</button>
 				<UiButton variant="primary" class="w-full" @click="goTo('done')">
 					Continue
 				</UiButton>
