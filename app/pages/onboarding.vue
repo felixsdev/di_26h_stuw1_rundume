@@ -88,6 +88,41 @@ const saveLikes = () =>
 		"permissions",
 	);
 
+// Location switch (step 4): turning it on makes the browser ask. Allowed,
+// Discover's location filter starts at the user's place. A browser
+// permission can't be taken back from a page, so once on it stays on (and
+// off once blocked): the line below says where to change it
+const { permission, locate } = useDeviceLocation();
+const { filter } = useActivityFilter();
+const locating = ref(false);
+const locationError = ref("");
+const locationOn = computed({
+	get: () => permission.value === "granted" || locating.value,
+	set: async (on) => {
+		if (!on) return;
+		locationError.value = "";
+		locating.value = true;
+		try {
+			filter.value = { ...filter.value, place: await locate() };
+		} catch (error) {
+			locationError.value = (error as Error).message;
+		} finally {
+			locating.value = false;
+		}
+	},
+});
+const locationNote = computed(() => {
+	if (locating.value) return "Asking your browser...";
+	if (locationError.value) return locationError.value;
+	if (permission.value === "granted")
+		return "On. You can turn it off in your browser's settings.";
+	if (permission.value === "denied")
+		return "Blocked. You can allow it in your browser's settings.";
+	if (permission.value === "unsupported")
+		return "Your browser can't share its location.";
+	return "";
+});
+
 // The last step ends here
 const finish = () => navigateTo("/", { replace: true });
 
@@ -213,7 +248,7 @@ watch(step, () => {
 			</UiActionBar>
 		</form>
 
-		<!-- Step 4: permissions, none built yet. Can be skipped -->
+		<!-- Step 4: permissions (notifications not built yet). Can be skipped -->
 		<template v-else-if="step === 'permissions'">
 			<NavSteps
 				:step="4"
@@ -222,41 +257,51 @@ watch(step, () => {
 			/>
 			<h1 class="type-title">Almost done!</h1>
 			<p class="text-base text-muted">
-				Two permissions so the app works better for you. Both are coming soon,
-				nothing to do here yet.
+				Two permissions so the app works better for you. Notifications are
+				coming soon.
 			</p>
 			<ul class="space-y-4">
-				<li
-					v-for="item in [
-						{
-							title: 'Location',
-							text: 'Shows events near you. Others never see where you are.',
-							icon: 'nav:map-pin',
-							blob: 'dot:vanilla-1',
-							color: 'text-vanilla',
-						},
-						{
-							title: 'Notifications',
-							text: 'When someone joins, writes to you or an event starts soon.',
-							icon: 'nav:bell',
-							blob: 'dot:peach-2',
-							color: 'text-peach',
-						},
-					]"
-					:key="item.title"
-					class="flex items-center gap-4 rounded-card bg-paper p-4"
-				>
+				<li class="flex items-center gap-4 rounded-card bg-paper p-4">
 					<span class="relative size-11 shrink-0" aria-hidden="true">
 						<Icon
-							:name="item.blob"
-							class="absolute inset-0 size-full"
-							:class="item.color"
+							name="dot:vanilla-1"
+							class="absolute inset-0 size-full text-vanilla"
 						/>
-						<Icon :name="item.icon" class="relative m-2.5 size-6" />
+						<Icon name="nav:map-pin" class="relative m-2.5 size-6" />
 					</span>
 					<span class="min-w-0 flex-1">
-						<span class="block text-base font-bold">{{ item.title }}</span>
-						<span class="block text-sm text-muted">{{ item.text }}</span>
+						<span class="block text-base font-bold">Location</span>
+						<span class="block text-sm text-muted">
+							Shows events near you. Others never see where you are.
+						</span>
+						<span
+							v-if="locationNote"
+							class="mt-1 block text-sm font-bold"
+							:class="locationError ? 'text-red-700' : 'text-ink'"
+							aria-live="polite"
+						>
+							{{ locationNote }}
+						</span>
+					</span>
+					<UiSwitch
+						v-model="locationOn"
+						label="Location"
+						:disabled="locating || permission !== 'prompt'"
+					/>
+				</li>
+				<li class="flex items-center gap-4 rounded-card bg-paper p-4">
+					<span class="relative size-11 shrink-0" aria-hidden="true">
+						<Icon
+							name="dot:peach-2"
+							class="absolute inset-0 size-full text-peach"
+						/>
+						<Icon name="nav:bell" class="relative m-2.5 size-6" />
+					</span>
+					<span class="min-w-0 flex-1">
+						<span class="block text-base font-bold">Notifications</span>
+						<span class="block text-sm text-muted">
+							When someone joins, writes to you or an event starts soon.
+						</span>
 					</span>
 					<UiTag type="faded" class="shrink-0">Coming soon</UiTag>
 				</li>
@@ -294,7 +339,12 @@ watch(step, () => {
 			</p>
 			<ul class="divide-y divide-line rounded-card bg-paper px-4">
 				<li
-					v-for="item in ['Email confirmed', 'Profile created', 'Likes added']"
+					v-for="item in [
+						'Email confirmed',
+						'Profile created',
+						'Likes added',
+						...(permission === 'granted' ? ['Location on'] : []),
+					]"
 					:key="item"
 					class="flex min-h-14 items-center gap-4 py-2 text-base font-bold"
 				>
@@ -306,16 +356,32 @@ watch(step, () => {
 					</span>
 					{{ item }}
 				</li>
-				<!-- Not built yet: the badge and the two permissions (step 4) -->
+				<!-- Not on: the badge and notifications (not built yet), location while
+				     not allowed (step 4) -->
 				<li
 					v-for="item in [
 						{
 							label: 'Verified badge',
 							icon: 'nav:user-check',
 							bg: 'bg-sky-blue',
+							tag: 'Coming soon',
 						},
-						{ label: 'Location', icon: 'nav:map-pin', bg: 'bg-vanilla' },
-						{ label: 'Notifications', icon: 'nav:bell', bg: 'bg-peach' },
+						...(permission === 'granted'
+							? []
+							: [
+									{
+										label: 'Location',
+										icon: 'nav:map-pin',
+										bg: 'bg-vanilla',
+										tag: 'Off',
+									},
+								]),
+						{
+							label: 'Notifications',
+							icon: 'nav:bell',
+							bg: 'bg-peach',
+							tag: 'Coming soon',
+						},
 					]"
 					:key="item.label"
 					class="flex min-h-14 items-center gap-4 py-2 text-base font-bold"
@@ -328,7 +394,7 @@ watch(step, () => {
 						<Icon :name="item.icon" class="size-5" />
 					</span>
 					<span class="min-w-0 flex-1">{{ item.label }}</span>
-					<UiTag type="faded">Coming soon</UiTag>
+					<UiTag type="faded">{{ item.tag }}</UiTag>
 				</li>
 			</ul>
 			<UiActionBar class="mt-auto">
