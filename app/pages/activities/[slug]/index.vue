@@ -404,7 +404,7 @@ const onDecline = (participantId: string) => {
 							</NuxtLink>
 							<span v-if="decliningId !== participant.id" class="flex gap-2">
 								<UiButton
-									variant="danger"
+									on-paper
 									:disabled="busy"
 									@click="startDecline(participant.id)"
 								>
@@ -476,7 +476,7 @@ const onDecline = (participantId: string) => {
 						<UiButton variant="soft" :disabled="busy" @click="panel = null">
 							Cancel
 						</UiButton>
-						<UiButton variant="success" :disabled="busy" @click="onJoin">
+						<UiButton variant="primary" :disabled="busy" @click="onJoin">
 							{{ busy ? "Sending..." : "Send request" }}
 						</UiButton>
 					</div>
@@ -490,7 +490,7 @@ const onDecline = (participantId: string) => {
 					     edited anymore, only deleted -->
 					<template v-else-if="activity.isOwner">
 						<UiButton
-							variant="danger-soft"
+							variant="soft"
 							class="flex-1"
 							@click="
 								deleteError = '';
@@ -510,7 +510,7 @@ const onDecline = (participantId: string) => {
 					</template>
 					<UiButton
 						v-else-if="activity.myStatus === 'accepted'"
-						variant="danger-soft"
+						variant="soft"
 						class="flex-1"
 						@click="leaveOpen = true"
 					>
@@ -518,7 +518,7 @@ const onDecline = (participantId: string) => {
 					</UiButton>
 					<UiButton
 						v-else-if="activity.myStatus === 'pending'"
-						variant="danger-soft"
+						variant="soft"
 						class="flex-1"
 						:disabled="busy"
 						@click="onWithdraw"
@@ -527,7 +527,7 @@ const onDecline = (participantId: string) => {
 					</UiButton>
 					<UiButton
 						v-else
-						variant="success"
+						variant="primary"
 						class="flex-1"
 						:disabled="busy || activity.isOver || activity.full"
 						@click="activity.requires_approval ? (panel = 'request') : onJoin()"

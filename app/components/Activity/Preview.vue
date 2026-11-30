@@ -97,7 +97,7 @@ const canJoin = computed(
 				</UiButton>
 				<UiButton
 					v-else-if="canJoin"
-					variant="success"
+					variant="primary"
 					:disabled="busy"
 					class="flex-1"
 					@click="onJoin"

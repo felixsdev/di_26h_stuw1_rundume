@@ -1,20 +1,18 @@
 <script setup lang="ts">
 // Every button and button-styled link: a pill, at least 48 px high.
-// Action colors: success (green) commits something (save, create, join,
-// accept, send), danger (outlined, red text: delete, leave, logout) and
-// danger-solid (the final "yes, delete") remove something. primary (ink) is
-// for main actions that only go somewhere (sign in, edit). secondary: paper.
-// In the bar above the nav (UiActionBar fixed) nothing is white:
-// soft (sand) for the neutral ones, danger-soft (pale red) for removing.
+// primary (ink): main actions (join, request, chat, sign in). success (green)
+// saves something (save, create, accept, send). danger-solid (red) only for
+// the "Yes, …" button of a confirmation (delete, leave, decline). Everything
+// else is secondary (paper), also removing actions like delete or leave
+// that ask first. In the bar above the nav (UiActionBar fixed) nothing is
+// white: soft (sand).
 // icon: round, icon only (give it an aria-label). Grows on hover (hover-grow in main.css)
 type Variant =
 	| "primary"
 	| "secondary"
 	| "success"
-	| "danger"
 	| "danger-solid"
-	| "soft"
-	| "danger-soft";
+	| "soft";
 
 // onPaper: on a paper surface the paper variants
 // turn cream, so they keep their shape
@@ -35,15 +33,12 @@ const styles: Record<Variant, string> = {
 	primary: "bg-ink text-cream",
 	secondary: "bg-paper text-ink",
 	success: "bg-green-700 text-paper",
-	danger: "bg-paper text-red-700",
 	"danger-solid": "bg-red-700 text-paper",
 	soft: "bg-sand text-ink",
-	"danger-soft": "bg-red-100 text-red-700",
 };
 const paperStyles: typeof styles = {
 	...styles,
 	secondary: "bg-cream text-ink",
-	danger: "bg-cream text-red-700",
 };
 const color = computed(
 	() => (props.onPaper ? paperStyles : styles)[props.variant],
