@@ -119,12 +119,15 @@ const transform = computed(() => {
 	     out from. Taller content scrolls inside -->
 	<section
 		ref="sheet"
-		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col rounded-t-edge bg-cream text-ink shadow-[0_-4px_16px_rgb(0_0_0/0.08)]"
+		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col bg-cream text-ink drop-shadow-[0_-4px_16px_rgb(0_0_0/0.08)]"
 		:class="drag === null && 'transition-transform duration-300'"
 		:style="{ transform }"
 		@keydown.esc="open = false"
 	>
-		<!-- touch-none: the browser leaves the drag to us instead of scrolling -->
+		<!-- Sketch look: the top edge is a slightly wavy line with rounded
+		     corners (svg in the handle, so it drags too), the shadow follows
+		     it (drop-shadow).
+		     touch-none: the browser leaves the drag to us instead of scrolling -->
 		<button
 			ref="handle"
 			type="button"
@@ -137,12 +140,29 @@ const transform = computed(() => {
 			@pointercancel="onPointerUp"
 			@click="onClick"
 		>
+			<svg
+				viewBox="0 0 400 10"
+				preserveAspectRatio="none"
+				class="absolute inset-x-0 bottom-full -mb-px h-2.5 w-full fill-cream"
+				aria-hidden="true"
+			>
+				<path
+					d="M0 10C0 5 5 2 16 1.8C70 0.6 120 3.2 180 2.2S280 0.4 330 2 380 1 388 1.4C397 2.2 400 6 400 10Z"
+				/>
+			</svg>
 			<span
 				ref="peek"
 				class="flex h-(--sheet-peek) items-center"
 				aria-hidden="true"
 			>
-				<span class="h-1.5 w-12 rounded-pill bg-ink" />
+				<!-- The lever: a short ink bar, a bit wobbly like drawn by hand -->
+				<svg viewBox="0 0 48 8" class="-mt-2 h-2 w-12 fill-none stroke-ink">
+					<path
+						d="M3 4.5C12 3 20 5 28 3.8S40 3.2 45 4.2"
+						stroke-width="5"
+						stroke-linecap="round"
+					/>
+				</svg>
 			</span>
 			<span class="flex flex-col items-center gap-1" :style="fade">
 				<span class="type-section">{{ title }}</span>
