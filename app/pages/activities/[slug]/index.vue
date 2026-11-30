@@ -97,10 +97,10 @@ const point = computed<MapPoint | null>(() => {
 	return lat == null || lng == null ? null : { lat, lng };
 });
 
-// Date row of the info card: "Tomorrow · 18:00–20:00"
+// Date row of the info card: "Tomorrow, 18:00-20:00"
 const dateLine = computed(() =>
 	activity.value
-		? `${formatDayHeading(activity.value.starts_at, now.value)} · ${formatTimeRange(activity.value.starts_at, activity.value.ends_at)}`
+		? `${formatDayHeading(activity.value.starts_at, now.value)}, ${formatTimeRange(activity.value.starts_at, activity.value.ends_at)}`
 		: "",
 );
 

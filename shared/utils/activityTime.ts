@@ -88,26 +88,26 @@ const dateWords = (iso: string, withYear = true) => {
 	return `${p.weekday} ${p.day} ${p.month}${withYear ? ` ${p.year}` : ""}`;
 };
 
-// "Fri 21 Nov 2026, 18:00", "Fri 21 Nov 2026, 18:00–21:00" or, across
-// midnight, "Fri 21 Nov 2026, 18:00 – Sat 22 Nov, 02:00"
+// "Fri 21 Nov 2026, 18:00", "Fri 21 Nov 2026, 18:00-21:00" (hyphen: Satoshi's
+// en dash is too wide) or, across midnight, "Fri 21 Nov 2026, 18:00 – Sat 22 Nov, 02:00"
 export const formatActivityTime = (startsAt: string, endsAt: string | null) => {
 	const start = `${dateWords(startsAt)}, ${time(startsAt)}`;
 	if (!endsAt) return start;
 	if (zurichDateKey(endsAt) === zurichDateKey(startsAt))
-		return `${start}–${time(endsAt)}`;
+		return `${start}-${time(endsAt)}`;
 	const sameYear =
 		zurichDateKey(endsAt).slice(0, 4) === zurichDateKey(startsAt).slice(0, 4);
 	return `${start} – ${dateWords(endsAt, !sameYear)}, ${time(endsAt)}`;
 };
 
 // Date and time on two lines (activity detail page): "Fri 21 Nov 2026" and
-// "18:00", "18:00–21:00" or, across midnight, "18:00 – Sat 22 Nov, 02:00"
+// "18:00", "18:00-21:00" or, across midnight, "18:00 – Sat 22 Nov, 02:00"
 export const formatActivityDate = (startsAt: string) => dateWords(startsAt);
 
 export const formatTimeRange = (startsAt: string, endsAt: string | null) => {
 	if (!endsAt) return time(startsAt);
 	if (zurichDateKey(endsAt) === zurichDateKey(startsAt))
-		return `${time(startsAt)}–${time(endsAt)}`;
+		return `${time(startsAt)}-${time(endsAt)}`;
 	const sameYear =
 		zurichDateKey(endsAt).slice(0, 4) === zurichDateKey(startsAt).slice(0, 4);
 	return `${time(startsAt)} – ${dateWords(endsAt, !sameYear)}, ${time(endsAt)}`;
