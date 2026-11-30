@@ -11,12 +11,10 @@ export const validateChatMessage = (
 		throw createError({ status: 400, message: "Message must be text" });
 	}
 
-	const body = cleanMultilineText(raw);
+	// Emoji are allowed here (unlike the other text fields)
+	const body = cleanChatText(raw);
 	if (!body) {
 		throw createError({ status: 400, message: "Message can't be empty" });
-	}
-	if (EMOJI_PATTERN.test(body)) {
-		throw createError({ status: 400, message: "Message can't contain emoji" });
 	}
 	if (body.length > CHAT_MESSAGE_MAX) {
 		throw createError({

@@ -75,7 +75,7 @@ export const MOODS: {
 	},
 ];
 
-// Emoji are not allowed in any text field. \p{Regional_Indicator} matches the
+// Emoji are not allowed in any text field except chat messages. \p{Regional_Indicator} matches the
 // letter pairs that form flags (🇨🇭), which \p{Extended_Pictographic} doesn't.
 // Used by both the API validation and the name input's pattern attribute
 const EMOJI = "\\p{Extended_Pictographic}\\p{Regional_Indicator}";

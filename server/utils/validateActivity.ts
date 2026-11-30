@@ -23,6 +23,19 @@ const cleanText = (value: unknown, control: RegExp) =>
 export const cleanMultilineText = (value: unknown) =>
 	cleanText(value, CONTROL_EXCEPT_NEWLINE);
 
+// Like INVISIBLE, but keeps what joins emoji together: the zero-width joiner
+// (family, ❤️‍🔥) and tag characters (subdivision flags)
+const INVISIBLE_EXCEPT_EMOJI = /[^\P{Cf}\u200D\u{E0020}-\u{E007F}]/gu;
+
+// For chat messages, which may contain emoji (used by validateChatMessage)
+export const cleanChatText = (value: unknown) =>
+	typeof value === "string"
+		? value
+				.replace(CONTROL_EXCEPT_NEWLINE, "")
+				.replace(INVISIBLE_EXCEPT_EMOJI, "")
+				.trim()
+		: "";
+
 // "" or missing → null; anything else must be a time that exists
 const toInstant = (value: unknown, label: string) => {
 	if (value === undefined || value === null || value === "") return null;
