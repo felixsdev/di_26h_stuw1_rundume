@@ -3,7 +3,7 @@
 // initial (UiAvatar, same as everywhere else) in an ink ring that opens the
 // profile. Signed out: a "Log in" paper pill to /onboarding (the welcome screen, which links
 // to login and register). Hidden on the own profile and its subpages (/profile,
-// /profile/edit, /settings) when signed in, /onboarding, /login and /register when signed
+// /profile/edit, /settings) when signed in, /onboarding and /login when signed
 // out
 const { user } = useAuth();
 const route = useRoute();
@@ -17,7 +17,7 @@ const { profile } = user.value
 const hidden = computed(() =>
 	user.value
 		? ["/profile", "/profile/edit", "/settings"].includes(route.path)
-		: ["/onboarding", "/login", "/register"].includes(route.path),
+		: ["/onboarding", "/login"].includes(route.path),
 );
 </script>
 

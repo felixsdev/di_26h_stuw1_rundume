@@ -1,0 +1,92 @@
+<script setup lang="ts">
+// Onboarding step 5: thanks, what's done and what's not on yet. Let's go →
+// Discover
+defineProps<{ profile: Profile }>();
+// Location allowed on step 4 (the browser remembers it)
+const { permission } = useDeviceLocation();
+const finish = () => navigateTo("/", { replace: true });
+</script>
+
+<template>
+	<div class="flex flex-1 flex-col gap-4">
+		<NavSteps
+			:step="5"
+			:total="ONBOARDING_STEPS"
+			back="/onboarding?step=permissions"
+		/>
+		<UiAvatar
+			:name="profile.username"
+			:photo="profile.photo"
+			class="mx-auto size-32 font-display text-[4rem] motion-safe:animate-pop-in"
+		/>
+		<h1 class="text-center type-title">Thanks, {{ profile.username }}!</h1>
+		<p class="text-center text-base text-muted">
+			Your profile is ready. You can start right away.
+		</p>
+		<ul class="divide-y divide-line rounded-card bg-paper px-4">
+			<li
+				v-for="item in [
+					'Email confirmed',
+					'Profile created',
+					'Likes added',
+					...(permission === 'granted' ? ['Location on'] : []),
+				]"
+				:key="item"
+				class="flex min-h-14 items-center gap-4 py-2 text-base font-bold"
+			>
+				<span
+					class="grid size-8 shrink-0 place-items-center rounded-pill bg-green-100 text-green-700"
+					aria-hidden="true"
+				>
+					<Icon name="nav:check" class="size-5" />
+				</span>
+				{{ item }}
+			</li>
+			<!-- Not on: the badge and notifications (not built yet), location while
+			     not allowed (step 4) -->
+			<li
+				v-for="item in [
+					{
+						label: 'Verified badge',
+						icon: 'nav:user-check',
+						bg: 'bg-sky-blue',
+						tag: 'Coming soon',
+					},
+					...(permission === 'granted'
+						? []
+						: [
+								{
+									label: 'Location',
+									icon: 'nav:map-pin',
+									bg: 'bg-vanilla',
+									tag: 'Off',
+								},
+							]),
+					{
+						label: 'Notifications',
+						icon: 'nav:bell',
+						bg: 'bg-peach',
+						tag: 'Coming soon',
+					},
+				]"
+				:key="item.label"
+				class="flex min-h-14 items-center gap-4 py-2 text-base font-bold"
+			>
+				<span
+					class="grid size-8 shrink-0 place-items-center rounded-pill"
+					:class="item.bg"
+					aria-hidden="true"
+				>
+					<Icon :name="item.icon" class="size-5" />
+				</span>
+				<span class="min-w-0 flex-1">{{ item.label }}</span>
+				<UiTag type="faded">{{ item.tag }}</UiTag>
+			</li>
+		</ul>
+		<UiActionBar class="mt-auto">
+			<UiButton variant="primary" class="w-full" @click="finish">
+				Let's go
+			</UiButton>
+		</UiActionBar>
+	</div>
+</template>

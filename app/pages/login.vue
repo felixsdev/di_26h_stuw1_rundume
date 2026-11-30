@@ -60,7 +60,10 @@ const login = async () => {
 		</form>
 		<p class="text-base text-muted">
 			No account yet?
-			<NuxtLink to="/register" class="font-bold text-ink underline">
+			<NuxtLink
+				to="/onboarding?step=register"
+				class="font-bold text-ink underline"
+			>
 				Create account
 			</NuxtLink>
 		</p>

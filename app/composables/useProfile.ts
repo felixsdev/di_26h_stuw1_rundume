@@ -8,6 +8,7 @@
 // Usage:
 //   const { profile, error } = await useProfile();
 //   const { profile, error } = await useProfile({ lazy: false });
+//   const { profile, refresh } = await useProfile({ immediate: !!user.value });
 //   const { profile, error } = await usePublicProfile();
 //   const { profile, error } = await useUserProfile(() => route.params.username);
 //   const { updateProfile, saveProfilePhoto, deleteAccount } = useProfileActions();
@@ -17,13 +18,23 @@
 const PROFILE_KEY = "profile";
 const PUBLIC_PROFILE_KEY = "public-profile";
 
-export const useProfile = async ({ lazy = true }: LoadOptions = {}) => {
-	const { data: profile, error } = await useFetch("/api/profile", {
+// immediate: false loads nothing yet (logged out); refresh() loads it once
+// there is a user (/onboarding, after the signup code)
+export const useProfile = async ({
+	lazy = true,
+	immediate = true,
+}: LoadOptions & { immediate?: boolean } = {}) => {
+	const {
+		data: profile,
+		error,
+		refresh,
+	} = await useFetch("/api/profile", {
 		key: PROFILE_KEY,
 		lazy,
+		immediate,
 		getCachedData: staleWhileRevalidate,
 	});
-	return { profile, error };
+	return { profile, error, refresh };
 };
 
 // The logged-in user's own profile as others see it (for /profile)

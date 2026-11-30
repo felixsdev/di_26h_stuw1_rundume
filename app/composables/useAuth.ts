@@ -37,7 +37,7 @@ export const useAuth = () => {
 	};
 
 	// The confirmation email only has a code ({{ .Token }} in the "Confirm
-	// signup" template, no link), entered on /register (verifySignupCode).
+	// signup" template, no link), entered on /onboarding (verifySignupCode).
 	// Returns true when Supabase sent that email first, so there is no session yet
 	const signUp = async (email: string, password: string) => {
 		const { data, error } = await supabase.auth.signUp({ email, password });

@@ -1,7 +1,7 @@
 // GET /auth/confirm → link from the password reset and email change emails
 // Docs: https://supabase.com/docs/guides/auth/server-side/email-based-auth-with-pkce-flow-for-ssr
 //
-// Signup has no link, only a code ({{ .Token }}, entered on /register). A
+// Signup has no link, only a code ({{ .Token }}, entered on /onboarding). A
 // signup link sent before that change still works here (type=email)
 //
 // Email template links (Supabase dashboard → Auth → Email Templates):
