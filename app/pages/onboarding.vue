@@ -155,16 +155,7 @@ watch(step, () => {
 			class="flex flex-1 flex-col gap-4"
 			@submit.prevent="saveProfile"
 		>
-			<NavSteps :step="2" :total="ONBOARDING_STEPS">
-				<button
-					type="button"
-					class="min-h-11 cursor-pointer text-sm font-bold text-ink hover:underline active:underline disabled:cursor-default"
-					:disabled="loggingOut"
-					@click="onLogout"
-				>
-					{{ loggingOut ? "Logging out..." : "Log out" }}
-				</button>
-			</NavSteps>
+			<NavSteps :step="2" :total="ONBOARDING_STEPS" />
 			<h1 class="type-title">Tell us about you</h1>
 			<p class="text-base text-muted">
 				A photo, a username and your birthday. That's all, and you can change it
@@ -195,6 +186,16 @@ watch(step, () => {
 				>
 					{{ loading ? "Saving..." : "Continue" }}
 				</UiButton>
+				<!-- Every page leads back here, so logging out has to be possible.
+				     Not in the header: its right side is only for Skip -->
+				<button
+					type="button"
+					class="flex min-h-12 w-full cursor-pointer items-center justify-center text-sm font-bold text-muted hover:underline active:underline disabled:cursor-default"
+					:disabled="loggingOut"
+					@click="onLogout"
+				>
+					{{ loggingOut ? "Logging out..." : "Log out" }}
+				</button>
 			</UiActionBar>
 		</form>
 
