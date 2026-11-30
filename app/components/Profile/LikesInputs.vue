@@ -1,10 +1,13 @@
 <script setup lang="ts">
 // The LIKES_COUNT words someone likes, each with an icon
-// (app/assets/icons/activities/), used on /onboarding and /profile/edit.
+// (app/assets/icons/activities/), used on /profile/edit (onboarding has
+// ProfileLikesPicker).
 // Same rules as the API (shared/utils/limits.ts, activityIcons.ts).
 // Compact: one row per word, its icon as a square paper button on the left
 // (on its pastel blob color, dashed + while none is picked) that opens a
 // popup with all icons. Picking one closes it.
+// Optional: all empty is fine, once one word or icon is filled in all of
+// them are required.
 // heading: false keeps the legend for screen readers only, when the page
 // already has a title for it (the onboarding step)
 withDefaults(defineProps<{ heading?: boolean }>(), { heading: true });
@@ -12,6 +15,9 @@ const likes = defineModel<string[]>({ required: true });
 const icons = defineModel<string[]>("icons", { required: true });
 const examples = ["hiking", "coffee", "jazz"];
 const { activityIcons } = useRuntimeConfig().public;
+const required = computed(
+	() => likes.value.some((word) => word.trim()) || icons.value.some(Boolean),
+);
 
 // Which word's icon the popup is picking (null = closed)
 const picking = ref<number | null>(null);
@@ -68,14 +74,14 @@ const onMissingIcon = (index: number) => {
 					aria-hidden="true"
 				/>
 			</button>
-			<!-- Required, so the form checks the icon too. Not shown: an invalid one
-			     opens the popup instead -->
+			<!-- Required (once any like is filled in), so the form checks the icon
+			     too. Not shown: an invalid one opens the popup instead -->
 			<input
 				:value="icons[index]"
 				class="sr-only"
 				tabindex="-1"
 				aria-hidden="true"
-				required
+				:required
 				@invalid="onMissingIcon(index)"
 			/>
 			<UiInput
@@ -87,14 +93,10 @@ const onMissingIcon = (index: number) => {
 				:maxlength="LIKE_MAX"
 				:pattern="`${LIKE_CHARACTERS}+`"
 				title="One word: letters, numbers and - only"
-				required
+				:required
 				class="min-w-0 flex-1"
 			/>
 		</div>
-		<p class="pt-2 text-sm text-muted">
-			One word each, {{ LIKE_MIN }} to {{ LIKE_MAX }} characters, with an icon.
-			They show on your profile.
-		</p>
 
 		<UiDialog
 			v-model:open="pickerOpen"

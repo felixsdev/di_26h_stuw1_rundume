@@ -1,4 +1,5 @@
-// Checks the words a user likes (exactly LIKES_COUNT single words)
+// Checks the words a user likes (exactly LIKES_COUNT single words, or none:
+// the likes are optional, all fields empty clears them)
 // Runs on the server because requests can skip the frontend
 // Returns the cleaned words or throws a 400
 // Usage: const likes = validateLikes(body.likes);
@@ -14,6 +15,7 @@ export const validateLikes = (raw: unknown) => {
 	const likes = raw.map((word) =>
 		typeof word === "string" ? word.normalize("NFC").trim() : "",
 	);
+	if (likes.every((word) => !word)) return [];
 	for (const word of likes) {
 		if (word.length < LIKE_MIN || word.length > LIKE_MAX) {
 			throw createError({

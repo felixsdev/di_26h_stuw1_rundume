@@ -25,6 +25,17 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 			Object.assign(changes, { [field]: validate(body[field]) });
 		}
 	}
+	// One icon per word: both cleared or both set
+	if (
+		changes.likes &&
+		changes.like_icons &&
+		changes.likes.length !== changes.like_icons.length
+	) {
+		throw createError({
+			status: 400,
+			message: "Pick an icon for each like",
+		});
+	}
 	if (!Object.keys(changes).length) {
 		throw createError({
 			status: 400,

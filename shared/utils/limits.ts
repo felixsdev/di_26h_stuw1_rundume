@@ -91,9 +91,9 @@ export const USERNAME_MAX = 30;
 export const USERNAME_CHARACTERS = "[\\p{L}\\p{M}\\p{N}_.\\-]";
 export const USERNAME_PATTERN = new RegExp(`^${USERNAME_CHARACTERS}+$`, "u");
 
-// The words on a profile that say what someone likes (onboarding). Exactly 3,
+// The words on a profile that say what someone likes (optional). None or 3,
 // each a single word: letters, digits and - (no spaces, _ . or emoji).
-// The Supabase project checks the count too (0 = not onboarded yet, or 3)
+// The Supabase project checks the count too (0 or 3)
 export const LIKES_COUNT = 3;
 export const LIKE_MIN = 2;
 export const LIKE_MAX = 20;

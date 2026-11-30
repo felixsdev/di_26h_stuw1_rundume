@@ -17,6 +17,8 @@ const optionalText = (raw: unknown, name: string) => {
 // may repeat
 export const validateLikeIcons = (raw: unknown) => {
 	const { activityIcons } = useRuntimeConfig().public;
+	// No likes, no icons (all picks empty)
+	if (Array.isArray(raw) && raw.every((icon) => !icon)) return [];
 	if (
 		!Array.isArray(raw) ||
 		raw.length !== LIKES_COUNT ||

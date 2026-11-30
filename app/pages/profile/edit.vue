@@ -54,13 +54,13 @@ const save = async () => {
 			<UiPhotoInput v-model="photo" shape="round" :current="profile?.photo" />
 			<UiTextarea
 				v-model="fields.bio"
-				label="Bio · optional"
+				label="Bio"
 				placeholder="What should others know about you?"
 				rows="3"
 				:maxlength="BIO_MAX"
 			/>
 			<fieldset class="space-y-4">
-				<legend class="mb-4 type-section">About you (optional)</legend>
+				<legend class="mb-4 type-section">About you</legend>
 				<UiFieldGroup>
 					<UiInput
 						v-model="fields.birth_date"
