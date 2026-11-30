@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// Onboarding step 4: permissions, can be skipped (notifications not built
+// Onboarding step 4: permissions, all optional (notifications not built
 // yet). Location: "Allow" makes the browser ask. Allowed, Discover's
 // location filter starts at the user's place. A page can't take a browser
 // permission back or ask again once blocked, so then the button goes away.
-// Continue and Skip both emit next
+// Continue emits next, allowed or not
 defineEmits<{ next: [] }>();
 const { permission, locate } = useDeviceLocation();
 const { filter } = useActivityFilter();
@@ -89,14 +89,7 @@ const allowLocation = async () => {
 				<UiTag type="faded" class="shrink-0">Coming soon</UiTag>
 			</li>
 		</ul>
-		<UiActionBar class="mt-auto">
-			<button
-				type="button"
-				class="flex min-h-12 w-full cursor-pointer items-center justify-center text-base font-bold text-ink hover:underline active:underline"
-				@click="$emit('next')"
-			>
-				Skip
-			</button>
+		<UiActionBar sticky class="mt-auto">
 			<UiButton variant="primary" class="w-full" @click="$emit('next')">
 				Continue
 			</UiButton>

@@ -17,18 +17,16 @@ const finish = () => navigateTo("/", { replace: true });
 		<UiAvatar
 			:name="profile.username"
 			:photo="profile.photo"
-			class="mx-auto size-32 font-display text-[4rem] motion-safe:animate-pop-in"
+			class="mx-auto size-32 rounded-[50%]! font-display text-[4rem] motion-safe:animate-pop-in"
 		/>
 		<h1 class="text-center type-title">Thanks, {{ profile.username }}!</h1>
-		<p class="text-center text-base text-muted">
-			Your profile is ready. You can start right away.
-		</p>
+		<p class="text-center text-base text-muted">Your profile is ready.</p>
 		<ul class="divide-y divide-line rounded-card bg-paper px-4">
 			<li
 				v-for="item in [
 					'Email confirmed',
 					'Profile created',
-					'Likes added',
+					...(profile.likes.length ? ['Likes added'] : []),
 					...(permission === 'granted' ? ['Location on'] : []),
 				]"
 				:key="item"
@@ -83,7 +81,7 @@ const finish = () => navigateTo("/", { replace: true });
 				<UiTag type="faded">{{ item.tag }}</UiTag>
 			</li>
 		</ul>
-		<UiActionBar class="mt-auto">
+		<UiActionBar sticky class="mt-auto">
 			<UiButton variant="primary" class="w-full" @click="finish">
 				Let's go
 			</UiButton>
