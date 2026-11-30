@@ -7,7 +7,7 @@
 // likes (see needsOnboarding in useProfile.ts). Steps 2–5 of the signup
 // (step 1 is /register), one per screen, the step in the URL (?step=), so the
 // browser's back button goes back a step: profile (username, photo,
-// birthday) → likes → permissions (can be skipped) → done ("Thanks").
+// birthday) → likes and bio → permissions (can be skipped) → done ("Thanks").
 // Each step saves when continuing, so an error shows where it belongs.
 // Saving the likes ends the onboarding (the middleware lets go)
 definePageMeta({ layout: "focus" });
@@ -47,6 +47,8 @@ const photo = ref<PhotoChange>();
 // Prefilled if the likes are already set, e.g. when opening the page again
 const likes = ref(likesToEdit(profile.value));
 const likeIcons = ref(likeIconsToEdit(profile.value));
+// Optional, on the likes step
+const bio = ref(profile.value?.bio ?? "");
 const errorMessage = ref("");
 const loading = ref(false);
 
@@ -84,7 +86,12 @@ const saveProfile = () =>
 
 const saveLikes = () =>
 	save(
-		() => updateProfile({ likes: likes.value, like_icons: likeIcons.value }),
+		() =>
+			updateProfile({
+				likes: likes.value,
+				like_icons: likeIcons.value,
+				bio: bio.value,
+			}),
 		"permissions",
 	);
 
@@ -209,13 +216,20 @@ watch(step, () => {
 			/>
 			<h1 class="type-title">What do you enjoy?</h1>
 			<p class="text-base text-muted">
-				Three words, each with an icon. They show on your profile, so others see
-				what you're into.
+				Three words with an icon, and a few words about you if you like. Both
+				show on your profile.
 			</p>
 			<ProfileLikesInputs
 				v-model="likes"
 				v-model:icons="likeIcons"
 				:heading="false"
+			/>
+			<UiTextarea
+				v-model="bio"
+				label="Bio · optional"
+				placeholder="What should others know about you?"
+				rows="3"
+				:maxlength="BIO_MAX"
 			/>
 			<UiActionBar class="mt-auto">
 				<UiAlert v-if="errorMessage" type="error">{{ errorMessage }}</UiAlert>
