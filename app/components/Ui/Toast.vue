@@ -28,7 +28,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 		>
 			<div
 				v-if="open"
-				class="mx-auto flex max-w-md items-center gap-3 rounded-card bg-ink p-3 pr-4 text-cream"
+				class="flex items-center gap-3 rounded-card bg-ink p-3 pr-4 text-cream"
 			>
 				<span
 					class="grid size-10 shrink-0 place-items-center rounded-pill bg-cream text-ink"
