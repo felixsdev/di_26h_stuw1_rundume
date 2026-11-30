@@ -4,7 +4,7 @@
 // Log out) on the right. In the page flow, not fixed like NavHeader.
 // back: where to go without in-app history (see NavBackButton); left out on
 // the first step (an empty spot keeps the bars in place)
-// Usage: <NavSteps :step="2" :total="4" back="/welcome" />
+// Usage: <NavSteps :step="2" :total="4" back="/onboarding" />
 defineProps<{ step: number; total: number; back?: string }>();
 </script>
 

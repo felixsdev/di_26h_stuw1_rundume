@@ -1,28 +1,35 @@
 <script setup lang="ts">
-// First page after signing in, until the user has saved their likes (see
-// needsOnboarding in useProfile.ts). Only for logged-in users.
-// Steps 2–4 of the signup (step 1 is /register), one per screen, the step in
-// the URL (?step=), so the browser's back button goes back a step:
-// profile (username, photo, birthday) → likes → done ("Thanks", no bar) →
-// permissions. Each step saves when continuing, so an error shows where it
-// belongs. Saving the likes ends the onboarding (the middleware lets go)
-definePageMeta({ middleware: "auth", layout: "focus" });
+// Start and end of the signup in one place.
+// Logged out: the welcome screen (Get started → /register, or log in). Pages
+// that need a login (middleware/auth.ts) and the header's "Log in" pill lead
+// here.
+// Logged in: the first page after signing in, until the user has saved their
+// likes (see needsOnboarding in useProfile.ts). Steps 2–4 of the signup
+// (step 1 is /register), one per screen, the step in the URL (?step=), so the
+// browser's back button goes back a step: profile (username, photo,
+// birthday) → likes → done ("Thanks", what's done and what's coming).
+// Each step saves when continuing, so an error shows where it belongs.
+// Saving the likes ends the onboarding (the middleware lets go)
+definePageMeta({ layout: "focus" });
 
 useHead({
 	title: "Welcome",
 });
 
-const STEPS = ["profile", "likes", "done", "permissions"] as const;
+const STEPS = ["profile", "likes", "done"] as const;
 type Step = (typeof STEPS)[number];
 
 const route = useRoute();
-const { profile, error: loadError } = await useProfile({ lazy: false });
+const { user, signOut } = useAuth();
+// Only fetched when logged in (the API answers 401 otherwise)
+const { profile, error: loadError } = user.value
+	? await useProfile({ lazy: false })
+	: { profile: ref<Profile | null>(null), error: ref(null) };
 const { updateProfile, saveProfilePhoto } = useProfileActions();
-const { signOut } = useAuth();
 
 // The step from the URL. A later step only opens once the ones it needs are
 // saved (a typed URL, a reload after logging in again): the likes need a
-// username, done and permissions the likes
+// username, done the likes
 const step = computed<Step>(() => {
 	const wanted = STEPS.find((name) => name === route.query.step) ?? "profile";
 	if (!profile.value?.username) return "profile";
@@ -81,17 +88,17 @@ const saveLikes = () =>
 		"done",
 	);
 
-// The last step and its Skip both end here
+// The last step ends here
 const finish = () => navigateTo("/", { replace: true });
 
-// Every other page leads back here until the likes are saved, so logging out
+// Every other page leads back to the steps until the likes are saved, so logging out
 // has to be possible. signOut never throws (useAuth.ts)
 const loggingOut = ref(false);
 const onLogout = async () => {
 	loggingOut.value = true;
 	await signOut();
 	loggingOut.value = false;
-	return navigateTo("/welcome");
+	return navigateTo("/onboarding");
 };
 
 // A step changed: its error doesn't belong to the next one
@@ -105,7 +112,40 @@ watch(step, () => {
 	<div class="flex min-h-[calc(100dvh-3rem)] flex-col gap-4">
 		<!-- Full screen height (minus the layout's py-6), so the button sits at the
 		     bottom of every step -->
-		<UiAlert v-if="loadError" type="error">
+		<!-- Logged out: the welcome screen -->
+		<template v-if="!user">
+			<!-- Back to where the user came from (Discover without history), top
+			     left like on every page -->
+			<NavBackButton to="/" class="self-start" />
+			<!-- Placeholder illustration: one blob with an activity icon on it -->
+			<div
+				class="relative mx-auto grid h-80 w-64 place-items-center"
+				aria-hidden="true"
+			>
+				<Icon
+					name="dot:peach-1"
+					class="absolute inset-0 size-full text-peach"
+				/>
+				<Icon name="activity:hiking" class="relative size-32 text-ink" />
+			</div>
+			<h1 class="type-title">Meet new people – by doing things.</h1>
+			<p class="text-base text-muted">
+				Hiking, cycling, game nights: join events in Lucerne or start your own.
+			</p>
+			<UiActionBar class="mt-auto">
+				<UiButton to="/register" variant="primary" class="w-full">
+					Get started
+				</UiButton>
+				<NuxtLink
+					to="/login"
+					class="flex min-h-12 items-center justify-center text-base font-bold text-ink hover:underline active:underline"
+				>
+					I already have an account
+				</NuxtLink>
+			</UiActionBar>
+		</template>
+
+		<UiAlert v-else-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>
 
@@ -192,13 +232,18 @@ watch(step, () => {
 			</UiActionBar>
 		</form>
 
-		<!-- Between the steps, no bar: what's done -->
-		<template v-else-if="step === 'done'">
+		<!-- Step 4: what's done, and what's coming -->
+		<template v-else>
+			<NavSteps
+				:step="4"
+				:total="ONBOARDING_STEPS"
+				back="/onboarding?step=likes"
+			/>
 			<UiAvatar
 				v-if="profile"
 				:name="profile.username"
 				:photo="profile.photo"
-				class="mx-auto mt-12 size-32 font-display text-[4rem] motion-safe:animate-pop-in"
+				class="mx-auto size-32 font-display text-[4rem] motion-safe:animate-pop-in"
 			/>
 			<h1 class="text-center type-title">Thanks, {{ profile?.username }}!</h1>
 			<p class="text-center text-base text-muted">
@@ -227,33 +272,7 @@ watch(step, () => {
 					<UiTag type="faded">Coming soon</UiTag>
 				</li>
 			</ul>
-			<UiActionBar class="mt-auto">
-				<UiButton variant="primary" class="w-full" @click="goTo('permissions')">
-					Continue
-				</UiButton>
-			</UiActionBar>
-		</template>
-
-		<!-- Step 4: permissions, none built yet -->
-		<template v-else>
-			<NavSteps
-				:step="4"
-				:total="ONBOARDING_STEPS"
-				back="/onboarding?step=done"
-			>
-				<button
-					type="button"
-					class="min-h-11 cursor-pointer text-sm font-bold text-ink hover:underline active:underline"
-					@click="finish"
-				>
-					Skip
-				</button>
-			</NavSteps>
-			<h1 class="type-title">Almost done!</h1>
-			<p class="text-base text-muted">
-				Two permissions so the app works better for you. Both are coming soon,
-				nothing to do here yet.
-			</p>
+			<!-- Permissions, none built yet -->
 			<ul class="space-y-4">
 				<li
 					v-for="item in [

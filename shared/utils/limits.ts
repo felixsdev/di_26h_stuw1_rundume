@@ -136,7 +136,7 @@ export const SOCIAL_SITES = {
 } as const;
 
 // Steps with a progress bar (NavSteps) from signup to the end of onboarding:
-// register, profile, likes, permissions (the "Thanks" screen has none)
+// register, profile, likes, thanks
 export const ONBOARDING_STEPS = 4;
 
 // The code in the signup email ({{ .Token }}): its digits (must match

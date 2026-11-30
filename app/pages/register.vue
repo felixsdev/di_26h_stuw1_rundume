@@ -97,7 +97,7 @@ const changeEmail = () => {
 	<div class="flex min-h-[calc(100dvh-3rem)] flex-col gap-4">
 		<!-- Full screen height (minus the layout's py-6), so the button sits at the
 		     bottom -->
-		<NavSteps :step="1" :total="ONBOARDING_STEPS" back="/welcome" />
+		<NavSteps :step="1" :total="ONBOARDING_STEPS" back="/onboarding" />
 
 		<!-- After signing up: the code from the email -->
 		<form
