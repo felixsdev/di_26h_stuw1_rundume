@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// Preview of a tapped pin on the Discover map: one paper card with the
-// <ActivityCard> on top (links to the activity), two lines of the description,
-// the meeting point's name and two buttons: "All details" and the action
+// Preview of a tapped pin on the Discover map: one paper card with the cover,
+// tags (room left, status) and title on top (links to the activity), two lines
+// of the description, date and place as an icon list and two
+// buttons: "All details" and the action
 // (Join / Request to join, Chat once in, Sign in to join when logged out).
 // The place name is looked up in the browser like ActivityMeetingPoint.
 // Usage: <ActivityPreview :activity="point" />
@@ -42,6 +43,13 @@ watch(
 	() => (error.value = ""),
 );
 
+// Room left and status as tags, like ActivityCard
+const tags = computed(() =>
+	[roomTag(props.activity), statusTag(props.activity.status)].filter(
+		(tag) => tag !== null,
+	),
+);
+
 // Who can join: not yet related, room left, not started
 const canJoin = computed(
 	() =>
@@ -50,67 +58,87 @@ const canJoin = computed(
 </script>
 
 <template>
-	<div class="rounded-card bg-paper p-2 shadow-lg">
-		<ActivityCard :activity="activity" />
-		<div class="space-y-3 px-2 pt-1 pb-2">
-			<p v-if="activity.description" class="line-clamp-2 text-base text-ink">
-				{{ activity.description }}
-			</p>
-			<p class="flex items-center gap-2 text-sm font-bold text-ink">
-				<span
-					class="grid size-8 shrink-0 place-items-center rounded-small bg-sand"
-					aria-hidden="true"
-				>
-					<Icon name="nav:map-pin" class="size-5" />
+	<div class="space-y-4 rounded-card bg-paper p-4 shadow-lg">
+		<NuxtLink
+			:to="`/activities/${activity.slug}`"
+			class="flex hover-grow-card items-center gap-4"
+		>
+			<ActivityCover
+				:photo="activity.photo"
+				:icon="activity.icon"
+				class="size-16 rounded-small"
+			/>
+			<span class="min-w-0 flex-1 space-y-1">
+				<span v-if="tags.length" class="flex gap-1 overflow-hidden">
+					<UiTag v-for="tag in tags" :key="tag.label" :type="tag.type">
+						{{ tag.label }}
+					</UiTag>
 				</span>
+				<span class="line-clamp-2 block type-section text-ink">
+					{{ activity.name }}
+				</span>
+			</span>
+		</NuxtLink>
+		<p v-if="activity.description" class="line-clamp-2 text-base text-ink">
+			{{ activity.description }}
+		</p>
+		<ul class="space-y-2 text-sm text-ink">
+			<li class="flex items-center gap-2">
+				<Icon name="nav:calendar" class="size-5 shrink-0" aria-hidden="true" />
+				<span class="truncate">
+					{{ formatActivityTime(activity.starts_at, activity.ends_at) }}
+				</span>
+			</li>
+			<li class="flex items-center gap-2">
+				<Icon name="nav:map-pin" class="size-5 shrink-0" aria-hidden="true" />
 				<span class="truncate">{{ place?.name ?? "Pinned on the map" }}</span>
-			</p>
-			<UiAlert v-if="error" type="error">{{ error }}</UiAlert>
-			<div class="flex gap-2">
-				<UiButton :to="`/activities/${activity.slug}`" on-paper class="flex-1">
-					All details
-				</UiButton>
-				<UiButton
-					v-if="!user && !activity.isOver"
-					to="/login"
-					variant="primary"
-					class="flex-1"
-				>
-					Sign in to join
-				</UiButton>
-				<UiButton
-					v-else-if="
-						activity.status === 'owner' || activity.status === 'accepted'
-					"
-					:to="`/chats/${activity.slug}`"
-					variant="primary"
-					class="flex-1"
-				>
-					Chat
-				</UiButton>
-				<UiButton
-					v-else-if="activity.status === 'pending'"
-					disabled
-					class="flex-1"
-				>
-					Requested
-				</UiButton>
-				<UiButton
-					v-else-if="canJoin"
-					variant="primary"
-					:disabled="busy"
-					class="flex-1"
-					@click="onJoin"
-				>
-					<template v-if="busy">
-						{{ activity.requires_approval ? "Sending..." : "Joining..." }}
-					</template>
-					<template v-else-if="activity.requires_approval">
-						Request to join
-					</template>
-					<template v-else>Join</template>
-				</UiButton>
-			</div>
+			</li>
+		</ul>
+		<UiAlert v-if="error" type="error">{{ error }}</UiAlert>
+		<div class="flex gap-2">
+			<UiButton :to="`/activities/${activity.slug}`" on-paper class="flex-1">
+				All details
+			</UiButton>
+			<UiButton
+				v-if="!user && !activity.isOver"
+				to="/login"
+				variant="primary"
+				class="flex-1"
+			>
+				Sign in to join
+			</UiButton>
+			<UiButton
+				v-else-if="
+					activity.status === 'owner' || activity.status === 'accepted'
+				"
+				:to="`/chats/${activity.slug}`"
+				variant="primary"
+				class="flex-1"
+			>
+				Chat
+			</UiButton>
+			<UiButton
+				v-else-if="activity.status === 'pending'"
+				disabled
+				class="flex-1"
+			>
+				Requested
+			</UiButton>
+			<UiButton
+				v-else-if="canJoin"
+				variant="primary"
+				:disabled="busy"
+				class="flex-1"
+				@click="onJoin"
+			>
+				<template v-if="busy">
+					{{ activity.requires_approval ? "Sending..." : "Joining..." }}
+				</template>
+				<template v-else-if="activity.requires_approval">
+					Request to join
+				</template>
+				<template v-else>Join</template>
+			</UiButton>
 		</div>
 	</div>
 </template>
