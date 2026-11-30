@@ -1,4 +1,4 @@
-// Route middleware for every page: logged-in users without likes yet are sent
+// Route middleware for every page: logged-in users without a username yet are sent
 // to /onboarding first, wherever they go (typed URL, link, after login).
 // Like auth.ts this only guards the UI; the API doesn't check onboarding
 

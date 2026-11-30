@@ -5,11 +5,12 @@
 // Logged out: the welcome screen, or step 1 (?step=register: email,
 // password, code). Pages that need a login (middleware/auth.ts) and the
 // header's "Log in" pill lead here, /register forwards here.
-// Logged in: steps 2–5, the first page after signing in until the likes are
-// saved (needsOnboarding in useProfile.ts): profile → likes and bio →
-// permissions (can be skipped) → done ("Thanks").
+// Logged in: steps 2–5, the first page after signing in until the username
+// is saved (needsOnboarding in useProfile.ts): profile and bio → likes →
+// permissions (optional) → done ("Thanks").
 // Each step saves when continuing, so an error shows where it belongs.
-// Saving the likes ends the onboarding (the middleware lets go)
+// Saving the username ends the onboarding (the middleware lets go), so
+// everything after it is optional ("Skip onboarding" on the profile step)
 definePageMeta({ layout: "focus" });
 
 useHead({
@@ -47,16 +48,12 @@ watch(
 
 // The step from the URL. Logged out only the welcome or register. Logged in,
 // a later step only opens once the ones it needs are saved (a typed URL, a
-// reload after logging in again): the likes need a username, permissions
-// and done the likes
+// reload after logging in again): all of them need a username
 const step = computed<Step | "welcome" | "register">(() => {
 	if (!user.value)
 		return route.query.step === "register" ? "register" : "welcome";
-	const wanted = STEPS.find((name) => name === route.query.step) ?? "profile";
 	if (!profile.value?.username) return "profile";
-	if (wanted !== "likes" && wanted !== "profile" && !profile.value.likes.length)
-		return "likes";
-	return wanted;
+	return STEPS.find((name) => name === route.query.step) ?? "profile";
 });
 
 // A step changed: the next one starts at the top

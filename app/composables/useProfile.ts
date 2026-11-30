@@ -79,7 +79,7 @@ export const useProfileActions = () => {
 	// browser), so needsOnboarding works in the middleware
 	const requestFetch = useRequestFetch();
 	// Id of the user known to be onboarded, so the middleware only asks the API
-	// until the likes are saved. An id instead of true, so it doesn't carry
+	// until the username is saved. An id instead of true, so it doesn't carry
 	// over to the next user who signs in. A cookie, not useState, so it also
 	// survives full page loads and SSR skips the API call. It only guards the
 	// UI (like the middleware), so a changed cookie can't do any harm.
@@ -95,7 +95,7 @@ export const useProfileActions = () => {
 	// dropped (one may be the user's own), so they load fresh next time
 	const updateProfile = async (changes: Partial<Omit<Profile, "photo">>) => {
 		await $fetch("/api/profile", { method: "PATCH", body: changes });
-		if (changes.likes) onboardedUser.value = user.value?.sub ?? null;
+		if (changes.username) onboardedUser.value = user.value?.sub ?? null;
 		await refreshProfiles();
 	};
 
@@ -109,13 +109,14 @@ export const useProfileActions = () => {
 		await refreshProfiles();
 	};
 
-	// True until the logged-in user has saved their likes on /onboarding.
+	// True until the logged-in user has saved a username on /onboarding (the
+	// only required step, everything after it can be skipped).
 	// Used by app/middleware/onboarding.global.ts
 	const needsOnboarding = async () => {
 		const id = user.value?.sub;
 		if (!id || onboardedUser.value === id) return false;
 		const profile = await requestFetch("/api/profile");
-		if (profile.likes.length === 0) return true;
+		if (!profile.username) return true;
 		onboardedUser.value = id;
 		return false;
 	};
