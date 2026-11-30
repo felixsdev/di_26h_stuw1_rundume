@@ -17,7 +17,7 @@ const {
 	dateLabel,
 	pickWhen: setWhen,
 } = useActivityFilter();
-const { search, nameOf } = usePlaceSearch();
+const { search } = usePlaceSearch();
 
 const id = useId();
 const placePanel = useTemplateRef("placePanel");
@@ -78,28 +78,19 @@ const radiusPercent = computed(
 );
 
 // Device location (the browser asks first), named after its town
+const { locate } = useDeviceLocation();
 const locating = ref(false);
 const locateError = ref("");
-const useMyLocation = () => {
+const useMyLocation = async () => {
 	locateError.value = "";
-	if (!("geolocation" in navigator)) {
-		locateError.value = "Your browser can't share its location.";
-		return;
-	}
 	locating.value = true;
-	navigator.geolocation.getCurrentPosition(
-		async ({ coords }) => {
-			const point = { lng: coords.longitude, lat: coords.latitude };
-			const name = await nameOf(point).catch(() => null);
-			locating.value = false;
-			pickPlace({ name: name ?? "My location", ...point });
-		},
-		() => {
-			locating.value = false;
-			locateError.value = "Location access was denied.";
-		},
-		{ timeout: 10000 },
-	);
+	try {
+		pickPlace(await locate());
+	} catch (error) {
+		locateError.value = (error as Error).message;
+	} finally {
+		locating.value = false;
+	}
 };
 
 // --- Date ---
