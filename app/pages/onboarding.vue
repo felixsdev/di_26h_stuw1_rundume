@@ -88,40 +88,22 @@ const saveLikes = () =>
 		"permissions",
 	);
 
-// Location switch (step 4): turning it on makes the browser ask. Allowed,
-// Discover's location filter starts at the user's place. A browser
-// permission can't be taken back from a page, so once on it stays on (and
-// off once blocked): the line below says where to change it
+// Location (step 4): "Allow" makes the browser ask. Allowed, Discover's
+// location filter starts at the user's place. A page can't take a browser
+// permission back or ask again once blocked, so then the button goes away
 const { permission, locate } = useDeviceLocation();
 const { filter } = useActivityFilter();
 const locating = ref(false);
-const locationError = ref("");
-const locationOn = computed({
-	get: () => permission.value === "granted" || locating.value,
-	set: async (on) => {
-		if (!on) return;
-		locationError.value = "";
-		locating.value = true;
-		try {
-			filter.value = { ...filter.value, place: await locate() };
-		} catch (error) {
-			locationError.value = (error as Error).message;
-		} finally {
-			locating.value = false;
-		}
-	},
-});
-const locationNote = computed(() => {
-	if (locating.value) return "Asking your browser...";
-	if (locationError.value) return locationError.value;
-	if (permission.value === "granted")
-		return "On. You can turn it off in your browser's settings.";
-	if (permission.value === "denied")
-		return "Blocked. You can allow it in your browser's settings.";
-	if (permission.value === "unsupported")
-		return "Your browser can't share its location.";
-	return "";
-});
+const allowLocation = async () => {
+	locating.value = true;
+	try {
+		filter.value = { ...filter.value, place: await locate() };
+	} catch {
+		// Blocked or not found: permission says which, the card shows it
+	} finally {
+		locating.value = false;
+	}
+};
 
 // The last step ends here
 const finish = () => navigateTo("/", { replace: true });
@@ -272,22 +254,33 @@ watch(step, () => {
 					<span class="min-w-0 flex-1">
 						<span class="block text-base font-bold">Location</span>
 						<span class="block text-sm text-muted">
-							Shows events near you. Others never see where you are.
-						</span>
-						<span
-							v-if="locationNote"
-							class="mt-1 block text-sm font-bold"
-							:class="locationError ? 'text-red-700' : 'text-ink'"
-							aria-live="polite"
-						>
-							{{ locationNote }}
+							Shows events near you. Others never see where you are. You can
+							turn it off in your browser's settings.
 						</span>
 					</span>
-					<UiSwitch
-						v-model="locationOn"
-						label="Location"
-						:disabled="locating || permission !== 'prompt'"
-					/>
+					<span
+						v-if="permission === 'granted'"
+						class="grid size-8 shrink-0 place-items-center rounded-pill bg-green-100 text-green-700 motion-safe:animate-pop-in"
+					>
+						<Icon name="nav:check" class="size-5" aria-hidden="true" />
+						<span class="sr-only">Allowed</span>
+					</span>
+					<UiTag
+						v-else-if="permission !== 'prompt'"
+						type="faded"
+						class="shrink-0"
+					>
+						{{ permission === "denied" ? "Blocked" : "Not available" }}
+					</UiTag>
+					<UiButton
+						v-else
+						on-paper
+						class="shrink-0"
+						:disabled="locating"
+						@click="allowLocation"
+					>
+						{{ locating ? "Asking..." : "Allow" }}
+					</UiButton>
 				</li>
 				<li class="flex items-center gap-4 rounded-card bg-paper p-4">
 					<span class="relative size-11 shrink-0" aria-hidden="true">
