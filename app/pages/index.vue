@@ -121,7 +121,7 @@ watch(filterOpen, (open) => {
 				v-if="selected"
 				class="fixed inset-x-0 bottom-(--nav-height) z-10 px-4 pb-2"
 			>
-				<ActivityCard :activity="selected" class="shadow-lg" />
+				<ActivityPreview :activity="selected" />
 			</div>
 		</Transition>
 	</div>

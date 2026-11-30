@@ -30,9 +30,10 @@ export type ActivityInput = {
 } & Record<MoodKey, number>;
 
 // A pin on the Discover map: /api/activities/map. The moods feed the mood
-// filter, the summary the preview card, owner (creator's username) the pin's avatar
+// filter, the summary, description and requires_approval the preview card
+// (ActivityPreview)
 export type ActivityMapPoint = ActivitySummary &
-	Pick<Tables<"activities">, MoodKey> & {
+	Pick<Tables<"activities">, MoodKey | "description" | "requires_approval"> & {
 		lat: number;
 		lng: number;
 	};

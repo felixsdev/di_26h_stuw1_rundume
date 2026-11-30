@@ -1,6 +1,7 @@
 // GET /api/activities/map → upcoming activities that have a location, as pins
 // for the Discover map, with their moods for the mood filter, the summary for
-// the preview card (its photo or icon is also the pin).
+// the preview card (its photo or icon is also the pin, the description and
+// whether joining needs a request too).
 // Public, like the category pages; logged in, each also says how the user
 // relates to it (status tag). Soonest first
 
@@ -14,7 +15,7 @@ export default defineEventHandler(
 			supabase
 				.from("activities")
 				.select(
-					"id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, icon, lat, lng, mood_energy, mood_social, mood_adventure",
+					"id, name, slug, description, requires_approval, user_id, max_participants, starts_at, ends_at, photo_path, icon, lat, lng, mood_energy, mood_social, mood_adventure",
 				)
 				.not("lat", "is", null)
 				.not("lng", "is", null)
@@ -38,6 +39,8 @@ export default defineEventHandler(
 				...summary,
 				lat: row.lat!,
 				lng: row.lng!,
+				description: row.description,
+				requires_approval: row.requires_approval,
 				mood_energy: row.mood_energy,
 				mood_social: row.mood_social,
 				mood_adventure: row.mood_adventure,

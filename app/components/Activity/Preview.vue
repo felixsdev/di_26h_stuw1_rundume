@@ -1,0 +1,114 @@
+<script setup lang="ts">
+// Preview of a tapped pin on the Discover map: one paper card with the
+// <ActivityCard> on top (links to the activity), two lines of the description,
+// the meeting point's name and two buttons: "All details" and the action
+// (Join / Request to join, Chat once in, Sign in to join when logged out).
+// The place name is looked up in the browser like ActivityMeetingPoint.
+// Usage: <ActivityPreview :activity="point" />
+const props = defineProps<{ activity: ActivityMapPoint }>();
+
+const { user } = useAuth();
+const { join } = useParticipationActions();
+
+const { placeAt } = usePlaceSearch({ addresses: true });
+const { data: place } = useAsyncData(
+	() => `place-${props.activity.lng},${props.activity.lat}`,
+	() => placeAt(props.activity).catch(() => null),
+	{ server: false, lazy: true },
+);
+
+// Join right away from the card. A request goes without a message (that is
+// only on the activity page). Then the map data reloads, so the status tag
+// and the button follow
+const busy = ref(false);
+const error = ref("");
+const onJoin = async () => {
+	busy.value = true;
+	error.value = "";
+	try {
+		await join(props.activity.slug);
+		await refreshNuxtData("activity-map");
+	} catch (caught) {
+		error.value = apiErrorMessage(caught);
+	} finally {
+		busy.value = false;
+	}
+};
+// Another pin: the old error doesn't belong to it
+watch(
+	() => props.activity.id,
+	() => (error.value = ""),
+);
+
+// Who can join: not yet related, room left, not started
+const canJoin = computed(
+	() =>
+		!props.activity.status && !props.activity.full && !props.activity.isOver,
+);
+</script>
+
+<template>
+	<div class="rounded-card bg-paper p-2 shadow-lg">
+		<ActivityCard :activity="activity" />
+		<div class="space-y-3 px-2 pt-1 pb-2">
+			<p v-if="activity.description" class="line-clamp-2 text-base text-ink">
+				{{ activity.description }}
+			</p>
+			<p class="flex items-center gap-2 text-sm font-bold text-ink">
+				<span
+					class="grid size-8 shrink-0 place-items-center rounded-small bg-sand"
+					aria-hidden="true"
+				>
+					<Icon name="nav:map-pin" class="size-5" />
+				</span>
+				<span class="truncate">{{ place?.name ?? "Pinned on the map" }}</span>
+			</p>
+			<UiAlert v-if="error" type="error">{{ error }}</UiAlert>
+			<div class="flex gap-2">
+				<UiButton :to="`/activities/${activity.slug}`" on-paper class="flex-1">
+					All details
+				</UiButton>
+				<UiButton
+					v-if="!user && !activity.isOver"
+					to="/login"
+					variant="primary"
+					class="flex-1"
+				>
+					Sign in to join
+				</UiButton>
+				<UiButton
+					v-else-if="
+						activity.status === 'owner' || activity.status === 'accepted'
+					"
+					:to="`/chats/${activity.slug}`"
+					variant="primary"
+					class="flex-1"
+				>
+					Chat
+				</UiButton>
+				<UiButton
+					v-else-if="activity.status === 'pending'"
+					disabled
+					class="flex-1"
+				>
+					Requested
+				</UiButton>
+				<UiButton
+					v-else-if="canJoin"
+					variant="success"
+					:disabled="busy"
+					class="flex-1"
+					@click="onJoin"
+				>
+					<template v-if="busy">
+						{{ activity.requires_approval ? "Sending..." : "Joining..." }}
+					</template>
+					<template v-else-if="activity.requires_approval">
+						Request to join
+					</template>
+					<template v-else>Join</template>
+				</UiButton>
+			</div>
+		</div>
+	</div>
+</template>
