@@ -26,6 +26,12 @@ const tabs = [
 const shown = computed(
 	() => (tab.value === "upcoming" ? upcoming : past).value,
 );
+
+// Taken on the server and reused in the browser, so "Today" matches
+const now = useState("calendar-now", () => new Date().toISOString());
+
+// By day under a heading ("Today", "Tomorrow", "Fri 5 Dec"), in the tab's order
+const days = computed(() => groupByDay(shown.value, now.value));
 </script>
 
 <template>
@@ -47,11 +53,16 @@ const shown = computed(
 					tab === "upcoming" ? "No upcoming activities." : "No past activities."
 				}}
 			</p>
-			<ul v-else class="space-y-2">
-				<li v-for="activity in shown" :key="activity.id">
-					<ActivityCard :activity="activity" />
-				</li>
-			</ul>
+			<div v-else class="space-y-6">
+				<section v-for="day in days" :key="day.heading" class="space-y-3">
+					<h2 class="type-section text-ink">{{ day.heading }}</h2>
+					<ul class="space-y-2">
+						<li v-for="activity in day.activities" :key="activity.id">
+							<ActivityCard :activity="activity" />
+						</li>
+					</ul>
+				</section>
+			</div>
 		</UiTabs>
 		<UiSkeleton v-else />
 	</div>

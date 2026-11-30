@@ -4,7 +4,7 @@
 
 const route = useRoute();
 // Location and date filters, shared with Discover
-const { filter, matches, pickWhen } = useActivityFilter();
+const { filter, matches, pickWhen, now } = useActivityFilter();
 
 // Pass a getter, so the data is refetched when the slug changes.
 // [slug] matches a single route segment, so it is always a string
@@ -31,6 +31,9 @@ const shown = computed(() =>
 	showAll.value ? matching.value : matching.value.slice(0, PREVIEW),
 );
 const hiddenCount = computed(() => matching.value.length - shown.value.length);
+
+// The shown ones by day under a heading ("Today", "Tomorrow", "Fri 5 Dec")
+const days = computed(() => groupByDay(shown.value, now.value));
 
 // A new filter (or category) starts collapsed again
 watch([filter, () => route.params.slug], () => (showAll.value = false));
@@ -93,13 +96,20 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 							: "No upcoming activities in this category."
 					}}
 				</p>
-				<!-- Soonest first (the API's order) -->
+				<!-- Soonest first (the API's order), one section per day -->
 				<div v-else class="space-y-6">
-					<ul class="space-y-2">
-						<li v-for="activity in shown" :key="activity.id">
-							<ActivityCard :activity="activity" />
-						</li>
-					</ul>
+					<section
+						v-for="day in days"
+						:key="day.heading"
+						class="space-y-3"
+					>
+						<h2 class="type-section text-ink">{{ day.heading }}</h2>
+						<ul class="space-y-2">
+							<li v-for="activity in day.activities" :key="activity.id">
+								<ActivityCard :activity="activity" />
+							</li>
+						</ul>
+					</section>
 
 					<UiButton
 						v-if="hiddenCount > 0"
