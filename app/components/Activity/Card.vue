@@ -1,41 +1,15 @@
 <script setup lang="ts">
-import type { TagType } from "~/components/Ui/Tag.vue";
-
 // Activity card (category pages, calendar): its cover (photo or icon,
 // ActivityCover), tags, bold title, date and time
 const props = defineProps<{ activity: ActivitySummary }>();
 
-type Tag = { label: string; type: TagType };
-
-// Each tag its own brown tone: status dark, room left light
-const STATUS_TAGS: Record<NonNullable<ParticipationStatus>, Tag> = {
-	owner: { label: "Yours", type: "dark" },
-	accepted: { label: "Joined", type: "brown" },
-	pending: { label: "Requested", type: "taupe" },
-	declined: { label: "Declined", type: "faded" },
-};
-
-// First how much room is left (no limit: open to all; not once it has
-// started), then how the logged-in user relates to it ("Yours", "Joined", …)
-const tags = computed(() => {
-	const { status, full, isOver, max_participants, participantCount } =
-		props.activity;
-	const list: Tag[] = [];
-	if (isOver) {
-		// Nothing to join anymore
-	} else if (full) list.push({ label: "Full", type: "interest" });
-	else if (max_participants === null)
-		list.push({ label: "Open to all", type: "beige" });
-	else {
-		const left = max_participants - participantCount;
-		list.push({
-			label: `${left} ${left === 1 ? "spot" : "spots"} left`,
-			type: "info",
-		});
-	}
-	if (status) list.push(STATUS_TAGS[status]);
-	return list;
-});
+// First how much room is left, then how the logged-in user relates to it
+// ("Yours", "Joined", …), see activityTags.ts
+const tags = computed(() =>
+	[roomTag(props.activity), statusTag(props.activity.status)].filter(
+		(tag) => tag !== null,
+	),
+);
 </script>
 
 <template>
