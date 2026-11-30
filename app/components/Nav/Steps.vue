@@ -5,14 +5,33 @@
 // like NavHeader.
 // back: where to go without in-app history (see NavBackButton); left out on
 // the first step (an empty spot keeps the bars in place)
+// backDisabled: back shows grayed out and does nothing (steps that can't go
+// back: the email code, the profile step)
+// Slot "left": a button of its own in place of back
 // Usage: <NavSteps :step="2" :total="4" back="/onboarding" />
-defineProps<{ step: number; total: number; back?: string }>();
+defineProps<{
+	step: number;
+	total: number;
+	back?: string;
+	backDisabled?: boolean;
+}>();
 </script>
 
 <template>
 	<div class="flex h-11 items-center gap-4">
-		<NavBackButton v-if="back" :to="back" class="shrink-0" />
-		<span v-else class="size-11 shrink-0" aria-hidden="true" />
+		<slot name="left">
+			<button
+				v-if="backDisabled"
+				type="button"
+				aria-label="Back"
+				disabled
+				class="inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-paper text-ink opacity-40"
+			>
+				<Icon name="nav:back" class="size-6" />
+			</button>
+			<NavBackButton v-else-if="back" :to="back" class="shrink-0" />
+			<span v-else class="size-11 shrink-0" aria-hidden="true" />
+		</slot>
 		<ol class="flex flex-1 gap-2" :aria-label="`Step ${step} of ${total}`">
 			<li
 				v-for="index in total"

@@ -87,7 +87,13 @@ const changeEmail = () => {
 
 <template>
 	<div class="flex flex-1 flex-col gap-4">
-		<NavSteps :step="1" :total="ONBOARDING_STEPS" back="/onboarding" />
+		<!-- Back is off while the code is open ("Change" goes back to the form) -->
+		<NavSteps
+			:step="1"
+			:total="ONBOARDING_STEPS"
+			back="/onboarding"
+			:back-disabled="emailSent"
+		/>
 
 		<!-- After signing up: the code from the email -->
 		<form
@@ -126,7 +132,7 @@ const changeEmail = () => {
 					{{ resending ? "Sending..." : "Send again" }}
 				</button>
 			</p>
-			<UiActionBar class="mt-auto">
+			<UiActionBar sticky class="mt-auto">
 				<UiAlert v-if="errorMessage" type="error">
 					{{ errorMessage }}
 				</UiAlert>
@@ -142,9 +148,9 @@ const changeEmail = () => {
 		</form>
 
 		<form v-else class="flex flex-1 flex-col gap-4" @submit.prevent="register">
-			<h1 class="type-title">What's your email?</h1>
+			<h1 class="type-title">Create your account</h1>
 			<p class="text-base text-muted">
-				We'll send you a code to confirm it's really you.
+				We'll email you a code to confirm it's you.
 			</p>
 			<UiFieldGroup>
 				<UiInput
@@ -163,19 +169,18 @@ const changeEmail = () => {
 				/>
 			</UiFieldGroup>
 			<AuthPasswordRules :password="password" />
-			<p class="text-base text-muted">
-				Already have an account?
-				<NuxtLink to="/login" class="font-bold text-ink underline">
-					Sign in
-				</NuxtLink>
-			</p>
-			<UiActionBar class="mt-auto">
-				<p class="text-center text-sm text-muted">
-					No spam, only your code and news about your events.
-				</p>
+			<UiActionBar sticky class="mt-auto">
 				<UiAlert v-if="errorMessage" type="error">
 					{{ errorMessage }}
 				</UiAlert>
+				<p
+					class="flex min-h-12 items-center justify-center gap-1 text-base text-muted"
+				>
+					Already have an account?
+					<NuxtLink to="/login" class="font-bold text-ink underline">
+						Sign in
+					</NuxtLink>
+				</p>
 				<UiButton
 					variant="success"
 					class="w-full"
