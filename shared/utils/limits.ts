@@ -136,8 +136,8 @@ export const SOCIAL_SITES = {
 } as const;
 
 // Steps with a progress bar (NavSteps) from signup to the end of onboarding:
-// register, profile, likes, thanks
-export const ONBOARDING_STEPS = 4;
+// register, profile, likes, permissions, thanks
+export const ONBOARDING_STEPS = 5;
 
 // The code in the signup email ({{ .Token }}): its digits (must match
 // Supabase dashboard → Auth → Providers → Email → "Email OTP length"), and

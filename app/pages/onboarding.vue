@@ -4,10 +4,10 @@
 // that need a login (middleware/auth.ts) and the header's "Log in" pill lead
 // here.
 // Logged in: the first page after signing in, until the user has saved their
-// likes (see needsOnboarding in useProfile.ts). Steps 2–4 of the signup
+// likes (see needsOnboarding in useProfile.ts). Steps 2–5 of the signup
 // (step 1 is /register), one per screen, the step in the URL (?step=), so the
 // browser's back button goes back a step: profile (username, photo,
-// birthday) → likes → done ("Thanks", what's done and what's coming).
+// birthday) → likes → permissions (can be skipped) → done ("Thanks").
 // Each step saves when continuing, so an error shows where it belongs.
 // Saving the likes ends the onboarding (the middleware lets go)
 definePageMeta({ layout: "focus" });
@@ -16,7 +16,7 @@ useHead({
 	title: "Welcome",
 });
 
-const STEPS = ["profile", "likes", "done"] as const;
+const STEPS = ["profile", "likes", "permissions", "done"] as const;
 type Step = (typeof STEPS)[number];
 
 const route = useRoute();
@@ -29,7 +29,7 @@ const { updateProfile, saveProfilePhoto } = useProfileActions();
 
 // The step from the URL. A later step only opens once the ones it needs are
 // saved (a typed URL, a reload after logging in again): the likes need a
-// username, done the likes
+// username, permissions and done the likes
 const step = computed<Step>(() => {
 	const wanted = STEPS.find((name) => name === route.query.step) ?? "profile";
 	if (!profile.value?.username) return "profile";
@@ -85,7 +85,7 @@ const saveProfile = () =>
 const saveLikes = () =>
 	save(
 		() => updateProfile({ likes: likes.value, like_icons: likeIcons.value }),
-		"done",
+		"permissions",
 	);
 
 // The last step ends here
@@ -213,47 +213,26 @@ watch(step, () => {
 			</UiActionBar>
 		</form>
 
-		<!-- Step 4: what's done, and what's coming -->
-		<template v-else>
+		<!-- Step 4: permissions, none built yet. Can be skipped -->
+		<template v-else-if="step === 'permissions'">
 			<NavSteps
 				:step="4"
 				:total="ONBOARDING_STEPS"
 				back="/onboarding?step=likes"
-			/>
-			<UiAvatar
-				v-if="profile"
-				:name="profile.username"
-				:photo="profile.photo"
-				class="mx-auto size-32 font-display text-[4rem] motion-safe:animate-pop-in"
-			/>
-			<h1 class="text-center type-title">Thanks, {{ profile?.username }}!</h1>
-			<p class="text-center text-base text-muted">
-				Your profile is ready. You can start right away.
-			</p>
-			<ul class="divide-y divide-line rounded-card bg-paper px-4">
-				<li
-					v-for="item in ['Email confirmed', 'Profile created', 'Likes added']"
-					:key="item"
-					class="flex min-h-14 items-center gap-4 py-2 text-base font-bold"
+			>
+				<button
+					type="button"
+					class="min-h-11 cursor-pointer text-sm font-bold text-ink hover:underline active:underline"
+					@click="goTo('done')"
 				>
-					<span
-						class="grid size-8 shrink-0 place-items-center rounded-pill bg-green-100 text-green-700"
-						aria-hidden="true"
-					>
-						<Icon name="nav:check" class="size-5" />
-					</span>
-					{{ item }}
-				</li>
-				<li class="flex min-h-14 items-center gap-4 py-2 text-base font-bold">
-					<span
-						class="size-8 shrink-0 rounded-pill bg-vanilla"
-						aria-hidden="true"
-					/>
-					<span class="flex-1">"Verified" badge</span>
-					<UiTag type="faded">Coming soon</UiTag>
-				</li>
-			</ul>
-			<!-- Permissions, none built yet -->
+					Skip
+				</button>
+			</NavSteps>
+			<h1 class="type-title">Almost done!</h1>
+			<p class="text-base text-muted">
+				Two permissions so the app works better for you. Both are coming soon,
+				nothing to do here yet.
+			</p>
 			<ul class="space-y-4">
 				<li
 					v-for="item in [
@@ -288,6 +267,53 @@ watch(step, () => {
 						<span class="block text-sm text-muted">{{ item.text }}</span>
 					</span>
 					<UiTag type="faded" class="shrink-0">Coming soon</UiTag>
+				</li>
+			</ul>
+			<UiActionBar class="mt-auto">
+				<UiButton variant="primary" class="w-full" @click="goTo('done')">
+					Continue
+				</UiButton>
+			</UiActionBar>
+		</template>
+
+		<!-- Step 5: what's done -->
+		<template v-else>
+			<NavSteps
+				:step="5"
+				:total="ONBOARDING_STEPS"
+				back="/onboarding?step=permissions"
+			/>
+			<UiAvatar
+				v-if="profile"
+				:name="profile.username"
+				:photo="profile.photo"
+				class="mx-auto size-32 font-display text-[4rem] motion-safe:animate-pop-in"
+			/>
+			<h1 class="text-center type-title">Thanks, {{ profile?.username }}!</h1>
+			<p class="text-center text-base text-muted">
+				Your profile is ready. You can start right away.
+			</p>
+			<ul class="divide-y divide-line rounded-card bg-paper px-4">
+				<li
+					v-for="item in ['Email confirmed', 'Profile created', 'Likes added']"
+					:key="item"
+					class="flex min-h-14 items-center gap-4 py-2 text-base font-bold"
+				>
+					<span
+						class="grid size-8 shrink-0 place-items-center rounded-pill bg-green-100 text-green-700"
+						aria-hidden="true"
+					>
+						<Icon name="nav:check" class="size-5" />
+					</span>
+					{{ item }}
+				</li>
+				<li class="flex min-h-14 items-center gap-4 py-2 text-base font-bold">
+					<span
+						class="size-8 shrink-0 rounded-pill bg-vanilla"
+						aria-hidden="true"
+					/>
+					<span class="flex-1">"Verified" badge</span>
+					<UiTag type="faded">Coming soon</UiTag>
 				</li>
 			</ul>
 			<UiActionBar class="mt-auto">
