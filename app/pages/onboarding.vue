@@ -306,12 +306,28 @@ watch(step, () => {
 					</span>
 					{{ item }}
 				</li>
-				<li class="flex min-h-14 items-center gap-4 py-2 text-base font-bold">
+				<!-- Not built yet: the badge and the two permissions (step 4) -->
+				<li
+					v-for="item in [
+						{
+							label: 'Verified badge',
+							icon: 'nav:user-check',
+							bg: 'bg-sky-blue',
+						},
+						{ label: 'Location', icon: 'nav:map-pin', bg: 'bg-vanilla' },
+						{ label: 'Notifications', icon: 'nav:bell', bg: 'bg-peach' },
+					]"
+					:key="item.label"
+					class="flex min-h-14 items-center gap-4 py-2 text-base font-bold"
+				>
 					<span
-						class="size-8 shrink-0 rounded-pill bg-vanilla"
+						class="grid size-8 shrink-0 place-items-center rounded-pill"
+						:class="item.bg"
 						aria-hidden="true"
-					/>
-					<span class="flex-1">"Verified" badge</span>
+					>
+						<Icon :name="item.icon" class="size-5" />
+					</span>
+					<span class="min-w-0 flex-1">{{ item.label }}</span>
 					<UiTag type="faded">Coming soon</UiTag>
 				</li>
 			</ul>
