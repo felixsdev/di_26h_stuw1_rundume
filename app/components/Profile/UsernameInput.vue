@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Username field with its rules, used on /onboarding and /username/change.
-// Same rules as the API (shared/utils/limits.ts)
+// Same rules as the API (shared/utils/limits.ts).
+// hint: false hides the rules text below (onboarding)
+withDefaults(defineProps<{ hint?: boolean }>(), { hint: true });
 const username = defineModel<string>({ required: true });
 </script>
 
@@ -17,7 +19,7 @@ const username = defineModel<string>({ required: true });
 			autocomplete="username"
 			required
 		/>
-		<p class="text-sm text-muted">
+		<p v-if="hint" class="text-sm text-muted">
 			{{ USERNAME_MIN }} to {{ USERNAME_MAX }} characters: letters, numbers and
 			_ . -
 		</p>
