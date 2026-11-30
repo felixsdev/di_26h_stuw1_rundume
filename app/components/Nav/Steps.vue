@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Top of a signup / onboarding step: back on the left, one short bar per step
-// (done and current ink, later ones sand), then "2 of 4" or a slot (Skip,
-// only Skip, when a step can be skipped) on the right. In the page flow, not fixed like NavHeader.
+// (done and current ink, later ones sand), then "2 of 4" or a slot on the right:
+// only ever Skip, on a step that can be skipped. In the page flow, not fixed like NavHeader.
 // back: where to go without in-app history (see NavBackButton); left out on
 // the first step (an empty spot keeps the bars in place)
 // Usage: <NavSteps :step="2" :total="4" back="/onboarding" />
