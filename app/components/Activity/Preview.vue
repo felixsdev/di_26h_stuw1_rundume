@@ -19,7 +19,8 @@ const { data: place } = useAsyncData(
 
 // Join right away from the card. A request goes without a message (that is
 // only on the activity page). Then the map data reloads, so the status tag
-// and the button follow
+// and the button follow. The activity page's data may be preloaded already
+// (hovering the card), so it is dropped and that page loads fresh
 const busy = ref(false);
 const error = ref("");
 const onJoin = async () => {
@@ -27,6 +28,7 @@ const onJoin = async () => {
 	error.value = "";
 	try {
 		await join(props.activity.slug);
+		forgetActivity(props.activity.slug);
 		await refreshNuxtData("activity-map");
 	} catch (caught) {
 		error.value = apiErrorMessage(caught);

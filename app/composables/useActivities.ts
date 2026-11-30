@@ -67,6 +67,11 @@ export const useActivity = async (
 	return { activity, error, refresh };
 };
 
+// Drops an activity's kept data (e.g. preloaded from a link), so its page
+// loads fresh next time. For changes made while that page isn't open
+export const forgetActivity = (slug: string) =>
+	clearNuxtData(activityKey(slug));
+
 // Uses $fetch instead of useFetch, since these run on user interaction.
 // Errors are thrown; use apiErrorMessage() to display them
 // Typed as a plain string: the URL pattern also matches the GET-only
