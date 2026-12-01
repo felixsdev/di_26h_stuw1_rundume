@@ -52,7 +52,7 @@ export const requireFriendTarget = async (event: H3Event) => {
 // The user's friends (accepted), sorted by username, photo keys as URLs.
 // Each row embeds both profiles; the one that isn't the user is the friend
 // Usage: const friends = await loadFriends(id);
-export const loadFriends = async (userId: string): Promise<Friend[]> => {
+export const loadFriends = async (userId: string): Promise<UserSummary[]> => {
 	const { data, error } = await supabase
 		.from("friendships")
 		.select(
@@ -65,9 +65,6 @@ export const loadFriends = async (userId: string): Promise<Friend[]> => {
 
 	return data
 		.map((row) => (row.requester.id === userId ? row.addressee : row.requester))
-		.map((friend) => ({
-			username: friend.username,
-			photo: photoUrl(friend.photo_path),
-		}))
+		.map(toUserSummary)
 		.sort((a, b) => a.username.localeCompare(b.username));
 };

@@ -17,8 +17,7 @@ export const toChatMessage = (row: {
 	id: row.id,
 	body: row.body,
 	createdAt: row.created_at,
-	username: row.profiles.username,
-	photo: photoUrl(row.profiles.photo_path),
+	...toUserSummary(row.profiles),
 });
 
 // Sends a new message on a private Realtime topic, over REST without

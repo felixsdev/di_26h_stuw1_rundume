@@ -41,8 +41,7 @@ export default defineEventHandler(async (event): Promise<UserResult[]> => {
 	if (rowsError) throw dbError(rowsError);
 
 	return users.map((other) => ({
-		username: other.username,
-		photo: photoUrl(other.photo_path),
+		...toUserSummary(other),
 		friendship: friendshipStatus(
 			rows.find(
 				(row) => row.requester_id === other.id || row.addressee_id === other.id,

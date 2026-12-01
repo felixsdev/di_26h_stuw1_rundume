@@ -30,11 +30,7 @@ export const requireDirectPartner = async (event: H3Event) => {
 
 	return {
 		user,
-		partner: {
-			id: partner.id,
-			username: partner.username,
-			photo: photoUrl(partner.photo_path),
-		},
+		partner: { id: partner.id, ...toUserSummary(partner) },
 		pair,
 		chatId: chat?.id ?? null,
 	};

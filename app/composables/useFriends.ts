@@ -7,7 +7,7 @@
 //   const { users, pending, error, ready } = useUserSearch(search);
 //   const { addFriend, acceptFriend, removeFriend } = useFriendActions();
 
-// Friends of any user (Friend[], by name). Only for logged-in users.
+// Friends of any user (UserSummary[], by name). Only for logged-in users.
 // Pass a getter, so the data is refetched when the username changes
 export const useFriends = async (
 	username: MaybeRefOrGetter<string>,

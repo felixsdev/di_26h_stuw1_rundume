@@ -1,7 +1,7 @@
-// GET /api/users/:username/friends → their friends (Friend[]), by username.
+// GET /api/users/:username/friends → their friends (UserSummary[]), by username.
 // Only for logged-in users
 
-export default defineEventHandler(async (event): Promise<Friend[]> => {
+export default defineEventHandler(async (event): Promise<UserSummary[]> => {
 	await requireUser(event);
 	// Decoded, like /api/users/:username
 	const username = getRouterParam(event, "username", { decode: true })!;

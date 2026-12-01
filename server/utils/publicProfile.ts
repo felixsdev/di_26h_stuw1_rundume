@@ -4,7 +4,18 @@
 // the birth date and the photo key stay here, the age and the photo URL go
 // out instead)
 // Returns null when there is no such profile
-// Usage: const profile = await loadPublicProfile({ username }, user.sub);
+// Usage:
+//   const profile = await loadPublicProfile({ username }, user.sub);
+//   const person = toUserSummary(row.profiles);
+
+// Someone in a list (UserSummary): the photo key as its URL
+export const toUserSummary = (profile: {
+	username: string;
+	photo_path: string | null;
+}): UserSummary => ({
+	username: profile.username,
+	photo: photoUrl(profile.photo_path),
+});
 
 export const loadPublicProfile = async (
 	by: { username: string } | { id: string },

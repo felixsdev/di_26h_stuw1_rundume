@@ -2,7 +2,7 @@
 // Read live from friendships and activity_participants, nothing is stored for
 // them. unread: newer than the last visit of /notifications
 
-import type { Friend } from "#shared/types/friend";
+import type { UserSummary } from "#shared/types/profile";
 
 // The activity a join notification is about, with its cover (ActivityCover)
 export type NotificationActivity = {
@@ -21,17 +21,17 @@ type Base = {
 export type NotificationItem = Base &
 	// Open requests: answered right in the list
 	(
-		| { type: "friend_request"; user: Friend }
+		| { type: "friend_request"; user: UserSummary }
 		| {
 				type: "join_request";
 				// Row id in activity_participants, for accept and decline
 				id: string;
-				user: Friend;
+				user: UserSummary;
 				activity: NotificationActivity;
 				message: string | null;
 		  }
 		// Answers to the logged-in user's own requests
-		| { type: "friend_accepted"; user: Friend }
+		| { type: "friend_accepted"; user: UserSummary }
 		| { type: "join_accepted"; activity: NotificationActivity }
 		| {
 				type: "join_declined";

@@ -10,14 +10,6 @@
 const PROFILE = "id, username, photo_path";
 const ACTIVITY = "id, slug, name, photo_path, icon, starts_at, user_id";
 
-const toFriend = (profile: {
-	username: string;
-	photo_path: string | null;
-}) => ({
-	username: profile.username,
-	photo: photoUrl(profile.photo_path),
-});
-
 const toActivity = (activity: {
 	slug: string;
 	name: string;
@@ -102,7 +94,7 @@ export const loadNotifications = async (
 			item({
 				type: "friend_request" as const,
 				at: row.created_at,
-				user: toFriend(row.requester),
+				user: toUserSummary(row.requester),
 			}),
 		),
 		...joinRequests.data!.map((row) =>
@@ -110,7 +102,7 @@ export const loadNotifications = async (
 				type: "join_request" as const,
 				at: row.created_at,
 				id: row.id,
-				user: toFriend(row.profiles),
+				user: toUserSummary(row.profiles),
 				activity: toActivity(row.activities),
 				message: row.request_message,
 			}),
@@ -119,7 +111,7 @@ export const loadNotifications = async (
 			item({
 				type: "friend_accepted" as const,
 				at: row.answered_at!,
-				user: toFriend(row.addressee),
+				user: toUserSummary(row.addressee),
 			}),
 		),
 		...joinAnswers.data!.map((row) =>

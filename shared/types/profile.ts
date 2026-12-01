@@ -2,7 +2,13 @@
 
 import type { Tables } from "#shared/types/database.types";
 import type { ActivitySummary } from "#shared/types/activity";
-import type { Friend, FriendshipStatus } from "#shared/types/friend";
+import type { FriendshipStatus } from "#shared/types/friend";
+
+// Someone in a list (friends, search, notifications, direct chats): the
+// username and the profile photo URL, null = letter avatar
+export type UserSummary = Pick<Tables<"profiles">, "username"> & {
+	photo: string | null;
+};
 
 // The logged-in user's own profile, everything they can change:
 // what GET and PATCH /api/profile send back.
@@ -33,6 +39,6 @@ export type PublicProfile = Omit<Profile, "birth_date"> & {
 	isMe: boolean;
 	friendship: FriendshipStatus | null;
 	friendCount: number;
-	friends: Friend[];
+	friends: UserSummary[];
 	activities: ActivitySummary[];
 };

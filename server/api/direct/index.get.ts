@@ -29,10 +29,7 @@ export default defineEventHandler(
 			if (!message) continue;
 			const other = chat.user_a === user.sub ? chat.b : chat.a;
 			chats.push({
-				partner: {
-					username: other.username,
-					photo: photoUrl(other.photo_path),
-				},
+				partner: toUserSummary(other),
 				lastMessage: {
 					body: message.body,
 					username: message.profiles.username,

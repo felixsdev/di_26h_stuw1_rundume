@@ -2,6 +2,7 @@
 
 import type { Tables } from "#shared/types/database.types";
 import type { MapPoint } from "#shared/types/map";
+import type { UserSummary } from "#shared/types/profile";
 
 // One message. Also the payload of the Realtime broadcast, so no user id
 export type ChatMessage = {
@@ -48,19 +49,17 @@ export type ChatDetail = {
 	messages: ChatMessage[];
 };
 
-// The other person in a direct chat (from the viewer's side)
-export type DirectPartner = { username: string; photo: string | null };
-
-// A direct chat in the Chats list: GET /api/direct
+// A direct chat in the Chats list: GET /api/direct. partner: the other
+// person (from the viewer's side)
 export type DirectChatSummary = {
-	partner: DirectPartner;
+	partner: UserSummary;
 	lastMessage: Pick<ChatMessage, "body" | "username" | "createdAt">;
 };
 
 // A direct chat with its latest messages, oldest first: GET /api/direct/:username.
 // No messages yet: the chat starts with the first one
 export type DirectChatDetail = {
-	partner: DirectPartner;
+	partner: UserSummary;
 	// The logged-in user's username, to tell own messages apart
 	me: string;
 	messages: ChatMessage[];
@@ -68,4 +67,4 @@ export type DirectChatDetail = {
 
 // Payload of the Realtime broadcast on a user's direct topic (directTopic):
 // a new message in one of their direct chats, partner from their side
-export type DirectBroadcast = { partner: DirectPartner; message: ChatMessage };
+export type DirectBroadcast = { partner: UserSummary; message: ChatMessage };

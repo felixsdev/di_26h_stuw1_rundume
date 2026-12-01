@@ -68,8 +68,7 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 			...accepted.filter((row) => row.user_id !== user_id),
 		].map((row) => ({
 			id: row.id,
-			username: row.profiles.username,
-			photo: photoUrl(row.profiles.photo_path),
+			...toUserSummary(row.profiles),
 			status: row.user_id === user_id ? "owner" : "accepted",
 			isMe: !!user && row.user_id === user.sub,
 		})),
