@@ -8,7 +8,7 @@ export const validateMessage = (
 ) => {
 	const raw = body?.message ?? null;
 	if (raw !== null && typeof raw !== "string") {
-		throw createError({ status: 400, message: "message must be text" });
+		throw createError({ status: 400, message: "Message must be text" });
 	}
 
 	const message = cleanMultilineText(raw);
