@@ -1,18 +1,15 @@
 <script setup lang="ts">
-// Photo field of a form: without a photo a dashed upload card, with one the
-// photo (saved or just picked), the × in the corner removes it. A picked photo is
-// shrunk right away (utils/resizePhoto.ts); the page uploads it on submit.
+// Profile photo field (onboarding, profile edit): without a photo a dashed
+// upload card, with one the photo as a circle (saved or just picked), the ×
+// on its corner removes it. A picked photo is shrunk right away
+// (usePickedPhoto); the page uploads it on submit. The activity cover has
+// its own field (ActivityCoverField).
 // v-model is a PhotoChange: undefined = unchanged, null = remove, Blob = new.
-// current: URL of the saved photo (null = none). shape: wide (activity
-// cover) or round (profile photo)
-// Usage: <UiPhotoInput v-model="photo" shape="round" :current="profile.photo" />
-const props = withDefaults(
-	defineProps<{
-		current?: string | null;
-		shape?: "wide" | "round";
-	}>(),
-	{ current: null, shape: "wide" },
-);
+// current: URL of the saved photo (null = none)
+// Usage: <UiPhotoInput v-model="photo" :current="profile.photo" />
+const props = withDefaults(defineProps<{ current?: string | null }>(), {
+	current: null,
+});
 const model = defineModel<PhotoChange>();
 
 const { pickedUrl, reading, errorMessage, onPick } = usePickedPhoto(model);
@@ -50,21 +47,15 @@ const onRemove = () => {
 			/>
 		</label>
 		<!-- With a photo: just the photo, the × removes it -->
-		<div v-else class="relative" :class="shape === 'round' && 'w-fit'">
+		<div v-else class="relative w-fit">
 			<img
 				:src="shown"
 				alt=""
-				class="bg-gray object-cover"
-				:class="
-					shape === 'round'
-						? 'size-24 rounded-pill'
-						: 'aspect-video w-full rounded-card'
-				"
+				class="size-24 rounded-pill bg-gray object-cover"
 			/>
 			<button
 				type="button"
-				class="absolute grid size-11 hover-grow cursor-pointer place-items-center rounded-pill bg-paper text-ink drop-shadow-md focus-visible:outline-2 focus-visible:outline-ink"
-				:class="shape === 'round' ? '-top-1 -right-3' : 'top-2 right-2'"
+				class="absolute -top-1 -right-3 grid size-11 hover-grow cursor-pointer place-items-center rounded-pill bg-paper text-ink drop-shadow-md focus-visible:outline-2 focus-visible:outline-ink"
 				aria-label="Remove photo"
 				@click="onRemove"
 			>

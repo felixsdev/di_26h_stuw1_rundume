@@ -51,7 +51,7 @@ const save = async () => {
 		</UiAlert>
 		<form v-else class="space-y-8" @submit.prevent="save">
 			<!-- Like the activity form: the photo field first, no label above it -->
-			<UiPhotoInput v-model="photo" shape="round" :current="profile?.photo" />
+			<UiPhotoInput v-model="photo" :current="profile?.photo" />
 			<UiTextarea
 				v-model="fields.bio"
 				label="Bio"
