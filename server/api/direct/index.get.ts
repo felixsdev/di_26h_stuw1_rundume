@@ -6,35 +6,27 @@ export default defineEventHandler(
 		const user = await requireUser(event);
 
 		// Secret key: skips RLS, so only read rows of the logged-in user here.
-		// user.sub comes from the verified login, so it is safe in the filter
+		// user.sub comes from the verified login, so it is safe in the filter.
+		// With each chat only its latest message (order and limit apply to the
+		// messages of each chat, not to the whole list)
 		const { data, error } = await supabase
 			.from("direct_chats")
 			.select(
-				"id, user_a, a:profiles!direct_chats_user_a_fkey(username, photo_path), b:profiles!direct_chats_user_b_fkey(username, photo_path)",
+				"user_a, a:profiles!direct_chats_user_a_fkey(username, photo_path), b:profiles!direct_chats_user_b_fkey(username, photo_path), direct_messages(body, created_at, profiles(username))",
 			)
-			.or(`user_a.eq.${user.sub},user_b.eq.${user.sub}`);
+			.or(`user_a.eq.${user.sub},user_b.eq.${user.sub}`)
+			.order("created_at", {
+				referencedTable: "direct_messages",
+				ascending: false,
+			})
+			.limit(1, { referencedTable: "direct_messages" });
 
 		if (error) throw dbError(error);
 
-		// The latest message of each chat. One small query per chat, at the same
-		// time (like GET /api/chats)
-		const latest = await Promise.all(
-			data.map((chat) =>
-				supabase
-					.from("direct_messages")
-					.select("body, created_at, profiles(username)")
-					.eq("chat_id", chat.id)
-					.order("created_at", { ascending: false })
-					.limit(1)
-					.maybeSingle(),
-			),
-		);
-
 		const chats: DirectChatSummary[] = [];
-		data.forEach((chat, i) => {
-			const { data: message, error: messageError } = latest[i]!;
-			if (messageError) throw dbError(messageError);
-			if (!message) return;
+		for (const chat of data) {
+			const [message] = chat.direct_messages;
+			if (!message) continue;
 			const other = chat.user_a === user.sub ? chat.b : chat.a;
 			chats.push({
 				partner: {
@@ -47,7 +39,7 @@ export default defineEventHandler(
 					createdAt: message.created_at,
 				},
 			});
-		});
+		}
 
 		return chats.sort(
 			(a, b) =>
