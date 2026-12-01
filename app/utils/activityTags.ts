@@ -1,7 +1,7 @@
 import type { TagType } from "~/components/Ui/Tag.vue";
 
 // Labels for an activity's status and room left, used as tags on
-// <ActivityCard> and as text in <ActivityPreview>
+// <ActivityCard> and <ActivityPreview>
 export type ActivityTag = { label: string; type: TagType };
 
 // How the logged-in user relates to it, each its own brown tone

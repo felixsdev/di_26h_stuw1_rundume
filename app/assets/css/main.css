@@ -32,7 +32,7 @@
 	--color-orange-700: #8a5a1c;
 	--color-red-100: #f1d9cf;
 	--color-red-700: #a3412d;
-	/* Type scale: title 32, section and intro 20, lead 18, body 15, small 13,
+	/* Type scale: title 32, intro 20, section and lead 18, body 15, small 13,
 	   never below 12 */
 	--text-*: initial;
 	--text-xs: 0.75rem;
