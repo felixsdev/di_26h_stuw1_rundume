@@ -5,11 +5,9 @@
 // v-model is a PhotoChange: undefined = unchanged, null = remove, Blob = new.
 // current: URL of the saved photo (null = none). shape: wide (activity
 // cover) or round (profile photo)
-// Usage: <UiPhotoInput v-model="photo" label="Photo" :current="activity.photo" />
+// Usage: <UiPhotoInput v-model="photo" shape="round" :current="profile.photo" />
 const props = withDefaults(
 	defineProps<{
-		// Left out when the field is labelled around it
-		label?: string;
 		current?: string | null;
 		shape?: "wide" | "round";
 	}>(),
@@ -64,9 +62,6 @@ const onRemove = () => {
 
 <template>
 	<div class="space-y-2">
-		<span v-if="label" class="block type-label">
-			{{ label }}
-		</span>
 		<!-- No photo yet: the whole dashed card opens the file picker. The input
 		     stays focusable, its focus ring shows on the label -->
 		<label

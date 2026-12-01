@@ -8,9 +8,6 @@
 // popup with all icons. Picking one closes it.
 // Optional: all empty is fine, once one word or icon is filled in all of
 // them are required.
-// heading: false keeps the legend for screen readers only, when the page
-// already has a title for it (the onboarding step)
-withDefaults(defineProps<{ heading?: boolean }>(), { heading: true });
 const likes = defineModel<string[]>({ required: true });
 const icons = defineModel<string[]>("icons", { required: true });
 const examples = ["hiking", "coffee", "jazz"];
@@ -42,9 +39,7 @@ const onMissingIcon = (index: number) => {
 
 <template>
 	<fieldset class="min-w-0 space-y-2">
-		<legend :class="heading ? 'mb-4 type-section' : 'sr-only'">
-			{{ LIKES_COUNT }} words you like
-		</legend>
+		<legend class="mb-4 type-section">{{ LIKES_COUNT }} words you like</legend>
 		<div v-for="(_, index) in likes" :key="index" class="relative flex gap-2">
 			<button
 				type="button"

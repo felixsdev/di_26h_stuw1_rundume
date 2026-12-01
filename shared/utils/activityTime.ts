@@ -100,10 +100,8 @@ export const formatActivityTime = (startsAt: string, endsAt: string | null) => {
 	return `${start} – ${dateWords(endsAt, !sameYear)}, ${time(endsAt)}`;
 };
 
-// Date and time on two lines (activity detail page): "Fri 21 Nov 2026" and
-// "18:00", "18:00-21:00" or, across midnight, "18:00 – Sat 22 Nov, 02:00"
-export const formatActivityDate = (startsAt: string) => dateWords(startsAt);
-
+// Only the times: "18:00", "18:00-21:00" or, across midnight,
+// "18:00 – Sat 22 Nov, 02:00"
 export const formatTimeRange = (startsAt: string, endsAt: string | null) => {
 	if (!endsAt) return time(startsAt);
 	if (zurichDateKey(endsAt) === zurichDateKey(startsAt))

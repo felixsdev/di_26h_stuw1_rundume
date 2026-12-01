@@ -4,7 +4,7 @@
 // Docs: https://nuxt.com/docs/4.x/api/composables/use-state
 //
 // Usage:
-//   const { filter, filtering, matches } = useActivityFilter();
+//   const { filter, matches } = useActivityFilter();
 //   const shown = computed(() => activities.value.filter(matches));
 
 export const useActivityFilter = () => {
@@ -24,14 +24,6 @@ export const useActivityFilter = () => {
 		if (when === "day") return day ? [day] : null;
 		return filterDays(when, now.value);
 	});
-
-	// Something is filtered besides the start (Luzern · 10 km): shows counts
-	const filtering = computed(
-		() =>
-			days.value !== null ||
-			filter.value.place?.name !== FILTER_DEFAULT_PLACE.name ||
-			filter.value.radius !== FILTER_DEFAULT_RADIUS,
-	);
 
 	// Without a location an activity can't be in the radius, so a set place
 	// hides it
@@ -65,7 +57,6 @@ export const useActivityFilter = () => {
 	return {
 		filter,
 		now,
-		filtering,
 		matches,
 		placeLabel,
 		dateLabel,
