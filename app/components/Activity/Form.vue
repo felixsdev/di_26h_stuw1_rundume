@@ -316,7 +316,7 @@ const onSubmit = async () => {
 							/>
 						</li>
 						<!-- Dashed tile, same size as the chosen ones: a small ink circle
-						     with a thick paper plus over "Add". Gone once the most are
+						     with a thick cream plus over "Add". Gone once the most are
 						     chosen (tapping a tile still opens the picker). The plus is
 						     drawn inline: icons are masks, so their stroke can't be made
 						     thicker -->
@@ -328,7 +328,7 @@ const onSubmit = async () => {
 								@click="pickerOpen = true"
 							>
 								<span
-									class="grid size-8 place-items-center rounded-pill bg-ink text-paper"
+									class="grid size-8 place-items-center rounded-pill bg-ink text-cream"
 								>
 									<svg
 										viewBox="0 0 16 16"

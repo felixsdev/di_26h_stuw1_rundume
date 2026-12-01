@@ -71,7 +71,7 @@ const buttonClass =
 		<button
 			type="button"
 			:class="buttonClass"
-			class="bg-ink text-paper disabled:bg-sand"
+			class="bg-ink text-cream disabled:bg-sand"
 			:disabled="model !== null && model >= max"
 			:aria-label="`More: ${label}`"
 			@click="increase"
