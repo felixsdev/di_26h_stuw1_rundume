@@ -143,7 +143,7 @@ onMounted(() => {
 					<template v-if="!row.mine">
 						<NuxtLink
 							v-if="row.last"
-							:to="`/users/${row.message.username}`"
+							:to="userUrl(row.message.username)"
 							:aria-label="`Profile of ${row.message.username}`"
 							class="mb-6 shrink-0 hover-grow rounded-pill focus-visible:outline-2 focus-visible:outline-ink"
 						>
@@ -162,7 +162,7 @@ onMounted(() => {
 					>
 						<NuxtLink
 							v-if="!row.mine && row.first"
-							:to="`/users/${row.message.username}`"
+							:to="userUrl(row.message.username)"
 							class="mb-1 px-4 text-sm font-bold text-ink hover:underline active:underline"
 						>
 							{{ row.message.username }}

@@ -232,7 +232,7 @@ const onLeave = () => {
 							:key="participant.id"
 						>
 							<NuxtLink
-								:to="`/users/${encodeURIComponent(participant.username)}`"
+								:to="userUrl(participant.username)"
 								class="flex min-h-12 items-center gap-4 py-3"
 								@click="goingOpen = false"
 							>
@@ -293,7 +293,7 @@ const onLeave = () => {
 						</div>
 						<div class="flex shrink-0 gap-2">
 							<NuxtLink
-								:to="`/users/${encodeURIComponent(activity.organizer.username)}`"
+								:to="userUrl(activity.organizer.username)"
 								:aria-label="`Profile of ${activity.organizer.username}`"
 								class="grid size-11 hover-grow place-items-center rounded-pill bg-cream text-ink focus-visible:outline-2 focus-visible:outline-ink"
 							>
@@ -301,7 +301,7 @@ const onLeave = () => {
 							</NuxtLink>
 							<NuxtLink
 								v-if="!activity.isOwner"
-								:to="`/chats/direct/${encodeURIComponent(activity.organizer.username)}`"
+								:to="directChatUrl(activity.organizer.username)"
 								:aria-label="`Chat with ${activity.organizer.username}`"
 								class="grid size-11 hover-grow place-items-center rounded-pill bg-cream text-ink focus-visible:outline-2 focus-visible:outline-ink"
 							>

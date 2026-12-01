@@ -23,10 +23,7 @@ useHead({
 
 <template>
 	<div class="space-y-4">
-		<NavHeader
-			:back="isMe ? '/profile' : `/users/${encodeURIComponent(username())}`"
-			title="Friends"
-		>
+		<NavHeader :back="isMe ? '/profile' : userUrl(username())" title="Friends">
 			<NuxtLink
 				v-if="isMe"
 				to="/friends/add"
@@ -47,7 +44,7 @@ useHead({
 			<ul v-else class="space-y-2">
 				<li v-for="friend in friends" :key="friend.username">
 					<NuxtLink
-						:to="`/users/${encodeURIComponent(friend.username)}`"
+						:to="userUrl(friend.username)"
 						class="flex hover-grow-card items-center gap-4 rounded-card bg-paper p-2 focus-visible:outline-2 focus-visible:outline-ink motion-safe:animate-fade-in"
 					>
 						<UiAvatar

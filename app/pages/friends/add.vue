@@ -74,7 +74,7 @@ const run = async (
 				class="flex items-center gap-4 rounded-card bg-paper p-2 motion-safe:animate-fade-in"
 			>
 				<NuxtLink
-					:to="`/users/${encodeURIComponent(person.username)}`"
+					:to="userUrl(person.username)"
 					class="flex min-w-0 flex-1 items-center gap-4 rounded-card focus-visible:outline-2 focus-visible:outline-ink"
 				>
 					<UiAvatar

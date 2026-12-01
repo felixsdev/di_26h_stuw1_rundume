@@ -8,7 +8,7 @@ defineProps<{ chat: DirectChatSummary; now: string }>();
 
 <template>
 	<NuxtLink
-		:to="`/chats/direct/${chat.partner.username}`"
+		:to="directChatUrl(chat.partner.username)"
 		class="flex hover-grow-card items-center gap-4 rounded-card bg-paper p-2 focus-visible:outline-2 focus-visible:outline-ink motion-safe:animate-fade-in"
 	>
 		<UiAvatar

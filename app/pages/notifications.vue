@@ -69,8 +69,6 @@ const isDeclining = (item: NotificationItem) =>
 
 const isRequest = (item: NotificationItem) =>
 	item.type === "friend_request" || item.type === "join_request";
-
-const userUrl = (username: string) => `/users/${encodeURIComponent(username)}`;
 </script>
 
 <template>

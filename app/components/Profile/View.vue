@@ -9,9 +9,7 @@ const props = defineProps<{ profile: PublicProfile }>();
 
 const { copied, share } = useShare();
 
-const friendsUrl = computed(
-	() => `/users/${encodeURIComponent(props.profile.username)}/friends`,
-);
+const friendsUrl = computed(() => `${userUrl(props.profile.username)}/friends`);
 
 // Friend button: Add friend, Requested (asks to take it back), Accept or
 // Friends (asks to remove). Taking back and removing ask in a popup first
@@ -202,7 +200,7 @@ const socials = computed(() =>
 				<!-- Opens the direct chat -->
 				<UiButton
 					v-else
-					:to="`/chats/direct/${profile.username}`"
+					:to="directChatUrl(profile.username)"
 					variant="primary"
 					class="flex-1"
 				>
@@ -224,7 +222,7 @@ const socials = computed(() =>
 					variant="soft"
 					icon
 					:aria-label="copied ? 'Link copied' : 'Share profile'"
-					@click="share(profile.username, `/users/${profile.username}`)"
+					@click="share(profile.username, userUrl(profile.username))"
 				>
 					<Icon
 						:name="copied ? 'nav:check' : 'nav:share'"
