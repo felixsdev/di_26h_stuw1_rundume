@@ -10,7 +10,8 @@
 // Docs: https://nuxt.com/docs/4.x/guide/directory-structure/app/plugins
 
 // Path → [useFetch key, API URL]. The keys must match the composables
-// (useActivities.ts, useCategories.ts, useChat.ts, useProfile.ts)
+// (useActivities.ts, useCategories.ts, useChat.ts, useProfile.ts,
+// useFriends.ts, useNotifications.ts)
 type Request = [key: string, url: string];
 const ROUTES: [RegExp, (param: string) => Request[]][] = [
 	[/^\/$/, () => [["activity-map", "/api/activities/map"]]],
@@ -32,6 +33,13 @@ const ROUTES: [RegExp, (param: string) => Request[]][] = [
 		(name) => [[`direct-${name}`, `/api/direct/${encodeURIComponent(name)}`]],
 	],
 	[/^\/chats\/([^/]+)$/, (slug) => [[`chat-${slug}`, `/api/chats/${slug}`]]],
+	[/^\/notifications$/, () => [["notifications", "/api/notifications"]]],
+	[
+		/^\/users\/([^/]+)\/friends$/,
+		(name) => [
+			[`friends-${name}`, `/api/users/${encodeURIComponent(name)}/friends`],
+		],
+	],
 	[
 		/^\/users\/([^/]+)$/,
 		(name) => [[`user-${name}`, `/api/users/${encodeURIComponent(name)}`]],
@@ -44,7 +52,7 @@ const ROUTES: [RegExp, (param: string) => Request[]][] = [
 ];
 
 // Pages that need a login: logged out, their API only answers 401
-const LOGIN_ONLY = /^\/(calendar|chats|users)(\/|$)/;
+const LOGIN_ONLY = /^\/(calendar|chats|users|notifications|friends)(\/|$)/;
 const TABS = ["/", "/categories", "/calendar", "/chats"];
 
 // The browser's data saver is on (not typed in lib.dom yet)
