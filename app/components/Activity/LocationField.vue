@@ -95,7 +95,7 @@ const id = useId();
 					class="field rounded-pill! pl-12"
 				/>
 			</label>
-			<p v-if="searchError" class="text-sm text-red-700">{{ searchError }}</p>
+			<UiAlert v-if="searchError" type="error">{{ searchError }}</UiAlert>
 			<ul v-else-if="results.length" class="rounded-card bg-paper px-4">
 				<li v-for="place in results" :key="`${place.lng},${place.lat}`">
 					<button

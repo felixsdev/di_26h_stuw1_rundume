@@ -180,7 +180,7 @@ const panel =
 				/>
 			</div>
 
-			<p v-if="searchError" class="text-sm text-red-700">{{ searchError }}</p>
+			<UiAlert v-if="searchError" type="error">{{ searchError }}</UiAlert>
 			<ul v-else-if="results.length">
 				<li v-for="place in results" :key="`${place.lng},${place.lat}`">
 					<button
@@ -206,7 +206,7 @@ const panel =
 				<Icon name="nav:locate" class="size-4" aria-hidden="true" />
 				{{ locating ? "Finding you..." : "Use my location" }}
 			</button>
-			<p v-if="locateError" class="text-sm text-red-700">{{ locateError }}</p>
+			<UiAlert v-if="locateError" type="error">{{ locateError }}</UiAlert>
 
 			<div class="space-y-3">
 				<div class="flex items-baseline justify-between">
