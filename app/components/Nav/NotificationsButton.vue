@@ -2,9 +2,12 @@
 // Bell in the header, left of the profile button: opens /notifications. An
 // ink badge with the unread count (friend and join requests, answers to own
 // requests) pops in on its corner. Only when signed in, hidden on
-// /notifications itself
+// /notifications itself and /settings
 const { user } = useAuth();
 const route = useRoute();
+const hidden = computed(() =>
+	["/notifications", "/settings"].includes(route.path),
+);
 
 // Only fetched when signed in (the API answers 401 otherwise)
 const { unread } = user.value
@@ -20,7 +23,7 @@ const label = computed(() =>
 
 <template>
 	<NuxtLink
-		v-if="user && route.path !== '/notifications'"
+		v-if="user && !hidden"
 		to="/notifications"
 		:aria-label="label"
 		class="relative grid size-11 hover-grow place-items-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
