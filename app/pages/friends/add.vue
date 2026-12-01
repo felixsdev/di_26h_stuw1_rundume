@@ -68,27 +68,31 @@ const run = async (
 			No one found for “{{ term }}”.
 		</p>
 		<ul v-else-if="users" class="space-y-2">
+			<!-- The whole card opens the profile (like the friends list): the
+			     link's ::after covers it. A button can't sit inside a link, so
+			     Add and Accept are raised above that cover (relative) -->
 			<li
 				v-for="person in users"
 				:key="person.username"
-				class="flex items-center gap-4 rounded-card bg-paper p-2 motion-safe:animate-fade-in"
+				class="relative flex hover-grow-card items-center gap-4 rounded-card bg-paper p-2 motion-safe:animate-fade-in"
 			>
 				<NuxtLink
 					:to="userUrl(person.username)"
-					class="flex min-w-0 flex-1 items-center gap-4 rounded-card focus-visible:outline-2 focus-visible:outline-ink"
+					class="flex min-w-0 flex-1 items-center gap-4 after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-ink"
 				>
 					<UiAvatar
 						:name="person.username"
 						:photo="person.photo"
 						class="size-14 text-section"
 					/>
-					<span class="truncate text-base font-bold text-ink hover:underline">
+					<span class="truncate text-base font-bold text-ink">
 						{{ person.username }}
 					</span>
 				</NuxtLink>
 				<UiButton
 					v-if="person.friendship === 'none'"
 					variant="primary"
+					class="relative"
 					:disabled="busy === person.username"
 					@click="run(addFriend, person.username)"
 				>
@@ -97,6 +101,7 @@ const run = async (
 				<UiButton
 					v-else-if="person.friendship === 'incoming'"
 					variant="success"
+					class="relative"
 					:disabled="busy === person.username"
 					@click="run(acceptFriend, person.username)"
 				>
