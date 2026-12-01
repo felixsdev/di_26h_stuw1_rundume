@@ -31,23 +31,12 @@ onMounted(() =>
 );
 
 // While a request is being answered, all answer buttons wait
-const busy = ref(false);
-const actionError = ref("");
+const { run, pending: busy, error: actionError } = useAction();
 
-const answer = async (
+const answer = (
 	action: (item: NotificationItem) => Promise<void>,
 	item: NotificationItem,
-) => {
-	busy.value = true;
-	actionError.value = "";
-	try {
-		await action(item);
-	} catch (error) {
-		actionError.value = apiErrorMessage(error);
-	} finally {
-		busy.value = false;
-	}
-};
+) => run(() => action(item));
 
 // Declining a join request opens a message field in its card first (one at
 // a time), the message goes to the person who asked. Friend requests are

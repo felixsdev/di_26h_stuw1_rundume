@@ -6,22 +6,14 @@ useHead({
 const { signIn } = useAuth();
 const email = ref("");
 const password = ref("");
-const errorMessage = ref("");
-const loading = ref(false);
+const { run, pending, error } = useAction();
 
-const login = async () => {
-	errorMessage.value = "";
-	loading.value = true;
-	try {
+const login = () =>
+	run(async () => {
 		await signIn(email.value, password.value);
 		// New users go on to /onboarding (onboarding.global.ts)
 		await navigateTo("/");
-	} catch (error) {
-		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
-	}
-};
+	});
 </script>
 <template>
 	<div class="space-y-4">
@@ -45,16 +37,16 @@ const login = async () => {
 				/>
 			</UiFieldGroup>
 			<UiActionBar>
-				<UiAlert v-if="errorMessage" type="error">
-					{{ errorMessage }}
+				<UiAlert v-if="error" type="error">
+					{{ error }}
 				</UiAlert>
 				<UiButton
 					variant="primary"
 					class="w-full"
 					type="submit"
-					:disabled="loading"
+					:disabled="pending"
 				>
-					{{ loading ? "Signing in..." : "Sign in" }}
+					{{ pending ? "Signing in..." : "Sign in" }}
 				</UiButton>
 			</UiActionBar>
 		</form>

@@ -10,24 +10,16 @@ useHead({
 const { updatePassword } = useAuth();
 const currentPassword = ref("");
 const newPassword = ref("");
-const errorMessage = ref("");
 const updated = ref(false);
-const loading = ref(false);
+const { run, pending, error } = useAction();
 
-const savePassword = async () => {
-	errorMessage.value = "";
-	loading.value = true;
-	try {
+const savePassword = () =>
+	run(async () => {
 		await updatePassword(newPassword.value, currentPassword.value);
 		currentPassword.value = "";
 		newPassword.value = "";
 		updated.value = true;
-	} catch (error) {
-		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
-	}
-};
+	});
 </script>
 
 <template>
@@ -60,16 +52,16 @@ const savePassword = async () => {
 			</UiFieldGroup>
 			<AuthPasswordRules :password="newPassword" />
 			<UiActionBar>
-				<UiAlert v-if="errorMessage" type="error">
-					{{ errorMessage }}
+				<UiAlert v-if="error" type="error">
+					{{ error }}
 				</UiAlert>
 				<UiButton
 					variant="success"
 					class="w-full"
-					:disabled="loading || !isStrongPassword(newPassword)"
+					:disabled="pending || !isStrongPassword(newPassword)"
 					type="submit"
 				>
-					{{ loading ? "Saving..." : "Save new password" }}
+					{{ pending ? "Saving..." : "Save new password" }}
 				</UiButton>
 			</UiActionBar>
 		</form>

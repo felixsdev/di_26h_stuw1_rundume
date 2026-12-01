@@ -9,7 +9,6 @@ useHead({
 // user: set by /auth/confirm after the reset link was verified
 const { user, updatePassword, signOut } = useAuth();
 const newPassword = ref("");
-const errorMessage = ref("");
 const updated = ref(false);
 
 // A session from an email link has "otp" in its sign-in methods (amr, either
@@ -22,12 +21,10 @@ if (user.value && !methods.some((m) => m === "otp" || m === "recovery")) {
 	await navigateTo("/password/change", { replace: true });
 }
 
-const loading = ref(false);
+const { run, pending, error } = useAction();
 
-const savePassword = async () => {
-	errorMessage.value = "";
-	loading.value = true;
-	try {
+const savePassword = () =>
+	run(async () => {
 		// No current password: the reset session skips that check
 		await updatePassword(newPassword.value);
 		// Set first, so the "link expired" state doesn't flash after sign-out
@@ -35,12 +32,7 @@ const savePassword = async () => {
 		updated.value = true;
 		// End the reset session: it skips the "require current password" check
 		await signOut();
-	} catch (error) {
-		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
-	}
-};
+	});
 </script>
 
 <template>
@@ -79,16 +71,16 @@ const savePassword = async () => {
 			/>
 			<AuthPasswordRules :password="newPassword" />
 			<UiActionBar>
-				<UiAlert v-if="errorMessage" type="error">
-					{{ errorMessage }}
+				<UiAlert v-if="error" type="error">
+					{{ error }}
 				</UiAlert>
 				<UiButton
 					variant="success"
 					class="w-full"
-					:disabled="loading || !isStrongPassword(newPassword)"
+					:disabled="pending || !isStrongPassword(newPassword)"
 					type="submit"
 				>
-					{{ loading ? "Saving..." : "Save new password" }}
+					{{ pending ? "Saving..." : "Save new password" }}
 				</UiButton>
 			</UiActionBar>
 		</form>

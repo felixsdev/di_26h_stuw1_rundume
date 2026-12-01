@@ -21,21 +21,13 @@ const onSignOut = async () => {
 
 // Delete account: the row opens a popup that asks first
 const deleteOpen = ref(false);
-const deleting = ref(false);
-const deleteError = ref("");
+const { run, pending: deleting, error: deleteError } = useAction();
 
-const onDeleteAccount = async () => {
-	deleting.value = true;
-	deleteError.value = "";
-	try {
+const onDeleteAccount = () =>
+	run(async () => {
 		await deleteAccount();
-		return navigateTo("/", { replace: true });
-	} catch (error) {
-		deleteError.value = apiErrorMessage(error);
-	} finally {
-		deleting.value = false;
-	}
-};
+		await navigateTo("/", { replace: true });
+	});
 </script>
 
 <template>

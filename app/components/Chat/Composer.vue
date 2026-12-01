@@ -6,8 +6,7 @@
 const props = defineProps<{ send: (body: string) => Promise<void> }>();
 
 const draft = ref("");
-const sending = ref(false);
-const sendError = ref("");
+const { run, pending: sending, error: sendError } = useAction();
 const field = useTemplateRef("field");
 
 // Grows with the text up to max-h-40, then scrolls
@@ -32,17 +31,11 @@ const onEnter = (event: KeyboardEvent) => {
 const onSend = async () => {
 	const body = draft.value.trim();
 	if (!body || sending.value) return;
-	sending.value = true;
-	sendError.value = "";
-	try {
+	await run(async () => {
 		await props.send(body);
 		draft.value = "";
-	} catch (err) {
-		sendError.value = apiErrorMessage(err);
-	} finally {
-		sending.value = false;
-		field.value?.focus();
-	}
+	});
+	field.value?.focus();
 };
 </script>
 

@@ -14,8 +14,7 @@ const friendsUrl = computed(() => `${userUrl(props.profile.username)}/friends`);
 // Friend button: Add friend, Requested (asks to take it back), Accept or
 // Friends (asks to remove). Taking back and removing ask in a popup first
 const { addFriend, acceptFriend, removeFriend } = useFriendActions();
-const friendBusy = ref(false);
-const friendError = ref("");
+const { run, pending: friendBusy, error: friendError } = useAction();
 const removeOpen = ref(false);
 
 const friendButton = computed(
@@ -28,18 +27,11 @@ const friendButton = computed(
 		})[props.profile.friendship ?? "none"],
 );
 
-const runFriend = async (action: (username: string) => Promise<void>) => {
-	friendBusy.value = true;
-	friendError.value = "";
-	try {
+const runFriend = (action: (username: string) => Promise<void>) =>
+	run(async () => {
 		await action(props.profile.username);
 		removeOpen.value = false;
-	} catch (error) {
-		friendError.value = apiErrorMessage(error);
-	} finally {
-		friendBusy.value = false;
-	}
-};
+	});
 
 const onFriend = () => {
 	const status = props.profile.friendship;

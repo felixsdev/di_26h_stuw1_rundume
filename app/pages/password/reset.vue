@@ -5,22 +5,14 @@ useHead({
 
 const { user, requestPasswordReset } = useAuth();
 const email = ref("");
-const errorMessage = ref("");
 const sent = ref(false);
-const loading = ref(false);
+const { run, pending, error } = useAction();
 
-const sendLink = async () => {
-	errorMessage.value = "";
-	loading.value = true;
-	try {
+const sendLink = () =>
+	run(async () => {
 		await requestPasswordReset(email.value);
 		sent.value = true;
-	} catch (error) {
-		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
-	}
-};
+	});
 </script>
 
 <template>
@@ -41,16 +33,16 @@ const sendLink = async () => {
 				required
 			/>
 			<UiActionBar>
-				<UiAlert v-if="errorMessage" type="error">
-					{{ errorMessage }}
+				<UiAlert v-if="error" type="error">
+					{{ error }}
 				</UiAlert>
 				<UiButton
 					variant="success"
 					class="w-full"
 					type="submit"
-					:disabled="loading"
+					:disabled="pending"
 				>
-					{{ loading ? "Sending..." : "Send reset link" }}
+					{{ pending ? "Sending..." : "Send reset link" }}
 				</UiButton>
 			</UiActionBar>
 		</form>

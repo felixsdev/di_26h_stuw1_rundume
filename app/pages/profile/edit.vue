@@ -21,13 +21,10 @@ const fields = ref({
 });
 const likes = ref(likesToEdit(profile.value));
 const likeIcons = ref(likeIconsToEdit(profile.value));
-const errorMessage = ref("");
-const loading = ref(false);
+const { run, pending, error } = useAction();
 
-const save = async () => {
-	errorMessage.value = "";
-	loading.value = true;
-	try {
+const save = () =>
+	run(async () => {
 		await updateProfile({
 			...fields.value,
 			likes: likes.value,
@@ -35,12 +32,7 @@ const save = async () => {
 		});
 		await saveProfilePhoto(photo.value);
 		await navigateTo("/profile");
-	} catch (error) {
-		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
-	}
-};
+	});
 </script>
 
 <template>
@@ -101,16 +93,16 @@ const save = async () => {
 			<ProfileLikesInputs v-model="likes" v-model:icons="likeIcons" />
 			<!-- On a bar above the bottom nav, like the activity form -->
 			<UiActionBar fixed>
-				<UiAlert v-if="errorMessage" type="error">
-					{{ errorMessage }}
+				<UiAlert v-if="error" type="error">
+					{{ error }}
 				</UiAlert>
 				<UiButton
 					variant="success"
 					class="w-full"
 					type="submit"
-					:disabled="loading"
+					:disabled="pending"
 				>
-					{{ loading ? "Saving..." : "Save profile" }}
+					{{ pending ? "Saving..." : "Save profile" }}
 				</UiButton>
 			</UiActionBar>
 		</form>

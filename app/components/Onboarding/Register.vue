@@ -7,9 +7,10 @@ const { signUp, verifySignupCode, resendSignupCode } = useAuth();
 const email = ref("");
 const password = ref("");
 const code = ref("");
-const errorMessage = ref("");
 const emailSent = ref(false);
-const loading = ref(false);
+// Signing up and checking the code; sending a new code has its own state
+const { run, pending, error } = useAction();
+const { run: runResend, pending: resending, error: resendError } = useAction();
 
 // Seconds until a new code may be sent (Supabase allows one per minute)
 const resendIn = ref(0);
@@ -24,55 +25,36 @@ const startResendTimer = () => {
 };
 onBeforeUnmount(() => clearInterval(timer));
 
-const register = async () => {
-	errorMessage.value = "";
-	loading.value = true;
-	try {
-		// Without a session yet, Supabase sent a confirmation email first
+const register = () =>
+	run(async () => {
+		// Without a session yet, Supabase sent a confirmation email first.
+		// Otherwise signed in right away (no confirmation needed): the page
+		// goes on
 		if (await signUp(email.value, password.value)) {
 			emailSent.value = true;
 			startResendTimer();
-			return;
 		}
-		// Signed in right away (no confirmation needed): the page goes on
-	} catch (error) {
-		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
-	}
-};
+	});
 
 const verify = async () => {
 	// Also called when the last digit is typed: not twice at once
-	if (loading.value) return;
-	errorMessage.value = "";
-	loading.value = true;
-	try {
-		// Signed in: the page loads the profile and goes on to step 2
-		await verifySignupCode(email.value, code.value);
-	} catch (error) {
-		errorMessage.value = apiErrorMessage(error);
+	if (pending.value) return;
+	resendError.value = "";
+	// Signed in: the page loads the profile and goes on to step 2. A wrong
+	// code is cleared
+	if (!(await run(() => verifySignupCode(email.value, code.value)))) {
 		code.value = "";
-	} finally {
-		loading.value = false;
 	}
 };
 
-const resending = ref(false);
 const resent = ref(false);
 const resend = async () => {
-	errorMessage.value = "";
+	error.value = "";
 	resent.value = false;
-	resending.value = true;
-	try {
-		await resendSignupCode(email.value);
+	if (await runResend(() => resendSignupCode(email.value))) {
 		resent.value = true;
 		code.value = "";
 		startResendTimer();
-	} catch (error) {
-		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		resending.value = false;
 	}
 };
 
@@ -81,7 +63,8 @@ const changeEmail = () => {
 	emailSent.value = false;
 	code.value = "";
 	resent.value = false;
-	errorMessage.value = "";
+	error.value = "";
+	resendError.value = "";
 };
 </script>
 
@@ -133,16 +116,16 @@ const changeEmail = () => {
 				</button>
 			</p>
 			<UiActionBar sticky class="mt-auto">
-				<UiAlert v-if="errorMessage" type="error">
-					{{ errorMessage }}
+				<UiAlert v-if="error || resendError" type="error">
+					{{ error || resendError }}
 				</UiAlert>
 				<UiButton
 					variant="success"
 					class="w-full"
-					:disabled="loading || code.length < SIGNUP_CODE_LENGTH"
+					:disabled="pending || code.length < SIGNUP_CODE_LENGTH"
 					type="submit"
 				>
-					{{ loading ? "Checking..." : "Continue" }}
+					{{ pending ? "Checking..." : "Continue" }}
 				</UiButton>
 			</UiActionBar>
 		</form>
@@ -170,8 +153,8 @@ const changeEmail = () => {
 			</UiFieldGroup>
 			<AuthPasswordRules :password="password" />
 			<UiActionBar sticky class="mt-auto">
-				<UiAlert v-if="errorMessage" type="error">
-					{{ errorMessage }}
+				<UiAlert v-if="error" type="error">
+					{{ error }}
 				</UiAlert>
 				<p
 					class="flex min-h-12 items-center justify-center gap-1 text-base text-muted"
@@ -184,10 +167,10 @@ const changeEmail = () => {
 				<UiButton
 					variant="success"
 					class="w-full"
-					:disabled="loading || !isStrongPassword(password)"
+					:disabled="pending || !isStrongPassword(password)"
 					type="submit"
 				>
-					{{ loading ? "Creating..." : "Continue" }}
+					{{ pending ? "Creating..." : "Continue" }}
 				</UiButton>
 			</UiActionBar>
 		</form>

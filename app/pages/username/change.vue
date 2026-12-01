@@ -9,22 +9,14 @@ useHead({
 const { profile, error: loadError } = await useProfile({ lazy: false });
 const { updateProfile } = useProfileActions();
 const username = ref(profile.value?.username ?? "");
-const errorMessage = ref("");
 const updated = ref(false);
-const loading = ref(false);
+const { run, pending, error } = useAction();
 
-const saveUsername = async () => {
-	errorMessage.value = "";
-	loading.value = true;
-	try {
+const saveUsername = () =>
+	run(async () => {
 		await updateProfile({ username: username.value });
 		updated.value = true;
-	} catch (error) {
-		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
-	}
-};
+	});
 </script>
 
 <template>
@@ -44,16 +36,16 @@ const saveUsername = async () => {
 		<form v-else class="space-y-4" @submit.prevent="saveUsername">
 			<ProfileUsernameInput v-model="username" />
 			<UiActionBar>
-				<UiAlert v-if="errorMessage" type="error">
-					{{ errorMessage }}
+				<UiAlert v-if="error" type="error">
+					{{ error }}
 				</UiAlert>
 				<UiButton
 					variant="success"
 					class="w-full"
 					type="submit"
-					:disabled="loading"
+					:disabled="pending"
 				>
-					{{ loading ? "Saving..." : "Save new username" }}
+					{{ pending ? "Saving..." : "Save new username" }}
 				</UiButton>
 			</UiActionBar>
 		</form>

@@ -14,21 +14,15 @@ const { addFriend, acceptFriend } = useFriendActions();
 
 // The one being added or accepted, its buttons wait
 const busy = ref("");
-const actionError = ref("");
+const { run: runAction, error: actionError } = useAction();
 
 const run = async (
 	action: (username: string) => Promise<void>,
 	username: string,
 ) => {
 	busy.value = username;
-	actionError.value = "";
-	try {
-		await action(username);
-	} catch (error) {
-		actionError.value = apiErrorMessage(error);
-	} finally {
-		busy.value = "";
-	}
+	await runAction(() => action(username));
+	busy.value = "";
 };
 </script>
 

@@ -89,8 +89,8 @@ const toggleCategory = (id: string) => {
 		: [...categoryIds.value, id];
 };
 
-const loading = ref(false);
-const errorMessage = ref("");
+// Saving; error also takes the checks' messages below
+const { run, pending, error } = useAction();
 
 const onSubmit = async () => {
 	// A new photo picked, or the saved one kept (null = removed)
@@ -102,17 +102,17 @@ const onSubmit = async () => {
 		(cover.value === "icon" && !icon.value) ||
 		!cover.value
 	) {
-		errorMessage.value = "Choose a cover photo or an icon.";
+		error.value = "Choose a cover photo or an icon.";
 		return;
 	}
 	// Checked here for a quick message, the API checks it again
 	if (categoryIds.value.length < ACTIVITY_CATEGORIES_MIN) {
-		errorMessage.value = "Choose at least one category.";
+		error.value = "Choose at least one category.";
 		return;
 	}
 	// The name input validates this with its pattern attribute, which textareas don't support
 	if (EMOJI_PATTERN.test(description.value)) {
-		errorMessage.value = "Description can't contain emoji.";
+		error.value = "Description can't contain emoji.";
 		return;
 	}
 	// The stepper keeps it in range, the API checks it again
@@ -121,27 +121,25 @@ const onSubmit = async () => {
 	const start = zurichLocalToIso(startsAt.value);
 	const end = hasEnd.value ? zurichLocalToIso(endsAt.value) : null;
 	if (!start || (hasEnd.value && !end)) {
-		errorMessage.value = !startsAt.value
+		error.value = !startsAt.value
 			? "Choose a date and a start time."
 			: "Enter a valid time (it may fall in a clock change).";
 		return;
 	}
 	if (!location.value) {
-		errorMessage.value = "Choose a location.";
+		error.value = "Choose a location.";
 		return;
 	}
 	if (Date.parse(start) <= Date.now()) {
-		errorMessage.value = "Start must be in the future.";
+		error.value = "Start must be in the future.";
 		return;
 	}
 	if (end && Date.parse(end) <= Date.parse(start)) {
-		errorMessage.value = "End must be after the start.";
+		error.value = "End must be after the start.";
 		return;
 	}
-	loading.value = true;
-	errorMessage.value = "";
-	try {
-		await props.save(
+	await run(() =>
+		props.save(
 			{
 				name: name.value,
 				description: description.value,
@@ -156,12 +154,8 @@ const onSubmit = async () => {
 				icon: cover.value === "icon" ? icon.value : null,
 			},
 			cover.value === "photo" ? photo.value : undefined,
-		);
-	} catch (error) {
-		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
-	}
+		),
+	);
 };
 </script>
 
@@ -379,16 +373,16 @@ const onSubmit = async () => {
 		</fieldset>
 		<!-- On a bar above the bottom nav, like the activity page -->
 		<UiActionBar fixed>
-			<UiAlert v-if="errorMessage" type="error">
-				{{ errorMessage }}
+			<UiAlert v-if="error" type="error">
+				{{ error }}
 			</UiAlert>
 			<UiButton
 				variant="success"
 				class="w-full"
 				type="submit"
-				:disabled="loading"
+				:disabled="pending"
 			>
-				{{ loading ? loadingLabel : submitLabel }}
+				{{ pending ? loadingLabel : submitLabel }}
 			</UiButton>
 		</UiActionBar>
 	</form>

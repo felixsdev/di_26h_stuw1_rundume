@@ -11,27 +11,20 @@ const { updateProfile } = useProfileActions();
 const hasIcons = props.profile.like_icons.length === props.profile.likes.length;
 const likes = ref(hasIcons ? [...props.profile.likes] : []);
 const likeIcons = ref(hasIcons ? [...props.profile.like_icons] : []);
-const errorMessage = ref("");
-const loading = ref(false);
+const { run, pending, error } = useAction();
 
 // Continue only with all LIKES_COUNT picked
 const complete = computed(() => likes.value.length === LIKES_COUNT);
 
 const save = async () => {
 	if (!complete.value) return;
-	errorMessage.value = "";
-	loading.value = true;
-	try {
+	await run(async () => {
 		await updateProfile({
 			likes: likes.value,
 			like_icons: likeIcons.value,
 		});
 		emit("next");
-	} catch (error) {
-		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
-	}
+	});
 };
 </script>
 
@@ -48,15 +41,15 @@ const save = async () => {
 		</p>
 		<ProfileLikesPicker v-model="likes" v-model:icons="likeIcons" />
 		<UiActionBar sticky class="mt-auto">
-			<UiAlert v-if="errorMessage" type="error">{{ errorMessage }}</UiAlert>
+			<UiAlert v-if="error" type="error">{{ error }}</UiAlert>
 			<UiButton
 				variant="success"
 				class="w-full"
 				type="submit"
-				:disabled="loading || !complete"
+				:disabled="pending || !complete"
 			>
 				{{
-					loading
+					pending
 						? "Saving..."
 						: complete
 							? "Continue"

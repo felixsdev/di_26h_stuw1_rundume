@@ -24,21 +24,17 @@ useHead({
 
 // Delete asks in a popup first
 const deleteOpen = ref(false);
-const deleteError = ref("");
-const deleting = ref(false);
-const onDelete = async () => {
-	deleting.value = true;
+const { run: runDelete, pending: deleting, error: deleteError } = useAction();
+const openDelete = () => {
 	deleteError.value = "";
-	try {
+	deleteOpen.value = true;
+};
+const onDelete = () =>
+	runDelete(async () => {
 		await deleteActivity(slug());
 		// Replace, so Back doesn't return to the deleted activity
 		await navigateTo("/calendar", { replace: true });
-	} catch (error) {
-		deleteError.value = apiErrorMessage(error);
-	} finally {
-		deleting.value = false;
-	}
-};
+	});
 
 // Taken on the server and reused in the browser, so "Today" matches
 const now = useState("activity-now", () => new Date().toISOString());
@@ -368,14 +364,7 @@ const onLeave = () => {
 					<!-- The API checks the owner again. A started activity can't be
 					     edited anymore, only deleted -->
 					<template v-else-if="activity.isOwner">
-						<UiButton
-							variant="soft"
-							class="flex-1"
-							@click="
-								deleteError = '';
-								deleteOpen = true;
-							"
-						>
+						<UiButton variant="soft" class="flex-1" @click="openDelete">
 							Delete
 						</UiButton>
 						<UiButton

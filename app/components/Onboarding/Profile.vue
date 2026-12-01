@@ -12,14 +12,11 @@ const birthDate = ref(props.profile.birth_date ?? "");
 const bio = ref(props.profile.bio ?? "");
 // Optional, can be added later on /profile/edit
 const photo = ref<PhotoChange>();
-const errorMessage = ref("");
-const loading = ref(false);
+const { run, pending, error } = useAction();
 const form = useTemplateRef("form");
 
-const save = async (skip = false) => {
-	errorMessage.value = "";
-	loading.value = true;
-	try {
+const save = (skip = false) =>
+	run(async () => {
 		await updateProfile({
 			username: username.value,
 			birth_date: birthDate.value,
@@ -28,12 +25,7 @@ const save = async (skip = false) => {
 		await saveProfilePhoto(photo.value);
 		if (skip) await navigateTo("/", { replace: true });
 		else emit("next");
-	} catch (error) {
-		errorMessage.value = apiErrorMessage(error);
-	} finally {
-		loading.value = false;
-	}
-};
+	});
 
 // Not a submit button, so Enter still means Continue. The form's own checks
 // (username) run first
@@ -65,17 +57,17 @@ const skip = () => {
 			:maxlength="BIO_MAX"
 		/>
 		<UiActionBar sticky class="mt-auto">
-			<UiAlert v-if="errorMessage" type="error">{{ errorMessage }}</UiAlert>
-			<UiButton variant="soft" class="w-full" :disabled="loading" @click="skip">
+			<UiAlert v-if="error" type="error">{{ error }}</UiAlert>
+			<UiButton variant="soft" class="w-full" :disabled="pending" @click="skip">
 				Skip onboarding
 			</UiButton>
 			<UiButton
 				variant="success"
 				class="w-full"
 				type="submit"
-				:disabled="loading || !username.trim()"
+				:disabled="pending || !username.trim()"
 			>
-				{{ loading ? "Saving..." : "Continue" }}
+				{{ pending ? "Saving..." : "Continue" }}
 			</UiButton>
 		</UiActionBar>
 	</form>
