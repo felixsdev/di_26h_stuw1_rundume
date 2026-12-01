@@ -52,7 +52,7 @@ const skip = () => {
 		<UiPhotoInput v-model="photo" :current="profile.photo" />
 		<UiInput
 			v-model="birthDate"
-			label="Birthday (Only your age shows on your profile.)"
+			label="Birth date (only your age is shown)"
 			type="date"
 			min="1900-01-01"
 			:max="latestBirthDate()"
