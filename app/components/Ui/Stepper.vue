@@ -33,7 +33,7 @@ const buttonClass =
 	<div class="flex items-center gap-4 py-3">
 		<Icon :name="icon" class="size-6 shrink-0 text-ink" aria-hidden="true" />
 		<span class="min-w-0 flex-1">
-			<span class="block text-sm text-muted">{{ label }}</span>
+			<span class="block type-label">{{ label }}</span>
 			<span class="block text-base text-ink">{{ hint }}</span>
 		</span>
 		<button

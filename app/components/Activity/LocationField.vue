@@ -83,7 +83,7 @@ const id = useId();
 				aria-hidden="true"
 			/>
 			<span class="min-w-0 flex-1">
-				<span class="block text-sm text-muted">Location</span>
+				<span class="block type-label">Location</span>
 				<span
 					class="block truncate text-base"
 					:class="point ? 'text-ink' : 'text-muted'"

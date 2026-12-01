@@ -283,7 +283,7 @@ const onSubmit = async () => {
 				<legend class="sr-only">Categories</legend>
 				<!-- The count: "1 to 3" before one is chosen (at least one is
 				     required), then "2 of 3" -->
-				<p class="flex justify-between text-sm text-muted">
+				<p class="flex justify-between type-label">
 					<span aria-hidden="true">Categories</span>
 					<span>
 						{{
@@ -373,7 +373,7 @@ const onSubmit = async () => {
 			</fieldset>
 			<fieldset class="space-y-3 rounded-card bg-paper p-4">
 				<legend class="sr-only">Mood</legend>
-				<p class="text-sm text-muted" aria-hidden="true">Mood</p>
+				<p class="type-label" aria-hidden="true">Mood</p>
 				<MoodSliders v-model="moods" :min="MOOD_MIN" on-paper />
 			</fieldset>
 		</fieldset>

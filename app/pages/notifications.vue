@@ -173,7 +173,7 @@ const isRequest = (item: NotificationItem) =>
 						"
 						class="rounded-small bg-sand p-4"
 					>
-						<p class="text-sm text-muted">Message</p>
+						<p class="type-label">Message</p>
 						<p class="text-base whitespace-pre-line">{{ item.message }}</p>
 					</div>
 

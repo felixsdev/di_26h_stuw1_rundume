@@ -43,7 +43,7 @@ const openPicker = (event: MouseEvent) => {
 			<Icon :name="icon" class="size-6 shrink-0 text-ink" aria-hidden="true" />
 			<span class="min-w-0 flex-1">
 				<span
-					class="block text-sm text-muted transition-colors duration-300 group-focus-within/field:text-ink"
+					class="block type-label transition-colors duration-300 group-focus-within/field:text-ink"
 				>
 					{{ label }}
 				</span>
