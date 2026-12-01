@@ -33,9 +33,14 @@ const saveUsername = async () => {
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>
-		<UiAlert v-else-if="updated" type="success">
-			Your username has been updated.
-		</UiAlert>
+		<template v-else-if="updated">
+			<UiAlert type="success">Your username has been updated.</UiAlert>
+			<UiActionBar>
+				<UiButton to="/settings" variant="primary" class="w-full">
+					Back to settings
+				</UiButton>
+			</UiActionBar>
+		</template>
 		<form v-else class="space-y-4" @submit.prevent="saveUsername">
 			<ProfileUsernameInput v-model="username" />
 			<UiActionBar>

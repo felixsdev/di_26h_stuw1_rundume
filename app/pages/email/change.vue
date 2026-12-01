@@ -31,10 +31,17 @@ const sendLink = async () => {
 <template>
 	<div class="space-y-4">
 		<NavHeader close="/settings" title="Change email" />
-		<UiAlert v-if="sent" type="success">
-			Check your inbox: we sent a link to {{ newEmail }} to confirm your new
-			email. After confirming, sign in with the new address.
-		</UiAlert>
+		<template v-if="sent">
+			<UiAlert type="success">
+				Check your inbox: we sent a link to {{ newEmail }} to confirm your new
+				email. After confirming, sign in with the new address.
+			</UiAlert>
+			<UiActionBar>
+				<UiButton to="/settings" variant="primary" class="w-full">
+					Back to settings
+				</UiButton>
+			</UiActionBar>
+		</template>
 		<form v-else class="space-y-4" @submit.prevent="sendLink">
 			<p class="text-base text-muted">Current email: {{ user?.email }}</p>
 			<UiInput
