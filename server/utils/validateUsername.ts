@@ -8,18 +8,18 @@ export const validateUsername = (raw: unknown) => {
 	// visible name is always stored the same way
 	const username = typeof raw === "string" ? raw.normalize("NFC").trim() : "";
 	if (!username)
-		throw createError({ status: 400, message: "Username is required" });
+		throw createError({ status: 400, message: "Username is required." });
 	if (username.length < USERNAME_MIN || username.length > USERNAME_MAX) {
 		throw createError({
 			status: 400,
-			message: `Username must be ${USERNAME_MIN} to ${USERNAME_MAX} characters`,
+			message: `Username must be ${USERNAME_MIN} to ${USERNAME_MAX} characters.`,
 		});
 	}
 	// USERNAME_PATTERN rejects emoji
 	if (!USERNAME_PATTERN.test(username)) {
 		throw createError({
 			status: 400,
-			message: "Username can only contain letters, numbers and _ . -",
+			message: "Username can only contain letters, numbers and _ . -.",
 		});
 	}
 	return username;

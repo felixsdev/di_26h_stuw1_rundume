@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
 	if (activity.user_id === user.sub) {
 		throw createError({
 			status: 400,
-			message: "You can't leave your own activity",
+			message: "You can't leave your own activity.",
 		});
 	}
 
@@ -27,7 +27,7 @@ export default defineEventHandler(async (event) => {
 	if (data.length === 0) {
 		throw createError({
 			status: 404,
-			message: "You haven't joined this activity",
+			message: "You haven't joined this activity.",
 		});
 	}
 

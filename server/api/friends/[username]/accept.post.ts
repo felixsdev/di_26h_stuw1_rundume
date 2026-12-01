@@ -7,7 +7,7 @@ export default defineEventHandler(async (event) => {
 	if (friendshipStatus(friendship, user.sub) !== "incoming") {
 		throw createError({
 			status: 404,
-			message: "This request is no longer open",
+			message: "This request is no longer open.",
 		});
 	}
 

@@ -8,7 +8,7 @@ export const validateLikes = (raw: unknown) => {
 	if (!Array.isArray(raw) || raw.length !== LIKES_COUNT) {
 		throw createError({
 			status: 400,
-			message: `Enter exactly ${LIKES_COUNT} words you like`,
+			message: `Enter exactly ${LIKES_COUNT} words you like.`,
 		});
 	}
 
@@ -20,20 +20,20 @@ export const validateLikes = (raw: unknown) => {
 		if (word.length < LIKE_MIN || word.length > LIKE_MAX) {
 			throw createError({
 				status: 400,
-				message: `Each word must be ${LIKE_MIN} to ${LIKE_MAX} characters`,
+				message: `Each word must be ${LIKE_MIN} to ${LIKE_MAX} characters.`,
 			});
 		}
 		// LIKE_PATTERN rejects spaces and emoji
 		if (!LIKE_PATTERN.test(word)) {
 			throw createError({
 				status: 400,
-				message: "Each word can only contain letters, numbers and -",
+				message: "Each word can only contain letters, numbers and -.",
 			});
 		}
 	}
 	// "Jazz" and "jazz" count as the same word
 	if (new Set(likes.map((word) => word.toLowerCase())).size !== likes.length) {
-		throw createError({ status: 400, message: "Enter 3 different words" });
+		throw createError({ status: 400, message: "Enter 3 different words." });
 	}
 	return likes;
 };

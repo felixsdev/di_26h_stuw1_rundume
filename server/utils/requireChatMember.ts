@@ -23,18 +23,18 @@ export const requireChatMember = async (event: H3Event) => {
 		.maybeSingle();
 
 	if (error) throw dbError(error);
-	if (!data) throw createError({ status: 404, message: "Activity not found" });
+	if (!data) throw createError({ status: 404, message: "Activity not found." });
 
 	const { activity_participants, photo_path, ...activity } = data;
 	const own = activity_participants.find((row) => row.status === "accepted");
 	if (!own) {
 		throw createError({
 			status: 403,
-			message: "Only people going can see this chat",
+			message: "Only people going can see this chat.",
 		});
 	}
 	if (!isChatOpen(activity)) {
-		throw createError({ status: 404, message: "This chat has been deleted" });
+		throw createError({ status: 404, message: "This chat has been deleted." });
 	}
 
 	return {

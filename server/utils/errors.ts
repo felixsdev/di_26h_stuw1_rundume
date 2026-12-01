@@ -13,11 +13,11 @@ export const dbError = (error: unknown) => {
 	console.error(error);
 	return createError({
 		status: 500,
-		message: "Something went wrong, please try again",
+		message: "Something went wrong, please try again.",
 	});
 };
 
-const STARTED_MESSAGE = "This activity has already started";
+const STARTED_MESSAGE = "This activity has already started.";
 
 // Once an activity has started, nobody can join and the owner can't change it
 // or its participants anymore (deleting it and leaving still work).
@@ -37,21 +37,21 @@ export const assertNotStarted = (startsAt: string) => {
 const RPC_ERRORS: Record<string, { status: number; message: string }> = {
 	"23503": {
 		status: 400,
-		message: "One of the chosen categories does not exist",
+		message: "One of the chosen categories does not exist.",
 	},
-	MA001: { status: 409, message: "This activity is full" },
-	MA002: { status: 400, message: "You can't join your own activity" },
+	MA001: { status: 409, message: "This activity is full." },
+	MA002: { status: 400, message: "You can't join your own activity." },
 	MA003: {
 		status: 409,
-		message: "You already joined or asked to join this activity",
+		message: "You already joined or asked to join this activity.",
 	},
 	MA004: {
 		status: 400,
-		message: "The limit can't be lower than the number of people who joined",
+		message: "The limit can't be lower than the number of people who joined.",
 	},
-	MA005: { status: 404, message: "This request is no longer open" },
+	MA005: { status: 404, message: "This request is no longer open." },
 	MA006: { status: 409, message: STARTED_MESSAGE },
-	MA007: { status: 400, message: "Start must be in the future" },
+	MA007: { status: 400, message: "Start must be in the future." },
 };
 
 // Usage: if (error) throw rpcError(error);

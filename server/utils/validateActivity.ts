@@ -43,7 +43,7 @@ const toInstant = (value: unknown, label: string) => {
 	if (!iso) {
 		throw createError({
 			status: 400,
-			message: `${label} must be a valid date and time (it may fall in a clock change)`,
+			message: `${label} must be a valid date and time (it may fall in a clock change).`,
 		});
 	}
 	return iso;
@@ -53,13 +53,13 @@ export const validateActivity = (
 	body: Record<string, unknown> | null | undefined,
 ) => {
 	const name = cleanText(body?.name, CONTROL);
-	if (!name) throw createError({ status: 400, message: "Name is required" });
+	if (!name) throw createError({ status: 400, message: "Name is required." });
 	if (EMOJI_PATTERN.test(name))
-		throw createError({ status: 400, message: "Name can't contain emoji" });
+		throw createError({ status: 400, message: "Name can't contain emoji." });
 	if (name.length > ACTIVITY_NAME_MAX) {
 		throw createError({
 			status: 400,
-			message: `Name can be at most ${ACTIVITY_NAME_MAX} characters`,
+			message: `Name can be at most ${ACTIVITY_NAME_MAX} characters.`,
 		});
 	}
 
@@ -68,13 +68,13 @@ export const validateActivity = (
 	if (EMOJI_PATTERN.test(description)) {
 		throw createError({
 			status: 400,
-			message: "Description can't contain emoji",
+			message: "Description can't contain emoji.",
 		});
 	}
 	if (description.length > ACTIVITY_DESCRIPTION_MAX) {
 		throw createError({
 			status: 400,
-			message: `Description can be at most ${ACTIVITY_DESCRIPTION_MAX} characters`,
+			message: `Description can be at most ${ACTIVITY_DESCRIPTION_MAX} characters.`,
 		});
 	}
 
@@ -89,7 +89,7 @@ export const validateActivity = (
 		) {
 			throw createError({
 				status: 400,
-				message: `${mood} must be a whole number from ${MOOD_MIN} to ${MOOD_MAX}`,
+				message: `${mood} must be a whole number from ${MOOD_MIN} to ${MOOD_MAX}.`,
 			});
 		}
 		moods[mood] = value;
@@ -103,17 +103,20 @@ export const validateActivity = (
 	) {
 		throw createError({
 			status: 400,
-			message: "categoryIds must be a list of category ids",
+			message: "categoryIds must be a list of category ids.",
 		});
 	}
 	const categoryIds = [...new Set(rawIds as string[])];
 	if (categoryIds.length < ACTIVITY_CATEGORIES_MIN) {
-		throw createError({ status: 400, message: "Choose at least one category" });
+		throw createError({
+			status: 400,
+			message: "Choose at least one category.",
+		});
 	}
 	if (categoryIds.length > ACTIVITY_CATEGORIES_MAX) {
 		throw createError({
 			status: 400,
-			message: `Choose at most ${ACTIVITY_CATEGORIES_MAX} categories`,
+			message: `Choose at most ${ACTIVITY_CATEGORIES_MAX} categories.`,
 		});
 	}
 
@@ -128,7 +131,7 @@ export const validateActivity = (
 	) {
 		throw createError({
 			status: 400,
-			message: `Participant limit must be a whole number from ${PARTICIPANTS_MIN} to ${PARTICIPANTS_MAX}`,
+			message: `Participant limit must be a whole number from ${PARTICIPANTS_MIN} to ${PARTICIPANTS_MAX}.`,
 		});
 	}
 	const max_participants = rawMax as number | null;
@@ -137,21 +140,21 @@ export const validateActivity = (
 	if (typeof requires_approval !== "boolean") {
 		throw createError({
 			status: 400,
-			message: "requires_approval must be true or false",
+			message: "requires_approval must be true or false.",
 		});
 	}
 
 	// Wall time in ACTIVITY_TIMEZONE ("YYYY-MM-DDTHH:mm"), stored as UTC
 	const starts_at = toInstant(body?.starts_at, "Start");
 	if (!starts_at)
-		throw createError({ status: 400, message: "Start is required" });
+		throw createError({ status: 400, message: "Start is required." });
 	if (Date.parse(starts_at) <= Date.now()) {
-		throw createError({ status: 400, message: "Start must be in the future" });
+		throw createError({ status: 400, message: "Start must be in the future." });
 	}
 	// null (or left out) = no end time
 	const ends_at = toInstant(body?.ends_at, "End");
 	if (ends_at && Date.parse(ends_at) <= Date.parse(starts_at)) {
-		throw createError({ status: 400, message: "End must be after the start" });
+		throw createError({ status: 400, message: "End must be after the start." });
 	}
 
 	// Location: required, both numbers in range (the range check is in the
@@ -159,14 +162,14 @@ export const validateActivity = (
 	const lat = body?.lat ?? null;
 	const lng = body?.lng ?? null;
 	if (lat === null || lng === null) {
-		throw createError({ status: 400, message: "Choose a location" });
+		throw createError({ status: 400, message: "Choose a location." });
 	}
 	const isCoordinate = (value: unknown, limit: number) =>
 		typeof value === "number" &&
 		Number.isFinite(value) &&
 		Math.abs(value) <= limit;
 	if (!(isCoordinate(lat, 90) && isCoordinate(lng, 180))) {
-		throw createError({ status: 400, message: "Choose a valid location" });
+		throw createError({ status: 400, message: "Choose a valid location." });
 	}
 
 	// Cover icon: one of the activity icons (activityIcons.ts), or null when the cover is a photo (it goes
@@ -179,7 +182,7 @@ export const validateActivity = (
 			useRuntimeConfig().public.activityIcons.includes(icon)
 		)
 	) {
-		throw createError({ status: 400, message: "Choose a valid icon" });
+		throw createError({ status: 400, message: "Choose a valid icon." });
 	}
 
 	return {

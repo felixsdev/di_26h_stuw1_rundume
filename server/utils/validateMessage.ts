@@ -8,18 +8,18 @@ export const validateMessage = (
 ) => {
 	const raw = body?.message ?? null;
 	if (raw !== null && typeof raw !== "string") {
-		throw createError({ status: 400, message: "Message must be text" });
+		throw createError({ status: 400, message: "Message must be text." });
 	}
 
 	const message = cleanMultilineText(raw);
 	if (!message) return null;
 	if (EMOJI_PATTERN.test(message)) {
-		throw createError({ status: 400, message: "Message can't contain emoji" });
+		throw createError({ status: 400, message: "Message can't contain emoji." });
 	}
 	if (message.length > PARTICIPATION_MESSAGE_MAX) {
 		throw createError({
 			status: 400,
-			message: `Message can be at most ${PARTICIPATION_MESSAGE_MAX} characters`,
+			message: `Message can be at most ${PARTICIPATION_MESSAGE_MAX} characters.`,
 		});
 	}
 	return message;

@@ -26,7 +26,7 @@ export default defineEventHandler(async (event): Promise<Category> => {
 	]);
 
 	if (error) throw dbError(error);
-	if (!data) throw createError({ status: 404, message: "Category not found" });
+	if (!data) throw createError({ status: 404, message: "Category not found." });
 
 	// The join table wraps each activity: [{ activities: {...} }] → [{...}]
 	const { activities_has_categories, ...category } = data;

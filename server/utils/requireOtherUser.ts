@@ -3,7 +3,7 @@
 // just not themselves.
 // Throws 401, 404 (no such user) or 400 (own username, with ownMessage).
 // The photo key stays here; callers turn it into a URL (photoUrl)
-// Usage: const { user, other } = await requireOtherUser(event, "You can't message yourself");
+// Usage: const { user, other } = await requireOtherUser(event, "You can't message yourself.");
 
 import type { H3Event } from "h3";
 
@@ -21,7 +21,7 @@ export const requireOtherUser = async (event: H3Event, ownMessage: string) => {
 		.maybeSingle();
 
 	if (error) throw dbError(error);
-	if (!other) throw createError({ status: 404, message: "User not found" });
+	if (!other) throw createError({ status: 404, message: "User not found." });
 	if (other.id === user.sub) {
 		throw createError({ status: 400, message: ownMessage });
 	}

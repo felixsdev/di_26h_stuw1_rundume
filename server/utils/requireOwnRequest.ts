@@ -21,14 +21,14 @@ export const requireOwnRequest = async (event: H3Event, userId: string) => {
 	if (!data) {
 		throw createError({
 			status: 404,
-			message: "This request is no longer open",
+			message: "This request is no longer open.",
 		});
 	}
 	// Each participant row points to exactly one activity (many-to-one)
 	if (data.activities.user_id !== userId) {
 		throw createError({
 			status: 403,
-			message: "You can only answer requests for your own activities",
+			message: "You can only answer requests for your own activities.",
 		});
 	}
 	return data;

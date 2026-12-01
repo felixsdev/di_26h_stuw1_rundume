@@ -68,11 +68,11 @@ const badPhoto = (message: string) => createError({ status: 400, message });
 export const readPhoto = async (event: H3Event): Promise<Photo> => {
 	const parts = await readMultipartFormData(event);
 	const part = parts?.find((p) => p.name === "photo");
-	if (!part?.data.length) throw badPhoto("Choose a photo");
-	if (part.data.length > MAX_BYTES) throw badPhoto("This photo is too big");
+	if (!part?.data.length) throw badPhoto("Choose a photo.");
+	if (part.data.length > MAX_BYTES) throw badPhoto("This photo is too big.");
 	const type = part.type as PhotoType;
 	if (!(type in TYPES) || !TYPES[type].matches(part.data)) {
-		throw badPhoto("Use a JPEG, PNG or WebP photo");
+		throw badPhoto("Use a JPEG, PNG or WebP photo.");
 	}
 	return { data: part.data, type };
 };

@@ -20,7 +20,7 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 	]);
 
 	if (error) throw dbError(error);
-	if (!data) throw createError({ status: 404, message: "Activity not found" });
+	if (!data) throw createError({ status: 404, message: "Activity not found." });
 
 	const {
 		activities_has_categories,

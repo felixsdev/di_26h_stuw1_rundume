@@ -10,7 +10,7 @@ import type { H3Event } from "h3";
 export const requireDirectPartner = async (event: H3Event) => {
 	const { user, other: partner } = await requireOtherUser(
 		event,
-		"You can't message yourself",
+		"You can't message yourself.",
 	);
 
 	// A pair is stored once, the smaller id first (check in the Supabase

@@ -33,13 +33,13 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 	) {
 		throw createError({
 			status: 400,
-			message: "Pick an icon for each like",
+			message: "Pick an icon for each like.",
 		});
 	}
 	if (!Object.keys(changes).length) {
 		throw createError({
 			status: 400,
-			message: "Send something to change",
+			message: "Send something to change.",
 		});
 	}
 
@@ -58,12 +58,12 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 		if (error.code === "23505") {
 			throw createError({
 				status: 409,
-				message: "This username is already taken",
+				message: "This username is already taken.",
 			});
 		}
 		throw dbError(error);
 	}
-	if (!data) throw createError({ status: 404, message: "Profile not found" });
+	if (!data) throw createError({ status: 404, message: "Profile not found." });
 
 	const { photo_path, ...profile } = data;
 	return { ...profile, photo: photoUrl(photo_path) };

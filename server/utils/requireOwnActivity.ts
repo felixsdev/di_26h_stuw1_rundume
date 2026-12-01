@@ -9,7 +9,7 @@ export const requireOwnActivity = async (event: H3Event, userId: string) => {
 	if (activity.user_id !== userId) {
 		throw createError({
 			status: 403,
-			message: "You can only change your own activities",
+			message: "You can only change your own activities.",
 		});
 	}
 	return activity;

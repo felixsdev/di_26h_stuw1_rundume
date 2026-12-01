@@ -13,7 +13,7 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 		.maybeSingle();
 
 	if (error) throw dbError(error);
-	if (!data) throw createError({ status: 404, message: "Profile not found" });
+	if (!data) throw createError({ status: 404, message: "Profile not found." });
 
 	const { photo_path, ...profile } = data;
 	return { ...profile, photo: photoUrl(photo_path) };

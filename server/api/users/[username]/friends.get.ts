@@ -13,7 +13,7 @@ export default defineEventHandler(async (event): Promise<UserSummary[]> => {
 		.maybeSingle();
 
 	if (error) throw dbError(error);
-	if (!profile) throw createError({ status: 404, message: "User not found" });
+	if (!profile) throw createError({ status: 404, message: "User not found." });
 
 	return loadFriends(profile.id);
 });

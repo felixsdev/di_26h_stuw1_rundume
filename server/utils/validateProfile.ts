@@ -9,7 +9,7 @@ const badRequest = (message: string) => createError({ status: 400, message });
 // Trimmed text, or null when empty. Anything but a string or null is a 400
 const optionalText = (raw: unknown, name: string) => {
 	if (raw === null) return null;
-	if (typeof raw !== "string") throw badRequest(`${name} must be text`);
+	if (typeof raw !== "string") throw badRequest(`${name} must be text.`);
 	return raw.normalize("NFC").trim() || null;
 };
 
@@ -24,7 +24,7 @@ export const validateLikeIcons = (raw: unknown) => {
 		raw.length !== LIKES_COUNT ||
 		!raw.every((icon) => activityIcons.includes(icon))
 	) {
-		throw badRequest("Pick an icon for each like");
+		throw badRequest("Pick an icon for each like.");
 	}
 	return raw as string[];
 };
@@ -33,8 +33,8 @@ export const validateBio = (raw: unknown) => {
 	const bio = optionalText(raw, "Bio");
 	if (bio === null) return null;
 	if (bio.length > BIO_MAX)
-		throw badRequest(`Bio can be at most ${BIO_MAX} characters`);
-	if (EMOJI_PATTERN.test(bio)) throw badRequest("Bio can't contain emoji");
+		throw badRequest(`Bio can be at most ${BIO_MAX} characters.`);
+	if (EMOJI_PATTERN.test(bio)) throw badRequest("Bio can't contain emoji.");
 	return bio;
 };
 
@@ -43,11 +43,11 @@ export const validateLocation = (raw: unknown) => {
 	if (location === null) return null;
 	if (location.length < LOCATION_MIN || location.length > LOCATION_MAX) {
 		throw badRequest(
-			`Location must be ${LOCATION_MIN} to ${LOCATION_MAX} characters`,
+			`Location must be ${LOCATION_MIN} to ${LOCATION_MAX} characters.`,
 		);
 	}
 	if (EMOJI_PATTERN.test(location))
-		throw badRequest("Location can't contain emoji");
+		throw badRequest("Location can't contain emoji.");
 	return location;
 };
 
@@ -62,9 +62,9 @@ export const validateBirthDate = (raw: unknown) => {
 		/^\d{4}-\d{2}-\d{2}$/.test(date) &&
 		!Number.isNaN(parsed.getTime()) &&
 		parsed.toISOString().startsWith(date);
-	if (!valid) throw badRequest("Enter a valid birth date");
+	if (!valid) throw badRequest("Enter a valid birth date.");
 	if (date < "1900-01-01" || ageFromBirthDate(date) < AGE_MIN) {
-		throw badRequest(`You must be at least ${AGE_MIN} years old`);
+		throw badRequest(`You must be at least ${AGE_MIN} years old.`);
 	}
 	return date;
 };
@@ -83,11 +83,11 @@ export const validateSocialUrl = (
 	try {
 		url = new URL(withScheme);
 	} catch {
-		throw badRequest(`Enter a valid ${label} link`);
+		throw badRequest(`Enter a valid ${label} link.`);
 	}
 	const hostOk = [host, `www.${host}`, `m.${host}`].includes(url.hostname);
 	if (!hostOk || url.pathname === "/") {
-		throw badRequest(`Enter a link to your ${label} profile`);
+		throw badRequest(`Enter a link to your ${label} profile.`);
 	}
 	// Always stored as https, without the "m." of the mobile site
 	url.protocol = "https:";
@@ -95,7 +95,7 @@ export const validateSocialUrl = (
 	const clean = url.toString();
 	if (clean.length > SOCIAL_URL_MAX) {
 		throw badRequest(
-			`${label} link can be at most ${SOCIAL_URL_MAX} characters`,
+			`${label} link can be at most ${SOCIAL_URL_MAX} characters.`,
 		);
 	}
 	return clean;

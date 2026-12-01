@@ -8,18 +8,18 @@ export const validateChatMessage = (
 ) => {
 	const raw = input?.body;
 	if (typeof raw !== "string") {
-		throw createError({ status: 400, message: "Message must be text" });
+		throw createError({ status: 400, message: "Message must be text." });
 	}
 
 	// Emoji are allowed here (unlike the other text fields)
 	const body = cleanChatText(raw);
 	if (!body) {
-		throw createError({ status: 400, message: "Message can't be empty" });
+		throw createError({ status: 400, message: "Message can't be empty." });
 	}
 	if (body.length > CHAT_MESSAGE_MAX) {
 		throw createError({
 			status: 400,
-			message: `Message can be at most ${CHAT_MESSAGE_MAX} characters`,
+			message: `Message can be at most ${CHAT_MESSAGE_MAX} characters.`,
 		});
 	}
 	return body;

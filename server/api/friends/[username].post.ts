@@ -12,8 +12,8 @@ export default defineEventHandler(async (event) => {
 				status: 409,
 				message:
 					status === "friends"
-						? "You are already friends"
-						: "You already asked to be friends",
+						? "You are already friends."
+						: "You already asked to be friends.",
 			});
 		}
 
@@ -30,7 +30,7 @@ export default defineEventHandler(async (event) => {
 	if (error?.code === "23505") {
 		throw createError({
 			status: 409,
-			message: "You already asked to be friends",
+			message: "You already asked to be friends.",
 		});
 	}
 	if (error) throw dbError(error);

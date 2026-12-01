@@ -44,7 +44,7 @@ export const friendshipStatus = (
 export const requireFriendTarget = async (event: H3Event) => {
 	const { user, other } = await requireOtherUser(
 		event,
-		"You can't add yourself as a friend",
+		"You can't add yourself as a friend.",
 	);
 	const friendship = await findFriendship(user.sub, other.id);
 	return { user, other, friendship };
@@ -64,7 +64,7 @@ export const acceptFriendship = async (id: string) => {
 	if (data.length === 0) {
 		throw createError({
 			status: 404,
-			message: "This request is no longer open",
+			message: "This request is no longer open.",
 		});
 	}
 };

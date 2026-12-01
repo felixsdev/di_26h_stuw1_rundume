@@ -10,7 +10,7 @@ export default defineEventHandler(async (event): Promise<PublicProfile> => {
 	// without login
 	const user = await requireUser(event);
 	const profile = await loadPublicProfile({ username }, user.sub);
-	if (!profile) throw createError({ status: 404, message: "User not found" });
+	if (!profile) throw createError({ status: 404, message: "User not found." });
 
 	return profile;
 });
