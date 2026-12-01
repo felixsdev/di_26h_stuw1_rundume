@@ -27,6 +27,10 @@ export const useFriends = async (
 // Waits this long after the last key press before it searches
 const SEARCH_DELAY = 300;
 
+// "users-", not "user-": a profile's key is `user-${username}`, and someone
+// may be called "search"
+const USER_SEARCH_KEY = "users-search";
+
 // Users whose username contains the search (UserResult[]), each with the
 // friendship. Searches once typing pauses (term) and only with at least
 // USER_SEARCH_MIN characters (ready), only in the browser.
@@ -57,8 +61,6 @@ export const useUserSearch = (search: Ref<string>) => {
 	return { users, pending, error, ready, term };
 };
 
-const USER_SEARCH_KEY = "user-search";
-
 // After a change: every loaded profile, friends list and the search show the
 // new state, and the bell its new count (an accepted request is gone).
 // Refreshes what is on screen; data of pages seen before refreshes when they
@@ -69,6 +71,7 @@ const refreshFriendships = () => {
 	);
 	return refreshNuxtData([
 		...keys,
+		USER_SEARCH_KEY,
 		"public-profile",
 		NOTIFICATIONS_KEY,
 		NOTIFICATION_COUNT_KEY,

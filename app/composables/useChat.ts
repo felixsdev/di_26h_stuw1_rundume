@@ -201,8 +201,10 @@ const ownDirectTopic = () => {
 // The direct chats of the logged-in user, latest message first. A new
 // message moves its chat to the top (or adds it, the first one from someone)
 export const useDirectChats = async ({ lazy = true }: LoadOptions = {}) => {
+	// Not "direct-…": a chat's key is `direct-${username}`, and someone may be
+	// called "chats"
 	const request = useFetch("/api/direct", {
-		key: "direct-chats",
+		key: "chats-direct",
 		lazy,
 		getCachedData: staleWhileRevalidate,
 	});

@@ -21,7 +21,7 @@ const ROUTES: [RegExp, (param: string) => Request[]][] = [
 		/^\/chats$/,
 		() => [
 			["chats", "/api/chats"],
-			["direct-chats", "/api/direct"],
+			["chats-direct", "/api/direct"],
 		],
 	],
 	[
