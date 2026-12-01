@@ -1,5 +1,3 @@
-Warning: --linked is deprecated and will be removed in v4. Use --remote instead
-Target: project meetub-sb2 (wuhidjpjxutoodlpgcma) · production
 export type Json =
   | string
   | number
