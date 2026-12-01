@@ -21,8 +21,9 @@ useHead({
 	<div>
 		<!-- No space-y: its gap under the header row would add to the hero's
 		     negative margin -->
-		<!-- The chat button sits in ProfileView's action bar -->
-		<NavHeader back="/calendar" transparent />
+		<!-- Back (to the map without in-app history, like /profile). The chat
+		     button sits in ProfileView's action bar -->
+		<NavHeader back="/" transparent />
 		<UiAlert v-if="error" type="error" class="mt-4">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
