@@ -8,13 +8,14 @@ export default defineEventHandler(async (event): Promise<UserResult[]> => {
 	const user = await requireUser(event);
 	const { search } = getQuery(event);
 
-	// Usernames only contain letters, numbers and _ . - (USERNAME_PATTERN), so
-	// everything else is dropped (also the wildcards % and *). "_" is a
-	// wildcard in ilike, so it is escaped
+	// Usernames only contain letters (with their accents and vowel signs:
+	// \p{M}), numbers and _ . - (USERNAME_PATTERN), so everything else is
+	// dropped (also the wildcards % and *). "_" is a wildcard in ilike, so it
+	// is escaped
 	const term = (typeof search === "string" ? search : "")
 		.normalize("NFC")
 		.trim()
-		.replace(/[^\p{L}\p{N}_.-]/gu, "")
+		.replace(/[^\p{L}\p{M}\p{N}_.-]/gu, "")
 		.replaceAll("_", "\\_");
 	if (term.replaceAll("\\", "").length < USER_SEARCH_MIN) return [];
 
