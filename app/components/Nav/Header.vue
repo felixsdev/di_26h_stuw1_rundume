@@ -10,7 +10,9 @@
 // map, photo heroes). The background comes back once a hero has scrolled away
 // title slot: replaces the title (the chat's activity)
 // Default slot: more round paper buttons on the right, before the profile
-// button (e.g. share on activities)
+// button (e.g. share on activities and profiles)
+// end slot: round paper buttons at the very right, after the bell and the
+// profile button (settings on /profile)
 const props = withDefaults(
 	defineProps<{
 		back?: string;
@@ -91,6 +93,7 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 					<!-- The bell goes with the profile button (not on /onboarding) -->
 					<NavNotificationsButton v-if="profile" />
 					<NavProfileButton v-if="profile" />
+					<slot name="end" />
 				</div>
 			</div>
 		</header>

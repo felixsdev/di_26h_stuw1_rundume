@@ -3,11 +3,10 @@
 // photo hero (the username's letter on its color without a photo) with name, age and location as tags, bio, social
 // link chips (Instagram, Facebook), likes with their icons, friends (a few
 // avatars and the count, links to the list), the next three activities they
-// joined and a bar above the bottom nav: edit and settings (own profile) or
-// chat and the friend button, then share
+// joined and, on other profiles, a bar above the bottom nav: chat and the
+// friend button. Share and settings sit in the header (the pages), edit
+// profile in the settings
 const props = defineProps<{ profile: PublicProfile }>();
-
-const { copied, share } = useShare();
 
 const friendsUrl = computed(() => `${userUrl(props.profile.username)}/friends`);
 
@@ -81,13 +80,6 @@ const socials = computed(() =>
 			>
 				{{ profile.bio }}
 			</p>
-			<NuxtLink
-				v-else-if="profile.isMe"
-				to="/profile/edit"
-				class="block text-intro text-muted underline"
-			>
-				Add a short bio
-			</NuxtLink>
 		</div>
 
 		<!-- Chips with icon and name, so they read as links (not likes) -->
@@ -174,24 +166,13 @@ const socials = computed(() =>
 			</ul>
 		</section>
 
-		<UiActionBar fixed>
+		<UiActionBar v-if="!profile.isMe" fixed>
 			<UiAlert v-if="friendError" type="error" class="mb-2">
 				{{ friendError }}
 			</UiAlert>
 			<div class="flex gap-2">
-				<template v-if="profile.isMe">
-					<UiButton to="/profile/edit" variant="soft" class="flex-1">
-						<Icon name="nav:pencil" class="size-5" aria-hidden="true" />
-						Edit profile
-					</UiButton>
-					<UiButton to="/settings" variant="soft" class="flex-1">
-						<Icon name="nav:settings" class="size-5" aria-hidden="true" />
-						Settings
-					</UiButton>
-				</template>
 				<!-- Opens the direct chat -->
 				<UiButton
-					v-else
 					:to="directChatUrl(profile.username)"
 					variant="primary"
 					class="flex-1"
@@ -200,7 +181,6 @@ const socials = computed(() =>
 					Chat
 				</UiButton>
 				<UiButton
-					v-if="!profile.isMe"
 					:variant="profile.friendship === 'incoming' ? 'success' : 'soft'"
 					:disabled="friendBusy"
 					class="flex-1"
@@ -208,20 +188,6 @@ const socials = computed(() =>
 				>
 					<Icon :name="friendButton.icon" class="size-5" aria-hidden="true" />
 					{{ friendButton.label }}
-				</UiButton>
-				<!-- Share sheet or copied link (useShare), a check while copied -->
-				<UiButton
-					variant="soft"
-					icon
-					:aria-label="copied ? 'Link copied' : 'Share profile'"
-					@click="share(profile.username, userUrl(profile.username))"
-				>
-					<Icon
-						:name="copied ? 'nav:check' : 'nav:share'"
-						class="size-6"
-						:class="!copied && '-translate-x-px'"
-						aria-hidden="true"
-					/>
 				</UiButton>
 			</div>
 		</UiActionBar>

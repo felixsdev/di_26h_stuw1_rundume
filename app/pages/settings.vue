@@ -63,6 +63,14 @@ const onDeleteAccount = () =>
 
 			<UiSettingsGroup title="Account">
 				<UiSettingsRow
+					icon="nav:pencil"
+					blob="dot:peach-2"
+					color="text-peach"
+					to="/profile/edit"
+				>
+					Edit profile
+				</UiSettingsRow>
+				<UiSettingsRow
 					icon="nav:at"
 					blob="dot:mint"
 					color="text-mint"

@@ -37,7 +37,7 @@ const save = () =>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/profile" title="Edit profile" />
+		<NavHeader close="/settings" title="Edit profile" />
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>

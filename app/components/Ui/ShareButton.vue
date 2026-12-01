@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Round paper share button (activity header). Native share sheet or copied
+// Round paper share button in the header (activities, profiles). Native share sheet or copied
 // link, see useShare; shows a check while copied. The share icon is nudged
 // 1px left: its two circles on the right make it look off-center otherwise
 // (optical centering).
