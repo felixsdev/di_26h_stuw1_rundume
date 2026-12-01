@@ -19,6 +19,16 @@ const fitField = () => {
 };
 watch(draft, () => nextTick(fitField));
 
+// Enter sends, except while an input method (Japanese, Chinese, …) is
+// composing: there Enter picks the characters. 229: such a key press in
+// browsers that report isComposing too late
+// Docs: https://developer.mozilla.org/en-US/docs/Web/API/Element/keydown_event
+const onEnter = (event: KeyboardEvent) => {
+	if (event.isComposing || event.keyCode === 229) return;
+	event.preventDefault();
+	onSend();
+};
+
 const onSend = async () => {
 	const body = draft.value.trim();
 	if (!body || sending.value) return;
@@ -53,7 +63,7 @@ const onSend = async () => {
 				placeholder="Write a message"
 				enterkeyhint="send"
 				class="field max-h-40 min-h-12 flex-1 resize-none rounded-[1.5rem]! px-5"
-				@keydown.enter.exact.prevent="onSend"
+				@keydown.enter.exact="onEnter"
 			/>
 			<button
 				type="submit"
