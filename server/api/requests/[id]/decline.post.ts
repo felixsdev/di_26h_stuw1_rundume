@@ -12,7 +12,12 @@ export default defineEventHandler(async (event) => {
 
 	const { error } = await supabase
 		.from("activity_participants")
-		.update({ status: "declined", decline_message: message })
+		.update({
+			status: "declined",
+			decline_message: message,
+			// Shows up in their notifications
+			answered_at: new Date().toISOString(),
+		})
 		.eq("id", request.id)
 		.eq("status", "pending");
 

@@ -150,3 +150,8 @@ export const USER_SEARCH_MIN = 2;
 
 // Friends shown as avatars on a profile, the rest is on the friends page
 export const PROFILE_FRIENDS_PREVIEW = 6;
+
+// Answers to own requests (accepted, declined) stay in the notifications this
+// long, at most NOTIFICATIONS_LIMIT of them
+export const NOTIFICATIONS_DAYS = 30;
+export const NOTIFICATIONS_LIMIT = 50;

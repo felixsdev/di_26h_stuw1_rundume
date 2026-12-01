@@ -1,0 +1,41 @@
+// Notifications (the bell in the header, /notifications): GET /api/notifications.
+// Read live from friendships and activity_participants, nothing is stored for
+// them. unread: newer than the last visit of /notifications
+
+import type { Friend } from "#shared/types/friend";
+
+// The activity a join notification is about, with its cover (ActivityCover)
+export type NotificationActivity = {
+	slug: string;
+	name: string;
+	photo: string | null;
+	icon: string | null;
+};
+
+type Base = {
+	// When it happened (request sent or answered)
+	at: string;
+	unread: boolean;
+};
+
+export type Notification = Base &
+	// Open requests: answered right in the list
+	(
+		| { type: "friend_request"; user: Friend }
+		| {
+				type: "join_request";
+				// Row id in activity_participants, for accept and decline
+				id: string;
+				user: Friend;
+				activity: NotificationActivity;
+				message: string | null;
+		  }
+		// Answers to the logged-in user's own requests
+		| { type: "friend_accepted"; user: Friend }
+		| { type: "join_accepted"; activity: NotificationActivity }
+		| {
+				type: "join_declined";
+				activity: NotificationActivity;
+				message: string | null;
+		  }
+	);
