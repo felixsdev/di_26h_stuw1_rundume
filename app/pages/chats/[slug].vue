@@ -37,12 +37,9 @@ const { data: place } = useAsyncData(
 );
 
 // Google Maps directions to the pin (like the activity page)
-// Docs: https://developers.google.com/maps/documentation/urls/get-started
 const routeUrl = computed(() => {
 	const point = chat.value?.activity.point;
-	return point
-		? `https://www.google.com/maps/dir/?api=1&destination=${point.lat}%2C${point.lng}`
-		: null;
+	return point ? directionsUrl(point) : null;
 });
 
 const menuOpen = ref(false);

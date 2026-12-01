@@ -23,11 +23,7 @@ const mapUrl = computed(() => {
 });
 
 // Google Maps directions to the pin
-// Docs: https://developers.google.com/maps/documentation/urls/get-started
-const routeUrl = computed(
-	() =>
-		`https://www.google.com/maps/dir/?api=1&destination=${props.point.lat}%2C${props.point.lng}`,
-);
+const routeUrl = computed(() => directionsUrl(props.point));
 </script>
 
 <template>
