@@ -102,6 +102,23 @@ const onDeleteAccount = async () => {
 				>
 					Reset password via email
 				</UiSettingsRow>
+				<UiSettingsRow
+					icon="nav:log-out"
+					blob="dot:peach-3"
+					color="text-peach"
+					:disabled="signingOut"
+					@click="onSignOut"
+				>
+					{{ signingOut ? "Signing out..." : "Sign out" }}
+				</UiSettingsRow>
+				<UiSettingsRow
+					icon="nav:trash"
+					blob="dot:pink-3"
+					color="text-pink"
+					@click="deleteOpen = true"
+				>
+					Delete account
+				</UiSettingsRow>
 			</UiSettingsGroup>
 
 			<UiSettingsGroup title="Safety">
@@ -123,7 +140,7 @@ const onDeleteAccount = async () => {
 				</UiSettingsRow>
 			</UiSettingsGroup>
 
-			<UiSettingsGroup title="Help & account">
+			<UiSettingsGroup title="Help">
 				<UiSettingsRow
 					icon="nav:lifebuoy"
 					blob="dot:coral"
@@ -139,23 +156,6 @@ const onDeleteAccount = async () => {
 					soon
 				>
 					Privacy policy
-				</UiSettingsRow>
-				<UiSettingsRow
-					icon="nav:log-out"
-					blob="dot:peach-3"
-					color="text-peach"
-					:disabled="signingOut"
-					@click="onSignOut"
-				>
-					{{ signingOut ? "Signing out..." : "Sign out" }}
-				</UiSettingsRow>
-				<UiSettingsRow
-					icon="nav:trash"
-					blob="dot:pink-3"
-					color="text-pink"
-					@click="deleteOpen = true"
-				>
-					Delete account
 				</UiSettingsRow>
 			</UiSettingsGroup>
 		</div>
