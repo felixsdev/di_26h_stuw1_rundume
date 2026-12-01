@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Preview of a tapped pin on the Discover map: one paper card with the cover,
-// tags (room left, status) and title on top (links to the activity), two lines
+// tags (room left, status) and title on top (not a link), two lines
 // of the description, date and place as an icon list and two
 // buttons: "All details" and the action
 // (Join / Request to join, Chat once in, Sign in to join when logged out).
@@ -21,7 +21,7 @@ const { data: place } = useAsyncData(
 // Join right away from the card. A request goes without a message (that is
 // only on the activity page). Then the map data reloads, so the status tag
 // and the button follow. The activity page's data may be preloaded already
-// (hovering the card), so it is dropped and that page loads fresh
+// (hovering "All details"), so it is dropped and that page loads fresh
 const busy = ref(false);
 const error = ref("");
 const onJoin = async () => {
@@ -59,26 +59,23 @@ const canJoin = computed(
 
 <template>
 	<div class="space-y-4 rounded-card bg-paper p-4 shadow-lg">
-		<NuxtLink
-			:to="`/activities/${activity.slug}`"
-			class="flex hover-grow-card items-center gap-4"
-		>
+		<div class="flex items-center gap-4">
 			<ActivityCover
 				:photo="activity.photo"
 				:icon="activity.icon"
 				class="size-16 rounded-small"
 			/>
-			<span class="min-w-0 flex-1 space-y-1">
-				<span v-if="tags.length" class="flex gap-1 overflow-hidden">
+			<div class="min-w-0 flex-1 space-y-1">
+				<div v-if="tags.length" class="flex gap-1 overflow-hidden">
 					<UiTag v-for="tag in tags" :key="tag.label" :type="tag.type">
 						{{ tag.label }}
 					</UiTag>
-				</span>
-				<span class="line-clamp-2 block type-section text-ink">
+				</div>
+				<h2 class="line-clamp-2 type-section text-ink">
 					{{ activity.name }}
-				</span>
-			</span>
-		</NuxtLink>
+				</h2>
+			</div>
+		</div>
 		<p v-if="activity.description" class="line-clamp-2 text-base text-ink">
 			{{ activity.description }}
 		</p>
