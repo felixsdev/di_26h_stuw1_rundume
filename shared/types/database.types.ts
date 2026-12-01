@@ -1,3 +1,5 @@
+Warning: --linked is deprecated and will be removed in v4. Use --remote instead
+Target: project meetub-sb2 (wuhidjpjxutoodlpgcma) · production
 export type Json =
   | string
   | number
@@ -34,6 +36,7 @@ export type Database = {
           starts_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
@@ -81,6 +84,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           activity_id: string
           category_id: string
@@ -113,6 +117,7 @@ export type Database = {
       activity_participants: {
         Row: {
           activity_id: string
+          answered_at: string | null
           created_at: string
           decline_message: string | null
           id: string
@@ -120,8 +125,10 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activity_id: string
+          answered_at?: string | null
           created_at?: string
           decline_message?: string | null
           id?: string
@@ -131,6 +138,7 @@ export type Database = {
         }
         Update: {
           activity_id?: string
+          answered_at?: string | null
           created_at?: string
           decline_message?: string | null
           id?: string
@@ -163,6 +171,7 @@ export type Database = {
           name: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           icon: string
@@ -187,6 +196,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activity_id: string
           body: string
@@ -225,6 +235,7 @@ export type Database = {
           user_a: string
           user_b: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -262,6 +273,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           chat_id: string
@@ -293,6 +305,49 @@ export type Database = {
           },
         ]
       }
+      friendships: {
+        Row: {
+          addressee_id: string
+          answered_at: string | null
+          created_at: string
+          id: string
+          requester_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          addressee_id: string
+          answered_at?: string | null
+          created_at?: string
+          id?: string
+          requester_id: string
+          status?: string
+        }
+        Update: {
+          addressee_id?: string
+          answered_at?: string | null
+          created_at?: string
+          id?: string
+          requester_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_addressee_id_fkey"
+            columns: ["addressee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_requester_id_fkey"
+            columns: ["requester_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           bio: string | null
@@ -304,9 +359,11 @@ export type Database = {
           like_icons: string[]
           likes: string[]
           location: string | null
+          notifications_seen_at: string
           photo_path: string | null
           username: string
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           birth_date?: string | null
@@ -317,6 +374,7 @@ export type Database = {
           like_icons?: string[]
           likes?: string[]
           location?: string | null
+          notifications_seen_at?: string
           photo_path?: string | null
           username?: string
         }
@@ -330,6 +388,7 @@ export type Database = {
           like_icons?: string[]
           likes?: string[]
           location?: string | null
+          notifications_seen_at?: string
           photo_path?: string | null
           username?: string
         }
