@@ -53,7 +53,7 @@ export const useNotificationActions = () => {
 		]);
 
 	// Only open requests (friend_request, join_request) have answers.
-	// A join request is declined without a message (that is on the activity page)
+	// message: optional, only for a declined join request (to the person who asked)
 	const accept = async (item: NotificationItem) => {
 		if (item.type === "friend_request") await acceptFriend(item.user.username);
 		if (item.type === "join_request") {
@@ -62,10 +62,10 @@ export const useNotificationActions = () => {
 		}
 	};
 
-	const decline = async (item: NotificationItem) => {
+	const decline = async (item: NotificationItem, message?: string) => {
 		if (item.type === "friend_request") await removeFriend(item.user.username);
 		if (item.type === "join_request") {
-			await declineRequest(item.id);
+			await declineRequest(item.id, message);
 			await afterJoinAnswer(item.activity.slug);
 		}
 	};

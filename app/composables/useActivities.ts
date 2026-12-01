@@ -129,7 +129,7 @@ export const useParticipationActions = () => {
 			method: "DELETE",
 		});
 
-	// participantId: a pending row from the owner's participants list
+	// participantId: a pending join request (id from /api/notifications)
 	const acceptRequest = (participantId: string) =>
 		$fetch(`/api/requests/${participantId}/accept`, { method: "POST" });
 

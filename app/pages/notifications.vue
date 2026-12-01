@@ -49,6 +49,24 @@ const answer = async (
 	}
 };
 
+// Declining a join request opens a message field in its card first (one at
+// a time), the message goes to the person who asked. Friend requests are
+// declined right away
+const decliningId = ref<string | null>(null);
+const declineMessage = ref("");
+const onDecline = (item: NotificationItem) => {
+	if (item.type !== "join_request") return answer(decline, item);
+	decliningId.value = item.id;
+	declineMessage.value = "";
+};
+const sendDecline = (item: NotificationItem) => {
+	const message = declineMessage.value.trim() || undefined;
+	decliningId.value = null;
+	return answer((it) => decline(it, message), item);
+};
+const isDeclining = (item: NotificationItem) =>
+	item.type === "join_request" && decliningId.value === item.id;
+
 const isRequest = (item: NotificationItem) =>
 	item.type === "friend_request" || item.type === "join_request";
 
@@ -160,11 +178,35 @@ const userUrl = (username: string) => `/users/${encodeURIComponent(username)}`;
 						<p class="text-base whitespace-pre-line">{{ item.message }}</p>
 					</div>
 
-					<div v-if="isRequest(item)" class="grid grid-cols-2 gap-2">
+					<div v-if="isDeclining(item)" class="space-y-2">
+						<UiTextarea
+							v-model="declineMessage"
+							label="Message (optional)"
+							rows="3"
+							:maxlength="PARTICIPATION_MESSAGE_MAX"
+						/>
+						<div class="grid grid-cols-2 gap-2">
+							<UiButton
+								on-paper
+								:disabled="busy !== null"
+								@click="decliningId = null"
+							>
+								Cancel
+							</UiButton>
+							<UiButton
+								variant="danger-solid"
+								:disabled="busy !== null"
+								@click="sendDecline(item)"
+							>
+								Decline request
+							</UiButton>
+						</div>
+					</div>
+					<div v-else-if="isRequest(item)" class="grid grid-cols-2 gap-2">
 						<UiButton
 							on-paper
 							:disabled="busy !== null"
-							@click="answer(decline, item)"
+							@click="onDecline(item)"
 						>
 							Decline
 						</UiButton>

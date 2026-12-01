@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Share button in the header, a hero photo (UiHero, like profiles) with the title, then the
 // description, a paper info card (date, who's going), who organizes it, the meeting point
-// (map preview), the mood,
-// the owner's open requests, and the actions on a bar above the bottom nav
+// (map preview), the mood and the actions on a bar above the bottom nav.
+// Join requests are answered in the notifications (/notifications)
 
 const route = useRoute();
 
@@ -12,8 +12,7 @@ const slug = () => route.params.slug as string;
 // Pass a getter, so the data is refetched when the slug changes
 const { activity, error, refresh } = await useActivity(slug);
 const { deleteActivity } = useActivityActions();
-const { join, leave, acceptRequest, declineRequest } =
-	useParticipationActions();
+const { join, leave } = useParticipationActions();
 const { user } = useAuth();
 
 throwIfNotFound(error, "Activity not found");
@@ -69,14 +68,6 @@ const moods = computed(
 
 // Popup with everyone going, opened from the pill in the info card
 const goingOpen = ref(false);
-
-// Open requests, only sent to the owner
-const requests = computed(
-	() =>
-		activity.value?.participants.filter(
-			(participant) => participant.status === "pending",
-		) ?? [],
-);
 
 // Who's going row: "4 of 8 joined" + "4 spots left", or "3 joined" +
 // "Open to all"
@@ -186,19 +177,6 @@ const left = (a: ActivityDetail): ActivityDetail => ({
 	myStatus: null,
 	participants: a.participants.filter((participant) => !participant.isMe),
 });
-const accepted = (a: ActivityDetail, id: string): ActivityDetail => ({
-	...withCount(a, a.participantCount + 1),
-	participants: a.participants.map((participant) =>
-		participant.id === id
-			? { ...participant, status: "accepted" }
-			: participant,
-	),
-});
-const declined = (a: ActivityDetail, id: string): ActivityDetail => ({
-	...a,
-	participants: a.participants.filter((participant) => participant.id !== id),
-});
-
 // Optional message for the owner, only shown when a request is needed.
 // Cleared once sent, kept when it failed
 const requestMessage = ref("");
@@ -216,29 +194,6 @@ const onWithdraw = () => run(() => leave(slug()), left);
 const onLeave = () => {
 	leaveOpen.value = false;
 	run(() => leave(slug()), left);
-};
-const onAccept = (participantId: string) =>
-	run(
-		() => acceptRequest(participantId),
-		(a) => accepted(a, participantId),
-	);
-// Decline opens a message field under that request first, one at a time
-const decliningId = ref<string | null>(null);
-const declineMessage = ref("");
-const startDecline = (participantId: string) => {
-	decliningId.value = participantId;
-	declineMessage.value = "";
-};
-const cancelDecline = () => {
-	decliningId.value = null;
-};
-const onDecline = (participantId: string) => {
-	const message = declineMessage.value;
-	decliningId.value = null;
-	run(
-		() => declineRequest(participantId, message),
-		(a) => declined(a, participantId),
-	);
 };
 </script>
 
@@ -371,87 +326,13 @@ const onDecline = (participantId: string) => {
 					<h2 class="type-section">Mood</h2>
 					<!-- The same pills as in the activity form, only shown -->
 					<div class="rounded-card bg-paper p-4">
-						<MoodSliders :model-value="moods" :min="MOOD_MIN" on-paper readonly />
+						<MoodSliders
+							:model-value="moods"
+							:min="MOOD_MIN"
+							on-paper
+							readonly
+						/>
 					</div>
-				</section>
-
-				<!-- Only the owner sees open requests (the API checks this again),
-				     until the activity has started -->
-				<section
-					v-if="activity.isOwner && !activity.isOver && requests.length"
-					class="space-y-3"
-				>
-					<h2 class="type-section">Requests</h2>
-
-					<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
-
-					<ul class="rounded-card bg-paper px-4 py-1">
-						<li
-							v-for="participant in requests"
-							:key="participant.id"
-							class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
-						>
-							<UiAvatar
-								:name="participant.username"
-								:photo="participant.photo"
-								class="size-10 text-base"
-							/>
-							<NuxtLink
-								:to="`/users/${encodeURIComponent(participant.username)}`"
-								class="min-w-0 flex-1 truncate text-base font-bold hover:underline active:underline"
-							>
-								{{ participant.username }}
-							</NuxtLink>
-							<span v-if="decliningId !== participant.id" class="flex gap-2">
-								<UiButton
-									on-paper
-									:disabled="busy"
-									@click="startDecline(participant.id)"
-								>
-									Decline
-								</UiButton>
-								<UiButton
-									variant="success"
-									:disabled="busy || activity.full"
-									@click="onAccept(participant.id)"
-								>
-									Accept
-								</UiButton>
-							</span>
-							<div
-								v-if="participant.message"
-								class="w-full rounded-small bg-sand p-4"
-							>
-								<p class="text-sm text-muted">Message</p>
-								<p class="text-base whitespace-pre-line">
-									{{ participant.message }}
-								</p>
-							</div>
-							<div
-								v-if="decliningId === participant.id"
-								class="w-full space-y-2"
-							>
-								<UiTextarea
-									v-model="declineMessage"
-									label="Message (optional)"
-									rows="3"
-									:maxlength="PARTICIPATION_MESSAGE_MAX"
-								/>
-								<div class="grid grid-cols-2 gap-2">
-									<UiButton :disabled="busy" @click="cancelDecline">
-										Cancel
-									</UiButton>
-									<UiButton
-										variant="danger-solid"
-										:disabled="busy"
-										@click="onDecline(participant.id)"
-									>
-										{{ busy ? "Declining..." : "Decline request" }}
-									</UiButton>
-								</div>
-							</div>
-						</li>
-					</ul>
 				</section>
 
 				<!-- Safety reminder, last on every activity -->
@@ -462,7 +343,7 @@ const onDecline = (participantId: string) => {
 			     are several (owner: Delete and Edit). Opens into a card for a
 			     request message -->
 			<UiActionBar v-if="hasAction" fixed class="motion-safe:animate-fade-in">
-				<UiAlert v-if="!activity.isOwner && actionError" type="error">
+				<UiAlert v-if="actionError" type="error">
 					{{ actionError }}
 				</UiAlert>
 				<div v-if="panel" class="space-y-4 rounded-card bg-cream p-4">
