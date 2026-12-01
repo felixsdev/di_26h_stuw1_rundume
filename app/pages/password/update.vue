@@ -45,7 +45,10 @@ const savePassword = async () => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader :close="user ? '/profile' : '/login'" title="Set new password" />
+		<NavHeader
+			:close="user ? '/settings' : '/login'"
+			title="Set new password"
+		/>
 		<template v-if="updated">
 			<UiAlert type="success">
 				Your password has been updated. Sign in with your new password.
