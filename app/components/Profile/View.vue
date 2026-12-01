@@ -141,7 +141,7 @@ const socials = computed(() =>
 			<!-- Own profile without friends: straight to the search -->
 			<NuxtLink
 				:to="profile.isMe && !profile.friendCount ? '/friends/add' : friendsUrl"
-				class="flex hover-grow-card items-center gap-4 rounded-card bg-paper p-4 focus-visible:outline-2 focus-visible:outline-ink"
+				class="group flex press-card items-center gap-4 rounded-card bg-paper p-4 focus-visible:outline-2 focus-visible:outline-ink"
 			>
 				<span v-if="profile.friends.length" class="flex -space-x-2">
 					<UiAvatar
@@ -162,7 +162,7 @@ const socials = computed(() =>
 				</span>
 				<Icon
 					name="nav:chevron-right"
-					class="size-5 shrink-0 text-muted"
+					class="size-5 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
 					aria-hidden="true"
 				/>
 			</NuxtLink>

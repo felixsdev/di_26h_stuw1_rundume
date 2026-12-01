@@ -237,7 +237,7 @@ const onLeave = () => {
 						>
 							<NuxtLink
 								:to="userUrl(participant.username)"
-								class="flex min-h-12 items-center gap-4 py-3"
+								class="group flex min-h-12 press-card items-center gap-4 py-3 focus-visible:outline-2 focus-visible:outline-ink"
 								@click="goingOpen = false"
 							>
 								<UiAvatar
@@ -253,7 +253,7 @@ const onLeave = () => {
 								</UiTag>
 								<Icon
 									name="nav:chevron-right"
-									class="size-5 shrink-0 text-muted"
+									class="size-5 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
 									aria-hidden="true"
 								/>
 							</NuxtLink>
