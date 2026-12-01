@@ -189,7 +189,7 @@ const onSubmit = async () => {
 				/>
 				<UiTextarea
 					v-model="description"
-					label="Description · optional"
+					label="Description (optional)"
 					placeholder="What will you do? What should people bring?"
 					rows="3"
 					:maxlength="ACTIVITY_DESCRIPTION_MAX"
@@ -221,7 +221,7 @@ const onSubmit = async () => {
 						v-model="endTime"
 						type="time"
 						icon="nav:clock"
-						label="Ends · optional"
+						label="Ends (optional)"
 						placeholder="Add an end time"
 						:note="endsNextDay ? 'next day' : undefined"
 					>
