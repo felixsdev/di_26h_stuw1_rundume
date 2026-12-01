@@ -73,7 +73,7 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 							class="chip hover-grow"
 							@click="pickWhen(preset.value)"
 						>
-							{{ preset.value === null ? "All" : preset.label }}
+							{{ preset.label }}
 						</button>
 					</li>
 				</ul>
