@@ -48,7 +48,7 @@ const foundDirect = computed(() =>
 		<NavHeader title="Chats" />
 
 		<label class="relative block">
-			<span class="sr-only">Search chats and people</span>
+			<span class="sr-only">Search chats</span>
 			<Icon
 				name="nav:search"
 				class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink"
@@ -57,7 +57,7 @@ const foundDirect = computed(() =>
 			<input
 				v-model="search"
 				type="search"
-				placeholder="Search chats and people"
+				placeholder="Search chats"
 				class="field rounded-pill! pl-12"
 			/>
 		</label>
