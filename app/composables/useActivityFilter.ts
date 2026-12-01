@@ -46,7 +46,10 @@ export const useActivityFilter = () => {
 	const dateLabel = computed(() => {
 		const { when, day } = filter.value;
 		if (when === "day" && day) return formatDayKey(day);
-		return DATE_LABELS[when ?? "any"];
+		return (
+			DATE_PRESETS.find((preset) => preset.value === when)?.label ??
+			"Pick a day"
+		);
 	});
 
 	// Quick picks: in the date panel and as a chip row on the category pages
@@ -72,15 +75,3 @@ export const DATE_PRESETS: { value: ActivityWhen | null; label: string }[] = [
 	{ value: "weekend", label: "This weekend" },
 	{ value: "week", label: "This week" },
 ];
-
-const DATE_LABELS: Record<
-	Exclude<ActivityWhen, "day"> | "any" | "day",
-	string
-> = {
-	any: "Any date",
-	today: "Today",
-	tomorrow: "Tomorrow",
-	weekend: "This weekend",
-	week: "This week",
-	day: "Pick a day",
-};

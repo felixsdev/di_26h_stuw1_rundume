@@ -19,6 +19,7 @@ const SHAPES = [
 	"vanilla-2",
 	"vanilla-3",
 ];
+// The same colors as BLOB_BACKGROUNDS (avatar.ts), in the same order
 const COLORS = [
 	"text-coral",
 	"text-lavender",
@@ -30,18 +31,6 @@ const COLORS = [
 	"text-sky-blue",
 	"text-vanilla",
 ];
-const BACKGROUNDS = [
-	"bg-coral",
-	"bg-lavender",
-	"bg-lilac",
-	"bg-mint",
-	"bg-peach",
-	"bg-pink",
-	"bg-sage",
-	"bg-sky-blue",
-	"bg-vanilla",
-];
-
 export const iconBlob = (icon: string) => {
 	const hash = textHash(icon);
 	const color = Math.floor(hash / SHAPES.length) % COLORS.length;
@@ -49,6 +38,6 @@ export const iconBlob = (icon: string) => {
 		shape: SHAPES[hash % SHAPES.length]!,
 		// Divided first, so shape and color don't always pair up the same way
 		color: COLORS[color]!,
-		background: BACKGROUNDS[color]!,
+		background: BLOB_BACKGROUNDS[color]!,
 	};
 };

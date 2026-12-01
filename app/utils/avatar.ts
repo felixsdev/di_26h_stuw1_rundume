@@ -1,8 +1,9 @@
-// Letter avatar of a username: UiAvatar and the Discover map pins (MapView).
+// Letter avatar of a username: UiAvatar and a profile's UiHero.
 // The color is one of the blob colors, always the same per name
 
+// The blob colors as backgrounds, also for icon covers (iconBlob.ts).
 // Full class strings so Tailwind can find them
-const COLORS = [
+export const BLOB_BACKGROUNDS = [
 	"bg-coral",
 	"bg-lavender",
 	"bg-lilac",
@@ -22,7 +23,7 @@ export const textHash = (text: string) => {
 };
 
 export const avatarColor = (name: string) =>
-	COLORS[textHash(name) % COLORS.length]!;
+	BLOB_BACKGROUNDS[textHash(name) % BLOB_BACKGROUNDS.length]!;
 
 // Array.from: one whole character, also outside the BMP
 export const avatarLetter = (name: string) =>
