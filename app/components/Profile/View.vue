@@ -99,7 +99,7 @@ const socials = computed(() =>
 		</div>
 
 		<!-- Chips with icon and name, so they read as links (not likes) -->
-		<section v-if="socials.length" class="space-y-4">
+		<section v-if="socials.length" class="space-y-3">
 			<h2 class="type-section">Socials</h2>
 			<div class="flex flex-wrap gap-2">
 				<a
@@ -116,7 +116,7 @@ const socials = computed(() =>
 			</div>
 		</section>
 
-		<section v-if="profile.likes.length" class="space-y-4">
+		<section v-if="profile.likes.length" class="space-y-3">
 			<h2 class="type-section">Likes</h2>
 			<ul class="flex flex-wrap gap-2">
 				<!-- The blob sits 6 px from the edge, like above and below -->
@@ -136,7 +136,7 @@ const socials = computed(() =>
 			</ul>
 		</section>
 
-		<section class="space-y-4">
+		<section class="space-y-3">
 			<h2 class="type-section">Friends</h2>
 			<!-- Own profile without friends: straight to the search -->
 			<NuxtLink
@@ -168,7 +168,7 @@ const socials = computed(() =>
 			</NuxtLink>
 		</section>
 
-		<section class="space-y-4">
+		<section class="space-y-3">
 			<h2 class="type-section">
 				Next {{ PROFILE_ACTIVITIES_PREVIEW }} Activities
 			</h2>
