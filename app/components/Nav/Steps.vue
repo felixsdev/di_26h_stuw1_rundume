@@ -5,8 +5,8 @@
 // like NavHeader.
 // back: where to go without in-app history (see NavBackButton); left out on
 // the first step (an empty spot keeps the bars in place)
-// backDisabled: back shows grayed out and does nothing (steps that can't go
-// back: the email code, the profile step)
+// backDisabled: back looks like a disabled button (sand, muted) and does
+// nothing (steps that can't go back: the email code, the profile step)
 // Slot "left": a button of its own in place of back
 // Usage: <NavSteps :step="2" :total="4" back="/onboarding" />
 defineProps<{
@@ -25,7 +25,7 @@ defineProps<{
 				type="button"
 				aria-label="Back"
 				disabled
-				class="inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-paper text-ink opacity-40"
+				class="inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-sand text-muted"
 			>
 				<Icon name="nav:back" class="size-6" />
 			</button>

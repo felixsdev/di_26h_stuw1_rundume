@@ -217,18 +217,19 @@ const panel =
 				</div>
 				<!-- Drawn track, fill and knob, with the real range input stretched
 				     invisibly over it (like MoodSliders), so dragging, tapping and arrow
-				     keys work natively. Faded while Anywhere is on; moving it turns
-				     the radius back on. touch-pan-y: the panel still scrolls -->
+				     keys work natively. Off while Anywhere is on (muted fill, sand
+				     knob, like a disabled button: no fading); moving it turns the
+				     radius back on. touch-pan-y: the panel still scrolls -->
 				<div
-					class="relative h-11 transition-opacity duration-300 has-focus-visible:rounded-pill has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
-					:class="!filter.place && 'opacity-40'"
+					class="relative h-11 has-focus-visible:rounded-pill has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink"
 				>
 					<span
 						class="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 rounded-pill bg-line"
 						aria-hidden="true"
 					/>
 					<span
-						class="absolute top-1/2 left-0 h-2 -translate-y-1/2 rounded-pill bg-ink"
+						class="absolute top-1/2 left-0 h-2 -translate-y-1/2 rounded-pill transition-colors duration-300"
+						:class="filter.place ? 'bg-ink' : 'bg-muted'"
 						:style="{
 							width: `calc(${radiusPercent}% - ${radiusPercent * 0.015}rem + 0.75rem)`,
 						}"
@@ -237,7 +238,8 @@ const panel =
 					<!-- The knob's center moves from 0.75rem to 100% - 0.75rem, so it
 					     never sticks out at the ends -->
 					<span
-						class="absolute top-1/2 size-6 -translate-y-1/2 rounded-pill bg-paper shadow-md"
+						class="absolute top-1/2 size-6 -translate-y-1/2 rounded-pill shadow-md transition-colors duration-300"
+						:class="filter.place ? 'bg-paper' : 'bg-sand'"
 						:style="{
 							left: `calc(${radiusPercent}% - ${radiusPercent * 0.015}rem)`,
 						}"
