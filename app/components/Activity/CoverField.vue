@@ -15,8 +15,6 @@ const cover = defineModel<"photo" | "icon" | null>("cover", { default: null });
 const photo = defineModel<PhotoChange>("photo");
 const icon = defineModel<string | null>("icon", { default: null });
 
-const { activityIcons } = useRuntimeConfig().public;
-
 const {
 	pickedUrl,
 	reading,
@@ -112,23 +110,10 @@ const chooseIcon = (name: string) => {
 		</div>
 		<UiAlert v-if="errorMessage" type="error">{{ errorMessage }}</UiAlert>
 		<UiDialog v-model:open="pickerOpen" title="Icon">
-			<ul class="flex flex-wrap justify-center gap-2">
-				<li v-for="name in activityIcons" :key="name">
-					<button
-						type="button"
-						class="chip size-11 hover-grow px-0"
-						:aria-pressed="cover === 'icon' && icon === name"
-						:aria-label="activityIconLabel(name)"
-						@click="chooseIcon(name)"
-					>
-						<Icon
-							:name="`activity:${name}`"
-							class="size-7"
-							aria-hidden="true"
-						/>
-					</button>
-				</li>
-			</ul>
+			<ActivityIconGrid
+				:selected="cover === 'icon' ? icon : null"
+				@pick="chooseIcon"
+			/>
 		</UiDialog>
 	</div>
 </template>
