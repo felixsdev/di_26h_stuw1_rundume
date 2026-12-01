@@ -2,8 +2,8 @@
 // The chats of the logged-in user, in tabs: Activities (one per activity they
 // created or joined, until it is deleted, 24 h after it ends), Groups (not
 // built yet) and Direct (one per person, started from their profile). Latest
-// message first. The search filters the chats by name and last message;
-// + will start a group or find people. ?tab=direct opens the Direct tab
+// message first. The search filters the chats by name and last message.
+// ?tab=direct opens the Direct tab
 definePageMeta({ middleware: "auth" });
 
 useHead({
@@ -41,35 +41,11 @@ const foundDirect = computed(() =>
 		matches([chat.partner.username, chat.lastMessage.body]),
 	),
 );
-
-// + : new group or find people, both coming later
-const newOpen = ref(false);
-const soon = [
-	{
-		icon: "nav:users",
-		title: "New group",
-		text: "Start a chat with friends",
-	},
-	{
-		icon: "nav:user-search",
-		title: "Find people",
-		text: "Meet people with the same likes",
-	},
-];
 </script>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Chats">
-			<button
-				type="button"
-				class="grid size-11 hover-grow cursor-pointer place-items-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
-				aria-label="New chat"
-				@click="newOpen = true"
-			>
-				<Icon name="nav:create" class="size-6" aria-hidden="true" />
-			</button>
-		</NavHeader>
+		<NavHeader title="Chats" />
 
 		<label class="relative block">
 			<span class="sr-only">Search chats and people</span>
@@ -136,27 +112,5 @@ const soon = [
 
 			<p v-else class="text-base text-muted">Group chats are coming soon.</p>
 		</UiTabs>
-
-		<UiDialog v-model:open="newOpen" title="New chat">
-			<ul class="rounded-card bg-paper px-4">
-				<li
-					v-for="item in soon"
-					:key="item.title"
-					class="flex items-center gap-4 py-4"
-				>
-					<span
-						class="grid size-11 shrink-0 place-items-center rounded-pill bg-sand text-ink"
-						aria-hidden="true"
-					>
-						<Icon :name="item.icon" class="size-5" />
-					</span>
-					<div class="min-w-0 flex-1">
-						<p class="text-base font-bold text-ink">{{ item.title }}</p>
-						<p class="text-sm text-muted">{{ item.text }}</p>
-					</div>
-					<UiTag type="faded">Soon</UiTag>
-				</li>
-			</ul>
-		</UiDialog>
 	</div>
 </template>
