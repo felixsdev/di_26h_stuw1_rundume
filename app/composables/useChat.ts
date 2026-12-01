@@ -14,8 +14,7 @@
 //   const { chats, error } = await useDirectChats();
 //   const { chat, error, send } = await useDirectChat(() => route.params.username);
 
-import type { RealtimeChannel } from "@supabase/supabase-js";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 
 // payload: a ChatMessage on activity topics, a DirectBroadcast on direct ones
 type Listener = {
@@ -112,6 +111,18 @@ const listenToTopics = (
 	});
 };
 
+// Adds a message to a loaded chat once: the sender gets its own message from
+// the POST and from the broadcast. Replaced, not pushed: useFetch data is
+// shallow
+const appendMessage = <T extends { messages: ChatMessage[] }>(
+	chat: Ref<T | undefined>,
+	message: ChatMessage,
+) => {
+	const current = chat.value;
+	if (!current || current.messages.some(({ id }) => id === message.id)) return;
+	chat.value = { ...current, messages: [...current.messages, message] };
+};
+
 // The chats of the logged-in user, latest message first. A new message moves
 // its chat to the top with that message
 export const useChats = async ({ lazy = true }: LoadOptions = {}) => {
@@ -160,19 +171,10 @@ export const useChat = async (slug: MaybeRefOrGetter<string>) => {
 	});
 	const { data: chat, refresh } = request;
 
-	// Adds a message once: the sender gets its own message from the POST and
-	// from the broadcast. Replaced, not pushed: useFetch data is shallow
-	const add = (message: ChatMessage) => {
-		const current = chat.value;
-		if (!current || current.messages.some(({ id }) => id === message.id))
-			return;
-		chat.value = { ...current, messages: [...current.messages, message] };
-	};
-
 	listenToTopics(
 		() => (chat.value ? [chatTopic(chat.value.activity.id)] : []),
 		() => ({
-			onMessage: (payload) => add(payload as ChatMessage),
+			onMessage: (payload) => appendMessage(chat, payload as ChatMessage),
 			// Also the first time: loads what came between loading and listening
 			onSubscribed: () => refresh(),
 		}),
@@ -186,7 +188,7 @@ export const useChat = async (slug: MaybeRefOrGetter<string>) => {
 			`/api/chats/${toValue(slug)}/messages`,
 			{ method: "POST", body: { body } },
 		);
-		add(message);
+		appendMessage(chat, message);
 	};
 
 	return { chat, error: request.error, send };
@@ -246,19 +248,12 @@ export const useDirectChat = async (username: MaybeRefOrGetter<string>) => {
 	});
 	const { data: chat, refresh } = request;
 
-	// Adds a message once (from the POST and the broadcast), see useChat
-	const add = (message: ChatMessage) => {
-		const current = chat.value;
-		if (!current || current.messages.some(({ id }) => id === message.id))
-			return;
-		chat.value = { ...current, messages: [...current.messages, message] };
-	};
-
 	// The topic carries all of the user's direct chats: only this one counts
 	listenToTopics(ownDirectTopic(), () => ({
 		onMessage: (payload) => {
 			const { partner, message } = payload as DirectBroadcast;
-			if (partner.username === chat.value?.partner.username) add(message);
+			if (partner.username === chat.value?.partner.username)
+				appendMessage(chat, message);
 		},
 		// Also the first time: loads what came between loading and listening
 		onSubscribed: () => refresh(),
@@ -272,7 +267,7 @@ export const useDirectChat = async (username: MaybeRefOrGetter<string>) => {
 			method: "POST",
 			body: { body },
 		});
-		add(message);
+		appendMessage(chat, message);
 	};
 
 	return { chat, error: request.error, send };
