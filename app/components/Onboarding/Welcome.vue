@@ -18,7 +18,7 @@
 		</div>
 		<h1 class="type-title">Meet new people by doing things.</h1>
 		<p class="text-base text-muted">
-			Hiking, cycling, game nights: join events or start your own.
+			Hiking, cycling, game nights: join activities or start your own.
 		</p>
 		<UiActionBar sticky class="mt-auto">
 			<NuxtLink

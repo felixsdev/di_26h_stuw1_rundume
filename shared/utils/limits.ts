@@ -150,7 +150,7 @@ export const USER_SEARCH_MIN = 2;
 
 // Friends shown as avatars on a profile, the rest is on the friends page
 export const PROFILE_FRIENDS_PREVIEW = 6;
-// Upcoming activities shown on a profile ("Next 3 Events")
+// Upcoming activities shown on a profile ("Next 3 Activities")
 export const PROFILE_ACTIVITIES_PREVIEW = 3;
 
 // Answers to own requests (accepted, declined) stay in the notifications this

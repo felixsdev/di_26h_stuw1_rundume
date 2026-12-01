@@ -127,7 +127,9 @@ const menuOpen = ref(false);
 				:now="now"
 				:note="{
 					at: chat.joinedAt,
-					text: chat.isOwner ? 'You created the event' : 'You joined the event',
+					text: chat.isOwner
+						? 'You created the activity'
+						: 'You joined the activity',
 				}"
 			/>
 

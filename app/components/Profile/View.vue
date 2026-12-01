@@ -169,7 +169,9 @@ const socials = computed(() =>
 		</section>
 
 		<section class="space-y-4">
-			<h2 class="type-section">Next {{ PROFILE_ACTIVITIES_PREVIEW }} Events</h2>
+			<h2 class="type-section">
+				Next {{ PROFILE_ACTIVITIES_PREVIEW }} Activities
+			</h2>
 			<p v-if="!profile.activities.length" class="text-base text-muted">
 				No upcoming activities.
 			</p>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The chats of the logged-in user, in tabs: Events (one per activity they
+// The chats of the logged-in user, in tabs: Activities (one per activity they
 // created or joined, until it is deleted, 24 h after it ends), Groups (not
 // built yet) and Direct (one per person, started from their profile). Latest
 // message first. The search filters the chats by name and last message;
@@ -17,11 +17,11 @@ const { chats: directChats, error: directError } = await useDirectChats();
 const now = useState("chats-now", () => new Date().toISOString());
 
 const route = useRoute();
-const tab = ref<"events" | "groups" | "direct">(
-	route.query.tab === "direct" ? "direct" : "events",
+const tab = ref<"activities" | "groups" | "direct">(
+	route.query.tab === "direct" ? "direct" : "activities",
 );
 const tabs = [
-	{ value: "events" as const, label: "Events" },
+	{ value: "activities" as const, label: "Activities" },
 	{ value: "groups" as const, label: "Groups" },
 	{ value: "direct" as const, label: "Direct" },
 ];
@@ -87,7 +87,7 @@ const soon = [
 		</label>
 
 		<UiTabs v-model="tab" label="Chats" :tabs="tabs">
-			<template v-if="tab === 'events'">
+			<template v-if="tab === 'activities'">
 				<UiAlert v-if="error" type="error">
 					{{ apiErrorMessage(error) }}
 				</UiAlert>
@@ -106,7 +106,7 @@ const soon = [
 							</li>
 						</ul>
 						<p class="text-center text-sm text-muted">
-							Event chats close {{ CHAT_TTL_HOURS }} h after the event
+							Activity chats close {{ CHAT_TTL_HOURS }} h after the activity
 						</p>
 					</div>
 				</template>

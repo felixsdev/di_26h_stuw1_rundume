@@ -44,8 +44,8 @@ const allowLocation = async () => {
 				<span class="min-w-0 flex-1">
 					<span class="block text-base font-bold">Location</span>
 					<span class="block text-sm text-muted">
-						Shows events near you. Others never see where you are. You can turn
-						it off in your browser's settings.
+						Shows activities near you. Others never see where you are. You can
+						turn it off in your browser's settings.
 					</span>
 				</span>
 				<span
@@ -83,7 +83,7 @@ const allowLocation = async () => {
 				<span class="min-w-0 flex-1">
 					<span class="block text-base font-bold">Notifications</span>
 					<span class="block text-sm text-muted">
-						When someone joins, writes to you or an event starts soon.
+						When someone joins, writes to you or an activity starts soon.
 					</span>
 				</span>
 				<UiTag type="faded" class="shrink-0">Coming soon</UiTag>
