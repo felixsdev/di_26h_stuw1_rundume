@@ -144,3 +144,9 @@ export const ONBOARDING_STEPS = 5;
 // how long Supabase makes you wait before sending a new one
 export const SIGNUP_CODE_LENGTH = 6;
 export const RESEND_SECONDS = 60;
+
+// User search (find friends): the fewest characters before it searches
+export const USER_SEARCH_MIN = 2;
+
+// Friends shown as avatars on a profile, the rest is on the friends page
+export const PROFILE_FRIENDS_PREVIEW = 6;

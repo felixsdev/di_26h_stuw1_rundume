@@ -43,11 +43,20 @@ export const loadPublicProfile = async (
 		.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
 
 	const { id, birth_date, photo_path, ...fields } = data;
+	const isMe = id === viewerId;
+	const friends = await loadFriends(id);
 	return {
 		...fields,
 		photo: photoUrl(photo_path),
 		age: birth_date ? ageFromBirthDate(birth_date) : null,
-		isMe: id === viewerId,
+		isMe,
+		// From the viewer's side, null on the own profile
+		friendship: isMe
+			? null
+			: friendshipStatus(await findFriendship(viewerId, id), viewerId),
+		friendCount: friends.length,
+		// The first few for the avatar row, the full list is on its own page
+		friends: friends.slice(0, PROFILE_FRIENDS_PREVIEW),
 		// Tags on the cards are from the viewer's side ("Joined", "Yours", …)
 		activities: await withParticipation(upcoming, viewerId),
 	};
