@@ -171,7 +171,7 @@ const left = (a: ActivityDetail): ActivityDetail => ({
 // Optional message for the owner, only shown when a request is needed.
 // Cleared once sent, kept when it failed
 const requestMessage = ref("");
-// Toast after joining without a request (that adds you to the group chat)
+// Toast after joining without a request (that adds you to the chat)
 const joinedToast = ref(false);
 const onJoin = async () => {
 	const needsRequest = activity.value?.requires_approval;
@@ -430,7 +430,7 @@ const onLeave = () => {
 			<UiToast
 				v-model:open="joinedToast"
 				title="You're in!"
-				text="We added you to the group chat."
+				text="We added you to the chat."
 				class="bottom-[calc(var(--nav-height)+--spacing(20))]"
 			/>
 
