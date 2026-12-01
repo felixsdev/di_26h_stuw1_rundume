@@ -53,11 +53,11 @@ const openAdd = () => {
 const add = () => {
 	const word = newWord.value.normalize("NFC").trim();
 	if (word.length < LIKE_MIN || word.length > LIKE_MAX) {
-		addError.value = `One word, ${LIKE_MIN} to ${LIKE_MAX} characters`;
+		addError.value = `One word, ${LIKE_MIN} to ${LIKE_MAX} characters.`;
 		return;
 	}
 	if (!LIKE_PATTERN.test(word)) {
-		addError.value = "Only letters, numbers and - (one word)";
+		addError.value = "Only letters, numbers and - (one word).";
 		return;
 	}
 	// A word that is already a chip just gets picked
@@ -68,7 +68,7 @@ const add = () => {
 		return;
 	}
 	if (!newIcon.value) {
-		addError.value = "Pick an icon";
+		addError.value = "Pick an icon.";
 		return;
 	}
 	const like = { word, icon: newIcon.value };

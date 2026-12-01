@@ -65,12 +65,12 @@ const saveActivity = async (values: ActivityInput, photo: PhotoChange) => {
 
 		<!-- Show the form only to the owner (the API checks this again) -->
 		<UiAlert v-else-if="!activity?.isOwner" type="error">
-			You can only edit your own activities
+			You can only edit your own activities.
 		</UiAlert>
 
 		<!-- Started activities are locked (the API checks this again) -->
 		<UiAlert v-else-if="activity?.isOver" type="error">
-			This activity has started and can't be edited anymore
+			This activity has started and can't be edited anymore.
 		</UiAlert>
 
 		<ActivityForm

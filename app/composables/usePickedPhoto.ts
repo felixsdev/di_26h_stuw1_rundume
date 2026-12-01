@@ -38,7 +38,7 @@ export const usePickedPhoto = (photo: Ref<PhotoChange>) => {
 			photo.value = await resizePhoto(file);
 			return true;
 		} catch {
-			errorMessage.value = "This photo can't be read, try a JPEG or PNG";
+			errorMessage.value = "This photo can't be read, try a JPEG or PNG.";
 			return false;
 		} finally {
 			reading.value = false;

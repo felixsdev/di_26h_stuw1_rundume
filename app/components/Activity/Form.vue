@@ -102,17 +102,17 @@ const onSubmit = async () => {
 		(cover.value === "icon" && !icon.value) ||
 		!cover.value
 	) {
-		errorMessage.value = "Choose a cover photo or an icon";
+		errorMessage.value = "Choose a cover photo or an icon.";
 		return;
 	}
 	// Checked here for a quick message, the API checks it again
 	if (categoryIds.value.length < ACTIVITY_CATEGORIES_MIN) {
-		errorMessage.value = "Choose at least one category";
+		errorMessage.value = "Choose at least one category.";
 		return;
 	}
 	// The name input validates this with its pattern attribute, which textareas don't support
 	if (EMOJI_PATTERN.test(description.value)) {
-		errorMessage.value = "Description can't contain emoji";
+		errorMessage.value = "Description can't contain emoji.";
 		return;
 	}
 	// The stepper keeps it in range, the API checks it again
@@ -122,20 +122,20 @@ const onSubmit = async () => {
 	const end = hasEnd.value ? zurichLocalToIso(endsAt.value) : null;
 	if (!start || (hasEnd.value && !end)) {
 		errorMessage.value = !startsAt.value
-			? "Choose a date and a start time"
-			: "Enter a valid time (it may fall in a clock change)";
+			? "Choose a date and a start time."
+			: "Enter a valid time (it may fall in a clock change).";
 		return;
 	}
 	if (!location.value) {
-		errorMessage.value = "Choose a location";
+		errorMessage.value = "Choose a location.";
 		return;
 	}
 	if (Date.parse(start) <= Date.now()) {
-		errorMessage.value = "Start must be in the future";
+		errorMessage.value = "Start must be in the future.";
 		return;
 	}
 	if (end && Date.parse(end) <= Date.parse(start)) {
-		errorMessage.value = "End must be after the start";
+		errorMessage.value = "End must be after the start.";
 		return;
 	}
 	loading.value = true;
