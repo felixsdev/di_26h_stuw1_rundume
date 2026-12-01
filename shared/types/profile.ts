@@ -31,9 +31,10 @@ export type Profile = Pick<
 
 // A profile as everyone sees it (ProfileView): GET /api/users/:username and
 // GET /api/profile/public. The age instead of the birth date (null = not
-// set), isMe when it's the logged-in user's own, and the upcoming
-// activities they joined (soonest first). friendship from the viewer's side
-// (null on the own profile), friendCount and the first few friends (by name)
+// set), isMe when it's the logged-in user's own, and the next
+// PROFILE_ACTIVITIES_PREVIEW activities they joined (soonest first).
+// friendship from the viewer's side (null on the own profile), friendCount
+// and the first few friends (by name)
 export type PublicProfile = Omit<Profile, "birth_date"> & {
 	age: number | null;
 	isMe: boolean;

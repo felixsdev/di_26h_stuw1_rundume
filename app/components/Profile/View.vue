@@ -48,8 +48,6 @@ const onFriend = () => {
 	removeOpen.value = true;
 };
 
-const nextActivities = computed(() => props.profile.activities.slice(0, 3));
-
 const socials = computed(() =>
 	(["instagram_url", "facebook_url"] as const)
 		.filter((site) => props.profile[site])
@@ -171,12 +169,12 @@ const socials = computed(() =>
 		</section>
 
 		<section class="space-y-4">
-			<h2 class="type-section">Next 3 Events</h2>
-			<p v-if="!nextActivities.length" class="text-base text-muted">
+			<h2 class="type-section">Next {{ PROFILE_ACTIVITIES_PREVIEW }} Events</h2>
+			<p v-if="!profile.activities.length" class="text-base text-muted">
 				No upcoming activities.
 			</p>
 			<ul v-else class="space-y-2">
-				<li v-for="activity in nextActivities" :key="activity.id">
+				<li v-for="activity in profile.activities" :key="activity.id">
 					<ActivityCard :activity="activity" />
 				</li>
 			</ul>

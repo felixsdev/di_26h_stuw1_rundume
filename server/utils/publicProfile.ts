@@ -34,37 +34,41 @@ export const loadPublicProfile = async (
 	if (error) throw dbError(error);
 	if (!data) return null;
 
-	// Activities they joined (or created: the creator is a participant too)
-	const { data: rows, error: activitiesError } = await supabase
-		.from("activity_participants")
-		.select(
-			"activities(id, name, slug, user_id, max_participants, starts_at, ends_at, icon, photo_path)",
-		)
-		.eq("user_id", data.id)
-		.eq("status", "accepted");
-
-	if (activitiesError) throw dbError(activitiesError);
-
-	// Only the ones that haven't started, soonest first. Each participant row
-	// points to exactly one activity (many-to-one)
-	const now = Date.now();
-	const upcoming = rows
-		.map((row) => row.activities)
-		.filter((activity) => Date.parse(activity.starts_at) > now)
-		.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
-
 	const { id, birth_date, photo_path, ...fields } = data;
 	const isMe = id === viewerId;
-	const friends = await loadFriends(id);
+
+	// Independent of each other, so they run at the same time. Activities
+	// they joined (or created: the creator is a participant too)
+	const [rows, friends, friendship] = await Promise.all([
+		supabase
+			.from("activity_participants")
+			.select(
+				"activities(id, name, slug, user_id, max_participants, starts_at, ends_at, icon, photo_path)",
+			)
+			.eq("user_id", id)
+			.eq("status", "accepted"),
+		loadFriends(id),
+		isMe ? null : findFriendship(viewerId, id),
+	]);
+
+	if (rows.error) throw dbError(rows.error);
+
+	// The next few that haven't started, soonest first. Each participant row
+	// points to exactly one activity (many-to-one)
+	const now = Date.now();
+	const upcoming = rows.data
+		.map((row) => row.activities)
+		.filter((activity) => Date.parse(activity.starts_at) > now)
+		.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
+		.slice(0, PROFILE_ACTIVITIES_PREVIEW);
+
 	return {
 		...fields,
 		photo: photoUrl(photo_path),
 		age: birth_date ? ageFromBirthDate(birth_date) : null,
 		isMe,
 		// From the viewer's side, null on the own profile
-		friendship: isMe
-			? null
-			: friendshipStatus(await findFriendship(viewerId, id), viewerId),
+		friendship: isMe ? null : friendshipStatus(friendship, viewerId),
 		friendCount: friends.length,
 		// The first few for the avatar row, the full list is on its own page
 		friends: friends.slice(0, PROFILE_FRIENDS_PREVIEW),
