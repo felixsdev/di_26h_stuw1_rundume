@@ -17,20 +17,12 @@ const icon = defineModel<string | null>("icon", { default: null });
 
 const { activityIcons } = useRuntimeConfig().public;
 
-// A preview URL for a picked photo; released when it's replaced or the
-// field goes away, so the browser can free the memory
-const pickedUrl = ref<string | null>(null);
-watch(
-	photo,
-	(change) => {
-		if (pickedUrl.value) URL.revokeObjectURL(pickedUrl.value);
-		pickedUrl.value = change ? URL.createObjectURL(change) : null;
-	},
-	{ immediate: true },
-);
-onBeforeUnmount(() => {
-	if (pickedUrl.value) URL.revokeObjectURL(pickedUrl.value);
-});
+const {
+	pickedUrl,
+	reading,
+	errorMessage,
+	onPick: pickPhoto,
+} = usePickedPhoto(photo);
 
 const shownPhoto = computed(() =>
 	cover.value === "photo"
@@ -43,25 +35,9 @@ const hasCover = computed(() =>
 	cover.value === "photo" ? !!shownPhoto.value : !!(cover.value && icon.value),
 );
 
-const reading = ref(false);
-const errorMessage = ref("");
-
+// A picked photo becomes the cover
 const onPick = async (event: Event) => {
-	const input = event.target as HTMLInputElement;
-	const file = input.files?.[0];
-	// Cleared, so picking the same file again still fires change
-	input.value = "";
-	if (!file) return;
-	errorMessage.value = "";
-	reading.value = true;
-	try {
-		photo.value = await resizePhoto(file);
-		cover.value = "photo";
-	} catch {
-		errorMessage.value = "This photo can't be read, try a JPEG or PNG";
-	} finally {
-		reading.value = false;
-	}
+	if (await pickPhoto(event)) cover.value = "photo";
 };
 
 // Back to no cover: drops a picked photo (a saved one is replaced by

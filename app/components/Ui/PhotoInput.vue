@@ -15,44 +15,11 @@ const props = withDefaults(
 );
 const model = defineModel<PhotoChange>();
 
-// A preview URL for a picked photo; released when it's replaced or the
-// field goes away, so the browser can free the memory
-const pickedUrl = ref<string | null>(null);
-watch(
-	model,
-	(change) => {
-		if (pickedUrl.value) URL.revokeObjectURL(pickedUrl.value);
-		pickedUrl.value = change ? URL.createObjectURL(change) : null;
-	},
-	{ immediate: true },
-);
-onBeforeUnmount(() => {
-	if (pickedUrl.value) URL.revokeObjectURL(pickedUrl.value);
-});
+const { pickedUrl, reading, errorMessage, onPick } = usePickedPhoto(model);
 
 const shown = computed(() =>
 	model.value === undefined ? props.current : pickedUrl.value,
 );
-
-const reading = ref(false);
-const errorMessage = ref("");
-
-const onPick = async (event: Event) => {
-	const input = event.target as HTMLInputElement;
-	const file = input.files?.[0];
-	// Cleared, so picking the same file again still fires change
-	input.value = "";
-	if (!file) return;
-	errorMessage.value = "";
-	reading.value = true;
-	try {
-		model.value = await resizePhoto(file);
-	} catch {
-		errorMessage.value = "This photo can't be read, try a JPEG or PNG";
-	} finally {
-		reading.value = false;
-	}
-};
 
 // With a saved photo: remove it on save. Without: just drop the picked one
 const onRemove = () => {
