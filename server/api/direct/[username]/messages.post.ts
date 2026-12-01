@@ -33,37 +33,17 @@ export default defineEventHandler(async (event): Promise<ChatMessage> => {
 	if (error) throw dbError(error);
 	const message = toChatMessage(data);
 
-	// Over REST, without subscribing. A failed broadcast is only logged: the
-	// message is saved, the other one sees it when they open the chat again
-	const sends: [string, DirectBroadcast][] = [
-		[
-			directTopic(partner.id),
-			{
-				partner: { username: message.username, photo: message.photo },
-				message,
-			},
-		],
-		[
-			directTopic(user.sub),
-			{
-				partner: { username: partner.username, photo: partner.photo },
-				message,
-			},
-		],
-	];
-	await Promise.all(
-		sends.map(async ([topic, payload]) => {
-			const channel = supabase.channel(topic, { config: { private: true } });
-			try {
-				const sent = await channel.httpSend("message", payload);
-				if (!sent.success) console.error("Direct broadcast failed", sent);
-			} catch (broadcastError) {
-				console.error(broadcastError);
-			} finally {
-				await supabase.removeChannel(channel);
-			}
-		}),
-	);
+	// Each with the other person as partner
+	await Promise.all([
+		broadcast(directTopic(partner.id), {
+			partner: { username: message.username, photo: message.photo },
+			message,
+		} satisfies DirectBroadcast),
+		broadcast(directTopic(user.sub), {
+			partner: { username: partner.username, photo: partner.photo },
+			message,
+		} satisfies DirectBroadcast),
+	]);
 
 	setResponseStatus(event, 201);
 	return message;

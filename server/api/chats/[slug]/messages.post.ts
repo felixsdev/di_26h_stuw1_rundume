@@ -19,19 +19,7 @@ export default defineEventHandler(async (event): Promise<ChatMessage> => {
 	if (error) throw dbError(error);
 	const message = toChatMessage(data);
 
-	// Over REST, without subscribing. A failed broadcast is only logged: the
-	// message is saved, the others see it when they open the chat again
-	const channel = supabase.channel(chatTopic(activity.id), {
-		config: { private: true },
-	});
-	try {
-		const sent = await channel.httpSend("message", message);
-		if (!sent.success) console.error("Chat broadcast failed", sent);
-	} catch (broadcastError) {
-		console.error(broadcastError);
-	} finally {
-		await supabase.removeChannel(channel);
-	}
+	await broadcast(chatTopic(activity.id), message);
 
 	setResponseStatus(event, 201);
 	return message;
