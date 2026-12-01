@@ -30,22 +30,22 @@ onMounted(() =>
 	),
 );
 
-// The request being answered, its buttons wait
-const busy = ref<NotificationItem | null>(null);
+// While a request is being answered, all answer buttons wait
+const busy = ref(false);
 const actionError = ref("");
 
 const answer = async (
 	action: (item: NotificationItem) => Promise<void>,
 	item: NotificationItem,
 ) => {
-	busy.value = item;
+	busy.value = true;
 	actionError.value = "";
 	try {
 		await action(item);
 	} catch (error) {
 		actionError.value = apiErrorMessage(error);
 	} finally {
-		busy.value = null;
+		busy.value = false;
 	}
 };
 
@@ -161,8 +161,9 @@ const isRequest = (item: NotificationItem) =>
 						<span
 							v-if="item.unread"
 							class="absolute top-4 right-4 size-2.5 rounded-pill bg-ink"
-							aria-label="New"
-						/>
+						>
+							<span class="sr-only">New</span>
+						</span>
 					</div>
 
 					<div
@@ -184,16 +185,12 @@ const isRequest = (item: NotificationItem) =>
 							:maxlength="PARTICIPATION_MESSAGE_MAX"
 						/>
 						<div class="grid grid-cols-2 gap-2">
-							<UiButton
-								on-paper
-								:disabled="busy !== null"
-								@click="decliningId = null"
-							>
+							<UiButton on-paper :disabled="busy" @click="decliningId = null">
 								Cancel
 							</UiButton>
 							<UiButton
 								variant="danger-solid"
-								:disabled="busy !== null"
+								:disabled="busy"
 								@click="sendDecline(item)"
 							>
 								Decline request
@@ -201,16 +198,12 @@ const isRequest = (item: NotificationItem) =>
 						</div>
 					</div>
 					<div v-else-if="isRequest(item)" class="grid grid-cols-2 gap-2">
-						<UiButton
-							on-paper
-							:disabled="busy !== null"
-							@click="onDecline(item)"
-						>
+						<UiButton on-paper :disabled="busy" @click="onDecline(item)">
 							Decline
 						</UiButton>
 						<UiButton
 							variant="success"
-							:disabled="busy !== null"
+							:disabled="busy"
 							@click="answer(accept, item)"
 						>
 							Accept
