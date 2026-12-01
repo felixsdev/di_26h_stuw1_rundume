@@ -423,7 +423,7 @@ const onLeave = () => {
 				v-model:open="joinedToast"
 				title="You're in!"
 				text="We added you to the chat."
-				class="bottom-[calc(var(--nav-height)+--spacing(20))]"
+				class="bottom-[calc(var(--nav-height)+(--spacing(20)))]"
 			/>
 
 			<!-- Leave and delete ask in a popup first -->
