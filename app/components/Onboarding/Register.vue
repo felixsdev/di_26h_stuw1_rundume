@@ -125,7 +125,7 @@ const changeEmail = () => {
 				<button
 					v-else
 					type="button"
-					class="cursor-pointer font-bold text-ink hover:underline active:underline disabled:cursor-default"
+					class="cursor-pointer font-bold text-ink underline disabled:cursor-default"
 					:disabled="resending"
 					@click="resend"
 				>

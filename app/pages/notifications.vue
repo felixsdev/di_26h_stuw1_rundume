@@ -117,7 +117,7 @@ const isRequest = (item: NotificationItem) =>
 								<template v-if="item.type === 'friend_request'">
 									<NuxtLink
 										:to="userUrl(item.user.username)"
-										class="font-bold hover:underline"
+										class="font-bold hover:underline active:underline"
 										>{{ item.user.username }}</NuxtLink
 									>
 									wants to be your friend
@@ -125,20 +125,20 @@ const isRequest = (item: NotificationItem) =>
 								<template v-else-if="item.type === 'join_request'">
 									<NuxtLink
 										:to="userUrl(item.user.username)"
-										class="font-bold hover:underline"
+										class="font-bold hover:underline active:underline"
 										>{{ item.user.username }}</NuxtLink
 									>
 									wants to join
 									<NuxtLink
 										:to="`/activities/${item.activity.slug}`"
-										class="font-bold hover:underline"
+										class="font-bold hover:underline active:underline"
 										>{{ item.activity.name }}</NuxtLink
 									>
 								</template>
 								<template v-else-if="item.type === 'friend_accepted'">
 									<NuxtLink
 										:to="userUrl(item.user.username)"
-										class="font-bold hover:underline"
+										class="font-bold hover:underline active:underline"
 										>{{ item.user.username }}</NuxtLink
 									>
 									accepted your friend request
@@ -147,7 +147,7 @@ const isRequest = (item: NotificationItem) =>
 									Your request to join
 									<NuxtLink
 										:to="`/activities/${item.activity.slug}`"
-										class="font-bold hover:underline"
+										class="font-bold hover:underline active:underline"
 										>{{ item.activity.name }}</NuxtLink
 									>
 									was

@@ -23,7 +23,7 @@
 		<UiActionBar sticky class="mt-auto">
 			<NuxtLink
 				to="/login"
-				class="flex min-h-12 items-center justify-center text-base font-bold text-ink hover:underline active:underline"
+				class="flex min-h-12 items-center justify-center text-base font-bold text-ink underline"
 			>
 				I already have an account
 			</NuxtLink>
