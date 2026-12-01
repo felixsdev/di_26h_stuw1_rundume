@@ -30,6 +30,7 @@ export default defineEventHandler(async (event): Promise<ChatDetail> => {
 		activity: {
 			...rest,
 			startsAt: starts_at,
+			endsAt: ends_at,
 			participantCount: going.count ?? 0,
 			point: lat !== null && lng !== null ? { lat, lng } : null,
 		},

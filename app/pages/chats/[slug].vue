@@ -23,6 +23,14 @@ useHead({
 // Taken on the server and reused in the browser, so the times match
 const now = useState("chat-now", () => new Date().toISOString());
 
+// When it happens, like on the activity page: "Tomorrow, 18:00-20:00"
+const when = computed(() => {
+	const activity = chat.value?.activity;
+	return activity
+		? formatActivityWhen(activity.startsAt, activity.endsAt, now.value)
+		: "";
+});
+
 // The address of the meeting point, the same lookup as ActivityLocationField
 // so it reads like when the activity was created (Mapbox, only in the
 // browser). Not found or failed: the bar just says "Pinned on the map"
@@ -64,9 +72,7 @@ const menuOpen = ref(false);
 							{{ chat.activity.name }}
 						</h1>
 						<span class="block truncate text-sm text-muted">
-							{{ chat.activity.participantCount }} going ·
-							{{ formatDayKey(zurichDateKey(chat.activity.startsAt)) }},
-							{{ isoToZurichLocal(chat.activity.startsAt).slice(11) }}
+							{{ chat.activity.participantCount }} going · {{ when }}
 						</span>
 					</span>
 				</NuxtLink>

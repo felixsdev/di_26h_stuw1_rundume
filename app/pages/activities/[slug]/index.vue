@@ -84,7 +84,11 @@ const point = computed<MapPoint | null>(() => {
 // Date row of the info card: "Tomorrow, 18:00-20:00"
 const dateLine = computed(() =>
 	activity.value
-		? `${formatDayHeading(activity.value.starts_at, now.value)}, ${formatTimeRange(activity.value.starts_at, activity.value.ends_at)}`
+		? formatActivityWhen(
+				activity.value.starts_at,
+				activity.value.ends_at,
+				now.value,
+			)
 		: "",
 );
 

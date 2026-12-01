@@ -36,6 +36,8 @@ export type ChatSummary = ChatActivity & {
 export type ChatDetail = {
 	activity: ChatActivity & {
 		startsAt: string;
+		// null = no end time
+		endsAt: string | null;
 		// Accepted participants (the creator included)
 		participantCount: number;
 		// The meeting point on the map, null = none

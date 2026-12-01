@@ -113,6 +113,16 @@ export const formatTimeRange = (startsAt: string, endsAt: string | null) => {
 	return `${time(startsAt)} – ${dateWords(endsAt, !sameYear)}, ${time(endsAt)}`;
 };
 
+// Day and time of an activity, as on its page and in its chat: "Tomorrow,
+// 18:00-20:00" (formatDayHeading, formatTimeRange). Pass a nowIso taken on
+// the server (useState), like formatDayHeading
+export const formatActivityWhen = (
+	startsAt: string,
+	endsAt: string | null,
+	nowIso: string,
+) =>
+	`${formatDayHeading(startsAt, nowIso)}, ${formatTimeRange(startsAt, endsAt)}`;
+
 // A date key n days later: addDays("2026-11-30", 1) → "2026-12-01"
 export const addDays = (key: string, n: number) => {
 	const [y, m, d] = key.split("-").map(Number) as [number, number, number];
