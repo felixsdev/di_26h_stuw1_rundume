@@ -1,4 +1,4 @@
-// Builds the logged-in user's notifications (Notification[], newest first) from
+// Builds the logged-in user's notifications (NotificationItem[], newest first) from
 // friendships and activity_participants:
 // - open requests: friend requests to them, join requests on their activities
 //   that haven't started (the accept route has the same rule)
@@ -32,7 +32,7 @@ const toActivity = (activity: {
 
 export const loadNotifications = async (
 	userId: string,
-): Promise<Notification[]> => {
+): Promise<NotificationItem[]> => {
 	const now = new Date().toISOString();
 	const since = new Date(
 		Date.now() - NOTIFICATIONS_DAYS * 24 * 60 * 60 * 1000,
@@ -97,7 +97,7 @@ export const loadNotifications = async (
 		unread: Date.parse(fields.at) > seenAt,
 	});
 
-	const items: Notification[] = [
+	const items: NotificationItem[] = [
 		...friendRequests.data!.map((row) =>
 			item({
 				type: "friend_request" as const,

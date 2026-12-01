@@ -1,7 +1,7 @@
-// GET /api/notifications → the logged-in user's notifications (Notification[],
+// GET /api/notifications → the logged-in user's notifications (NotificationItem[],
 // newest first), see server/utils/notifications.ts
 
-export default defineEventHandler(async (event): Promise<Notification[]> => {
+export default defineEventHandler(async (event): Promise<NotificationItem[]> => {
 	const user = await requireUser(event);
 	return loadNotifications(user.sub);
 });

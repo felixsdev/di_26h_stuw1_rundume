@@ -18,7 +18,7 @@ type Base = {
 	unread: boolean;
 };
 
-export type Notification = Base &
+export type NotificationItem = Base &
 	// Open requests: answered right in the list
 	(
 		| { type: "friend_request"; user: Friend }
