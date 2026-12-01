@@ -1,12 +1,54 @@
 <script setup lang="ts">
 // A profile as everyone sees it, on /profile (own) and /users/:username:
 // photo hero (the username's letter on its color without a photo) with name, age and location as tags, bio, social
-// link chips (Instagram, Facebook), likes with their icons, the next
-// three activities they joined and a bar above the bottom nav: edit
-// and settings (own profile) or chat, then share
+// link chips (Instagram, Facebook), likes with their icons, friends (a few
+// avatars and the count, links to the list), the next three activities they
+// joined and a bar above the bottom nav: edit and settings (own profile) or
+// chat and the friend button, then share
 const props = defineProps<{ profile: PublicProfile }>();
 
 const { copied, share } = useShare();
+
+const friendsUrl = computed(
+	() => `/users/${encodeURIComponent(props.profile.username)}/friends`,
+);
+
+// Friend button: Add friend, Requested (asks to take it back), Accept or
+// Friends (asks to remove). Taking back and removing ask in a popup first
+const { addFriend, acceptFriend, removeFriend } = useFriendActions();
+const friendBusy = ref(false);
+const friendError = ref("");
+const removeOpen = ref(false);
+
+const friendButton = computed(
+	() =>
+		({
+			none: { label: "Add friend", icon: "nav:users" },
+			outgoing: { label: "Requested", icon: "nav:clock" },
+			incoming: { label: "Accept", icon: "nav:check" },
+			friends: { label: "Friends", icon: "nav:user-check" },
+		})[props.profile.friendship ?? "none"],
+);
+
+const runFriend = async (action: (username: string) => Promise<void>) => {
+	friendBusy.value = true;
+	friendError.value = "";
+	try {
+		await action(props.profile.username);
+		removeOpen.value = false;
+	} catch (error) {
+		friendError.value = apiErrorMessage(error);
+	} finally {
+		friendBusy.value = false;
+	}
+};
+
+const onFriend = () => {
+	const status = props.profile.friendship;
+	if (status === "none") return runFriend(addFriend);
+	if (status === "incoming") return runFriend(acceptFriend);
+	removeOpen.value = true;
+};
 
 const nextActivities = computed(() => props.profile.activities.slice(0, 3));
 
@@ -99,6 +141,38 @@ const socials = computed(() =>
 		</section>
 
 		<section class="space-y-4">
+			<h2 class="type-section">Friends</h2>
+			<!-- Own profile without friends: straight to the search -->
+			<NuxtLink
+				:to="profile.isMe && !profile.friendCount ? '/friends/add' : friendsUrl"
+				class="flex hover-grow-card items-center gap-4 rounded-card bg-paper p-4 focus-visible:outline-2 focus-visible:outline-ink"
+			>
+				<span v-if="profile.friends.length" class="flex -space-x-2">
+					<UiAvatar
+						v-for="friend in profile.friends"
+						:key="friend.username"
+						:name="friend.username"
+						:photo="friend.photo"
+						class="size-10 border-2 border-paper text-base"
+					/>
+				</span>
+				<span class="min-w-0 flex-1 text-base font-bold text-ink">
+					<template v-if="profile.friendCount">
+						{{ profile.friendCount }}
+						{{ profile.friendCount === 1 ? "friend" : "friends" }}
+					</template>
+					<template v-else-if="profile.isMe">Find friends</template>
+					<template v-else>No friends yet</template>
+				</span>
+				<Icon
+					name="nav:chevron-right"
+					class="size-5 shrink-0 text-muted"
+					aria-hidden="true"
+				/>
+			</NuxtLink>
+		</section>
+
+		<section class="space-y-4">
 			<h2 class="type-section">Next 3 Events</h2>
 			<p v-if="!nextActivities.length" class="text-base text-muted">
 				No upcoming activities.
@@ -111,6 +185,9 @@ const socials = computed(() =>
 		</section>
 
 		<UiActionBar fixed>
+			<UiAlert v-if="friendError" type="error" class="mb-2">
+				{{ friendError }}
+			</UiAlert>
 			<div class="flex gap-2">
 				<template v-if="profile.isMe">
 					<UiButton to="/profile/edit" variant="soft" class="flex-1">
@@ -132,6 +209,16 @@ const socials = computed(() =>
 					<Icon name="nav:chats" class="size-5" aria-hidden="true" />
 					Chat
 				</UiButton>
+				<UiButton
+					v-if="!profile.isMe"
+					:variant="profile.friendship === 'incoming' ? 'success' : 'soft'"
+					:disabled="friendBusy"
+					class="flex-1"
+					@click="onFriend"
+				>
+					<Icon :name="friendButton.icon" class="size-5" aria-hidden="true" />
+					{{ friendButton.label }}
+				</UiButton>
 				<!-- Share sheet or copied link (useShare), a check while copied -->
 				<UiButton
 					variant="soft"
@@ -148,5 +235,41 @@ const socials = computed(() =>
 				</UiButton>
 			</div>
 		</UiActionBar>
+
+		<!-- Takes back the own request or ends the friendship -->
+		<UiDialog
+			v-model:open="removeOpen"
+			:title="
+				profile.friendship === 'friends' ? 'Remove friend' : 'Take back request'
+			"
+		>
+			<div class="space-y-4">
+				<p class="text-base font-medium">
+					<template v-if="profile.friendship === 'friends'">
+						Remove {{ profile.username }} from your friends?
+					</template>
+					<template v-else>
+						Take back your friend request to {{ profile.username }}?
+					</template>
+				</p>
+				<UiAlert v-if="friendError" type="error">{{ friendError }}</UiAlert>
+				<div class="grid grid-cols-2 gap-2">
+					<UiButton :disabled="friendBusy" @click="removeOpen = false">
+						Cancel
+					</UiButton>
+					<UiButton
+						variant="danger-solid"
+						:disabled="friendBusy"
+						@click="runFriend(removeFriend)"
+					>
+						{{
+							profile.friendship === "friends"
+								? "Yes, remove"
+								: "Yes, take back"
+						}}
+					</UiButton>
+				</div>
+			</div>
+		</UiDialog>
 	</div>
 </template>
