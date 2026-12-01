@@ -18,7 +18,7 @@
 //   const { activity, error, refresh } = await useActivity(() => route.params.slug);
 //   const { activity, error } = await useActivity(slug, { lazy: false });
 //   const { createActivity, updateActivity, deleteActivity, saveActivityPhoto } = useActivityActions();
-//   const { join, leave, removeParticipant, acceptRequest, declineRequest } = useParticipationActions();
+//   const { join, leave, acceptRequest, declineRequest } = useParticipationActions();
 
 // lazy: false waits for the data before the page opens (what await does
 // without lazy). Docs: https://nuxt.com/docs/4.x/api/composables/use-fetch
@@ -63,7 +63,7 @@ export const useActivity = async (
 		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
-	// refresh: load again after joining, leaving or removing someone
+	// refresh: load again after joining or leaving
 	return { activity, error, refresh };
 };
 
@@ -108,8 +108,8 @@ export const useActivityActions = () => {
 	return { createActivity, updateActivity, deleteActivity, saveActivityPhoto };
 };
 
-// Joining and leaving an activity. The owner answers requests and removes
-// someone who joined.
+// Joining and leaving an activity. The owner answers requests (from
+// /notifications).
 // Errors are thrown, as in useActivityActions
 export const useParticipationActions = () => {
 	// Joins right away, or sends a request when the owner accepts each one.
@@ -124,11 +124,6 @@ export const useParticipationActions = () => {
 	const leave = (slug: string) =>
 		$fetch(`/api/activities/${slug}/participation`, { method: "DELETE" });
 
-	const removeParticipant = (slug: string, participantId: string) =>
-		$fetch(`/api/activities/${slug}/participants/${participantId}`, {
-			method: "DELETE",
-		});
-
 	// participantId: a pending join request (id from /api/notifications)
 	const acceptRequest = (participantId: string) =>
 		$fetch(`/api/requests/${participantId}/accept`, { method: "POST" });
@@ -141,5 +136,5 @@ export const useParticipationActions = () => {
 			body: { message },
 		});
 
-	return { join, leave, removeParticipant, acceptRequest, declineRequest };
+	return { join, leave, acceptRequest, declineRequest };
 };

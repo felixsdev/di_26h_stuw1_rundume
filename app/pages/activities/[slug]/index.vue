@@ -50,14 +50,6 @@ const canChat = computed(() => {
 	return isChatOpen(a, Date.parse(now.value));
 });
 
-// Who is in (creator included), without open requests
-const going = computed(
-	() =>
-		activity.value?.participants.filter(
-			(participant) => participant.status !== "pending",
-		) ?? [],
-);
-
 // The levels for the mood pills
 const moods = computed(
 	() =>
@@ -110,7 +102,7 @@ const hasAction = computed(() => {
 const panel = ref<"request" | null>(null);
 const leaveOpen = ref(false);
 
-// Join, leave and remove share one loading state and error message
+// Join and leave share one loading state and error message
 const busy = ref(false);
 const actionError = ref("");
 
@@ -168,7 +160,6 @@ const joined = (a: ActivityDetail): ActivityDetail =>
 						photo: profile.value?.photo ?? null,
 						status: "accepted",
 						isMe: true,
-						message: null,
 					},
 				],
 			};
@@ -236,7 +227,10 @@ const onLeave = () => {
 			<div class="mt-6 space-y-8 motion-safe:animate-fade-in">
 				<UiDialog v-model:open="goingOpen" title="Who's going">
 					<ul class="rounded-card bg-paper px-4 py-1">
-						<li v-for="participant in going" :key="participant.id">
+						<li
+							v-for="participant in activity.participants"
+							:key="participant.id"
+						>
 							<NuxtLink
 								:to="`/users/${encodeURIComponent(participant.username)}`"
 								class="flex min-h-12 items-center gap-4 py-3"

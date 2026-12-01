@@ -118,9 +118,7 @@ export type ActivityDetail = Pick<
 	full: boolean;
 	// The logged-in user's own row (null when logged out, or none yet)
 	myStatus: ParticipationStatus;
-	// What the owner wrote when declining the logged-in user's request
-	declineMessage: string | null;
-	// Creator, then (owner only) open requests, then who joined
+	// Creator, then who joined
 	participants: Participant[];
 	// The creator, shown in "Organized by" (null if their row is missing)
 	organizer:

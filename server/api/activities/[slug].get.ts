@@ -1,6 +1,6 @@
 // GET /api/activities/:slug → one activity: its moods, its categories, who
 // takes part (creator first), and how the logged-in user relates to it.
-// Only the owner also gets the open requests
+// Open requests are answered in the notifications (server/utils/notifications.ts)
 
 export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 	// The router only matches this route with a slug
@@ -13,7 +13,7 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 		supabase
 			.from("activities")
 			.select(
-				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, user_id, photo_path, icon, activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, request_message, decline_message, profiles(username, photo_path, location))",
+				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, user_id, photo_path, icon, activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, profiles(username, photo_path, location))",
 			)
 			.eq("slug", slug)
 			.maybeSingle(),
@@ -33,9 +33,6 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 
 	const accepted = activity_participants.filter(
 		(row) => row.status === "accepted",
-	);
-	const pending = activity_participants.filter(
-		(row) => row.status === "pending",
 	);
 	// The creator joins their own activity as accepted
 	const owner = accepted.find((row) => row.user_id === user_id);
@@ -57,8 +54,6 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 		myStatus: isOwner
 			? "owner"
 			: ((own?.status as ParticipationStatus | undefined) ?? null),
-		declineMessage:
-			own?.status === "declined" ? (own.decline_message ?? null) : null,
 		organizer: owner
 			? {
 					username: owner.profiles.username,
@@ -66,24 +61,17 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 					photo: photoUrl(owner.profiles.photo_path),
 				}
 			: null,
-		// Everybody sees the creator (first) and who joined. Open requests only
-		// go to the owner. Declined requests aren't listed
+		// The creator (first) and who joined. Open and declined requests aren't
+		// listed
 		participants: [
 			...accepted.filter((row) => row.user_id === user_id),
-			...(isOwner ? pending : []),
 			...accepted.filter((row) => row.user_id !== user_id),
 		].map((row) => ({
 			id: row.id,
 			username: row.profiles.username,
 			photo: photoUrl(row.profiles.photo_path),
-			status:
-				row.user_id === user_id
-					? "owner"
-					: (row.status as "accepted" | "pending"),
+			status: row.user_id === user_id ? "owner" : "accepted",
 			isMe: !!user && row.user_id === user.sub,
-			// Only pending rows are in the list for anyone but the owner, so the
-			// message never reaches other people
-			message: row.status === "pending" ? row.request_message : null,
 		})),
 	};
 });
