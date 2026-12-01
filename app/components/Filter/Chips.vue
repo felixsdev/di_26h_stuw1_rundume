@@ -229,7 +229,7 @@ const panel =
 				@click="useMyLocation"
 			>
 				<Icon name="nav:locate" class="size-4" aria-hidden="true" />
-				{{ locating ? "Finding you…" : "Use my location" }}
+				{{ locating ? "Finding you..." : "Use my location" }}
 			</button>
 			<p v-if="locateError" class="text-sm text-red-700">{{ locateError }}</p>
 
