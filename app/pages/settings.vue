@@ -9,13 +9,13 @@ useHead({
 // Account settings, behind the gear on /profile
 const { signOut } = useAuth();
 const { deleteAccount } = useProfileActions();
-const loggingOut = ref(false);
+const signingOut = ref(false);
 
 // signOut never throws (useAuth.ts)
-const onLogout = async () => {
-	loggingOut.value = true;
+const onSignOut = async () => {
+	signingOut.value = true;
 	await signOut();
-	loggingOut.value = false;
+	signingOut.value = false;
 	return navigateTo("/login");
 };
 
@@ -144,10 +144,10 @@ const onDeleteAccount = async () => {
 					icon="nav:log-out"
 					blob="dot:peach-3"
 					color="text-peach"
-					:disabled="loggingOut"
-					@click="onLogout"
+					:disabled="signingOut"
+					@click="onSignOut"
 				>
-					{{ loggingOut ? "Logging out..." : "Logout" }}
+					{{ signingOut ? "Signing out..." : "Sign out" }}
 				</UiSettingsRow>
 				<UiSettingsRow
 					icon="nav:trash"

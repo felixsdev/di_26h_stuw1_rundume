@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Onboarding, logged out: the welcome screen. Get started → the register
-// step, or log in
+// step, or sign in
 </script>
 
 <template>
