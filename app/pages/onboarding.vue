@@ -3,8 +3,8 @@
 // (?step=), so the browser's back button goes back a step. Each step is a
 // component in components/Onboarding/; this page picks the one to show.
 // Logged out: the welcome screen, or step 1 (?step=register: email,
-// password, code). Pages that need a login (middleware/auth.ts) and the
-// header's "Sign in" pill lead here, /register forwards here.
+// password, code). Pages that need a login (middleware/auth.ts) lead here,
+// /register forwards here.
 // Logged in: steps 2–5, the first page after signing in until the username
 // is saved (needsOnboarding in useProfile.ts): profile and bio → likes →
 // permissions (optional) → done ("Thanks").

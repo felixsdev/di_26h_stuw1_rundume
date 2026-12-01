@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // Right end of the header. Signed in: a round button with the user's photo or
 // initial (UiAvatar, same as everywhere else) in an ink ring that opens the
-// profile. Signed out: a "Sign in" paper pill to /onboarding (the welcome screen, which links
-// to login and register). Hidden on the own profile and its subpages (/profile,
-// /profile/edit, /settings) when signed in, /onboarding and /login when signed
-// out
+// profile. Signed out: a "Sign in" paper pill to the sign-in form (/login,
+// which links to register; like "Sign in to join"). Hidden on the own
+// profile and its subpages (/profile, /profile/edit, /settings) when signed
+// in, /onboarding and /login when signed out
 const { user } = useAuth();
 const route = useRoute();
 
@@ -44,7 +44,7 @@ const hidden = computed(() =>
 	</NuxtLink>
 	<NuxtLink
 		v-else-if="!user && !hidden"
-		to="/onboarding"
+		to="/login"
 		class="inline-flex h-11 hover-grow items-center gap-2 rounded-pill bg-paper px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
 	>
 		<Icon name="nav:log-in" class="size-5" />
