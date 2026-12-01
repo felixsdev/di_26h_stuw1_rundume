@@ -34,7 +34,7 @@ const run = async (
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/profile" title="Find friends" />
+		<NavHeader back="/profile" title="Find friends" />
 
 		<label class="relative block">
 			<span class="sr-only">Search by username</span>
