@@ -6,7 +6,7 @@
 // Usage: <ActivityLocationField v-model="location" />
 const point = defineModel<MapPoint | null>({ required: true });
 
-const { search, nameOf } = usePlaceSearch({ addresses: true });
+const { nameOf } = usePlaceSearch({ addresses: true });
 const open = ref(false);
 
 // --- Name of the point ---
@@ -27,34 +27,10 @@ onMounted(() => watch(point, nameIt, { immediate: true }));
 
 // --- Search ---
 
-const query = ref("");
-const results = ref<PlaceResult[]>([]);
-const searchError = ref("");
+// Address search (usePlaceQuery: waits for a pause in typing, like FilterChips)
+const { query, results, searchError } = usePlaceQuery({ addresses: true });
 // Where the map flies to after a search result is picked
 const center = ref<MapPoint>();
-
-// Searches 300 ms after the last key, from 2 letters on (like FilterChips).
-// Only the newest answer counts
-let timer: ReturnType<typeof setTimeout> | undefined;
-let latest = 0;
-watch(query, (text) => {
-	clearTimeout(timer);
-	searchError.value = "";
-	if (text.trim().length < 2) {
-		results.value = [];
-		return;
-	}
-	timer = setTimeout(async () => {
-		const request = ++latest;
-		try {
-			const found = await search(text.trim());
-			if (request === latest) results.value = found;
-		} catch {
-			if (request === latest) searchError.value = "Search failed. Try again.";
-		}
-	}, 300);
-});
-onBeforeUnmount(() => clearTimeout(timer));
 
 const pickPlace = (place: PlaceResult) => {
 	const picked = { lng: place.lng, lat: place.lat };

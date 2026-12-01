@@ -11,6 +11,7 @@
 //   const name = await nameOf({ lng, lat }); // "Kriens", or null
 //   const place = await placeAt({ lng, lat }); // { name, detail }, or null
 //   const { search } = usePlaceSearch({ addresses: true });
+//   const { query, results, searchError } = usePlaceQuery(); // a search field
 
 const GEOCODING = "https://api.mapbox.com/search/geocode/v6";
 
@@ -70,4 +71,37 @@ export const usePlaceSearch = ({ addresses = false } = {}) => {
 		(await placeAt(point))?.name ?? null;
 
 	return { search, nameOf, placeAt };
+};
+
+// Results for a search field: searches 300 ms after the last key, from 2
+// letters on. Only the newest answer counts, an older one arriving late is
+// dropped. Used by FilterChips and ActivityLocationField
+export const usePlaceQuery = (options: { addresses?: boolean } = {}) => {
+	const { search } = usePlaceSearch(options);
+	const query = ref("");
+	const results = ref<PlaceResult[]>([]);
+	const searchError = ref("");
+
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	let latest = 0;
+	watch(query, (text) => {
+		clearTimeout(timer);
+		searchError.value = "";
+		if (text.trim().length < 2) {
+			results.value = [];
+			return;
+		}
+		timer = setTimeout(async () => {
+			const request = ++latest;
+			try {
+				const found = await search(text.trim());
+				if (request === latest) results.value = found;
+			} catch {
+				if (request === latest) searchError.value = "Search failed. Try again.";
+			}
+		}, 300);
+	});
+	onScopeDispose(() => clearTimeout(timer));
+
+	return { query, results, searchError };
 };
