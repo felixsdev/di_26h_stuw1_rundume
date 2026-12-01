@@ -9,7 +9,6 @@
 // Same word rules as the API (shared/utils/limits.ts)
 const likes = defineModel<string[]>({ required: true });
 const icons = defineModel<string[]>("icons", { required: true });
-const { activityIcons } = useRuntimeConfig().public;
 
 const sameWord = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 const isPreset = (word: string) =>
@@ -117,26 +116,7 @@ const add = () => {
 					enterkeyhint="done"
 					@keydown.enter.prevent="add"
 				/>
-				<div class="grid grid-cols-5 gap-2" role="group" aria-label="Icon">
-					<button
-						v-for="icon in activityIcons"
-						:key="icon"
-						type="button"
-						class="grid aspect-square hover-grow cursor-pointer place-items-center rounded-small focus-visible:outline-2 focus-visible:outline-ink"
-						:class="
-							newIcon === icon ? 'bg-ink text-cream' : 'bg-paper text-ink'
-						"
-						:aria-pressed="newIcon === icon"
-						:aria-label="activityIconLabel(icon)"
-						@click="newIcon = icon"
-					>
-						<Icon
-							:name="`activity:${icon}`"
-							class="size-7"
-							aria-hidden="true"
-						/>
-					</button>
-				</div>
+				<ActivityIconGrid :selected="newIcon" @pick="newIcon = $event" />
 				<UiAlert v-if="addError" type="error">{{ addError }}</UiAlert>
 				<UiButton variant="success" class="w-full" @click="add"> Add </UiButton>
 			</div>

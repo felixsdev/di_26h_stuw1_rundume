@@ -11,7 +11,6 @@
 const likes = defineModel<string[]>({ required: true });
 const icons = defineModel<string[]>("icons", { required: true });
 const examples = ["hiking", "coffee", "jazz"];
-const { activityIcons } = useRuntimeConfig().public;
 const required = computed(
 	() => likes.value.some((word) => word.trim()) || icons.value.some(Boolean),
 );
@@ -101,24 +100,10 @@ const onMissingIcon = (index: number) => {
 					: 'Pick an icon'
 			"
 		>
-			<div class="grid grid-cols-5 gap-2">
-				<button
-					v-for="icon in activityIcons"
-					:key="icon"
-					type="button"
-					class="grid aspect-square hover-grow cursor-pointer place-items-center rounded-small focus-visible:outline-2 focus-visible:outline-ink"
-					:class="
-						picking !== null && icons[picking] === icon
-							? 'bg-ink text-cream'
-							: 'bg-paper text-ink'
-					"
-					:aria-pressed="picking !== null && icons[picking] === icon"
-					:aria-label="activityIconLabel(icon)"
-					@click="pick(icon)"
-				>
-					<Icon :name="`activity:${icon}`" class="size-7" aria-hidden="true" />
-				</button>
-			</div>
+			<ActivityIconGrid
+				:selected="picking !== null ? icons[picking] : null"
+				@pick="pick"
+			/>
 		</UiDialog>
 	</fieldset>
 </template>
