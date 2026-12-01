@@ -414,7 +414,6 @@ const onLeave = () => {
 						variant="primary"
 						class="flex-1"
 					>
-						<Icon name="nav:chats" class="size-5" aria-hidden="true" />
 						Chat
 					</UiButton>
 				</div>
