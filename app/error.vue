@@ -5,11 +5,12 @@ import type { NuxtError } from "#app";
 const props = defineProps<{ error: NuxtError }>();
 
 const isNotFound = computed(() => props.error.status === 404);
+const title = computed(() =>
+	isNotFound.value ? "Page not found" : "Something went wrong",
+);
 
-// Getter so the title follows the error, like on every other page
-useHead({
-	title: () => (isNotFound.value ? "Page not found" : "Error"),
-});
+// The same title in the tab and the header, following the error
+useHead({ title });
 
 // Clear the error state and leave the error page
 const goHome = () => clearError({ redirect: "/" });
@@ -19,9 +20,7 @@ const goHome = () => clearError({ redirect: "/" });
 	<!-- Nuxt renders this file instead of app.vue, so it uses the layout itself -->
 	<NuxtLayout>
 		<div class="space-y-4">
-			<NavHeader
-				:title="isNotFound ? 'Page not found' : 'Something went wrong'"
-			/>
+			<NavHeader :title="title" />
 			<p class="text-base text-muted">Error {{ error.status }}</p>
 
 			<p v-if="isNotFound" class="text-base">
