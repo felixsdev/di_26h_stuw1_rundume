@@ -8,23 +8,10 @@
 import type { H3Event } from "h3";
 
 export const requireDirectPartner = async (event: H3Event) => {
-	const user = await requireUser(event);
-	// The router only matches these routes with a username. Decoded, since
-	// usernames can contain letters like "é" (like /api/users/:username)
-	const username = getRouterParam(event, "username", { decode: true })!;
-
-	// eq, not ilike: links use the stored name, and ilike treats "_" as a wildcard
-	const { data: partner, error } = await supabase
-		.from("profiles")
-		.select("id, username, photo_path")
-		.eq("username", username)
-		.maybeSingle();
-
-	if (error) throw dbError(error);
-	if (!partner) throw createError({ status: 404, message: "User not found" });
-	if (partner.id === user.sub) {
-		throw createError({ status: 400, message: "You can't message yourself" });
-	}
+	const { user, other: partner } = await requireOtherUser(
+		event,
+		"You can't message yourself",
+	);
 
 	// A pair is stored once, the smaller id first (check in the Supabase
 	// project). Postgres compares uuids like their lowercase text
