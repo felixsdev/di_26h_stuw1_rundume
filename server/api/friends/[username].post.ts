@@ -17,13 +17,7 @@ export default defineEventHandler(async (event) => {
 			});
 		}
 
-		const { error } = await supabase
-			.from("friendships")
-			.update({ status: "accepted", answered_at: new Date().toISOString() })
-			.eq("id", friendship.id)
-			.eq("status", "pending");
-
-		if (error) throw dbError(error);
+		await acceptFriendship(friendship.id);
 		setResponseStatus(event, 201);
 		return { friendship: "friends" as const };
 	}

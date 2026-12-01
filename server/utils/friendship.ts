@@ -5,6 +5,7 @@
 //   const row = await findFriendship(user.sub, other.id);
 //   const status = friendshipStatus(row, user.sub);
 //   const { user, other, friendship } = await requireFriendTarget(event);
+//   await acceptFriendship(friendship.id);
 
 import type { H3Event } from "h3";
 
@@ -47,6 +48,25 @@ export const requireFriendTarget = async (event: H3Event) => {
 	);
 	const friendship = await findFriendship(user.sub, other.id);
 	return { user, other, friendship };
+};
+
+// Accepts a pending request (the row id). Throws a 404 when it isn't open
+// anymore, e.g. taken back in the meantime
+export const acceptFriendship = async (id: string) => {
+	const { data, error } = await supabase
+		.from("friendships")
+		.update({ status: "accepted", answered_at: new Date().toISOString() })
+		.eq("id", id)
+		.eq("status", "pending")
+		.select("id");
+
+	if (error) throw dbError(error);
+	if (data.length === 0) {
+		throw createError({
+			status: 404,
+			message: "This request is no longer open",
+		});
+	}
 };
 
 // The user's friends (accepted), sorted by username, photo keys as URLs.
