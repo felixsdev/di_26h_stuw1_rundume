@@ -2,7 +2,8 @@
 // Tab bar: a paper bar along the bottom edge with four tabs and the Create
 // button (a cream + on an ink blob, icon only) in the middle. Hand-drawn icons
 // (app/assets/icons/nav/). The active tab is ink and bold, its icon on a
-// pastel blob (like CategoryIcon), the others muted.
+// pastel blob (like CategoryIcon), the others muted. A tab also stays active
+// on its own sub-pages (section: the category pages under Categories).
 // Full class names, so Tailwind finds them
 const tabs = [
 	{
@@ -14,6 +15,7 @@ const tabs = [
 	},
 	{
 		to: "/categories",
+		section: "/categories/",
 		label: "Categories",
 		icon: "nav:categories",
 		blob: "dot:nav-categories",
@@ -43,6 +45,9 @@ const tabs = [
 ];
 
 const route = useRoute();
+const isActive = (tab: { to: string; section?: string }) =>
+	route.path === tab.to ||
+	(!!tab.section && route.path.startsWith(tab.section));
 </script>
 
 <template>
@@ -73,8 +78,8 @@ const route = useRoute();
 				<NuxtLink
 					v-else
 					:to="tab.to"
-					class="group flex h-full flex-col items-center justify-center text-xs text-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
-					exact-active-class="font-bold text-ink"
+					class="group flex h-full flex-col items-center justify-center text-xs focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
+					:class="isActive(tab) ? 'font-bold text-ink' : 'text-muted'"
 				>
 					<span
 						class="relative grid size-10 child-grow place-items-center group-active:scale-95 group-active:duration-100"
@@ -83,10 +88,7 @@ const route = useRoute();
 						<Icon
 							:name="tab.blob"
 							class="absolute inset-0 size-full transition-transform duration-300 ease-out motion-reduce:transition-none"
-							:class="[
-								tab.color,
-								tab.to === route.path ? 'scale-100' : 'scale-0',
-							]"
+							:class="[tab.color, isActive(tab) ? 'scale-100' : 'scale-0']"
 						/>
 						<Icon :name="tab.icon" class="relative size-6" />
 					</span>
