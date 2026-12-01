@@ -447,7 +447,7 @@ const onLeave = () => {
 					</p>
 					<div class="grid grid-cols-2 gap-2">
 						<UiButton :disabled="busy" @click="leaveOpen = false">
-							Stay
+							Cancel
 						</UiButton>
 						<UiButton variant="danger-solid" :disabled="busy" @click="onLeave">
 							{{ busy ? "Leaving..." : "Yes, leave" }}
