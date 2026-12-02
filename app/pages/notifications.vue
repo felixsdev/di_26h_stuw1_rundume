@@ -228,11 +228,6 @@ const activityUrl = (item: NotificationItem) =>
 					</div>
 				</li>
 			</ul>
-			<UiNudgeCard
-				to="/categories"
-				title="All caught up"
-				text="Browse activities by category"
-			/>
 		</template>
 		<UiSkeleton v-else />
 	</div>
