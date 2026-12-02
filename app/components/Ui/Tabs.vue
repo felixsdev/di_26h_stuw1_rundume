@@ -70,6 +70,7 @@ const onKey = (event: KeyboardEvent) => {
 		<div
 			:id="`${id}-panel`"
 			role="tabpanel"
+			class="space-y-4"
 			:aria-labelledby="`${id}-tab-${active}`"
 		>
 			<slot />

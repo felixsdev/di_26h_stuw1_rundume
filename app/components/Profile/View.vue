@@ -164,6 +164,12 @@ const socials = computed(() =>
 					<ActivityCard :activity="activity" />
 				</li>
 			</ul>
+			<UiNudgeCard
+				v-if="profile.isMe"
+				to="/activities/new"
+				title="Got an idea?"
+				text="Create an activity and invite others"
+			/>
 		</section>
 
 		<UiActionBar fixed>

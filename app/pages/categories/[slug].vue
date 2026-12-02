@@ -105,6 +105,12 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 					</UiButton>
 				</ActivityDayList>
 			</div>
+
+			<UiNudgeCard
+				to="/activities/new"
+				title="Nothing that fits?"
+				:text="`Start your own ${category.name} activity`"
+			/>
 		</template>
 		<UiSkeleton v-else />
 	</div>

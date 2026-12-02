@@ -85,6 +85,12 @@ const foundDirect = computed(() =>
 							Activity chats close {{ CHAT_TTL_HOURS }} h after the activity
 						</p>
 					</div>
+					<UiNudgeCard
+						v-if="!search.trim()"
+						to="/"
+						title="More people, more chats"
+						text="Join an activity near you"
+					/>
 				</template>
 				<UiSkeleton v-else />
 			</template>
@@ -106,6 +112,12 @@ const foundDirect = computed(() =>
 							<ChatDirectCard :chat="chat" :now="now" />
 						</li>
 					</ul>
+					<UiNudgeCard
+						v-if="!search.trim()"
+						to="/friends/add"
+						title="Know someone here?"
+						text="Find friends and say hi"
+					/>
 				</template>
 				<UiSkeleton v-else />
 			</template>

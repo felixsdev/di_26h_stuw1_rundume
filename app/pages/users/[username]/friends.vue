@@ -63,6 +63,12 @@ useHead({
 					</NuxtLink>
 				</li>
 			</ul>
+			<UiNudgeCard
+				v-if="isMe && friends.length"
+				to="/friends/add"
+				title="Know more people here?"
+				text="Search for friends by name"
+			/>
 		</template>
 		<UiSkeleton v-else />
 	</div>

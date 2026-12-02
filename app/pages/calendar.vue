@@ -52,6 +52,18 @@ const now = useState("calendar-now", () => new Date().toISOString());
 			</p>
 			<!-- By day, in the tab's order -->
 			<ActivityDayList v-else :activities="shown" :now="now" />
+			<UiNudgeCard
+				v-if="tab === 'upcoming'"
+				to="/"
+				title="Want more?"
+				text="Find new activities near you"
+			/>
+			<UiNudgeCard
+				v-else
+				to="/categories"
+				title="Up for something new?"
+				text="Browse activities by category"
+			/>
 		</UiTabs>
 		<UiSkeleton v-else />
 	</div>
