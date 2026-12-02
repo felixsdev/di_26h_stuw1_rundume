@@ -1,13 +1,11 @@
 <script setup lang="ts">
-// Bell in the header, left of the profile button: opens /notifications. An
-// ink badge with the unread count (friend and join requests, answers to own
-// requests) pops in on its corner. Only when signed in, hidden on
-// /notifications itself and /settings
+// Bell in the header, left of the profile button: links to /notifications.
+// An ink badge with the unread count (friend and join requests, answers to
+// own requests) pops in on its corner. Only when signed in, hidden on
+// /settings (and /notifications itself has no bell, NavHeader profile: false)
 const { user } = useAuth();
 const route = useRoute();
-const hidden = computed(() =>
-	["/notifications", "/settings"].includes(route.path),
-);
+const hidden = computed(() => route.path === "/settings");
 
 // Only fetched when signed in (the API answers 401 otherwise)
 const { unread } = user.value

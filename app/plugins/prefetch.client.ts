@@ -33,7 +33,6 @@ const ROUTES: [RegExp, (param: string) => Request[]][] = [
 		(name) => [[`direct-${name}`, `/api/direct/${encodeURIComponent(name)}`]],
 	],
 	[/^\/chats\/([^/]+)$/, (slug) => [[`chat-${slug}`, `/api/chats/${slug}`]]],
-	[/^\/notifications$/, () => [["notifications", "/api/notifications"]]],
 	[
 		/^\/users\/([^/]+)\/friends$/,
 		(name) => [
@@ -52,7 +51,7 @@ const ROUTES: [RegExp, (param: string) => Request[]][] = [
 ];
 
 // Pages that need a login: logged out, their API only answers 401
-const LOGIN_ONLY = /^\/(calendar|chats|users|notifications|friends)(\/|$)/;
+const LOGIN_ONLY = /^\/(calendar|chats|users|friends)(\/|$)/;
 const TABS = ["/", "/categories", "/calendar", "/chats"];
 
 // The browser's data saver is on (not typed in lib.dom yet)

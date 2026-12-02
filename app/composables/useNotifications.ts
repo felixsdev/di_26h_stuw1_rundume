@@ -5,7 +5,7 @@
 // Usage:
 //   const { notifications, error } = await useNotifications();
 //   const { unread } = await useNotificationCount();
-//   const { markSeen, accept, decline } = useNotificationActions();
+//   const { markSeen, accept, decline, remove } = useNotificationActions();
 
 export const NOTIFICATIONS_KEY = "notifications";
 export const NOTIFICATION_COUNT_KEY = "notification-count";
@@ -70,5 +70,16 @@ export const useNotificationActions = () => {
 		}
 	};
 
-	return { markSeen, accept, decline };
+	// Removes one from the list (stored, so it stays away). The card goes at
+	// once, the badge follows
+	const { data: list } = useNuxtData<NotificationItem[]>(NOTIFICATIONS_KEY);
+	const remove = async (item: NotificationItem) => {
+		await $fetch(`/api/notifications/${encodeURIComponent(item.key)}`, {
+			method: "DELETE",
+		});
+		if (list.value) list.value = list.value.filter((it) => it.key !== item.key);
+		await refreshNuxtData(NOTIFICATION_COUNT_KEY);
+	};
+
+	return { markSeen, accept, decline, remove };
 };
