@@ -78,6 +78,12 @@ export default defineNuxtConfig({
 	},
 	css: ["~/assets/css/main.css"],
 	app: {
+		head: {
+			// No zoom (app feel): no zoom on field focus, and no pinch zoom
+			// outside iOS Safari (that one: app/plugins/no-zoom.client.ts)
+			viewport:
+				"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no",
+		},
 		// Quick crossfade between pages (CSS: .page-* in main.css)
 		pageTransition: { name: "page", mode: "out-in" },
 	},
