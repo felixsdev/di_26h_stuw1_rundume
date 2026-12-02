@@ -44,11 +44,8 @@ const { data: place } = useAsyncData(
 	{ server: false, lazy: true, watch: [() => chat.value?.activity.point] },
 );
 
-// Google Maps directions to the pin (like the activity page)
-const routeUrl = computed(() => {
-	const point = chat.value?.activity.point;
-	return point ? directionsUrl(point) : null;
-});
+// Popup to pick the maps app for directions to the pin (like the activity page)
+const routeOpen = ref(false);
 
 const menuOpen = ref(false);
 </script>
@@ -100,7 +97,7 @@ const menuOpen = ref(false);
 			     mt-3 starts it there, so it doesn't move; the cream edge hides
 			     the messages scrolling under it -->
 			<div
-				v-if="routeUrl"
+				v-if="chat.activity.point"
 				class="sticky top-20 z-5 -mx-4 mt-3 bg-cream px-4 pt-1 pb-3"
 			>
 				<div class="flex items-center gap-4 rounded-small bg-sand px-4 py-3">
@@ -115,16 +112,20 @@ const menuOpen = ref(false);
 							{{ place ?? "Pinned on the map" }}
 						</p>
 					</div>
-					<a
-						:href="routeUrl"
-						target="_blank"
-						rel="noopener noreferrer"
+					<button
+						type="button"
+						aria-haspopup="dialog"
+						@click="routeOpen = true"
 						class="flex h-11 shrink-0 hover-grow items-center gap-2 rounded-pill bg-paper pr-4 pl-3 text-sm font-bold text-ink"
 					>
 						<Icon name="nav:send" class="size-5" aria-hidden="true" />
 						Route
-					</a>
+					</button>
 				</div>
+				<ActivityRouteDialog
+					v-model:open="routeOpen"
+					:point="chat.activity.point"
+				/>
 			</div>
 
 			<ChatMessages
