@@ -118,9 +118,10 @@ export type ActivityDetail = Pick<
 	full: boolean;
 	// The logged-in user's own row (null when logged out, or none yet)
 	myStatus: ParticipationStatus;
-	// Creator, then who joined
+	// Creator, then who joined (empty when logged out)
 	participants: Participant[];
-	// The creator, shown in "Organized by" (null if their row is missing)
+	// The creator, shown in "Organized by" (null when logged out, or if their
+	// row is missing)
 	organizer:
 		| (Pick<Tables<"profiles">, "username" | "location"> & {
 				photo: string | null;

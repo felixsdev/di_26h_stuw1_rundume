@@ -269,7 +269,16 @@ const onLeave = () => {
 							:title="spots.count"
 							:detail="spots.rest"
 						>
+							<!-- Logged out the API sends no people (public page): log in first -->
+							<NuxtLink
+								v-if="!user"
+								to="/login"
+								class="flex h-11 shrink-0 hover-grow items-center rounded-pill bg-cream px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
+							>
+								Log in to view
+							</NuxtLink>
 							<button
+								v-else
 								type="button"
 								class="flex h-11 shrink-0 hover-grow cursor-pointer items-center rounded-pill bg-cream px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
 								@click="goingOpen = true"
