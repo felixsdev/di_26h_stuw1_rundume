@@ -14,7 +14,8 @@ const router = useRouter();
 const slug = () => route.params.slug as string;
 
 const { activity, error: loadError } = await useActivity(slug, { lazy: false });
-const { updateActivity, saveActivityPhoto } = useActivityActions();
+const { updateActivity, saveActivityPhoto, deleteActivity } =
+	useActivityActions();
 
 // Set by /activities/new when the activity was created but its photo wasn't
 const photoFailed = route.query.photo === "failed";
@@ -46,6 +47,20 @@ const saveActivity = async (values: ActivityInput, photo: PhotoChange) => {
 	if (router.options.history.state.back === detailPath) return router.back();
 	return navigateTo(detailPath, { replace: true });
 };
+
+// Delete, at the bottom of the page, asks in a popup first
+const deleteOpen = ref(false);
+const { run: runDelete, pending: deleting, error: deleteError } = useAction();
+const openDelete = () => {
+	deleteError.value = "";
+	deleteOpen.value = true;
+};
+const onDelete = () =>
+	runDelete(async () => {
+		await deleteActivity(slug());
+		// Replace, so Back doesn't return to the deleted activity
+		await navigateTo("/calendar", { replace: true });
+	});
 </script>
 
 <template>
@@ -68,10 +83,14 @@ const saveActivity = async (values: ActivityInput, photo: PhotoChange) => {
 			You can only edit your own activities.
 		</UiAlert>
 
-		<!-- Started activities are locked (the API checks this again) -->
-		<UiAlert v-else-if="activity?.isOver" type="error">
-			This activity has started and can't be edited anymore.
-		</UiAlert>
+		<!-- Started activities are locked (the API checks this again), they
+		     can only be deleted -->
+		<template v-else-if="activity?.isOver">
+			<UiAlert type="error">
+				This activity has started and can't be edited anymore.
+			</UiAlert>
+			<UiButton class="w-full" @click="openDelete">Delete activity</UiButton>
+		</template>
 
 		<ActivityForm
 			v-else
@@ -80,6 +99,29 @@ const saveActivity = async (values: ActivityInput, photo: PhotoChange) => {
 			submit-label="Save changes"
 			loading-label="Saving..."
 			:save="saveActivity"
-		/>
+		>
+			<UiButton class="w-full" @click="openDelete">Delete activity</UiButton>
+		</ActivityForm>
+
+		<UiDialog v-model:open="deleteOpen" title="Delete activity">
+			<div class="space-y-4">
+				<p class="text-base font-medium">
+					Delete this activity? This can't be undone.
+				</p>
+				<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>
+				<div class="grid grid-cols-2 gap-2">
+					<UiButton :disabled="deleting" @click="deleteOpen = false">
+						Cancel
+					</UiButton>
+					<UiButton
+						variant="danger-solid"
+						:disabled="deleting"
+						@click="onDelete"
+					>
+						{{ deleting ? "Deleting..." : "Yes, delete" }}
+					</UiButton>
+				</div>
+			</div>
+		</UiDialog>
 	</div>
 </template>

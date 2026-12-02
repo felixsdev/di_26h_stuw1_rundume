@@ -202,6 +202,7 @@ const onLeave = () => {
 			>
 				<UiShareButton
 					v-if="activity"
+					kind="activity"
 					:title="activity.name"
 					:path="`/activities/${activity.slug}`"
 				/>
@@ -343,7 +344,7 @@ const onLeave = () => {
 				</div>
 
 				<!-- The actions, on a bar at the bottom (no nav), side by side when there
-			     are several (owner: Delete and Edit). Opens into a card for a
+			     are several (owner: Edit, or Delete once started). Opens into a card for a
 			     request message -->
 				<UiActionBar v-if="hasAction" fixed class="motion-safe:animate-fade-in">
 					<UiAlert v-if="actionError" type="error">
@@ -370,14 +371,20 @@ const onLeave = () => {
 						<UiButton v-if="!user" to="/login" variant="primary" class="flex-1">
 							Sign in to join
 						</UiButton>
-						<!-- The API checks the owner again. A started activity can't be
-					     edited anymore, only deleted -->
+						<!-- The API checks the owner again. Delete is at the bottom of
+					     the edit page. A started activity can't be edited anymore,
+					     only deleted, so then it shows here -->
 						<template v-else-if="activity.isOwner">
-							<UiButton variant="soft" class="flex-1" @click="openDelete">
+							<UiButton
+								v-if="activity.isOver"
+								variant="soft"
+								class="flex-1"
+								@click="openDelete"
+							>
 								Delete
 							</UiButton>
 							<UiButton
-								v-if="!activity.isOver"
+								v-else
 								:to="`/activities/${activity.slug}/edit`"
 								variant="soft"
 								class="flex-1"

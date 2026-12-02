@@ -3,7 +3,9 @@
 // values and the photo change and navigates on; anything it throws is shown
 // under the form. initialPhoto: URL of the saved photo (edit).
 // The cover is required: a photo or an icon (on its pastel color). With an
-// icon the photo change stays undefined, the API removes a saved photo
+// icon the photo change stays undefined, the API removes a saved photo.
+// Default slot: extra content at the end of the page, above the action bar
+// (edit: Delete)
 const props = defineProps<{
 	initial?: ActivityInput;
 	initialPhoto?: string | null;
@@ -371,6 +373,7 @@ const onSubmit = async () => {
 				<MoodSliders v-model="moods" :min="MOOD_MIN" on-paper />
 			</fieldset>
 		</fieldset>
+		<slot />
 		<!-- On a bar at the bottom (no nav, focus layout), like the activity page -->
 		<UiActionBar fixed>
 			<UiAlert v-if="error" type="error">
