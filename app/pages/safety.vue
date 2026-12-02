@@ -39,7 +39,7 @@ const SECTIONS = [
 
 <template>
 	<div class="space-y-4">
-		<NavHeader back="/" title="Safety tips" />
+		<NavHeader back="/" title="Safety tips" :profile="false" />
 		<p class="text-base text-muted">
 			Meeting new people should be fun. A few simple habits help keep it safe.
 		</p>
