@@ -40,6 +40,30 @@ export default defineNuxtConfig({
 					].join("; "),
 				},
 			},
+			// Pages about people or only for logged-in users never go into search
+			// results. Merged with the headers above (Nitro merges matching rules).
+			// A header, not robots.txt: a blocked URL can still be indexed from links
+			...Object.fromEntries(
+				[
+					"/users/**",
+					"/profile/**",
+					"/chats/**",
+					"/friends/**",
+					"/notifications",
+					"/calendar",
+					"/settings",
+					"/safety",
+					"/onboarding",
+					"/confirm",
+					"/email/**",
+					"/password/**",
+					"/activities/new",
+					"/activities/*/edit",
+				].map((path) => [
+					path,
+					{ headers: { "X-Robots-Tag": "noindex, nofollow" } },
+				]),
+			),
 		},
 	},
 	modules: ["@nuxtjs/supabase", "@nuxt/icon", "@nuxt/fonts"],
