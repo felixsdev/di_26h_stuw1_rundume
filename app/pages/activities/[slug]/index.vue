@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// Share button in the header, a hero photo (UiHero, like profiles) with the title, then the
+// A hero photo (UiHero, like profiles) with the title, then the
 // description, a paper info card (date, who's going), who organizes it, the meeting point
-// (map preview), the mood and the actions on a bar at the bottom. With actions
-// the page has no bottom nav (focus layout) and a close × instead of back.
-// Join requests are answered in the notifications (/notifications)
+// (map preview), the mood and the actions on a bar at the bottom (Share last). With actions
+// the page has no bottom nav (focus layout).
+// Join requests are answered on /notifications (the bell)
 
 const route = useRoute();
 
@@ -50,6 +50,14 @@ const canChat = computed(() => {
 	return isChatOpen(a, Date.parse(now.value));
 });
 
+// Share alone in the action bar (declined request): with its label
+const alone = computed(
+	() =>
+		!!user.value &&
+		!activity.value?.isOwner &&
+		activity.value?.myStatus === "declined",
+);
+
 // The levels for the mood pills
 const moods = computed(
 	() =>
@@ -92,14 +100,9 @@ const dateLine = computed(() =>
 		: "",
 );
 
-// Whether there is an action at the bottom (none for a declined request)
-const hasAction = computed(() => {
-	const a = activity.value;
-	if (!a) return false;
-	if (!user.value) return true;
-	if (a.isOwner) return true;
-	return a.myStatus !== "declined";
-});
+// Whether there is an action at the bottom: always once loaded, Share is
+// always there (a declined request only gets Share)
+const hasAction = computed(() => !!activity.value);
 
 // Request to join opens into a small panel for a message. Leaving asks in a
 // popup first
@@ -195,18 +198,7 @@ const onLeave = () => {
 <template>
 	<div>
 		<NuxtLayout :name="hasAction ? 'focus' : 'default'">
-			<NavHeader
-				:back="hasAction ? undefined : '/categories'"
-				:close="hasAction ? '/categories' : undefined"
-				transparent
-			>
-				<UiShareButton
-					v-if="activity"
-					kind="activity"
-					:title="activity.name"
-					:path="`/activities/${activity.slug}`"
-				/>
-			</NavHeader>
+			<NavHeader back="/categories" transparent :profile="false" />
 
 			<UiAlert v-if="error" type="error" class="mt-4">
 				{{ apiErrorMessage(error) }}
@@ -407,10 +399,11 @@ const onLeave = () => {
 							:disabled="busy"
 							@click="onWithdraw"
 						>
+							<Icon name="nav:close" class="size-5" aria-hidden="true" />
 							{{ busy ? "Withdrawing..." : "Withdraw request" }}
 						</UiButton>
 						<UiButton
-							v-else
+							v-else-if="activity.myStatus !== 'declined'"
 							variant="primary"
 							class="flex-1"
 							:disabled="busy || activity.isOver || activity.full"
@@ -432,8 +425,17 @@ const onLeave = () => {
 							variant="primary"
 							class="flex-1"
 						>
+							<Icon name="nav:chats" class="size-5" aria-hidden="true" />
 							Chat
 						</UiButton>
+						<!-- Share, last: icon only, with its label when alone (declined) -->
+						<UiShareButton
+							:icon="!alone"
+							:class="{ 'flex-1': alone }"
+							kind="activity"
+							:title="activity.name"
+							:path="`/activities/${activity.slug}`"
+						/>
 					</div>
 				</UiActionBar>
 				<!-- Just above the action bar -->

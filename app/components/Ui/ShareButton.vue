@@ -1,26 +1,116 @@
 <script setup lang="ts">
-// Round paper share button in the header (activities, profiles). Native share sheet or copied
-// link, see useShare; shows a check while copied. The share icon is nudged
-// 1px left: its two circles on the right make it look off-center otherwise
-// (optical centering).
+// Share button: a soft button in the fixed action bar of activities and
+// profiles (icon: round, icon only). Opens a
+// popup: the link with a Copy button, then Instagram story, Facebook and,
+// where the phone has a share sheet, More apps (see useShare). The share
+// icon is nudged 1px left: its two circles on the right make it look
+// off-center otherwise (optical centering).
+// kind: what is shared, for the popup's title
 // path: the page to share, e.g. "/activities/hike"
-const props = defineProps<{ title: string; path: string }>();
+const props = defineProps<{
+	title: string;
+	path: string;
+	kind: "activity" | "profile";
+	icon?: boolean;
+}>();
+// Two roots (button and popup): classes like flex-1 go to the button
+defineOptions({ inheritAttrs: false });
 
-const { copied, share: sharePage } = useShare();
-const share = () => sharePage(props.title, props.path);
+const open = ref(false);
+const instagramHint = ref(false);
+const {
+	displayUrl,
+	facebookUrl,
+	copied,
+	canNative,
+	copy,
+	native,
+	instagram,
+} = useShare(
+	() => props.title,
+	() => props.path,
+);
+
+const heading = computed(() =>
+	props.kind === "activity" ? "Share activity" : "Share profile",
+);
+
+const onInstagram = async () => {
+	instagramHint.value = await instagram();
+};
+
+// Hint off again for the next time
+watch(open, (value) => {
+	if (!value) instagramHint.value = false;
+});
+
+const tile =
+	"flex hover-grow cursor-pointer flex-col items-center gap-2 rounded-small text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink";
+const blob = "grid size-12 place-items-center rounded-small";
 </script>
 
 <template>
-	<button
-		type="button"
-		:aria-label="copied ? 'Link copied' : 'Share'"
-		class="inline-flex size-11 hover-grow cursor-pointer items-center justify-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
-		@click="share"
+	<UiButton
+		variant="soft"
+		:icon="icon"
+		:aria-label="icon ? 'Share' : undefined"
+		aria-haspopup="dialog"
+		v-bind="$attrs"
+		@click="open = true"
 	>
-		<Icon
-			:name="copied ? 'nav:check' : 'nav:share'"
-			class="size-6"
-			:class="!copied && '-translate-x-px'"
-		/>
-	</button>
+		<Icon name="nav:share" class="size-5 -translate-x-px" aria-hidden="true" />
+		<template v-if="!icon">Share</template>
+	</UiButton>
+
+	<UiDialog v-model:open="open" :title="heading">
+		<p class="-mt-2 text-base text-muted">
+			Send the link to friends or post it in your story.
+		</p>
+		<div class="space-y-4 rounded-card bg-paper p-4">
+			<div class="flex items-center gap-2">
+				<div class="min-w-0 flex-1 rounded-small bg-cream px-4 py-2">
+					<span class="block type-label">Your link</span>
+					<span class="block truncate font-bold">{{ displayUrl }}</span>
+				</div>
+				<UiButton variant="primary" @click="copy">
+					{{ copied ? "Copied" : "Copy" }}
+				</UiButton>
+			</div>
+			<div
+				class="grid gap-2"
+				:class="canNative ? 'grid-cols-3' : 'grid-cols-2'"
+			>
+				<button type="button" :class="tile" @click="onInstagram">
+					<span :class="[blob, 'bg-peach']">
+						<Icon name="nav:instagram" class="size-6" aria-hidden="true" />
+					</span>
+					Insta story
+				</button>
+				<a
+					:href="facebookUrl"
+					target="_blank"
+					rel="noopener noreferrer"
+					:class="tile"
+				>
+					<span :class="[blob, 'bg-sky-blue']">
+						<Icon name="nav:facebook" class="size-6" aria-hidden="true" />
+					</span>
+					Facebook
+				</a>
+				<button v-if="canNative" type="button" :class="tile" @click="native">
+					<span :class="[blob, 'bg-mint']">
+						<Icon
+							name="nav:share"
+							class="size-6 -translate-x-px"
+							aria-hidden="true"
+						/>
+					</span>
+					More apps
+				</button>
+			</div>
+		</div>
+		<p v-if="instagramHint" role="status" class="text-sm text-muted">
+			Link copied. Add it to your story as a link sticker.
+		</p>
+	</UiDialog>
 </template>

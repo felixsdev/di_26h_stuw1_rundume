@@ -3,9 +3,9 @@
 // photo hero (the username's letter on its color without a photo) with name, age and location as tags, bio, social
 // link chips (Instagram, Facebook), likes with their icons, friends (a few
 // avatars and the count, links to the list), the next three activities they
-// joined and, on other profiles, a bar at the bottom (in place of the nav): chat and the
-// friend button. Share and settings sit in the header (the pages), edit
-// profile in the settings
+// joined and a bar at the bottom (in place of the nav): own profile Edit
+// profile and Share, other profiles Chat, the friend button and Share (icon
+// only, so three fit). Settings sit in the header (/profile)
 const props = defineProps<{ profile: PublicProfile }>();
 
 const friendsUrl = computed(() => `${userUrl(props.profile.username)}/friends`);
@@ -166,11 +166,23 @@ const socials = computed(() =>
 			</ul>
 		</section>
 
-		<UiActionBar v-if="!profile.isMe" fixed>
+		<UiActionBar fixed>
 			<UiAlert v-if="friendError" type="error" class="mb-2">
 				{{ friendError }}
 			</UiAlert>
-			<div class="flex gap-2">
+			<div v-if="profile.isMe" class="flex gap-2">
+				<UiButton to="/profile/edit" variant="primary" class="flex-1">
+					<Icon name="nav:pencil" class="size-5" aria-hidden="true" />
+					Edit profile
+				</UiButton>
+				<UiShareButton
+					icon
+					kind="profile"
+					:title="profile.username"
+					:path="userUrl(profile.username)"
+				/>
+			</div>
+			<div v-else class="flex gap-2">
 				<!-- Opens the direct chat -->
 				<UiButton
 					:to="directChatUrl(profile.username)"
@@ -189,6 +201,12 @@ const socials = computed(() =>
 					<Icon :name="friendButton.icon" class="size-5" aria-hidden="true" />
 					{{ friendButton.label }}
 				</UiButton>
+				<UiShareButton
+					icon
+					kind="profile"
+					:title="profile.username"
+					:path="userUrl(profile.username)"
+				/>
 			</div>
 		</UiActionBar>
 

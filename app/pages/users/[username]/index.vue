@@ -1,8 +1,8 @@
 <script setup lang="ts">
-// Only for logged-in users, see app/middleware/auth.ts
-// The layout follows ProfileView's action bar (other users only), see the
-// <NuxtLayout> in the template
-definePageMeta({ middleware: "auth", layout: false });
+// Only for logged-in users, see app/middleware/auth.ts. Focus layout:
+// ProfileView's action bar (Chat, friend button, Share) takes the bottom
+// nav's place
+definePageMeta({ middleware: "auth", layout: "focus" });
 
 const route = useRoute();
 
@@ -13,9 +13,6 @@ const { profile, error } = await useUserProfile(username);
 
 throwIfNotFound(error, "User not found");
 
-// Others' profiles have actions: no bottom nav (focus layout), close × instead of back
-const hasAction = computed(() => !!profile.value && !profile.value.isMe);
-
 useHead({
 	title: () => profile.value?.username,
 });
@@ -23,29 +20,18 @@ useHead({
 
 <template>
 	<div>
-		<NuxtLayout :name="hasAction ? 'focus' : 'default'">
-			<!-- No space-y: its gap under the header row would add to the hero's
+		<!-- No space-y: its gap under the header row would add to the hero's
 		     negative margin -->
-			<!-- Back (to the map without in-app history, like /profile) and share.
-		     The chat button sits in ProfileView's action bar -->
-			<NavHeader
-				:back="hasAction ? undefined : '/'"
-				:close="hasAction ? '/' : undefined"
-				transparent
-			>
-				<UiShareButton
-					v-if="profile"
-					:title="profile.username"
-					:path="userUrl(profile.username)"
-				/>
-			</NavHeader>
-			<UiAlert v-if="error" type="error" class="mt-4">
-				{{ apiErrorMessage(error) }}
-			</UiAlert>
-			<!-- -mt-17 undoes the page padding and the header row, so the
+		<!-- Back (to the map without in-app history, like /profile). Chat, friend button and
+		     Share sit in ProfileView's action bar. No bell or profile button: they
+		     belong to the main pages -->
+		<NavHeader back="/" transparent :profile="false" />
+		<UiAlert v-if="error" type="error" class="mt-4">
+			{{ apiErrorMessage(error) }}
+		</UiAlert>
+		<!-- -mt-17 undoes the page padding and the header row, so the
 		     hero starts at the top, behind the fixed header (like activities) -->
-			<ProfileView v-else-if="profile" :profile="profile" class="-mt-17" />
-			<UiSkeleton v-else variant="hero" class="-mt-17" />
-		</NuxtLayout>
+		<ProfileView v-else-if="profile" :profile="profile" class="-mt-17" />
+		<UiSkeleton v-else variant="hero" class="-mt-17" />
 	</div>
 </template>

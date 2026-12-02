@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// Only for logged-in users, see app/middleware/auth.ts
-definePageMeta({ middleware: "auth" });
+// Only for logged-in users, see app/middleware/auth.ts. Focus layout:
+// ProfileView's action bar (Edit profile, Share) takes the bottom nav's place
+definePageMeta({ middleware: "auth", layout: "focus" });
 
 useHead({
 	title: "Profile",
@@ -14,15 +15,9 @@ const { profile, error } = await usePublicProfile();
 	<div>
 		<!-- No space-y: its gap under the header row would add to the hero's
 		     negative margin -->
-		<!-- Back (to the map without in-app history), share (like activities),
-		     the bell, then settings at the very right (edit profile is in
-		     there). No action bar -->
+		<!-- Back (to the map without in-app history), the bell, then settings at the very right.
+		     Edit profile and Share sit in ProfileView's action bar -->
 		<NavHeader back="/" transparent>
-			<UiShareButton
-				v-if="profile"
-				:title="profile.username"
-				:path="userUrl(profile.username)"
-			/>
 			<template #end>
 				<NuxtLink
 					to="/settings"
