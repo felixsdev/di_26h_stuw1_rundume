@@ -2,10 +2,9 @@
 // The one main action of a screen, at the end of the page. Place it inside
 // the <form>, so a submit button in it still submits. Its slot is usually an
 // error alert and a UiButton (several side by side in a flex row).
-// fixed: stays on screen on a paper bar right above the bottom nav (activity
-// pages, profiles), together they read as one panel (it covers the nav's
-// shadow, z-20). Its own shadow is clipped to the top edge, so it does not
-// darken the nav below and both show the same paper.
+// fixed: stays on screen on a paper bar at the bottom edge, in place of the
+// bottom nav (activity pages, profiles: the page uses the focus layout while
+// it shows). Its shadow is clipped to the top edge.
 // A spacer keeps the end of the page from hiding behind it.
 // sticky: for pages without the bottom nav (onboarding, focus layout). In
 // the page flow at the bottom (mt-auto), but stays at the screen's bottom
@@ -43,7 +42,7 @@ onBeforeUnmount(() => {
 <template>
 	<div v-if="fixed" class="h-18">
 		<div
-			class="fixed inset-x-0 bottom-(--nav-height) z-20 space-y-2 bg-paper px-4 pt-3 pb-3 transition-shadow duration-300 [clip-path:inset(-1rem_0_0_0)] motion-reduce:transition-none"
+			class="fixed inset-x-0 bottom-0 z-20 space-y-2 bg-paper px-4 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))] transition-shadow duration-300 [clip-path:inset(-1rem_0_0_0)] motion-reduce:transition-none"
 			:class="moreBelow && 'shadow-bar'"
 			v-bind="$attrs"
 		>

@@ -3,7 +3,7 @@
 // photo hero (the username's letter on its color without a photo) with name, age and location as tags, bio, social
 // link chips (Instagram, Facebook), likes with their icons, friends (a few
 // avatars and the count, links to the list), the next three activities they
-// joined and, on other profiles, a bar above the bottom nav: chat and the
+// joined and, on other profiles, a bar at the bottom (in place of the nav): chat and the
 // friend button. Share and settings sit in the header (the pages), edit
 // profile in the settings
 const props = defineProps<{ profile: PublicProfile }>();

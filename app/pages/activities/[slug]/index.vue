@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Share button in the header, a hero photo (UiHero, like profiles) with the title, then the
 // description, a paper info card (date, who's going), who organizes it, the meeting point
-// (map preview), the mood and the actions on a bar above the bottom nav.
+// (map preview), the mood and the actions on a bar at the bottom. With actions
+// the page has no bottom nav (focus layout) and a close × instead of back.
 // Join requests are answered in the notifications (/notifications)
 
 const route = useRoute();
@@ -14,6 +15,9 @@ const { activity, error, refresh } = await useActivity(slug);
 const { deleteActivity } = useActivityActions();
 const { join, leave } = useParticipationActions();
 const { user } = useAuth();
+
+// The layout follows hasAction (below), see the <NuxtLayout> in the template
+definePageMeta({ layout: false });
 
 throwIfNotFound(error, "Activity not found");
 
@@ -190,280 +194,292 @@ const onLeave = () => {
 
 <template>
 	<div>
-		<NavHeader back="/categories" transparent>
-			<UiShareButton
-				v-if="activity"
-				:title="activity.name"
-				:path="`/activities/${activity.slug}`"
-			/>
-		</NavHeader>
+		<NuxtLayout :name="hasAction ? 'focus' : 'default'">
+			<NavHeader
+				:back="hasAction ? undefined : '/categories'"
+				:close="hasAction ? '/categories' : undefined"
+				transparent
+			>
+				<UiShareButton
+					v-if="activity"
+					:title="activity.name"
+					:path="`/activities/${activity.slug}`"
+				/>
+			</NavHeader>
 
-		<UiAlert v-if="error" type="error" class="mt-4">
-			{{ apiErrorMessage(error) }}
-		</UiAlert>
+			<UiAlert v-if="error" type="error" class="mt-4">
+				{{ apiErrorMessage(error) }}
+			</UiAlert>
 
-		<template v-else-if="activity">
-			<!-- Hero, like profiles. -mt-17 undoes the page padding and the
+			<template v-else-if="activity">
+				<!-- Hero, like profiles. -mt-17 undoes the page padding and the
 			     header row, so it starts at the top of the screen, behind the
 			     fixed header -->
-			<UiHero
-				:title="activity.name"
-				:photo="activity.photo"
-				:icon="activity.icon"
-				class="-mt-17 motion-safe:animate-fade-in"
-			>
-				<!-- Right under the title like the profile bio (text-intro), no heading or card (12 px with the
-				     hero's 4 px gap) -->
-				<p
-					v-if="activity.description"
-					class="pt-2 text-intro font-medium whitespace-pre-line text-ink"
+				<UiHero
+					:title="activity.name"
+					:photo="activity.photo"
+					:icon="activity.icon"
+					class="-mt-17 motion-safe:animate-fade-in"
 				>
-					{{ activity.description }}
-				</p>
-			</UiHero>
-
-			<!-- 24 px under the title, sections 32 px apart, each heading 12 px
-			     above its card (styleguide) -->
-			<div class="mt-6 space-y-8 motion-safe:animate-fade-in">
-				<UiDialog v-model:open="goingOpen" title="Who's going">
-					<ul class="rounded-card bg-paper px-4 py-1">
-						<li
-							v-for="participant in activity.participants"
-							:key="participant.id"
-						>
-							<NuxtLink
-								:to="userUrl(participant.username)"
-								class="group flex min-h-12 press-card items-center gap-4 py-3 focus-visible:outline-2 focus-visible:outline-ink"
-								@click="goingOpen = false"
-							>
-								<UiAvatar
-									:name="participant.username"
-									:photo="participant.photo"
-									class="size-10 text-base"
-								/>
-								<span class="min-w-0 flex-1 truncate text-base font-bold">
-									{{ participant.username }}
-								</span>
-								<UiTag v-if="participant.status === 'owner'" type="info">
-									Creator
-								</UiTag>
-								<Icon
-									name="nav:chevron-right"
-									class="size-5 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
-									aria-hidden="true"
-								/>
-							</NuxtLink>
-						</li>
-					</ul>
-				</UiDialog>
-
-				<div class="rounded-card bg-paper px-4 py-2">
-					<ActivityInfoRow icon="nav:calendar" :title="dateLine">
-						<UiTag v-if="activity.isOver" type="dark">Started</UiTag>
-					</ActivityInfoRow>
-					<!-- Who's going: a cream pill opens the list, like the Route pill -->
-					<ActivityInfoRow
-						icon="nav:users"
-						:title="spots.count"
-						:detail="spots.rest"
+					<!-- Right under the title like the profile bio (text-intro), no heading or card (12 px with the
+				     hero's 4 px gap) -->
+					<p
+						v-if="activity.description"
+						class="pt-2 text-intro font-medium whitespace-pre-line text-ink"
 					>
-						<button
-							type="button"
-							class="flex h-11 shrink-0 hover-grow cursor-pointer items-center rounded-pill bg-cream px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
-							@click="goingOpen = true"
+						{{ activity.description }}
+					</p>
+				</UiHero>
+
+				<!-- 24 px under the title, sections 32 px apart, each heading 12 px
+			     above its card (styleguide) -->
+				<div class="mt-6 space-y-8 motion-safe:animate-fade-in">
+					<UiDialog v-model:open="goingOpen" title="Who's going">
+						<ul class="rounded-card bg-paper px-4 py-1">
+							<li
+								v-for="participant in activity.participants"
+								:key="participant.id"
+							>
+								<NuxtLink
+									:to="userUrl(participant.username)"
+									class="group flex min-h-12 press-card items-center gap-4 py-3 focus-visible:outline-2 focus-visible:outline-ink"
+									@click="goingOpen = false"
+								>
+									<UiAvatar
+										:name="participant.username"
+										:photo="participant.photo"
+										class="size-10 text-base"
+									/>
+									<span class="min-w-0 flex-1 truncate text-base font-bold">
+										{{ participant.username }}
+									</span>
+									<UiTag v-if="participant.status === 'owner'" type="info">
+										Creator
+									</UiTag>
+									<Icon
+										name="nav:chevron-right"
+										class="size-5 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
+										aria-hidden="true"
+									/>
+								</NuxtLink>
+							</li>
+						</ul>
+					</UiDialog>
+
+					<div class="rounded-card bg-paper px-4 py-2">
+						<ActivityInfoRow icon="nav:calendar" :title="dateLine">
+							<UiTag v-if="activity.isOver" type="dark">Started</UiTag>
+						</ActivityInfoRow>
+						<!-- Who's going: a cream pill opens the list, like the Route pill -->
+						<ActivityInfoRow
+							icon="nav:users"
+							:title="spots.count"
+							:detail="spots.rest"
 						>
-							View Participants
-						</button>
-					</ActivityInfoRow>
-					<!-- The creator, laid out like the rows above with their avatar
+							<button
+								type="button"
+								class="flex h-11 shrink-0 hover-grow cursor-pointer items-center rounded-pill bg-cream px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
+								@click="goingOpen = true"
+							>
+								View Participants
+							</button>
+						</ActivityInfoRow>
+						<!-- The creator, laid out like the rows above with their avatar
 					     as the icon. Only the round buttons are links: their profile
 					     and the direct chat (not on the own activity) -->
-					<div v-if="activity.organizer" class="flex items-center gap-4 py-2">
-						<UiAvatar
-							:name="activity.organizer.username"
-							:photo="activity.organizer.photo"
-							square
-							class="size-12 shrink-0 text-section"
-						/>
-						<div class="min-w-0 flex-1">
-							<p class="text-base font-bold">Organizer</p>
-							<p class="truncate text-sm text-muted">
-								{{ activity.organizer.username }}
-							</p>
-						</div>
-						<div class="flex shrink-0 gap-2">
-							<NuxtLink
-								:to="userUrl(activity.organizer.username)"
-								:aria-label="`Profile of ${activity.organizer.username}`"
-								class="grid size-11 hover-grow place-items-center rounded-pill bg-cream text-ink focus-visible:outline-2 focus-visible:outline-ink"
-							>
-								<Icon name="nav:profile" class="size-5" aria-hidden="true" />
-							</NuxtLink>
-							<NuxtLink
-								v-if="!activity.isOwner"
-								:to="directChatUrl(activity.organizer.username)"
-								:aria-label="`Chat with ${activity.organizer.username}`"
-								class="grid size-11 hover-grow place-items-center rounded-pill bg-cream text-ink focus-visible:outline-2 focus-visible:outline-ink"
-							>
-								<Icon name="nav:chats" class="size-5" aria-hidden="true" />
-							</NuxtLink>
+						<div v-if="activity.organizer" class="flex items-center gap-4 py-2">
+							<UiAvatar
+								:name="activity.organizer.username"
+								:photo="activity.organizer.photo"
+								square
+								class="size-12 shrink-0 text-section"
+							/>
+							<div class="min-w-0 flex-1">
+								<p class="text-base font-bold">Organizer</p>
+								<p class="truncate text-sm text-muted">
+									{{ activity.organizer.username }}
+								</p>
+							</div>
+							<div class="flex shrink-0 gap-2">
+								<NuxtLink
+									:to="userUrl(activity.organizer.username)"
+									:aria-label="`Profile of ${activity.organizer.username}`"
+									class="grid size-11 hover-grow place-items-center rounded-pill bg-cream text-ink focus-visible:outline-2 focus-visible:outline-ink"
+								>
+									<Icon name="nav:profile" class="size-5" aria-hidden="true" />
+								</NuxtLink>
+								<NuxtLink
+									v-if="!activity.isOwner"
+									:to="directChatUrl(activity.organizer.username)"
+									:aria-label="`Chat with ${activity.organizer.username}`"
+									class="grid size-11 hover-grow place-items-center rounded-pill bg-cream text-ink focus-visible:outline-2 focus-visible:outline-ink"
+								>
+									<Icon name="nav:chats" class="size-5" aria-hidden="true" />
+								</NuxtLink>
+							</div>
 						</div>
 					</div>
+
+					<section v-if="point" class="space-y-3">
+						<h2 class="type-section">Meeting point</h2>
+						<ActivityMeetingPoint :point="point" />
+					</section>
+
+					<section class="space-y-3">
+						<h2 class="type-section">Mood</h2>
+						<!-- The same pills as in the activity form, only shown -->
+						<div class="rounded-card bg-paper p-4">
+							<MoodSliders
+								:model-value="moods"
+								:min="MOOD_MIN"
+								on-paper
+								readonly
+							/>
+						</div>
+					</section>
+
+					<!-- Safety reminder, last on every activity -->
+					<ActivitySafetyNote />
 				</div>
 
-				<section v-if="point" class="space-y-3">
-					<h2 class="type-section">Meeting point</h2>
-					<ActivityMeetingPoint :point="point" />
-				</section>
-
-				<section class="space-y-3">
-					<h2 class="type-section">Mood</h2>
-					<!-- The same pills as in the activity form, only shown -->
-					<div class="rounded-card bg-paper p-4">
-						<MoodSliders
-							:model-value="moods"
-							:min="MOOD_MIN"
-							on-paper
-							readonly
-						/>
-					</div>
-				</section>
-
-				<!-- Safety reminder, last on every activity -->
-				<ActivitySafetyNote />
-			</div>
-
-			<!-- The actions, on a bar above the bottom nav, side by side when there
+				<!-- The actions, on a bar at the bottom (no nav), side by side when there
 			     are several (owner: Delete and Edit). Opens into a card for a
 			     request message -->
-			<UiActionBar v-if="hasAction" fixed class="motion-safe:animate-fade-in">
-				<UiAlert v-if="actionError" type="error">
-					{{ actionError }}
-				</UiAlert>
-				<div v-if="panel" class="space-y-4 rounded-card bg-cream p-4">
-					<UiTextarea
-						v-model="requestMessage"
-						label="Message to the creator (optional)"
-						rows="3"
-						:maxlength="PARTICIPATION_MESSAGE_MAX"
-					/>
-					<div class="grid grid-cols-2 gap-2">
-						<UiButton variant="soft" :disabled="busy" @click="panel = null">
-							Cancel
-						</UiButton>
-						<UiButton variant="primary" :disabled="busy" @click="onJoin">
-							{{ busy ? "Sending..." : "Send request" }}
-						</UiButton>
+				<UiActionBar v-if="hasAction" fixed class="motion-safe:animate-fade-in">
+					<UiAlert v-if="actionError" type="error">
+						{{ actionError }}
+					</UiAlert>
+					<div v-if="panel" class="space-y-4 rounded-card bg-cream p-4">
+						<UiTextarea
+							v-model="requestMessage"
+							label="Message to the creator (optional)"
+							rows="3"
+							:maxlength="PARTICIPATION_MESSAGE_MAX"
+						/>
+						<div class="grid grid-cols-2 gap-2">
+							<UiButton variant="soft" :disabled="busy" @click="panel = null">
+								Cancel
+							</UiButton>
+							<UiButton variant="primary" :disabled="busy" @click="onJoin">
+								{{ busy ? "Sending..." : "Send request" }}
+							</UiButton>
+						</div>
 					</div>
-				</div>
 
-				<div v-else class="flex gap-2">
-					<UiButton v-if="!user" to="/login" variant="primary" class="flex-1">
-						Sign in to join
-					</UiButton>
-					<!-- The API checks the owner again. A started activity can't be
-					     edited anymore, only deleted -->
-					<template v-else-if="activity.isOwner">
-						<UiButton variant="soft" class="flex-1" @click="openDelete">
-							Delete
+					<div v-else class="flex gap-2">
+						<UiButton v-if="!user" to="/login" variant="primary" class="flex-1">
+							Sign in to join
 						</UiButton>
+						<!-- The API checks the owner again. A started activity can't be
+					     edited anymore, only deleted -->
+						<template v-else-if="activity.isOwner">
+							<UiButton variant="soft" class="flex-1" @click="openDelete">
+								Delete
+							</UiButton>
+							<UiButton
+								v-if="!activity.isOver"
+								:to="`/activities/${activity.slug}/edit`"
+								variant="soft"
+								class="flex-1"
+							>
+								Edit
+							</UiButton>
+						</template>
 						<UiButton
-							v-if="!activity.isOver"
-							:to="`/activities/${activity.slug}/edit`"
+							v-else-if="activity.myStatus === 'accepted'"
 							variant="soft"
 							class="flex-1"
+							@click="leaveOpen = true"
 						>
-							Edit
-						</UiButton>
-					</template>
-					<UiButton
-						v-else-if="activity.myStatus === 'accepted'"
-						variant="soft"
-						class="flex-1"
-						@click="leaveOpen = true"
-					>
-						Leave
-					</UiButton>
-					<UiButton
-						v-else-if="activity.myStatus === 'pending'"
-						variant="soft"
-						class="flex-1"
-						:disabled="busy"
-						@click="onWithdraw"
-					>
-						{{ busy ? "Withdrawing..." : "Withdraw request" }}
-					</UiButton>
-					<UiButton
-						v-else
-						variant="primary"
-						class="flex-1"
-						:disabled="busy || activity.isOver || activity.full"
-						@click="activity.requires_approval ? (panel = 'request') : onJoin()"
-					>
-						<template v-if="activity.isOver">Started</template>
-						<template v-else-if="activity.full">Full</template>
-						<template v-else-if="activity.requires_approval"
-							>Request to join</template
-						>
-						<template v-else>{{ busy ? "Joining..." : "Join" }}</template>
-					</UiButton>
-					<!-- The chat, next to the other actions (creator and who joined) -->
-					<UiButton
-						v-if="canChat"
-						:to="`/chats/${activity.slug}`"
-						variant="primary"
-						class="flex-1"
-					>
-						Chat
-					</UiButton>
-				</div>
-			</UiActionBar>
-			<!-- Just above the action bar -->
-			<UiToast
-				v-model:open="joinedToast"
-				title="You're in!"
-				text="We added you to the chat."
-				class="bottom-[calc(var(--nav-height)+(--spacing(20)))]"
-			/>
-
-			<!-- Leave and delete ask in a popup first -->
-			<UiDialog v-model:open="leaveOpen" title="Leave activity">
-				<div class="space-y-4">
-					<p class="text-base font-medium">
-						Leave this activity? If it's full or needs a request, you may not
-						get back in.
-					</p>
-					<div class="grid grid-cols-2 gap-2">
-						<UiButton :disabled="busy" @click="leaveOpen = false">
-							Cancel
-						</UiButton>
-						<UiButton variant="danger-solid" :disabled="busy" @click="onLeave">
-							{{ busy ? "Leaving..." : "Yes, leave" }}
-						</UiButton>
-					</div>
-				</div>
-			</UiDialog>
-			<UiDialog v-model:open="deleteOpen" title="Delete activity">
-				<div class="space-y-4">
-					<p class="text-base font-medium">
-						Delete this activity? This can't be undone.
-					</p>
-					<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>
-					<div class="grid grid-cols-2 gap-2">
-						<UiButton :disabled="deleting" @click="deleteOpen = false">
-							Cancel
+							Leave
 						</UiButton>
 						<UiButton
-							variant="danger-solid"
-							:disabled="deleting"
-							@click="onDelete"
+							v-else-if="activity.myStatus === 'pending'"
+							variant="soft"
+							class="flex-1"
+							:disabled="busy"
+							@click="onWithdraw"
 						>
-							{{ deleting ? "Deleting..." : "Yes, delete" }}
+							{{ busy ? "Withdrawing..." : "Withdraw request" }}
+						</UiButton>
+						<UiButton
+							v-else
+							variant="primary"
+							class="flex-1"
+							:disabled="busy || activity.isOver || activity.full"
+							@click="
+								activity.requires_approval ? (panel = 'request') : onJoin()
+							"
+						>
+							<template v-if="activity.isOver">Started</template>
+							<template v-else-if="activity.full">Full</template>
+							<template v-else-if="activity.requires_approval"
+								>Request to join</template
+							>
+							<template v-else>{{ busy ? "Joining..." : "Join" }}</template>
+						</UiButton>
+						<!-- The chat, next to the other actions (creator and who joined) -->
+						<UiButton
+							v-if="canChat"
+							:to="`/chats/${activity.slug}`"
+							variant="primary"
+							class="flex-1"
+						>
+							Chat
 						</UiButton>
 					</div>
-				</div>
-			</UiDialog>
-		</template>
-		<UiSkeleton v-else variant="hero" class="-mt-17" />
+				</UiActionBar>
+				<!-- Just above the action bar -->
+				<UiToast
+					v-model:open="joinedToast"
+					title="You're in!"
+					text="We added you to the chat."
+					class="bottom-[calc(env(safe-area-inset-bottom)+(--spacing(20)))]"
+				/>
+
+				<!-- Leave and delete ask in a popup first -->
+				<UiDialog v-model:open="leaveOpen" title="Leave activity">
+					<div class="space-y-4">
+						<p class="text-base font-medium">
+							Leave this activity? If it's full or needs a request, you may not
+							get back in.
+						</p>
+						<div class="grid grid-cols-2 gap-2">
+							<UiButton :disabled="busy" @click="leaveOpen = false">
+								Cancel
+							</UiButton>
+							<UiButton
+								variant="danger-solid"
+								:disabled="busy"
+								@click="onLeave"
+							>
+								{{ busy ? "Leaving..." : "Yes, leave" }}
+							</UiButton>
+						</div>
+					</div>
+				</UiDialog>
+				<UiDialog v-model:open="deleteOpen" title="Delete activity">
+					<div class="space-y-4">
+						<p class="text-base font-medium">
+							Delete this activity? This can't be undone.
+						</p>
+						<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>
+						<div class="grid grid-cols-2 gap-2">
+							<UiButton :disabled="deleting" @click="deleteOpen = false">
+								Cancel
+							</UiButton>
+							<UiButton
+								variant="danger-solid"
+								:disabled="deleting"
+								@click="onDelete"
+							>
+								{{ deleting ? "Deleting..." : "Yes, delete" }}
+							</UiButton>
+						</div>
+					</div>
+				</UiDialog>
+			</template>
+			<UiSkeleton v-else variant="hero" class="-mt-17" />
+		</NuxtLayout>
 	</div>
 </template>

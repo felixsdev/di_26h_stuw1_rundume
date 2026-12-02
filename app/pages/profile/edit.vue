@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// Only for logged-in users, see app/middleware/auth.ts
-definePageMeta({ middleware: "auth" });
+// Only for logged-in users, see app/middleware/auth.ts. Focus layout: the
+// action bar takes the bottom nav's place
+definePageMeta({ middleware: "auth", layout: "focus" });
 
 useHead({
 	title: "Edit profile",
@@ -91,7 +92,7 @@ const save = () =>
 				</UiFieldGroup>
 			</fieldset>
 			<ProfileLikesInputs v-model="likes" v-model:icons="likeIcons" />
-			<!-- On a bar above the bottom nav, like the activity form -->
+			<!-- On a bar at the bottom (no nav, focus layout), like the activity form -->
 			<UiActionBar fixed>
 				<UiAlert v-if="error" type="error">
 					{{ error }}

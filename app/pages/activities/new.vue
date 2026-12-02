@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Only for logged-in users, see app/middleware/auth.ts. The form's action
-// bar sits above the bottom nav
-definePageMeta({ middleware: "auth" });
+// Only for logged-in users, see app/middleware/auth.ts. Focus layout: the
+// form's action bar takes the bottom nav's place
+definePageMeta({ middleware: "auth", layout: "focus" });
 
 useHead({
 	title: "New activity",

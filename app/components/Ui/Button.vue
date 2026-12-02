@@ -4,7 +4,7 @@
 // saves something (save, create, accept, send). danger-solid (red) only for
 // the "Yes, …" button of a confirmation (delete, leave, decline). Everything
 // else is secondary (paper), also removing actions like delete or leave
-// that ask first. In the bar above the nav (UiActionBar fixed) nothing is
+// that ask first. In the bottom bar (UiActionBar fixed) nothing is
 // white: soft (sand).
 // icon: round, icon only (give it an aria-label). Grows on hover (hover-grow in main.css)
 type Variant =

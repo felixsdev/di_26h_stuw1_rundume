@@ -371,7 +371,7 @@ const onSubmit = async () => {
 				<MoodSliders v-model="moods" :min="MOOD_MIN" on-paper />
 			</fieldset>
 		</fieldset>
-		<!-- On a bar above the bottom nav, like the activity page -->
+		<!-- On a bar at the bottom (no nav, focus layout), like the activity page -->
 		<UiActionBar fixed>
 			<UiAlert v-if="error" type="error">
 				{{ error }}
