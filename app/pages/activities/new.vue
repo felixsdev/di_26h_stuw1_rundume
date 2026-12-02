@@ -27,7 +27,7 @@ const onCreate = async (values: ActivityInput, photo: PhotoChange) => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/calendar" title="New activity" />
+		<NavHeader close="/calendar" title="New activity" :profile="false" />
 		<ActivityForm
 			submit-label="Create activity"
 			loading-label="Creating..."

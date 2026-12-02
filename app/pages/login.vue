@@ -17,7 +17,7 @@ const login = () =>
 </script>
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/" title="Sign in" />
+		<NavHeader close="/" title="Sign in" :profile="false" />
 
 		<form class="space-y-4" @submit.prevent="login">
 			<UiFieldGroup>

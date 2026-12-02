@@ -32,7 +32,7 @@ const onDeleteAccount = () =>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader back="/profile" title="Settings" />
+		<NavHeader back="/profile" title="Settings" :profile="false" />
 		<div class="space-y-8">
 			<UiSettingsGroup title="General">
 				<UiSettingsRow

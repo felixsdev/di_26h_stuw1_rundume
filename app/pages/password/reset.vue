@@ -17,7 +17,11 @@ const sendLink = () =>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader :close="user ? '/settings' : '/login'" title="Reset password" />
+		<NavHeader
+			:close="user ? '/settings' : '/login'"
+			title="Reset password"
+			:profile="false"
+		/>
 		<UiAlert v-if="sent" type="success">
 			Check your inbox: we sent a link to {{ email }} to set a new password.
 		</UiAlert>

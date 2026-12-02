@@ -40,6 +40,7 @@ const savePassword = () =>
 		<NavHeader
 			:close="user ? '/settings' : '/login'"
 			title="Set new password"
+			:profile="false"
 		/>
 		<template v-if="updated">
 			<UiAlert type="success">

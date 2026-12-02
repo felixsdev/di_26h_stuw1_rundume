@@ -24,7 +24,7 @@ const savePassword = () =>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/settings" title="Change password" />
+		<NavHeader close="/settings" title="Change password" :profile="false" />
 		<template v-if="updated">
 			<UiAlert type="success">Your password has been updated.</UiAlert>
 			<UiActionBar>

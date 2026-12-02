@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// Only for logged-in users, see app/middleware/auth.ts
+// Only for logged-in users, see app/middleware/auth.ts. Focus layout: no
+// bottom nav, and the header has no bell or profile button.
 // Find people by username (the + on the own friends list) and add them.
 // Each result shows where you stand: Add, Requested, Accept or Friends
-definePageMeta({ middleware: "auth" });
+definePageMeta({ middleware: "auth", layout: "focus" });
 
 useHead({
 	title: "Find friends",
@@ -28,7 +29,7 @@ const run = async (
 
 <template>
 	<div class="space-y-4">
-		<NavHeader back="/profile" title="Find friends" />
+		<NavHeader back="/profile" title="Find friends" :profile="false" />
 
 		<label class="relative block">
 			<span class="sr-only">Search by username</span>

@@ -4,7 +4,9 @@
 // title: the page title in the fixed row (every page except profiles and
 // activities, which show theirs under the photo, UiHero)
 // back / close: where to go without in-app history (see NavBackButton).
-// profile: false hides the profile button and the bell (e.g. /onboarding, where it would lead back).
+// profile: false hides the profile button and the bell: forms, /settings,
+// /notifications, activities, chats, friends lists, /friends/add, other people's profiles
+// and /onboarding, where they would only distract or lead back.
 // filters: the filter pills (FilterChips) in the row
 // transparent: no background or shadow at first, the content shows through (the
 // map, photo heroes). The background comes back once a hero has scrolled away
@@ -90,7 +92,7 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 				</h1>
 				<div class="ml-auto flex shrink-0 gap-2">
 					<slot />
-					<!-- The bell goes with the profile button (not on /onboarding) -->
+					<!-- The bell goes with the profile button (not on forms, see profile) -->
 					<NavNotificationsButton v-if="profile" />
 					<NavProfileButton v-if="profile" />
 					<slot name="end" />

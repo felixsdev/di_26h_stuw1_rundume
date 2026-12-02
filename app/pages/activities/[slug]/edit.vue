@@ -68,6 +68,7 @@ const onDelete = () =>
 		<NavHeader
 			:close="`/activities/${route.params.slug}`"
 			title="Edit activity"
+			:profile="false"
 		/>
 		<UiAlert v-if="photoFailed" type="warning">
 			Your activity was created, but its photo couldn't be saved. Try again

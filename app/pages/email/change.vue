@@ -22,7 +22,7 @@ const sendLink = () =>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/settings" title="Change email" />
+		<NavHeader close="/settings" title="Change email" :profile="false" />
 		<template v-if="sent">
 			<UiAlert type="success">
 				Check your inbox: we sent a link to {{ newEmail }} to confirm your new

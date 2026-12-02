@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// Only for logged-in users, see app/middleware/auth.ts
+// Only for logged-in users, see app/middleware/auth.ts. Focus layout: no
+// bottom nav, back leads out
 // The friends of a user, by name, as rows linking to their profiles. On the
 // own list a + in the header leads to the search (/friends/add)
-definePageMeta({ middleware: "auth" });
+definePageMeta({ middleware: "auth", layout: "focus" });
 
 const route = useRoute();
 
@@ -23,7 +24,11 @@ useHead({
 
 <template>
 	<div class="space-y-4">
-		<NavHeader :back="isMe ? '/profile' : userUrl(username())" title="Friends">
+		<NavHeader
+			:back="isMe ? '/profile' : userUrl(username())"
+			title="Friends"
+			:profile="false"
+		>
 			<NuxtLink
 				v-if="isMe"
 				to="/friends/add"
