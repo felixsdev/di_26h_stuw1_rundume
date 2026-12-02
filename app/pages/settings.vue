@@ -71,14 +71,6 @@ const onDeleteAccount = () =>
 					Edit profile
 				</UiSettingsRow>
 				<UiSettingsRow
-					icon="nav:at"
-					blob="dot:mint"
-					color="text-mint"
-					to="/username/change"
-				>
-					Change username
-				</UiSettingsRow>
-				<UiSettingsRow
 					icon="nav:mail"
 					blob="dot:lavender"
 					color="text-lavender"

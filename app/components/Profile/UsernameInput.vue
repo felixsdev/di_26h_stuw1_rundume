@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Username field with its rules, used on /onboarding and /username/change.
+// Username field with its rules, used on /onboarding and /profile/edit.
 // Same rules as the API (shared/utils/limits.ts).
 // hint: false hides the rules text below (onboarding)
 withDefaults(defineProps<{ hint?: boolean }>(), { hint: true });

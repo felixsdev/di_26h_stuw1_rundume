@@ -7,13 +7,14 @@ useHead({
 	title: "Edit profile",
 });
 
-// The photo, the bio, the optional details and the likes (3 words with an
-// icon each) on the profile. An empty detail field clears it (the API stores null). The
-// username has its own page (/settings)
+// The photo, the username, the bio, the optional details and the likes (3
+// words with an icon each) on the profile. An empty detail field clears it
+// (the API stores null)
 const { profile, error: loadError } = await useProfile({ lazy: false });
 const { updateProfile, saveProfilePhoto } = useProfileActions();
 const photo = ref<PhotoChange>();
 const fields = ref({
+	username: profile.value?.username ?? "",
 	bio: profile.value?.bio ?? "",
 	birth_date: profile.value?.birth_date ?? "",
 	location: profile.value?.location ?? "",
@@ -38,13 +39,14 @@ const save = () =>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/settings" title="Edit profile" />
+		<NavHeader close="/settings" title="Edit profile" :profile="false" />
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>
 		<form v-else class="space-y-8" @submit.prevent="save">
 			<!-- Like the activity form: the photo field first, no label above it -->
 			<UiPhotoInput v-model="photo" :current="profile?.photo" />
+			<ProfileUsernameInput v-model="fields.username" />
 			<UiTextarea
 				v-model="fields.bio"
 				label="Bio"
