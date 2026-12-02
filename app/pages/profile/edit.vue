@@ -104,6 +104,7 @@ const save = () =>
 					type="submit"
 					:disabled="pending"
 				>
+					<Icon name="nav:check" class="size-5" aria-hidden="true" />
 					{{ pending ? "Saving..." : "Save profile" }}
 				</UiButton>
 			</UiActionBar>

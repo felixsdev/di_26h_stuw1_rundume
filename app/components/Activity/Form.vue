@@ -404,6 +404,7 @@ const onSubmit = async () => {
 				type="submit"
 				:disabled="pending"
 			>
+				<Icon name="nav:check" class="size-5" aria-hidden="true" />
 				{{ pending ? loadingLabel : submitLabel }}
 			</UiButton>
 		</UiActionBar>

@@ -351,9 +351,11 @@ const onLeave = () => {
 						/>
 						<div class="grid grid-cols-2 gap-2">
 							<UiButton variant="soft" :disabled="busy" @click="panel = null">
+								<Icon name="nav:close" class="size-5" aria-hidden="true" />
 								Cancel
 							</UiButton>
 							<UiButton variant="primary" :disabled="busy" @click="onJoin">
+								<Icon name="nav:send" class="size-5" aria-hidden="true" />
 								{{ busy ? "Sending..." : "Send request" }}
 							</UiButton>
 						</div>
@@ -361,6 +363,7 @@ const onLeave = () => {
 
 					<div v-else class="flex gap-2">
 						<UiButton v-if="!user" to="/login" variant="primary" class="flex-1">
+							<Icon name="nav:log-in" class="size-5" aria-hidden="true" />
 							Sign in to join
 						</UiButton>
 						<!-- The API checks the owner again. Delete is at the bottom of
@@ -373,6 +376,7 @@ const onLeave = () => {
 								class="flex-1"
 								@click="openDelete"
 							>
+								<Icon name="nav:trash" class="size-5" aria-hidden="true" />
 								Delete
 							</UiButton>
 							<UiButton
@@ -381,6 +385,7 @@ const onLeave = () => {
 								variant="soft"
 								class="flex-1"
 							>
+								<Icon name="nav:pencil" class="size-5" aria-hidden="true" />
 								Edit
 							</UiButton>
 						</template>
@@ -390,6 +395,7 @@ const onLeave = () => {
 							class="flex-1"
 							@click="leaveOpen = true"
 						>
+							<Icon name="nav:log-out" class="size-5" aria-hidden="true" />
 							Leave
 						</UiButton>
 						<UiButton
@@ -411,6 +417,20 @@ const onLeave = () => {
 								activity.requires_approval ? (panel = 'request') : onJoin()
 							"
 						>
+							<!-- Started: clock, Full: people, Request: send, Join: + -->
+							<Icon
+								:name="
+									activity.isOver
+										? 'nav:clock'
+										: activity.full
+											? 'nav:users'
+											: activity.requires_approval
+												? 'nav:send'
+												: 'nav:create'
+								"
+								class="size-5"
+								aria-hidden="true"
+							/>
 							<template v-if="activity.isOver">Started</template>
 							<template v-else-if="activity.full">Full</template>
 							<template v-else-if="activity.requires_approval"
