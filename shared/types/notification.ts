@@ -1,6 +1,7 @@
 // Notifications (the bell in the header, /notifications): GET /api/notifications.
 // Read live from friendships and activity_participants, nothing is stored for
-// them. unread: newer than the last visit of /notifications
+// them (only the removed ones, in notification_dismissals). unread: newer
+// than the last visit to /notifications
 
 import type { UserSummary } from "#shared/types/profile";
 
@@ -13,6 +14,8 @@ export type NotificationActivity = {
 };
 
 type Base = {
+	// "<type>:<row id>", see shared/utils/notificationKey.ts
+	key: string;
 	// When it happened (request sent or answered)
 	at: string;
 	unread: boolean;
