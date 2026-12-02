@@ -42,10 +42,9 @@ const skip = () => {
 		<ProfileUsernameInput v-model="username" :hint="false" />
 		<h2 class="mt-4 type-section">Optional</h2>
 		<UiPhotoInput v-model="photo" :current="profile.photo" />
-		<UiInput
+		<UiDateInput
 			v-model="birthDate"
 			label="Birth date (only your age is shown)"
-			type="date"
 			min="1900-01-01"
 			:max="latestBirthDate()"
 		/>

@@ -55,10 +55,9 @@ const save = () =>
 			<fieldset class="space-y-4">
 				<legend class="mb-4 type-section">About you</legend>
 				<UiFieldGroup>
-					<UiInput
+					<UiDateInput
 						v-model="fields.birth_date"
 						label="Birth date (only your age is shown)"
-						type="date"
 						min="1900-01-01"
 						:max="latestBirthDate()"
 					/>

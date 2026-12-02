@@ -33,32 +33,44 @@ const maxParticipants = ref<number | null>(
 );
 const requiresApproval = ref(props.initial?.requires_approval ?? false);
 
-// When: one day, a start time and an optional end time, as wall time in
-// ACTIVITY_TIMEZONE. The API gets "YYYY-MM-DDTHH:mm" (like datetime-local).
-// An end not after the start is on the next day (an evening that runs past
-// midnight). "" = not set
-const date = ref(props.initial?.starts_at?.slice(0, 10) ?? "");
-const startTime = ref(props.initial?.starts_at?.slice(11, 16) ?? "");
-const endTime = ref(props.initial?.ends_at?.slice(11, 16) ?? "");
-const hasEnd = computed(() => endTime.value !== "");
-const endsNextDay = computed(
-	() =>
-		hasEnd.value && startTime.value !== "" && endTime.value <= startTime.value,
+// When: start and an optional end, each a day and a time, as wall time in
+// ACTIVITY_TIMEZONE: "YYYY-MM-DDTHH:mm" (like datetime-local), what the API
+// gets. The end may be days later. "" = not set. Like a calendar app: a new
+// activity starts at the next full hour, an added end is an hour after the
+// start, and moving the start moves the end along (the length stays)
+const startsAt = ref(props.initial?.starts_at?.slice(0, 16) ?? "");
+const endsAt = ref(props.initial?.ends_at?.slice(0, 16) ?? "");
+const hasEnd = computed(() => endsAt.value !== "");
+const endBeforeStart = computed(
+	() => hasEnd.value && !!startsAt.value && endsAt.value <= startsAt.value,
 );
-const startsAt = computed(() =>
-	date.value && startTime.value ? `${date.value}T${startTime.value}` : "",
-);
-const endsAt = computed(() =>
-	date.value && hasEnd.value
-		? `${endsNextDay.value ? addDays(date.value, 1) : date.value}T${endTime.value}`
-		: "",
-);
+watch(startsAt, (next, previous) => {
+	if (next && previous && endsAt.value)
+		endsAt.value = addMinutes(endsAt.value, minutesBetween(previous, next));
+});
+// Which picker in the When card is open ("start-date", "end-time", …)
+const whenOpen = ref<string | null>(null);
+const addEnd = () => {
+	if (!startsAt.value) return;
+	endsAt.value = addMinutes(startsAt.value, 60);
+	whenOpen.value = "end-time";
+};
+const removeEnd = () => {
+	endsAt.value = "";
+	if (whenOpen.value?.startsWith("end")) whenOpen.value = null;
+};
 
-// Earliest start the picker offers. Set after mounting, so the server-rendered
-// attribute doesn't differ from the browser's (the clock moves on in between)
-const minStart = ref<string>();
+// Today, for the calendar's first day. Set after mounting, so the
+// server-rendered page doesn't differ from the browser's (the clock moves
+// on in between); a new activity gets its start then too
+const today = ref<string>();
+const startNextHour = () => {
+	const now = isoToZurichLocal(new Date().toISOString());
+	startsAt.value = addMinutes(`${now.slice(0, 13)}:00`, 60);
+};
 onMounted(() => {
-	minStart.value = isoToZurichLocal(new Date().toISOString());
+	today.value = isoToZurichLocal(new Date().toISOString()).slice(0, 10);
+	if (!startsAt.value) startNextHour();
 });
 
 // Where: required, set in the location popup (search or map). null = not set yet
@@ -124,7 +136,7 @@ const onSubmit = async () => {
 	const end = hasEnd.value ? zurichLocalToIso(endsAt.value) : null;
 	if (!start || (hasEnd.value && !end)) {
 		error.value = !startsAt.value
-			? "Choose a date and a start time."
+			? "Choose when it starts."
 			: "Enter a valid time (it may fall in a clock change).";
 		return;
 	}
@@ -194,39 +206,46 @@ const onSubmit = async () => {
 			<fieldset>
 				<!-- The rows name themselves, the heading is only for screen readers -->
 				<legend class="sr-only">When</legend>
-				<!-- Like a calendar event: the day, then the times -->
+				<!-- Like a calendar app: start and end, each a date and a time
+				     pill that opens its picker below the row -->
 				<UiFieldGroup>
 					<ActivityWhenField
-						v-model="date"
-						type="date"
-						icon="nav:calendar"
-						label="Date"
-						placeholder="Choose a day"
-						:min="minStart?.slice(0, 10)"
-						required
-					/>
-					<ActivityWhenField
-						v-model="startTime"
-						type="time"
-						icon="nav:clock"
+						v-model="startsAt"
+						v-model:active="whenOpen"
+						name="start"
 						label="Starts"
-						placeholder="Choose a time"
-						required
+						:min-date="today"
+						:range-start="startsAt.slice(0, 10)"
+						:range-end="endsAt.slice(0, 10)"
+						@add="startNextHour"
 					/>
 					<ActivityWhenField
-						v-model="endTime"
-						type="time"
-						icon="nav:clock"
-						label="Ends (optional)"
-						placeholder="Add an end time"
-						:note="endsNextDay ? 'next day' : undefined"
+						v-model="endsAt"
+						v-model:active="whenOpen"
+						name="end"
+						:label="hasEnd ? 'Ends' : 'Ends (optional)'"
+						:min-date="startsAt.slice(0, 10)"
+						:range-start="startsAt.slice(0, 10)"
+						:range-end="endsAt.slice(0, 10)"
+						:invalid="endBeforeStart"
+						@add="addEnd"
 					>
+						<!-- Done: closes the end's picker (the value is saved already) -->
+						<button
+							v-if="whenOpen?.startsWith('end')"
+							type="button"
+							aria-label="Done"
+							class="grid size-11 shrink-0 hover-grow cursor-pointer place-items-center rounded-pill bg-ink text-cream focus-visible:outline-2 focus-visible:outline-ink"
+							@click="whenOpen = null"
+						>
+							<Icon name="nav:check" class="size-5" aria-hidden="true" />
+						</button>
 						<button
 							v-if="hasEnd"
 							type="button"
-							aria-label="Remove end time"
+							aria-label="Remove end"
 							class="-mr-3 grid size-11 shrink-0 hover-grow cursor-pointer place-items-center text-muted"
-							@click="endTime = ''"
+							@click="removeEnd"
 						>
 							<Icon name="nav:close" class="size-5" />
 						</button>

@@ -1,70 +1,101 @@
 <script setup lang="ts">
-// One row of the "When" card in the activity form (inside <UiFieldGroup>):
-// icon, small label, the value in words (or a muted hint). A native date or
-// time input lies over the row, invisible, so the phone's own picker opens.
+// One row of the "When" card in the activity form (inside <UiFieldGroup>),
+// like the iOS Calendar: the label, then a date pill and a time pill
+// ("Fri 5 Dec" "18:00"). A tap on a pill opens its picker right below the
+// row (<UiCalendar> or <UiTimeWheel>), a second tap closes it. Only one
+// picker in the card is open: the form holds which (v-model:active, e.g.
+// "start-date").
+// Value: wall time "YYYY-MM-DDTHH:mm". Empty: an "Add" pill (@add).
+// invalid: struck through (an end before the start).
 // Something to the right (a remove button) goes in the default slot.
-// Docs: https://developer.mozilla.org/en-US/docs/Web/API/HTMLInputElement/showPicker
-// Usage: <ActivityWhenField v-model="date" type="date" icon="nav:calendar" label="Date" />
-defineOptions({ inheritAttrs: false });
+// Usage: <ActivityWhenField v-model="startsAt" v-model:active="active" name="start" label="Starts" :min-date="today" />
 const props = defineProps<{
-	type: "date" | "time";
-	icon: string;
+	name: string;
 	label: string;
-	// Shown while empty
-	placeholder: string;
-	// Shown after the value, e.g. "next day"
-	note?: string;
+	minDate?: string;
+	rangeStart?: string;
+	rangeEnd?: string;
+	invalid?: boolean;
 }>();
 const model = defineModel<string>({ required: true });
+const active = defineModel<string | null>("active", { required: true });
+const emit = defineEmits<{ add: [] }>();
 
-const shown = computed(() =>
-	!model.value
-		? props.placeholder
-		: props.type === "date"
-			? formatDayKey(model.value)
-			: model.value,
-);
+const date = computed(() => model.value.slice(0, 10));
+const time = computed(() => model.value.slice(11, 16));
 
-// Desktop browsers open the picker only from their small icon, so a click
-// anywhere on the row opens it. Not supported or not allowed: the input
-// still takes the click itself
-const openPicker = (event: MouseEvent) => {
-	try {
-		(event.currentTarget as HTMLInputElement).showPicker();
-	} catch {}
+const isOpen = (part: "date" | "time") =>
+	active.value === `${props.name}-${part}`;
+const toggle = (part: "date" | "time") => {
+	active.value = isOpen(part) ? null : `${props.name}-${part}`;
 };
+
+const setDate = (value: string) => {
+	model.value = `${value}T${time.value}`;
+};
+const setTime = (value: string) => {
+	model.value = `${date.value}T${value}`;
+};
+
+const panelId = useId();
+const pill =
+	"h-11 hover-grow cursor-pointer rounded-pill px-3 text-base tabular-nums focus-visible:outline-2 focus-visible:outline-ink aria-expanded:bg-ink aria-expanded:text-cream";
 </script>
 
 <template>
-	<div class="flex items-center gap-2">
-		<label
-			class="group/field relative flex min-w-0 flex-1 items-center gap-4 py-3"
-		>
-			<Icon :name="icon" class="size-6 shrink-0 text-ink" aria-hidden="true" />
-			<span class="min-w-0 flex-1">
-				<span
-					class="block type-label transition-colors duration-300 group-focus-within/field:text-ink"
-				>
-					{{ label }}
-				</span>
-				<span
-					class="block text-lead tabular-nums"
-					:class="model ? 'text-ink' : 'text-muted'"
-				>
-					{{ shown }}
-					<span v-if="model && note" class="text-sm text-muted">
-						· {{ note }}
-					</span>
-				</span>
+	<div>
+		<div class="flex items-center gap-2 py-2">
+			<span class="min-w-0 flex-1 truncate text-base font-bold">
+				{{ label }}
 			</span>
-			<input
-				v-model="model"
-				v-bind="$attrs"
-				:type="type"
-				class="absolute inset-0 cursor-pointer opacity-0"
-				@click="openPicker"
+			<template v-if="model">
+				<button
+					type="button"
+					:class="[pill, 'bg-cream', invalid && 'line-through']"
+					:aria-expanded="isOpen('date')"
+					:aria-controls="panelId"
+					:aria-label="`${label} date: ${formatDayKey(date, true)}`"
+					@click="toggle('date')"
+				>
+					{{ formatDayKey(date) }}
+				</button>
+				<button
+					type="button"
+					:class="[pill, 'bg-cream', invalid && 'line-through']"
+					:aria-expanded="isOpen('time')"
+					:aria-controls="panelId"
+					:aria-label="`${label} time: ${time}`"
+					@click="toggle('time')"
+				>
+					{{ time }}
+				</button>
+			</template>
+			<button
+				v-else
+				type="button"
+				:class="[pill, 'flex items-center gap-1 bg-cream font-bold']"
+				@click="emit('add')"
+			>
+				<Icon name="nav:create" class="size-4" aria-hidden="true" />
+				Add
+			</button>
+			<slot />
+		</div>
+		<div
+			v-if="model && (isOpen('date') || isOpen('time'))"
+			:id="panelId"
+			class="pb-4"
+		>
+			<UiCalendar
+				on-paper
+				v-if="isOpen('date')"
+				:model-value="date"
+				:min="minDate"
+				:range-start="rangeStart"
+				:range-end="rangeEnd"
+				@update:model-value="setDate"
 			/>
-		</label>
-		<slot />
+			<UiTimeWheel v-else :model-value="time" @update:model-value="setTime" />
+		</div>
 	</div>
 </template>

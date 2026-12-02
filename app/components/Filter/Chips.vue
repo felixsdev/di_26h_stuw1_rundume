@@ -77,9 +77,7 @@ const pickWhen = (when: ActivityWhen | null) => {
 
 // Days before today have no upcoming activities
 const today = computed(() => zurichDateKey(now.value));
-const pickDay = (event: Event) => {
-	const day = (event.target as HTMLInputElement).value;
-	if (!day) return;
+const pickDay = (day: string) => {
 	update({ when: "day", day });
 	datePanel.value?.hidePopover();
 };
@@ -285,15 +283,11 @@ const panel =
 				</button>
 			</div>
 			<div class="space-y-2">
-				<label :for="`${id}-day`" class="type-label"> Pick a day </label>
-				<input
-					:id="`${id}-day`"
-					type="date"
+				<p class="type-label">Pick a day</p>
+				<UiCalendar
+					:model-value="filter.when === 'day' ? (filter.day ?? '') : ''"
 					:min="today"
-					:value="filter.when === 'day' ? filter.day : ''"
-					class="field"
-					:class="filter.when === 'day' && 'outline-2 outline-ink'"
-					@change="pickDay"
+					@update:model-value="pickDay"
 				/>
 			</div>
 		</div>

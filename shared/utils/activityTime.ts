@@ -127,6 +127,15 @@ export const addDays = (key: string, n: number) => {
 	return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 };
 
+// Wall time n minutes later (plain clock math, no time zone):
+// addMinutes("2026-11-30T23:00", 120) → "2026-12-01T01:00"
+export const addMinutes = (local: string, n: number) =>
+	new Date(Date.parse(`${local}Z`) + n * 60_000).toISOString().slice(0, 16);
+
+// Minutes from wall time a to wall time b (negative when b is earlier)
+export const minutesBetween = (a: string, b: string) =>
+	(Date.parse(`${b}Z`) - Date.parse(`${a}Z`)) / 60_000;
+
 // The date keys a preset "when" filter covers, seen from nowIso (taken on the
 // server, like formatDayHeading). Weekend: the coming Saturday and Sunday (only
 // today on a Sunday). Week: today up to Sunday
@@ -146,9 +155,9 @@ export const filterDays = (
 	);
 };
 
-// A date key as words, for the date filter: "Fri 28 Nov"
-export const formatDayKey = (key: string) =>
-	dateWords(`${key}T12:00:00Z`, false);
+// A date key as words, for the date filter: "Fri 28 Nov" (or with the year)
+export const formatDayKey = (key: string, withYear = false) =>
+	dateWords(`${key}T12:00:00Z`, withYear);
 
 // Heading of a day in a list: "Today", "Tomorrow" or "Fri 21 Nov" (with the
 // year when it isn't this year). Pass a nowIso taken on the server (useState), so
