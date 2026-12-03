@@ -18,7 +18,8 @@ const past = computed(() =>
 	(activities.value ?? []).filter((activity) => activity.isOver).reverse(),
 );
 
-const tab = ref<"upcoming" | "past">("upcoming");
+// Kept in the URL (?tab=past), so coming back opens the same tab
+const tab = useTab(["upcoming", "past"]);
 const tabs = [
 	{ value: "upcoming" as const, label: "Upcoming" },
 	{ value: "past" as const, label: "Past" },
