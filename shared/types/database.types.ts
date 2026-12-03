@@ -19,11 +19,13 @@ export type Database = {
           created_at: string
           description: string
           ends_at: string | null
+          group_id: string | null
           icon: string | null
           id: string
           lat: number | null
           lng: number | null
           max_participants: number | null
+          members_only: boolean
           mood_adventure: number
           mood_energy: number
           mood_social: number
@@ -39,11 +41,13 @@ export type Database = {
           created_at?: string
           description: string
           ends_at?: string | null
+          group_id?: string | null
           icon?: string | null
           id?: string
           lat?: number | null
           lng?: number | null
           max_participants?: number | null
+          members_only?: boolean
           mood_adventure: number
           mood_energy: number
           mood_social: number
@@ -58,11 +62,13 @@ export type Database = {
           created_at?: string
           description?: string
           ends_at?: string | null
+          group_id?: string | null
           icon?: string | null
           id?: string
           lat?: number | null
           lng?: number | null
           max_participants?: number | null
+          members_only?: boolean
           mood_adventure?: number
           mood_energy?: number
           mood_social?: number
@@ -73,7 +79,15 @@ export type Database = {
           starts_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "activities_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       activities_has_categories: {
         Row: {
@@ -346,6 +360,215 @@ export type Database = {
           },
         ]
       }
+      group_invites: {
+        Row: {
+          answered_at: string | null
+          created_at: string
+          group_id: string
+          id: string
+          invitee_id: string
+          inviter_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string | null
+          created_at?: string
+          group_id: string
+          id?: string
+          invitee_id: string
+          inviter_id: string
+          status?: string
+        }
+        Update: {
+          answered_at?: string | null
+          created_at?: string
+          group_id?: string
+          id?: string
+          invitee_id?: string
+          inviter_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_invites_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_invites_invitee_id_fkey"
+            columns: ["invitee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_invites_inviter_id_fkey"
+            columns: ["inviter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_members: {
+        Row: {
+          created_at: string
+          group_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          group_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          group_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_members_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      group_messages: {
+        Row: {
+          body: string
+          created_at: string
+          group_id: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          group_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          group_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "group_messages_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "group_messages_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      groups: {
+        Row: {
+          created_at: string
+          description: string
+          icon: string | null
+          id: string
+          is_public: boolean
+          name: string
+          owner_id: string
+          photo_path: string | null
+          slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          icon?: string | null
+          id?: string
+          is_public?: boolean
+          name: string
+          owner_id: string
+          photo_path?: string | null
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          icon?: string | null
+          id?: string
+          is_public?: boolean
+          name?: string
+          owner_id?: string
+          photo_path?: string | null
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "groups_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      groups_has_categories: {
+        Row: {
+          category_id: string
+          created_at: string
+          group_id: string
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category_id: string
+          created_at?: string
+          group_id: string
+          id?: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          group_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "groups_has_categories_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "groups_has_categories_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_dismissals: {
         Row: {
           created_at: string
@@ -430,9 +653,11 @@ export type Database = {
           p_category_ids?: string[]
           p_description: string
           p_ends_at?: string
+          p_group_id?: string
           p_lat?: number
           p_lng?: number
           p_max_participants?: number
+          p_members_only?: boolean
           p_mood_adventure: number
           p_mood_energy: number
           p_mood_social: number
@@ -446,11 +671,13 @@ export type Database = {
           created_at: string
           description: string
           ends_at: string | null
+          group_id: string | null
           icon: string | null
           id: string
           lat: number | null
           lng: number | null
           max_participants: number | null
+          members_only: boolean
           mood_adventure: number
           mood_energy: number
           mood_social: number
@@ -473,15 +700,21 @@ export type Database = {
         Args: { p_activity_id: string; p_message?: string; p_user_id: string }
         Returns: string
       }
+      set_group_categories: {
+        Args: { p_category_ids: string[]; p_group_id: string }
+        Returns: undefined
+      }
       update_activity: {
         Args: {
           p_category_ids?: string[]
           p_description: string
           p_ends_at?: string
+          p_group_id?: string
           p_id: string
           p_lat?: number
           p_lng?: number
           p_max_participants?: number
+          p_members_only?: boolean
           p_mood_adventure: number
           p_mood_energy: number
           p_mood_social: number
@@ -493,11 +726,13 @@ export type Database = {
           created_at: string
           description: string
           ends_at: string | null
+          group_id: string | null
           icon: string | null
           id: string
           lat: number | null
           lng: number | null
           max_participants: number | null
+          members_only: boolean
           mood_adventure: number
           mood_energy: number
           mood_social: number
