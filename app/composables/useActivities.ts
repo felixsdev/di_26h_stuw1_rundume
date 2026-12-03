@@ -112,17 +112,29 @@ export const useActivityActions = () => {
 // /notifications).
 // Errors are thrown, as in useActivityActions
 export const useParticipationActions = () => {
+	// Both change the calendar, which usually isn't open then (e.g. joining
+	// from the map), so refreshNuxtData wouldn't reach it and its kept
+	// (maybe just preloaded) data would show. Dropped, so it loads fresh
+	const forgetCalendar = () => clearNuxtData("calendar");
+
 	// Joins right away, or sends a request when the owner accepts each one.
 	// The optional message only goes with a request
-	const join = (slug: string, message?: string) =>
-		$fetch(`/api/activities/${slug}/participation`, {
+	const join = async (slug: string, message?: string) => {
+		const result = await $fetch(`/api/activities/${slug}/participation`, {
 			method: "POST",
 			body: { message },
 		});
+		forgetCalendar();
+		return result;
+	};
 
 	// Leaves, or takes back a pending request
-	const leave = (slug: string) =>
-		$fetch(`/api/activities/${slug}/participation`, { method: "DELETE" });
+	const leave = async (slug: string) => {
+		await $fetch(`/api/activities/${slug}/participation`, {
+			method: "DELETE",
+		});
+		forgetCalendar();
+	};
 
 	// participantId: a pending join request (id from /api/notifications)
 	const acceptRequest = (participantId: string) =>
