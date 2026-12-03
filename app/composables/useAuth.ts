@@ -12,6 +12,7 @@
 //
 // Usage:
 //   const { user, signIn, signUp, verifySignupCode, signOut } = useAuth();
+//   const { rememberReturn, takeReturn } = useAuth();
 
 export const useAuth = () => {
 	const supabase = useSupabaseClient();
@@ -107,8 +108,31 @@ export const useAuth = () => {
 		if (error) throw error;
 	};
 
+	// Where to go after signing in (and onboarding): a page that needed a
+	// login, e.g. a shared group or activity link. A cookie, so it survives
+	// the signup steps and the code email. Only in-app paths ("/…", not
+	// "//host"), so it can't lead to another site. Kept for an hour
+	const returnTo = useCookie<string | null>("return-to", {
+		default: () => null,
+		maxAge: 60 * 60,
+		sameSite: "lax",
+	});
+	const isAppPath = (path: string) =>
+		path.startsWith("/") && !path.startsWith("//");
+	const rememberReturn = (path: string) => {
+		if (isAppPath(path) && path !== "/") returnTo.value = path;
+	};
+	// The remembered path (then forgotten), or "/"
+	const takeReturn = () => {
+		const path = returnTo.value;
+		returnTo.value = null;
+		return path && isAppPath(path) ? path : "/";
+	};
+
 	return {
 		user,
+		rememberReturn,
+		takeReturn,
 		signIn,
 		signUp,
 		verifySignupCode,

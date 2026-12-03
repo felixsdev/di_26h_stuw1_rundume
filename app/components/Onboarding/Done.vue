@@ -4,7 +4,9 @@
 defineProps<{ profile: Profile }>();
 // Location allowed on step 4 (the browser remembers it)
 const { permission } = useDeviceLocation();
-const finish = () => navigateTo("/", { replace: true });
+// Back to the page that needed the login (e.g. a shared link), else home
+const { takeReturn } = useAuth();
+const finish = () => navigateTo(takeReturn(), { replace: true });
 </script>
 
 <template>

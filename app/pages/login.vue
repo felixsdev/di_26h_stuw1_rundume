@@ -3,7 +3,7 @@ useHead({
 	title: "Sign in",
 });
 
-const { signIn } = useAuth();
+const { signIn, takeReturn } = useAuth();
 const email = ref("");
 const password = ref("");
 const { run, pending, error } = useAction();
@@ -11,8 +11,9 @@ const { run, pending, error } = useAction();
 const login = () =>
 	run(async () => {
 		await signIn(email.value, password.value);
-		// New users go on to /onboarding (onboarding.global.ts)
-		await navigateTo("/");
+		// Back to the page that needed the login (e.g. a shared link), else
+		// home. New users go on to /onboarding (onboarding.global.ts)
+		await navigateTo(takeReturn());
 	});
 </script>
 <template>

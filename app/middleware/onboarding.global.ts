@@ -11,6 +11,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
 	const { needsOnboarding } = useProfileActions();
 	if (await needsOnboarding()) {
+		// Back there once the onboarding is done (useAuth: rememberReturn)
+		useAuth().rememberReturn(to.fullPath);
 		return navigateTo("/onboarding");
 	}
 });

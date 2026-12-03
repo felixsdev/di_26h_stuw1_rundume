@@ -13,6 +13,7 @@ const bio = ref(props.profile.bio ?? "");
 // Optional, can be added later on /profile/edit
 const photo = ref<PhotoChange>();
 const { run, pending, error } = useAction();
+const { takeReturn } = useAuth();
 const form = useTemplateRef("form");
 
 const save = (skip = false) =>
@@ -23,7 +24,8 @@ const save = (skip = false) =>
 			bio: bio.value,
 		});
 		await saveProfilePhoto(photo.value);
-		if (skip) await navigateTo("/", { replace: true });
+		// Skipped: back to the page that needed the login, else home
+		if (skip) await navigateTo(takeReturn(), { replace: true });
 		else emit("next");
 	});
 
