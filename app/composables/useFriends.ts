@@ -24,27 +24,16 @@ export const useFriends = async (
 	return { friends, error };
 };
 
-// Waits this long after the last key press before it searches
-const SEARCH_DELAY = 300;
-
 // "users-", not "user-": a profile's key is `user-${username}`, and someone
 // may be called "search"
 const USER_SEARCH_KEY = "users-search";
 
 // Users whose username contains the search (UserResult[]), each with the
 // friendship. Searches once typing pauses (term) and only with at least
-// USER_SEARCH_MIN characters (ready), only in the browser.
+// USER_SEARCH_MIN characters (ready, see useSearchTerm), only in the browser.
 // enabled: blocks every fetch while the term is too short
 export const useUserSearch = (search: Ref<string>) => {
-	const term = ref(search.value.trim());
-	let timer: ReturnType<typeof setTimeout> | undefined;
-	watch(search, (value) => {
-		clearTimeout(timer);
-		timer = setTimeout(() => (term.value = value.trim()), SEARCH_DELAY);
-	});
-	onScopeDispose(() => clearTimeout(timer));
-
-	const ready = computed(() => term.value.length >= USER_SEARCH_MIN);
+	const { term, ready } = useSearchTerm(search);
 	// A new term refetches by itself (reactive query)
 	const {
 		data: users,
