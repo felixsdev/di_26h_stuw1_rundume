@@ -1,8 +1,9 @@
 // Builds the logged-in user's notifications (NotificationItem[], newest first) from
-// friendships and activity_participants:
+// friendships, activity_participants and group_invites:
 // - open requests: friend requests to them, join requests on their activities
-//   that haven't started (the accept route has the same rule)
-// - answers to their own requests from the last NOTIFICATIONS_DAYS (answered_at)
+//   that haven't started (the accept route has the same rule), group invites
+// - answers to their own requests from the last NOTIFICATIONS_DAYS
+//   (answered_at), and the group invites they sent that were accepted
 // unread: newer than profiles.notifications_seen_at (POST /api/notifications/seen)
 // Removed ones (notification_dismissals, DELETE /api/notifications/:key) are left out
 // Used by GET /api/notifications and GET /api/notifications/count
@@ -10,6 +11,7 @@
 
 const PROFILE = "id, username, photo_path";
 const ACTIVITY = "id, slug, name, photo_path, icon, starts_at, user_id";
+const GROUP = "slug, name, photo_path, icon";
 
 const toActivity = (activity: {
 	slug: string;
@@ -22,6 +24,9 @@ const toActivity = (activity: {
 	photo: photoUrl(activity.photo_path),
 	icon: activity.icon,
 });
+
+// Same fields as an activity: slug, name and the cover
+const toGroup = toActivity;
 
 export const loadNotifications = async (
 	userId: string,
@@ -38,6 +43,8 @@ export const loadNotifications = async (
 		friendAnswers,
 		joinRequests,
 		joinAnswers,
+		groupInvites,
+		inviteAnswers,
 	] = await Promise.all([
 		supabase
 			.from("profiles")
@@ -84,6 +91,23 @@ export const loadNotifications = async (
 			.gte("answered_at", since)
 			.order("answered_at", { ascending: false })
 			.limit(NOTIFICATIONS_LIMIT),
+		supabase
+			.from("group_invites")
+			.select(
+				`id, created_at, inviter:profiles!group_invites_inviter_id_fkey(${PROFILE}), groups(${GROUP})`,
+			)
+			.eq("invitee_id", userId)
+			.eq("status", "pending"),
+		supabase
+			.from("group_invites")
+			.select(
+				`id, answered_at, invitee:profiles!group_invites_invitee_id_fkey(${PROFILE}), groups(${GROUP})`,
+			)
+			.eq("inviter_id", userId)
+			.eq("status", "accepted")
+			.gte("answered_at", since)
+			.order("answered_at", { ascending: false })
+			.limit(NOTIFICATIONS_LIMIT),
 	]);
 
 	for (const result of [
@@ -93,6 +117,8 @@ export const loadNotifications = async (
 		friendAnswers,
 		joinRequests,
 		joinAnswers,
+		groupInvites,
+		inviteAnswers,
 	]) {
 		if (result.error) throw dbError(result.error);
 	}
@@ -155,6 +181,30 @@ export const loadNotifications = async (
 							at: row.answered_at!,
 							activity: toActivity(row.activities),
 						},
+				row.id,
+			),
+		),
+		// Each invite points to exactly one group and person (many-to-one)
+		...groupInvites.data!.map((row) =>
+			item(
+				{
+					type: "group_invite" as const,
+					at: row.created_at,
+					id: row.id,
+					user: toUserSummary(row.inviter),
+					group: toGroup(row.groups),
+				},
+				row.id,
+			),
+		),
+		...inviteAnswers.data!.map((row) =>
+			item(
+				{
+					type: "group_invite_accepted" as const,
+					at: row.answered_at!,
+					user: toUserSummary(row.invitee),
+					group: toGroup(row.groups),
+				},
 				row.id,
 			),
 		),

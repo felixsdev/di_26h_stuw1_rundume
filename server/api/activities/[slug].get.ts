@@ -1,6 +1,8 @@
 // GET /api/activities/:slug → one activity: its moods, its categories, who
 // takes part (creator first), and how the logged-in user relates to it.
 // Public, but logged out without the people and only before it starts.
+// Members-only activities (of a group) are a 404 for everyone else, except
+// who joined or asked to join (canSeeActivity).
 // Open requests are answered in the notifications (server/utils/notifications.ts)
 
 export default defineEventHandler(async (event): Promise<ActivityDetail> => {
@@ -14,7 +16,7 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 		supabase
 			.from("activities")
 			.select(
-				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, user_id, photo_path, icon, activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, profiles(username, photo_path, location))",
+				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, user_id, photo_path, icon, group_id, members_only, groups(slug, name, is_public), activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, profiles(username, photo_path, location))",
 			)
 			.eq("slug", slug)
 			.maybeSingle(),
@@ -23,11 +25,22 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 	if (error) throw dbError(error);
 	if (!data) throw createError({ status: 404, message: "Activity not found." });
 
+	const memberOf = await memberGroupIds(user?.sub ?? null);
+	const ownStatus = user
+		? data.activity_participants.find((row) => row.user_id === user.sub)?.status
+		: null;
+	if (!canSeeActivity(data, memberOf, ownStatus)) {
+		throw createError({ status: 404, message: "Activity not found." });
+	}
+
 	const {
 		activities_has_categories,
 		activity_participants,
 		user_id,
 		photo_path,
+		group_id,
+		members_only,
+		groups,
 		...activity
 	} = data;
 	const isOwner = !!user && user.sub === user_id;
@@ -52,6 +65,12 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 		photo: photoUrl(photo_path),
 		isOwner,
 		isOver,
+		// Only when the viewer can open the group: they're in it, or it's public
+		group:
+			groups && group_id && (groups.is_public || memberOf.has(group_id))
+				? { slug: groups.slug, name: groups.name }
+				: null,
+		membersOnly: members_only,
 		// The join table wraps each category: [{ categories: {...} }] → [{...}]
 		// Each join row points to exactly one category (many-to-one)
 		categories: activities_has_categories.map((row) => row.categories),

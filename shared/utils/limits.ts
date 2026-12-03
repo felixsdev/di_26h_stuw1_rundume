@@ -21,6 +21,14 @@ export const CHAT_MESSAGES_LIMIT = 200;
 // starts_at). A cron job in the Supabase project deletes the messages
 export const CHAT_TTL_HOURS = 24;
 
+// Groups (/chats, Groups tab)
+export const GROUP_NAME_MAX = 60;
+export const GROUP_DESCRIPTION_MAX = 500;
+// Optional, like on activities at most this many
+export const GROUP_CATEGORIES_MAX = 3;
+// Public groups listed in Discover, newest first
+export const GROUP_DISCOVER_LIMIT = 100;
+
 // Activity times are entered and shown in this time zone, on the server and in
 // the browser alike (activityTime.ts)
 export const ACTIVITY_TIMEZONE = "Europe/Zurich";

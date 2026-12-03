@@ -27,6 +27,10 @@ export type ActivityInput = {
 	// Cover icon (activityIcons.ts) on its pastel color. null = the cover is a photo,
 	// which goes up separately once the activity is saved
 	icon: string | null;
+	// Group activity: the group's slug (a group the user is in; editing can
+	// move it), null = none. membersOnly: only that group's members see it
+	groupSlug: string | null;
+	membersOnly: boolean;
 } & Record<MoodKey, number>;
 
 // A pin on the Discover map: /api/activities/map. The moods feed the mood
@@ -129,4 +133,8 @@ export type ActivityDetail = Pick<
 		| null;
 	// Public URL of its photo. Without one: its icon (null = none, gray placeholder)
 	photo: string | null;
+	// The group it was posted in (null = none, or a private group the viewer
+	// isn't in). membersOnly: only that group's members see it
+	group: { slug: string; name: string } | null;
+	membersOnly: boolean;
 };

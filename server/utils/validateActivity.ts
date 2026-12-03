@@ -18,8 +18,11 @@ const cleanText = (value: unknown, control: RegExp) =>
 		? value.replace(control, "").replace(INVISIBLE, "").trim()
 		: "";
 
+// For one line of text, like a name (also used by validateGroup)
+export const cleanLineText = (value: unknown) => cleanText(value, CONTROL);
+
 // For text that may span lines, like the description (also used by
-// validateMessage)
+// validateMessage and validateGroup)
 export const cleanMultilineText = (value: unknown) =>
 	cleanText(value, CONTROL_EXCEPT_NEWLINE);
 
@@ -185,6 +188,22 @@ export const validateActivity = (
 		throw createError({ status: 400, message: "Choose a valid icon." });
 	}
 
+	// Group activity: the group's slug (POST and PATCH check the user is a
+	// member; the owner may move it to another group or out of it), null =
+	// none. membersOnly: only that group's members see it (false without a
+	// group)
+	const groupSlug = body?.groupSlug ?? null;
+	if (groupSlug !== null && (typeof groupSlug !== "string" || !groupSlug)) {
+		throw createError({ status: 400, message: "Choose a valid group." });
+	}
+	const membersOnly = body?.membersOnly ?? false;
+	if (typeof membersOnly !== "boolean") {
+		throw createError({
+			status: 400,
+			message: "membersOnly must be true or false.",
+		});
+	}
+
 	return {
 		name,
 		description,
@@ -197,5 +216,7 @@ export const validateActivity = (
 		lng: lng as number,
 		categoryIds,
 		icon: icon as string | null,
+		groupSlug: groupSlug as string | null,
+		membersOnly,
 	};
 };

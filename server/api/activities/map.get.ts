@@ -10,12 +10,12 @@ export default defineEventHandler(
 		// Secret key: skips RLS, so only send public columns (withParticipation
 		// drops user_id).
 		// Independent of each other, so both run at the same time
-		const [user, { data, error }] = await Promise.all([
+		const [user, { data: rows, error }] = await Promise.all([
 			currentUser(event),
 			supabase
 				.from("activities")
 				.select(
-					"id, name, slug, description, requires_approval, user_id, max_participants, starts_at, ends_at, photo_path, icon, lat, lng, mood_energy, mood_social, mood_adventure",
+					"id, name, slug, description, requires_approval, user_id, max_participants, starts_at, ends_at, photo_path, icon, lat, lng, mood_energy, mood_social, mood_adventure, group_id, members_only",
 				)
 				.not("lat", "is", null)
 				.not("lng", "is", null)
@@ -28,6 +28,10 @@ export default defineEventHandler(
 		]);
 
 		if (error) throw dbError(error);
+
+		// Members-only activities only for their group's members
+		const groups = await memberGroupIds(user?.sub ?? null);
+		const data = rows.filter((row) => canSeeActivity(row, groups));
 
 		const summaries = await withParticipation(data, user?.sub ?? null);
 

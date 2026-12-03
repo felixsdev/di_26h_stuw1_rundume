@@ -1,5 +1,8 @@
 // PATCH /api/activities/:slug → update an activity the logged-in user owns
-// Body: { name, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, categoryIds, icon } (at least one category)
+// Body: { name, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, categoryIds, icon, groupSlug, membersOnly } (at least one category)
+// groupSlug: a group the user is in, or null (no group). Making it
+// members-only removes who joined or asked but isn't in the group (in
+// update_activity, Supabase project; the form warns first)
 // An activity has a photo or an icon: setting the icon removes the photo
 // The checks live in server/utils/validateActivity.ts (shared with POST)
 // The slug stays the same so existing links keep working
@@ -13,12 +16,17 @@ export default defineEventHandler(async (event) => {
 	// about its (now past) start. The database checks again
 	assertNotStarted(activity.starts_at);
 	const values = validateActivity(await readBody(event));
+	// Moved into (or kept in) a group: only members may post there
+	const group = values.groupSlug
+		? await requireMemberGroup(values.groupSlug, user.sub)
+		: null;
 
 	// Database function (Supabase project): updates the row and replaces the
 	// category links in one transaction, so a failure changes nothing
 	const { error } = await supabase.rpc("update_activity", {
 		p_id: activity.id,
 		...activityParams(values),
+		p_group_id: group?.id,
 	});
 
 	if (error) throw rpcError(error);

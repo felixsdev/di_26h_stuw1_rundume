@@ -29,3 +29,7 @@ export const formatChatTime = (iso: string, nowIso: string) =>
 // sent or received. The policy on realtime.messages (Supabase project)
 // expects exactly this form
 export const directTopic = (userId: string) => `direct:${userId}`;
+
+// Realtime topic of a group's chat. The policy on realtime.messages
+// (Supabase project, is_chat_member) expects exactly this form
+export const groupTopic = (groupId: string) => `group:${groupId}`;

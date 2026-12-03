@@ -19,4 +19,6 @@ export const activityParams = (
 	p_lat: values.lat,
 	p_lng: values.lng,
 	p_category_ids: values.categoryIds,
+	// Only counts in a group (the database keeps it false without one)
+	p_members_only: values.membersOnly,
 });

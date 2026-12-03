@@ -19,7 +19,7 @@ export default defineEventHandler(async (event): Promise<Category> => {
 		supabase
 			.from("categories")
 			.select(
-				"id, name, slug, icon, activities_has_categories(activities(id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, icon, lat, lng, activities_has_categories(categories(id, name, slug, icon))))",
+				"id, name, slug, icon, activities_has_categories(activities(id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, icon, lat, lng, group_id, members_only, activities_has_categories(categories(id, name, slug, icon))))",
 			)
 			.eq("slug", slug)
 			.maybeSingle(),
@@ -32,10 +32,15 @@ export default defineEventHandler(async (event): Promise<Category> => {
 	const { activities_has_categories, ...category } = data;
 	// Each join row points to exactly one activity (many-to-one).
 	// Filtered here rather than in the nested select, which keeps the query simple
+	// Members-only activities only for their group's members
 	const now = Date.now();
+	const groups = await memberGroupIds(user?.sub ?? null);
 	const upcoming = activities_has_categories
 		.map((row) => row.activities)
-		.filter((activity) => Date.parse(activity.starts_at) > now)
+		.filter(
+			(activity) =>
+				Date.parse(activity.starts_at) > now && canSeeActivity(activity, groups),
+		)
 		.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
 	const summaries = await withParticipation(upcoming, user?.sub ?? null);
 	return {

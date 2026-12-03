@@ -1,0 +1,83 @@
+// GET /api/groups/:slug → one group (GroupView).
+// Members get everything: categories, members and upcoming group activities.
+// Others only get the name, description and photo, to join: a public group
+// for anyone, a private one only with an open invite (and who sent it).
+// Anything else is a 404, so private groups can't be found by their slug
+
+export default defineEventHandler(async (event): Promise<GroupView> => {
+	const { user, group, member } = await requireGroup(event);
+	const base = {
+		slug: group.slug,
+		name: group.name,
+		description: group.description,
+		photo: photoUrl(group.photo_path),
+		icon: group.icon,
+		isPublic: group.is_public,
+	};
+
+	if (!member) {
+		const invite = await findOpenInvite(group.id, user.sub);
+		if (!group.is_public && !invite) {
+			throw createError({ status: 404, message: "Group not found." });
+		}
+		return {
+			...base,
+			isMember: false,
+			invitedBy: invite ? toUserSummary(invite.inviter) : null,
+		};
+	}
+
+	// Independent of each other, so they run at the same time
+	const [members, categories, activities] = await Promise.all([
+		supabase
+			.from("group_members")
+			.select("user_id, profiles(username, photo_path)")
+			.eq("group_id", group.id),
+		// The join table wraps each category: [{ categories: {...} }]
+		supabase
+			.from("groups_has_categories")
+			.select("categories(id, name, slug, icon)")
+			.eq("group_id", group.id),
+		supabase
+			.from("activities")
+			.select(
+				"id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, icon, members_only",
+			)
+			.eq("group_id", group.id)
+			.gt("starts_at", new Date().toISOString())
+			.order("starts_at"),
+	]);
+	if (members.error) throw dbError(members.error);
+	if (categories.error) throw dbError(categories.error);
+	if (activities.error) throw dbError(activities.error);
+
+	const list = members.data
+		.map((row) => ({
+			...toUserSummary(row.profiles),
+			isOwner: row.user_id === group.owner_id,
+		}))
+		.sort(
+			(a, b) =>
+				Number(b.isOwner) - Number(a.isOwner) ||
+				a.username.localeCompare(b.username),
+		);
+
+	return {
+		...base,
+		isMember: true,
+		id: group.id,
+		isOwner: group.owner_id === user.sub,
+		// Each join row points to exactly one category (many-to-one)
+		categories: categories.data
+			.map((row) => row.categories)
+			.sort((a, b) => a.name.localeCompare(b.name)),
+		members: list,
+		// Same order as the rows, so members_only is added by index
+		activities: (await withParticipation(activities.data, user.sub)).map(
+			(summary, index) => ({
+				...summary,
+				membersOnly: activities.data[index]!.members_only,
+			}),
+		),
+	};
+});

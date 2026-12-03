@@ -1,8 +1,9 @@
 // Notifications (the bell in the header, /notifications): GET /api/notifications.
-// Read live from friendships and activity_participants, nothing is stored for
+// Read live from friendships, activity_participants and group_invites, nothing is stored for
 // them (only the removed ones, in notification_dismissals). unread: newer
 // than the last visit to /notifications
 
+import type { NotificationGroup } from "#shared/types/group";
 import type { UserSummary } from "#shared/types/profile";
 
 // The activity a join notification is about, with its cover (ActivityCover)
@@ -33,12 +34,26 @@ export type NotificationItem = Base &
 				activity: NotificationActivity;
 				message: string | null;
 		  }
-		// Answers to the logged-in user's own requests
+		| {
+				type: "group_invite";
+				// Row id in group_invites, for accept and decline
+				id: string;
+				// Who invited them
+				user: UserSummary;
+				group: NotificationGroup;
+		  }
+		// Answers to the logged-in user's own requests and invites
 		| { type: "friend_accepted"; user: UserSummary }
 		| { type: "join_accepted"; activity: NotificationActivity }
 		| {
 				type: "join_declined";
 				activity: NotificationActivity;
 				message: string | null;
+		  }
+		// user: who accepted the invite
+		| {
+				type: "group_invite_accepted";
+				user: UserSummary;
+				group: NotificationGroup;
 		  }
 	);

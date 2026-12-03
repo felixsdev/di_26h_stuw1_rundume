@@ -6,6 +6,10 @@
 export default defineEventHandler(async (event) => {
 	const user = await requireUser(event);
 	const activity = await requireActivity(event);
+	// Members-only: like on its page, it doesn't exist for anyone else
+	if (!canSeeActivity(activity, await memberGroupIds(user.sub))) {
+		throw createError({ status: 404, message: "Activity not found." });
+	}
 	// For a clear message. join_activity checks again with the row locked
 	assertNotStarted(activity.starts_at);
 	const message = validateMessage(await readBody(event));

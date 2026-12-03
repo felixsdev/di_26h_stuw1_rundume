@@ -39,26 +39,31 @@ export const loadPublicProfile = async (
 
 	// Independent of each other, so they run at the same time. Activities
 	// they joined (or created: the creator is a participant too)
-	const [rows, friends, friendship] = await Promise.all([
+	const [rows, friends, friendship, groups] = await Promise.all([
 		supabase
 			.from("activity_participants")
 			.select(
-				"activities(id, name, slug, user_id, max_participants, starts_at, ends_at, icon, photo_path)",
+				"activities(id, name, slug, user_id, max_participants, starts_at, ends_at, icon, photo_path, group_id, members_only)",
 			)
 			.eq("user_id", id)
 			.eq("status", "accepted"),
 		loadFriends(id),
 		isMe ? null : findFriendship(viewerId, id),
+		memberGroupIds(viewerId),
 	]);
 
 	if (rows.error) throw dbError(rows.error);
 
-	// The next few that haven't started, soonest first. Each participant row
-	// points to exactly one activity (many-to-one)
+	// The next few that haven't started, soonest first, without members-only
+	// ones of groups the viewer isn't in. Each participant row points to
+	// exactly one activity (many-to-one)
 	const now = Date.now();
 	const upcoming = rows.data
 		.map((row) => row.activities)
-		.filter((activity) => Date.parse(activity.starts_at) > now)
+		.filter(
+			(activity) =>
+				Date.parse(activity.starts_at) > now && canSeeActivity(activity, groups),
+		)
 		.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
 		.slice(0, PROFILE_ACTIVITIES_PREVIEW);
 
