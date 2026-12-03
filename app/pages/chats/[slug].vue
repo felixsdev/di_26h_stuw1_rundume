@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // The chat of an activity, only for people going. Header: the activity's
-// cover, name, who's going and when (taps lead to the activity), … for more.
-// Below it the meeting point (its address, as in the form) with a route
-// link, then the messages (ChatMessages) with a note where you joined. New
+// cover, name, who's going and when (taps lead to the activity), an info
+// button for the chat popup (when the chat is deleted, who can be in it, the
+// meeting point with a route link).
+// Below it the messages (ChatMessages) with a note where you joined. New
 // ones come in live (useChat).
 // No bottom nav (focus layout): the composer sits at the bottom instead
 definePageMeta({ middleware: "auth", layout: "focus" });
@@ -33,7 +34,7 @@ const when = computed(() => {
 
 // The address of the meeting point, the same lookup as ActivityLocationField
 // so it reads like when the activity was created (Mapbox, only in the
-// browser). Not found or failed: the bar just says "Pinned on the map"
+// browser). Not found or failed: the row just says "Pinned on the map"
 const { nameOf } = usePlaceSearch({ addresses: true });
 const { data: place } = useAsyncData(
 	() => `chat-place-${slug()}`,
@@ -44,10 +45,28 @@ const { data: place } = useAsyncData(
 	{ server: false, lazy: true, watch: [() => chat.value?.activity.point] },
 );
 
-// Popup to pick the maps app for directions to the pin (like the activity page)
-const routeOpen = ref(false);
-
+// The info button opens the chat popup
 const menuOpen = ref(false);
+
+// Popup to pick the maps app for directions to the pin (like the activity
+// page). Replaces the chat popup, so only one is open
+const routeOpen = ref(false);
+const openRoute = () => {
+	menuOpen.value = false;
+	routeOpen.value = true;
+};
+
+// When the chat and its messages are deleted: "Deleted tomorrow at 20:00",
+// "Deleted on Fri 5 Dec at 20:00"
+const deleted = computed(() => {
+	const at = chat.value?.activity.expiresAt;
+	if (!at) return "";
+	const day = formatDayHeading(at, now.value);
+	const when = ["Today", "Tomorrow"].includes(day)
+		? day.toLowerCase()
+		: `on ${day}`;
+	return `Deleted ${when} at ${formatTimeRange(at, null)}`;
+});
 </script>
 
 <template>
@@ -77,11 +96,12 @@ const menuOpen = ref(false);
 			<button
 				v-if="chat"
 				type="button"
-				aria-label="More"
+				aria-label="Chat info"
+				aria-haspopup="dialog"
 				class="inline-flex size-11 hover-grow cursor-pointer items-center justify-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 				@click="menuOpen = true"
 			>
-				<Icon name="nav:more" class="size-6" aria-hidden="true" />
+				<Icon name="nav:info" class="size-6" aria-hidden="true" />
 			</button>
 		</NavHeader>
 
@@ -92,42 +112,6 @@ const menuOpen = ref(false);
 		</template>
 
 		<template v-else-if="chat">
-			<!-- Where to meet, with directions. When is in the header. Sticks
-			     right under the fixed header (pt-6 + h-11 + pb-3 = 80 px, top-20):
-			     mt-3 starts it there, so it doesn't move; the cream edge hides
-			     the messages scrolling under it -->
-			<div
-				v-if="chat.activity.point"
-				class="sticky top-20 z-5 -mx-4 mt-3 bg-cream px-4 pt-1 pb-3"
-			>
-				<div class="flex items-center gap-4 rounded-small bg-sand px-4 py-3">
-					<Icon
-						name="nav:map-pin"
-						class="size-5 shrink-0 text-ink"
-						aria-hidden="true"
-					/>
-					<div class="min-w-0 flex-1">
-						<p class="truncate text-base font-bold text-ink">Meeting point</p>
-						<p class="truncate text-sm text-muted">
-							{{ place ?? "Pinned on the map" }}
-						</p>
-					</div>
-					<button
-						type="button"
-						aria-haspopup="dialog"
-						@click="routeOpen = true"
-						class="flex h-11 shrink-0 hover-grow items-center gap-2 rounded-pill bg-paper pr-4 pl-3 text-sm font-bold text-ink"
-					>
-						<Icon name="nav:send" class="size-5" aria-hidden="true" />
-						Route
-					</button>
-				</div>
-				<ActivityRouteDialog
-					v-model:open="routeOpen"
-					:point="chat.activity.point"
-				/>
-			</div>
-
 			<ChatMessages
 				:messages="chat.messages"
 				:me="chat.me"
@@ -140,15 +124,44 @@ const menuOpen = ref(false);
 				}"
 			/>
 
+			<!-- When the chat is deleted, who can be in it and where to meet
+			     (when is in the header), in one paper card like the activity
+			     page's info rows -->
 			<UiDialog v-model:open="menuOpen" title="Chat">
-				<p class="text-base text-muted">
-					Only people going see this chat. It is deleted on
-					{{ formatActivityTime(chat.activity.expiresAt, null) }}.
-				</p>
-				<UiLinkRow :to="`/activities/${chat.activity.slug}`">
-					Show activity
-				</UiLinkRow>
+				<div class="rounded-card bg-paper px-4 py-2">
+					<ActivityInfoRow
+						icon="nav:clock"
+						:title="deleted"
+						:detail="`${CHAT_TTL_HOURS} h after the activity ends, with all messages.`"
+					/>
+					<ActivityInfoRow
+						icon="nav:lock"
+						title="Private chat"
+						detail="Just for people going. Leave the activity and you leave the chat."
+					/>
+					<ActivityInfoRow
+						v-if="chat.activity.point"
+						icon="nav:map-pin"
+						title="Meeting point"
+						:detail="place ?? 'Pinned on the map'"
+					>
+						<button
+							type="button"
+							aria-haspopup="dialog"
+							class="flex h-11 shrink-0 hover-grow items-center gap-2 rounded-pill bg-cream pr-4 pl-3 text-sm font-bold text-ink"
+							@click="openRoute"
+						>
+							<Icon name="nav:send" class="size-5" aria-hidden="true" />
+							Route
+						</button>
+					</ActivityInfoRow>
+				</div>
 			</UiDialog>
+			<ActivityRouteDialog
+				v-if="chat.activity.point"
+				v-model:open="routeOpen"
+				:point="chat.activity.point"
+			/>
 
 			<ChatComposer :send="send" />
 		</template>
