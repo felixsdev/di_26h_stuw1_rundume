@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // Only for logged-in users, see app/middleware/auth.ts. Focus layout: no
 // bottom nav, and the header has no bell or profile button.
-// The bell's list (<NavNotificationsButton>), newest first: friend requests
-// and join requests on own activities (Accept / Decline right here), and
-// answers to own requests. New ones (since the last visit) carry an ink dot.
-// Each can be removed (x top right). Cards about an activity link to it as a
-// whole. Opening the page marks everything as seen (badge goes away)
+// The bell's list (<NavNotificationsButton>), newest first: friend requests,
+// join requests on own activities and group invites (Accept / Decline right
+// here), and answers to own requests and invites. New ones (since the last
+// visit) carry an ink dot. Each can be removed (x top right). Cards about an
+// activity or a group link to it as a whole. Opening the page marks everything as seen (badge goes away)
 definePageMeta({ middleware: "auth", layout: "focus" });
 
 useHead({
@@ -59,11 +59,18 @@ const isDeclining = (item: NotificationItem) =>
 	item.type === "join_request" && decliningId.value === item.id;
 
 const isRequest = (item: NotificationItem) =>
-	item.type === "friend_request" || item.type === "join_request";
+	item.type === "friend_request" ||
+	item.type === "join_request" ||
+	item.type === "group_invite";
 
-// The whole card opens the activity (links and buttons inside stay on top)
-const activityUrl = (item: NotificationItem) =>
-	"activity" in item ? `/activities/${item.activity.slug}` : null;
+// The whole card opens the activity or the group (links and buttons inside
+// stay on top)
+const cardUrl = (item: NotificationItem) =>
+	"activity" in item
+		? `/activities/${item.activity.slug}`
+		: "group" in item
+			? `/chats/groups/${item.group.slug}`
+			: null;
 </script>
 
 <template>
@@ -74,19 +81,19 @@ const activityUrl = (item: NotificationItem) =>
 		<template v-else-if="notifications">
 			<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
 			<p v-if="!notifications.length" class="text-base text-muted">
-				Nothing new. Friend requests and requests to join your activities show
-				up here.
+				Nothing new. Friend requests, group invites and requests to join your
+				activities show up here.
 			</p>
 			<ul v-else class="space-y-2">
 				<li
 					v-for="item in notifications"
 					:key="item.key"
 					class="relative space-y-3 rounded-card bg-paper p-4 motion-safe:animate-fade-in"
-					:class="{ 'hover-grow-card': activityUrl(item) && !isRequest(item) }"
+					:class="{ 'hover-grow-card': cardUrl(item) && !isRequest(item) }"
 				>
 					<NuxtLink
-						v-if="activityUrl(item)"
-						:to="activityUrl(item)!"
+						v-if="cardUrl(item)"
+						:to="cardUrl(item)!"
 						class="absolute inset-0 rounded-card focus-visible:outline-2 focus-visible:outline-ink"
 						tabindex="-1"
 						aria-hidden="true"
@@ -162,6 +169,28 @@ const activityUrl = (item: NotificationItem) =>
 										>{{ item.user.username }}</NuxtLink
 									>
 									accepted your friend request
+								</template>
+								<template
+									v-else-if="
+										item.type === 'group_invite' ||
+										item.type === 'group_invite_accepted'
+									"
+								>
+									<NuxtLink
+										:to="userUrl(item.user.username)"
+										class="relative font-bold hover:underline active:underline"
+										>{{ item.user.username }}</NuxtLink
+									>
+									{{
+										item.type === "group_invite"
+											? "invited you to"
+											: "accepted your invite to"
+									}}
+									<NuxtLink
+										:to="`/chats/groups/${item.group.slug}`"
+										class="relative font-bold hover:underline active:underline"
+										>{{ item.group.name }}</NuxtLink
+									>
 								</template>
 								<template v-else>
 									Your request to join

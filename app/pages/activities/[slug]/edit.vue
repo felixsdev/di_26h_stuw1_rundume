@@ -33,6 +33,9 @@ const initial = computed(() =>
 					? isoToZurichLocal(activity.value.ends_at)
 					: null,
 				categoryIds: activity.value.categories.map((c) => c.id),
+				// Its group, if the viewer may see it (the owner can't leave a
+				// group with an upcoming activity of theirs, so it is shown)
+				groupSlug: activity.value.group?.slug ?? null,
 			}
 		: undefined,
 );
@@ -97,6 +100,7 @@ const onDelete = () =>
 			v-else
 			:initial="initial"
 			:initial-photo="activity?.photo"
+			:group="activity?.group"
 			submit-label="Save changes"
 			loading-label="Saving..."
 			:save="saveActivity"

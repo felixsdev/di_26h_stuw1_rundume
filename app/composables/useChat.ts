@@ -1,7 +1,8 @@
-// Wraps /api/chats and /api/direct, so pages don't need to know the URLs, and
-// keeps chats live: new messages come in over Supabase Realtime (Broadcast,
-// private topic per activity: chatTopic, and one per user for all their
-// direct chats: directTopic). The only file in app/ besides useAuth.ts that
+// Wraps /api/chats, /api/direct and the group chats (/api/groups), so pages
+// don't need to know the URLs, and keeps chats live: new messages come in over
+// Supabase Realtime (Broadcast, private topic per activity: chatTopic, per
+// group: groupTopic, and one per user for all their direct chats:
+// directTopic). The only file in app/ besides useAuth.ts that
 // uses the Supabase client, and only for Realtime. Reading and sending still
 // go through the API; the server broadcasts each saved message.
 // Who may listen is checked by the policy on realtime.messages (Supabase
@@ -13,6 +14,8 @@
 //   const { chat, error, send } = await useChat(() => route.params.slug);
 //   const { chats, error } = await useDirectChats();
 //   const { chat, error, send } = await useDirectChat(() => route.params.username);
+//   const { groups, error } = await useGroupChats();
+//   const { chat, error, send } = await useGroupChat(() => route.params.slug);
 
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 
@@ -264,6 +267,79 @@ export const useDirectChat = async (username: MaybeRefOrGetter<string>) => {
 	// Errors are thrown; use apiErrorMessage() to display them
 	const send = async (body: string) => {
 		const message = await $fetch<ChatMessage>(`${path()}/messages`, {
+			method: "POST",
+			body: { body },
+		});
+		appendMessage(chat, message);
+	};
+
+	return { chat, error: request.error, send };
+};
+
+// The groups of the logged-in user, latest message first. A new message
+// moves its group to the top with that message
+export const useGroupChats = async ({ lazy = true }: LoadOptions = {}) => {
+	const request = useFetch("/api/groups", {
+		key: "chats-groups",
+		lazy,
+		getCachedData: staleWhileRevalidate,
+	});
+	const { data: groups, refresh } = request;
+
+	// Groups listened to before: SUBSCRIBED again means the connection was
+	// lost, so load what was missed (like useChats)
+	const seen = new Set<string>();
+	listenToTopics(
+		() => groups.value?.map((group) => groupTopic(group.id)) ?? [],
+		(topic) => ({
+			onMessage: (payload) => {
+				const list = groups.value;
+				const group = list?.find(({ id }) => groupTopic(id) === topic);
+				if (!list || !group) return;
+				const { body, username, createdAt } = payload as ChatMessage;
+				// Replaced, not changed in place: useFetch data is shallow
+				groups.value = [
+					{ ...group, lastMessage: { body, username, createdAt } },
+					...list.filter((other) => other !== group),
+				];
+			},
+			onSubscribed: () => {
+				if (seen.has(topic)) refresh();
+				seen.add(topic);
+			},
+		}),
+	);
+
+	await request;
+	return { groups, error: request.error };
+};
+
+// A group's chat with its latest messages, kept live while the page is open.
+// Only for members (403 otherwise). Pass a getter, so the data is refetched
+// when the slug changes
+export const useGroupChat = async (slug: MaybeRefOrGetter<string>) => {
+	const path = () => `/api/groups/${toValue(slug)}/messages`;
+	const request = useFetch<GroupChatDetail>(path, {
+		key: () => `group-chat-${toValue(slug)}`,
+		lazy: true,
+		getCachedData: staleWhileRevalidate,
+	});
+	const { data: chat, refresh } = request;
+
+	listenToTopics(
+		() => (chat.value ? [groupTopic(chat.value.groupId)] : []),
+		() => ({
+			onMessage: (payload) => appendMessage(chat, payload as ChatMessage),
+			// Also the first time: loads what came between loading and listening
+			onSubscribed: () => refresh(),
+		}),
+	);
+
+	await request;
+
+	// Errors are thrown; use apiErrorMessage() to display them
+	const send = async (body: string) => {
+		const message = await $fetch<ChatMessage>(path(), {
 			method: "POST",
 			body: { body },
 		});

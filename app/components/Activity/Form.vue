@@ -5,16 +5,22 @@
 // The cover is required: a photo or an icon (on its pastel color). With an
 // icon the photo change stays undefined, the API removes a saved photo.
 // Default slot: extra content at the end of the page, above the action bar
-// (edit: Delete)
+// (edit: Delete).
+// group: the group it is posted in (new: preset from ?group=, edit: its
+// group).
+// "Who can join" is one list: Anyone, After request, or Group (when the user
+// is in a group). Group opens which group (chips) and whether only its
+// members or everyone sees it and can join. All of it can change when
+// editing; making it members-only warns that who isn't in the group is
+// removed (the API does that)
 const props = defineProps<{
 	initial?: ActivityInput;
+	group?: { slug: string; name: string } | null;
 	initialPhoto?: string | null;
 	submitLabel: string;
 	loadingLabel: string;
 	save: (values: ActivityInput, photo: PhotoChange) => Promise<unknown>;
 }>();
-
-const { categories, error: categoriesError } = await useCategories();
 
 const photo = ref<PhotoChange>();
 const icon = ref<string | null>(props.initial?.icon ?? null);
@@ -31,7 +37,86 @@ const categoryIds = ref<string[]>(props.initial?.categoryIds ?? []);
 const maxParticipants = ref<number | null>(
 	props.initial?.max_participants ?? null,
 );
-const requiresApproval = ref(props.initial?.requires_approval ?? false);
+// Who can join (JoinMode): right away, after a request, or a group
+// activity (joined right away)
+type JoinMode = "anyone" | "request" | "group";
+const joinMode = ref<JoinMode>(
+	props.group
+		? "group"
+		: props.initial?.requires_approval
+			? "request"
+			: "anyone",
+);
+// Group activity: only its members see it and join (true), or everyone
+// (false). New ones start members-only
+const membersOnly = ref(props.initial?.membersOnly ?? true);
+
+const { groups: myGroups } = await useMyGroups();
+const groupSlug = ref<string | null>(props.group?.slug ?? null);
+// The group it goes in: picked (its name from the list, or the given one
+// while the list loads)
+const chosenGroup = computed(() => {
+	if (!groupSlug.value) return null;
+	const found = myGroups.value?.find((g) => g.slug === groupSlug.value);
+	return found
+		? { slug: found.slug, name: found.name }
+		: props.group?.slug === groupSlug.value
+			? props.group
+			: null;
+});
+// Switching to Group picks the first group, so one is always chosen
+watch(joinMode, (mode) => {
+	if (mode === "group" && !groupSlug.value)
+		groupSlug.value = myGroups.value?.[0]?.slug ?? null;
+});
+
+// Edit: this change removes people. Members-only after saving, and before
+// it wasn't (or in another group): who joined but isn't in the group goes
+const removesOutsiders = computed(
+	() =>
+		!!props.initial &&
+		joinMode.value === "group" &&
+		membersOnly.value &&
+		!(props.initial.membersOnly && props.group?.slug === groupSlug.value),
+);
+
+// Who sees a group activity: the chips
+const VISIBILITY = [
+	{
+		value: true,
+		icon: "nav:lock",
+		title: "Only members",
+	},
+	{
+		value: false,
+		icon: "nav:globe",
+		title: "Group & everyone",
+	},
+];
+
+const joinOptions = computed(() => {
+	const anyone = {
+		value: "anyone" as const,
+		icon: "nav:globe",
+		title: "Anyone",
+		description: "Everyone in the app can join right away",
+	};
+	const request = {
+		value: "request" as const,
+		icon: "nav:user-check",
+		title: "After request",
+		description: "You accept each person yourself",
+	};
+	const group = {
+		value: "group" as const,
+		icon: "nav:chats",
+		title: "Group",
+		description: "Post it in one of your groups",
+	};
+	return myGroups.value?.length || props.group
+		? [anyone, request, group]
+		: [anyone, request];
+});
 
 // When: start and an optional end, each a day and a time, as wall time in
 // ACTIVITY_TIMEZONE: "YYYY-MM-DDTHH:mm" (like datetime-local), what the API
@@ -87,22 +172,6 @@ const moods = ref(
 	) as MoodFilter,
 );
 
-// Picker popup: tap a category to select it, tap again to deselect
-const pickerOpen = ref(false);
-const selectedCategories = computed(() =>
-	(categories.value ?? []).filter((c) => categoryIds.value.includes(c.id)),
-);
-
-// At the most: the other tiles in the picker are disabled
-const categoriesFull = computed(
-	() => categoryIds.value.length >= ACTIVITY_CATEGORIES_MAX,
-);
-const toggleCategory = (id: string) => {
-	categoryIds.value = categoryIds.value.includes(id)
-		? categoryIds.value.filter((c) => c !== id)
-		: [...categoryIds.value, id];
-};
-
 // Saving; error also takes the checks' messages below
 const { run, pending, error } = useAction();
 
@@ -152,6 +221,11 @@ const onSubmit = async () => {
 		error.value = "End must be after the start.";
 		return;
 	}
+	const isGroup = joinMode.value === "group";
+	if (isGroup && !chosenGroup.value) {
+		error.value = "Choose a group.";
+		return;
+	}
 	await run(() =>
 		props.save(
 			{
@@ -159,13 +233,16 @@ const onSubmit = async () => {
 				description: description.value,
 				...moods.value,
 				max_participants: max,
-				requires_approval: requiresApproval.value,
+				requires_approval: joinMode.value === "request",
 				starts_at: startsAt.value,
 				ends_at: hasEnd.value ? endsAt.value : null,
 				lat: location.value?.lat ?? null,
 				lng: location.value?.lng ?? null,
 				categoryIds: categoryIds.value,
 				icon: cover.value === "icon" ? icon.value : null,
+				groupSlug: isGroup ? (chosenGroup.value?.slug ?? null) : null,
+				// Only counts with a group
+				membersOnly: isGroup && membersOnly.value,
 			},
 			cover.value === "photo" ? photo.value : undefined,
 		),
@@ -256,7 +333,7 @@ const onSubmit = async () => {
 				<legend class="sr-only">Where</legend>
 				<ActivityLocationField v-model="location" />
 			</fieldset>
-			<fieldset>
+			<fieldset class="min-w-0">
 				<legend class="sr-only">Participants</legend>
 				<!-- One paper card, a line between the rows (like the When card) -->
 				<div class="divide-y divide-line rounded-card bg-paper px-4">
@@ -270,122 +347,75 @@ const onSubmit = async () => {
 						:max="PARTICIPANTS_MAX"
 					/>
 					<UiRadioList
-						v-model="requiresApproval"
+						v-model="joinMode"
 						label="Who can join"
-						:options="[
-							{
-								value: false,
-								icon: 'nav:globe',
-								title: 'Anyone',
-								description: 'Everyone in the app can join right away',
-							},
-							{
-								value: true,
-								icon: 'nav:user-check',
-								title: 'After request',
-								description: 'You accept each person yourself',
-							},
-						]"
+						:options="joinOptions"
 					/>
+					<!-- Group activity: one row of the card, two small labelled parts
+					     like the Categories card: who sees it (chips), which group
+					     (chips), and on edit the warning when saving removes people -->
+					<div v-if="joinMode === 'group'" class="space-y-4 py-4">
+						<div class="space-y-2">
+							<p class="type-label">Who sees it</p>
+							<ul aria-label="Who sees it" class="flex flex-wrap gap-2">
+								<li v-for="option in VISIBILITY" :key="String(option.value)">
+									<button
+										type="button"
+										:aria-pressed="membersOnly === option.value"
+										class="chip hover-grow not-aria-pressed:bg-cream"
+										@click="membersOnly = option.value"
+									>
+										<Icon
+											:name="option.icon"
+											class="size-4"
+											aria-hidden="true"
+										/>
+										{{ option.title }}
+									</button>
+								</li>
+							</ul>
+						</div>
+						<div class="space-y-2">
+							<p class="type-label">Which group</p>
+							<!-- Chips like the categories, cream on the paper card. Edge to
+							     edge of the card (-mx-4) -->
+							<ul
+								aria-label="Group"
+								class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
+							>
+								<li v-for="g in myGroups" :key="g.slug" class="shrink-0">
+									<button
+										type="button"
+										:aria-pressed="groupSlug === g.slug"
+										class="chip hover-grow not-aria-pressed:bg-cream"
+										@click="groupSlug = g.slug"
+									>
+										<GroupCover :group="g" class="size-6" />
+										{{ g.name }}
+									</button>
+								</li>
+							</ul>
+						</div>
+						<!-- Edit: who'd be removed by saving this -->
+						<UiAlert v-if="removesOutsiders" type="warning">
+							Everyone who joined or asked to join but isn't in
+							{{ chosenGroup?.name ?? "the group" }} will be removed from the
+							activity when you save.
+						</UiAlert>
+					</div>
 				</div>
 			</fieldset>
 		</section>
 		<!-- One section for what it is (categories) and how it feels (mood) -->
-		<fieldset class="space-y-4">
+		<fieldset class="min-w-0 space-y-4">
 			<legend class="type-section">Vibe</legend>
 			<!-- Two paper cards, each with a small label row like the fields -->
-			<fieldset class="space-y-3 rounded-card bg-paper p-4">
-				<legend class="sr-only">Categories</legend>
-				<!-- The count: "1 to 3" before one is chosen (at least one is
-				     required), then "2 of 3" -->
-				<p class="flex justify-between type-label">
-					<span aria-hidden="true">Categories</span>
-					<span>
-						{{
-							categoryIds.length
-								? `${categoryIds.length} of ${ACTIVITY_CATEGORIES_MAX}`
-								: `${ACTIVITY_CATEGORIES_MIN} to ${ACTIVITY_CATEGORIES_MAX}`
-						}}
-					</span>
-				</p>
-				<div class="space-y-2">
-					<UiAlert v-if="categoriesError" type="error">
-						{{ apiErrorMessage(categoriesError) }}
-					</UiAlert>
-					<!-- The chosen ones as tiles, + opens the picker. Tapping a tile
-					     opens it too, so nothing is removed by accident -->
-					<ul
-						class="-mx-4 -my-1 flex scrollbar-none items-center gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
-					>
-						<li
-							v-for="category in selectedCategories"
-							:key="category.id"
-							class="shrink-0"
-						>
-							<CategoryTile
-								:slug="category.slug"
-								:icon="category.icon"
-								:name="category.name"
-								on-paper
-								@click="pickerOpen = true"
-							/>
-						</li>
-						<!-- Dashed tile, same size as the chosen ones: a small ink circle
-						     with a thick cream plus over "Add". Gone once the most are
-						     chosen (tapping a tile still opens the picker). The plus is
-						     drawn inline: icons are masks, so their stroke can't be made
-						     thicker -->
-						<li v-if="!categoriesFull" class="shrink-0">
-							<button
-								type="button"
-								class="flex size-28 hover-grow cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-muted/40 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-								aria-label="Add categories"
-								@click="pickerOpen = true"
-							>
-								<span
-									class="grid size-8 place-items-center rounded-pill bg-ink text-cream"
-								>
-									<svg
-										viewBox="0 0 16 16"
-										class="size-3"
-										fill="none"
-										stroke="currentColor"
-										stroke-width="3"
-										stroke-linecap="round"
-										aria-hidden="true"
-									>
-										<path
-											d="M8.1 2.2C7.9 5.7 7.9 10.1 8 13.8M2.2 8.1C5.8 7.8 10.1 7.9 13.8 8.2"
-										/>
-									</svg>
-								</span>
-								Add
-							</button>
-						</li>
-					</ul>
-				</div>
-				<UiDialog v-model:open="pickerOpen" title="Categories">
-					<ul class="flex flex-wrap justify-center gap-2">
-						<li v-for="category in categories" :key="category.id">
-							<CategoryTile
-								:slug="category.slug"
-								:icon="category.icon"
-								:name="category.name"
-								:selected="categoryIds.includes(category.id)"
-								:disabled="categoriesFull && !categoryIds.includes(category.id)"
-								@click="toggleCategory(category.id)"
-							/>
-						</li>
-					</ul>
-					<UiButton
-						variant="primary"
-						class="w-full"
-						@click="pickerOpen = false"
-					>
-						Done
-					</UiButton>
-				</UiDialog>
-			</fieldset>
+			<CategoryPicker
+				v-model="categoryIds"
+				label="Categories"
+				:min="ACTIVITY_CATEGORIES_MIN"
+				:max="ACTIVITY_CATEGORIES_MAX"
+			/>
 			<fieldset class="space-y-3 rounded-card bg-paper p-4">
 				<legend class="sr-only">Mood</legend>
 				<p class="type-label" aria-hidden="true">Mood</p>

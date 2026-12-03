@@ -35,6 +35,7 @@ export const useNotificationCount = async () => {
 export const useNotificationActions = () => {
 	const { acceptFriend, removeFriend } = useFriendActions();
 	const { acceptRequest, declineRequest } = useParticipationActions();
+	const { acceptInvite, declineInvite } = useGroupActions();
 
 	// Everything shown counts as read: the badge goes away. The list keeps
 	// its dots until it loads again
@@ -52,7 +53,8 @@ export const useNotificationActions = () => {
 			"calendar",
 		]);
 
-	// Only open requests (friend_request, join_request) have answers.
+	// Only open requests (friend_request, join_request, group_invite) have
+	// answers. An accepted group invite joins the group.
 	// message: optional, only for a declined join request (to the person who asked)
 	const accept = async (item: NotificationItem) => {
 		if (item.type === "friend_request") await acceptFriend(item.user.username);
@@ -60,6 +62,7 @@ export const useNotificationActions = () => {
 			await acceptRequest(item.id);
 			await afterJoinAnswer(item.activity.slug);
 		}
+		if (item.type === "group_invite") await acceptInvite(item.id);
 	};
 
 	const decline = async (item: NotificationItem, message?: string) => {
@@ -68,6 +71,7 @@ export const useNotificationActions = () => {
 			await declineRequest(item.id, message);
 			await afterJoinAnswer(item.activity.slug);
 		}
+		if (item.type === "group_invite") await declineInvite(item.id);
 	};
 
 	// Removes one from the list (stored, so it stays away). The card goes at

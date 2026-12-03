@@ -1,0 +1,119 @@
+<script setup lang="ts">
+// A group: members see its chat (GroupChat), the header (photo, name, how
+// many are in it) leads to the group's info page, the info button opens a
+// popup (public or private, members and owner, categories), like the activity
+// chat's. Others see the name,
+// description and Join (GroupJoin): public groups for anyone, private ones
+// only with an open invite, else a 404.
+// No bottom nav (focus layout): the composer sits at the bottom instead
+definePageMeta({ middleware: "auth", layout: "focus" });
+
+const route = useRoute();
+
+// [slug] matches a single route segment, so it is always a string
+const slug = () => route.params.slug as string;
+
+const { group, error } = await useGroup(slug);
+
+throwIfNotFound(error, "Group not found");
+
+useHead({
+	title: () => group.value?.name ?? "Group",
+});
+
+const infoOpen = ref(false);
+
+// "5 members" (the owner included)
+const memberCount = (count: number) =>
+	`${count} ${count === 1 ? "member" : "members"}`;
+const owner = computed(() =>
+	group.value?.isMember
+		? group.value.members.find((member) => member.isOwner)
+		: undefined,
+);
+</script>
+
+<template>
+	<div :class="group?.isMember === false ? '' : 'space-y-4'">
+		<!-- No gap for non-members: the join hero pulls itself up by exactly
+		     the page padding and the header row (-mt-17), like the activity
+		     page -->
+		<!-- Transparent over the join hero (GroupJoin) for non-members -->
+		<NavHeader
+			back="/chats?tab=groups"
+			:transparent="group?.isMember === false"
+			:profile="false"
+		>
+			<template #title>
+				<NuxtLink
+					v-if="group?.isMember"
+					:to="`/chats/groups/${group.slug}/info`"
+					class="flex min-w-0 hover-grow-card items-center gap-2 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
+				>
+					<GroupCover
+						:group="group"
+						class="size-11"
+					/>
+					<span class="min-w-0">
+						<h1 class="truncate text-base font-bold text-ink">
+							{{ group.name }}
+						</h1>
+						<span class="block truncate text-sm text-muted">
+							{{ memberCount(group.members.length) }}
+						</span>
+					</span>
+				</NuxtLink>
+			</template>
+			<button
+				v-if="group?.isMember"
+				type="button"
+				aria-label="Chat info"
+				aria-haspopup="dialog"
+				class="inline-flex size-11 hover-grow cursor-pointer items-center justify-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
+				@click="infoOpen = true"
+			>
+				<Icon name="nav:info" class="size-6" aria-hidden="true" />
+			</button>
+		</NavHeader>
+
+		<!-- 404 shows the error page -->
+		<UiAlert v-if="error" type="error">{{ apiErrorMessage(error) }}</UiAlert>
+		<GroupChat v-else-if="group?.isMember" :slug="group.slug" />
+		<GroupJoin v-else-if="group" :group="group" />
+		<UiSkeleton v-else />
+
+		<!-- Who can be in the chat, who is, the categories: one paper card like
+		     the activity chat's popup -->
+		<UiDialog
+			v-if="group?.isMember"
+			v-model:open="infoOpen"
+			title="Chat"
+		>
+			<div class="rounded-card bg-paper px-4 py-2">
+				<ActivityInfoRow
+					v-if="group.isPublic"
+					icon="nav:globe"
+					title="Public group"
+					detail="Anyone can find and join it in Discover."
+				/>
+				<ActivityInfoRow
+					v-else
+					icon="nav:lock"
+					title="Private group"
+					detail="Just for members. Any member can invite people."
+				/>
+				<ActivityInfoRow
+					icon="nav:users"
+					:title="memberCount(group.members.length)"
+					:detail="owner ? `${owner.username} is the owner` : undefined"
+				/>
+				<ActivityInfoRow
+					v-if="group.categories.length"
+					icon="nav:categories"
+					:title="group.categories.map((c) => c.name).join(', ')"
+					:detail="group.categories.length === 1 ? 'Category' : 'Categories'"
+				/>
+			</div>
+		</UiDialog>
+	</div>
+</template>

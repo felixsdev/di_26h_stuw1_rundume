@@ -286,6 +286,22 @@ const onLeave = () => {
 								View Participants
 							</button>
 						</ActivityInfoRow>
+						<!-- Posted in a group: its name, the pill opens it -->
+						<ActivityInfoRow
+							v-if="activity.group"
+							icon="nav:chats"
+							:title="activity.group.name"
+							:detail="activity.membersOnly ? 'Group members only' : 'Group'"
+						>
+							<!-- The group's overview. Non-members (a public group) are
+							     sent on from there to its join view -->
+							<NuxtLink
+								:to="`/chats/groups/${activity.group.slug}/info`"
+								class="flex h-11 shrink-0 hover-grow items-center rounded-pill bg-cream px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
+							>
+								Show group
+							</NuxtLink>
+						</ActivityInfoRow>
 						<!-- The creator, laid out like the rows above with their avatar
 					     as the icon. Only the round buttons are links: their profile
 					     and the direct chat (not on the own activity) -->

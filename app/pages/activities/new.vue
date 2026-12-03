@@ -1,11 +1,27 @@
 <script setup lang="ts">
 // Only for logged-in users, see app/middleware/auth.ts. Focus layout: the
-// form's action bar takes the bottom nav's place
+// form's action bar takes the bottom nav's place.
+// ?group=slug (from a group's info page): posted in that group, which it
+// returns to afterwards
 definePageMeta({ middleware: "auth", layout: "focus" });
 
 useHead({
 	title: "New activity",
 });
+
+const route = useRoute();
+const groupSlug =
+	typeof route.query.group === "string" ? route.query.group : null;
+// Only members get the whole group (the API checks again when saving)
+const { group: groupView, error: groupError } = groupSlug
+	? await useGroup(groupSlug, { lazy: false })
+	: { group: ref(null), error: ref(null) };
+const group = computed(() =>
+	groupView.value?.isMember
+		? { slug: groupView.value.slug, name: groupView.value.name }
+		: null,
+);
+const backTo = groupSlug ? `/chats/groups/${groupSlug}/info` : "/calendar";
 
 const { createActivity, saveActivityPhoto } = useActivityActions();
 
@@ -21,14 +37,28 @@ const onCreate = async (values: ActivityInput, photo: PhotoChange) => {
 			replace: true,
 		});
 	}
+	// The group's page lists it (refreshed, it was loaded before)
+	if (group.value) {
+		await refreshNuxtData(`group-${group.value.slug}`);
+		return navigateTo(backTo, { replace: true });
+	}
 	return navigateTo("/calendar");
 };
 </script>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/calendar" title="New activity" :profile="false" />
+		<NavHeader :close="backTo" title="New activity" :profile="false" />
+		<UiAlert v-if="groupSlug && (groupError || !group)" type="error">
+			{{
+				groupError
+					? apiErrorMessage(groupError)
+					: "Only members can post activities in this group."
+			}}
+		</UiAlert>
 		<ActivityForm
+			v-else
+			:group="group"
 			submit-label="Create activity"
 			loading-label="Creating..."
 			:save="onCreate"

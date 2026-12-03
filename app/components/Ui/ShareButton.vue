@@ -10,7 +10,7 @@
 const props = defineProps<{
 	title: string;
 	path: string;
-	kind: "activity" | "profile";
+	kind: "activity" | "profile" | "group";
 	icon?: boolean;
 }>();
 // Two roots (button and popup): classes like flex-1 go to the button
@@ -31,8 +31,13 @@ const {
 	() => props.path,
 );
 
-const heading = computed(() =>
-	props.kind === "activity" ? "Share activity" : "Share profile",
+const heading = computed(
+	() =>
+		({
+			activity: "Share activity",
+			profile: "Share profile",
+			group: "Share group",
+		})[props.kind],
 );
 
 const onInstagram = async () => {
