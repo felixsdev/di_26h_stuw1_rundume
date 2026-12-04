@@ -8,18 +8,12 @@
 		<!-- Closes the welcome screen: back to where the user came from
 		     (Discover without history), top left like on every page -->
 		<NavBackButton to="/" close class="self-start" />
-		<!-- Placeholder illustration: one blob with an activity icon on it -->
-		<div
-			class="relative mx-auto grid h-80 w-64 place-items-center"
-			aria-hidden="true"
-		>
-			<Icon name="dot:peach-1" class="absolute inset-0 size-full text-peach" />
-			<Icon name="activity:hiking" class="relative size-32 text-ink" />
+		<!-- Chummli spinning through his poses. The box keeps its size while the
+		     client-only canvas loads, so the text below doesn't jump -->
+		<div class="mx-auto aspect-square w-full max-w-96">
+			<Chummli />
 		</div>
-		<h1 class="type-title">{{ $t("onboarding.welcome.title") }}</h1>
-		<p class="text-base text-muted">
-			{{ $t("onboarding.welcome.intro") }}
-		</p>
+		<h1 class="type-title mx-auto mt-4 max-w-80 text-center text-[2.5rem]/12">{{ $t("onboarding.welcome.title") }}</h1>
 		<UiActionBar sticky class="mt-auto">
 			<NuxtLink
 				to="/login"
