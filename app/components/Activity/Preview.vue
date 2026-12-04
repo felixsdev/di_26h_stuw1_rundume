@@ -2,7 +2,7 @@
 // Preview of a tapped pin on the Discover map: one paper card with the cover,
 // tags (room left, status) and title on top (not a link), two lines
 // of the description, date and place as an icon list and two
-// buttons: "All details" and the action
+// buttons with a nav: icon: "All details" and the action
 // (Join / Request to join, Chat once in, Sign in to join when logged out).
 // The place name is looked up in the browser like ActivityMeetingPoint.
 // Usage: <ActivityPreview :activity="point" />
@@ -100,6 +100,7 @@ const canJoin = computed(
 		<UiAlert v-if="error" type="error">{{ error }}</UiAlert>
 		<div class="flex gap-2">
 			<UiButton :to="`/activities/${activity.slug}`" on-paper class="flex-1">
+				<Icon name="nav:info" class="size-5" aria-hidden="true" />
 				{{ $t("activity.preview.allDetails") }}
 			</UiButton>
 			<UiButton
@@ -108,6 +109,7 @@ const canJoin = computed(
 				variant="primary"
 				class="flex-1"
 			>
+				<Icon name="nav:log-in" class="size-5" aria-hidden="true" />
 				{{ $t("activity.signInToJoin") }}
 			</UiButton>
 			<UiButton
@@ -118,6 +120,7 @@ const canJoin = computed(
 				variant="primary"
 				class="flex-1"
 			>
+				<Icon name="nav:chats" class="size-5" aria-hidden="true" />
 				{{ $t("common.chat") }}
 			</UiButton>
 			<UiButton
@@ -125,6 +128,7 @@ const canJoin = computed(
 				disabled
 				class="flex-1"
 			>
+				<Icon name="nav:send" class="size-5" aria-hidden="true" />
 				{{ $t("activity.requested") }}
 			</UiButton>
 			<UiButton
@@ -134,6 +138,12 @@ const canJoin = computed(
 				class="flex-1"
 				@click="onJoin"
 			>
+				<!-- Request: send, Join: + -->
+				<Icon
+					:name="activity.requires_approval ? 'nav:send' : 'nav:create'"
+					class="size-5"
+					aria-hidden="true"
+				/>
 				<template v-if="busy">
 					{{
 						activity.requires_approval
