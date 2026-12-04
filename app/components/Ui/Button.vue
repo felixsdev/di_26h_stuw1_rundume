@@ -50,7 +50,7 @@ const color = computed(
 		:is="to ? NuxtLink : 'button'"
 		:to="to"
 		:type="to ? undefined : 'button'"
-		class="inline-flex min-h-12 hover-grow cursor-pointer items-center justify-center gap-2 rounded-pill text-center text-base font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:bg-sand disabled:text-muted"
+		class="inline-flex min-h-12 hover-grow cursor-pointer items-center justify-center gap-2 rounded-pill text-center text-base leading-tight font-bold text-balance *:shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:bg-sand disabled:text-muted"
 		:class="[color, icon ? 'size-12 shrink-0' : 'px-6']"
 	>
 		<slot />
