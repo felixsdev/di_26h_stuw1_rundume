@@ -118,7 +118,7 @@ const foundGroups = computed(() =>
 					</ul>
 					<UiNudgeCard
 						v-if="!search.trim()"
-						to="/friends/add"
+						to="/chats/direct"
 						:title="$t('chat.nudgeDirect')"
 						:text="$t('chat.nudgeDirectText')"
 					/>
