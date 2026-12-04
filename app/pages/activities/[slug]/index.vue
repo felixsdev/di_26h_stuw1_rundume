@@ -238,32 +238,62 @@ const onLeave = () => {
 				<div class="mt-6 space-y-8 motion-safe:animate-fade-in">
 					<UiDialog v-model:open="goingOpen" :title="$t('activity.whosGoing')">
 						<ul class="rounded-card bg-paper px-4 py-1">
+							<!-- Like the organizer row: only the round buttons are links,
+							     their profile and the direct chat (none on your own row) -->
 							<li
 								v-for="participant in activity.participants"
 								:key="participant.id"
+								class="flex min-h-12 items-center gap-4 py-3"
 							>
-								<NuxtLink
-									:to="userUrl(participant.username)"
-									class="group flex min-h-12 press-card items-center gap-4 py-3 focus-visible:outline-2 focus-visible:outline-ink"
-									@click="goingOpen = false"
-								>
-									<UiAvatar
-										:name="participant.username"
-										:photo="participant.photo"
-										class="size-10 text-base"
-									/>
-									<span class="min-w-0 flex-1 truncate text-base font-bold">
+								<UiAvatar
+									:name="participant.username"
+									:photo="participant.photo"
+									class="size-10 text-base"
+								/>
+								<!-- Name with the creator tag right after it, the buttons at
+								     the end -->
+								<div class="flex min-w-0 flex-1 items-center gap-2">
+									<span class="min-w-0 truncate text-base font-bold">
 										{{ participant.username }}
 									</span>
-									<UiTag v-if="participant.status === 'owner'" type="info">
+									<UiTag
+										v-if="participant.status === 'owner'"
+										type="info"
+										class="shrink-0"
+									>
 										{{ $t("activity.creator") }}
 									</UiTag>
-									<Icon
-										name="nav:chevron-right"
-										class="size-5 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
-										aria-hidden="true"
-									/>
-								</NuxtLink>
+									<UiTag v-if="participant.isMe" type="dark" class="shrink-0">
+										{{ $t("activity.you") }}
+									</UiTag>
+								</div>
+								<!-- No buttons on your own row -->
+								<div v-if="!participant.isMe" class="flex shrink-0 gap-2">
+									<NuxtLink
+										:to="userUrl(participant.username)"
+										:aria-label="
+											$t('chat.profileOf', {
+												username: participant.username,
+											})
+										"
+										class="grid size-11 hover-grow place-items-center rounded-pill bg-cream text-ink focus-visible:outline-2 focus-visible:outline-ink"
+										@click="goingOpen = false"
+									>
+										<Icon name="nav:profile" class="size-5" aria-hidden="true" />
+									</NuxtLink>
+									<NuxtLink
+										:to="directChatUrl(participant.username)"
+										:aria-label="
+											$t('activity.chatWith', {
+												username: participant.username,
+											})
+										"
+										class="grid size-11 hover-grow place-items-center rounded-pill bg-cream text-ink focus-visible:outline-2 focus-visible:outline-ink"
+										@click="goingOpen = false"
+									>
+										<Icon name="nav:chats" class="size-5" aria-hidden="true" />
+									</NuxtLink>
+								</div>
 							</li>
 						</ul>
 					</UiDialog>
@@ -328,12 +358,11 @@ const onLeave = () => {
 						</ActivityInfoRow>
 						<!-- The creator, laid out like the rows above with their avatar
 					     as the icon. Only the round buttons are links: their profile
-					     and the direct chat (not on the own activity) -->
+					     and the direct chat (none on the own activity) -->
 						<div v-if="activity.organizer" class="flex items-center gap-4 py-2">
 							<UiAvatar
 								:name="activity.organizer.username"
 								:photo="activity.organizer.photo"
-								square
 								class="size-12 shrink-0 text-section"
 							/>
 							<div class="min-w-0 flex-1">
@@ -344,7 +373,7 @@ const onLeave = () => {
 									{{ activity.organizer.username }}
 								</p>
 							</div>
-							<div class="flex shrink-0 gap-2">
+							<div v-if="!activity.isOwner" class="flex shrink-0 gap-2">
 								<NuxtLink
 									:to="userUrl(activity.organizer.username)"
 									:aria-label="
@@ -357,7 +386,6 @@ const onLeave = () => {
 									<Icon name="nav:profile" class="size-5" aria-hidden="true" />
 								</NuxtLink>
 								<NuxtLink
-									v-if="!activity.isOwner"
 									:to="directChatUrl(activity.organizer.username)"
 									:aria-label="
 										$t('activity.chatWith', {
