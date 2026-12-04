@@ -44,14 +44,6 @@ const onDeleteAccount = () =>
 					Language
 				</UiSettingsRow>
 				<UiSettingsRow
-					icon="nav:ruler"
-					blob="dot:vanilla-1"
-					color="text-vanilla"
-					soon
-				>
-					Units
-				</UiSettingsRow>
-				<UiSettingsRow
 					icon="nav:bell"
 					blob="dot:peach-1"
 					color="text-peach"
