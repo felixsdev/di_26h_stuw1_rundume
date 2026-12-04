@@ -455,7 +455,7 @@
 		"usernameTitle": "Letters, numbers and _ . - only",
 		"usernameHint": "{min} to {max} characters: letters, numbers and _ . -",
 		"friend": {
-			"add": "Add friend",
+			"add": "Add",
 			"requested": "Requested",
 			"accept": "Accept",
 			"friends": "Friends",
