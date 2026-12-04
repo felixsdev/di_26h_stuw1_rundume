@@ -1,14 +1,15 @@
 <script setup lang="ts">
-// A group's info page (from the chat header), members only, laid out like an
+// A group's info page (from the Groups tab and the chat header), members only, laid out like an
 // activity or a profile: the hero (cover, name, Public/Private and category
 // tags, description), then the members (avatars, a tap opens the list) and
-// the upcoming group activities (+ New activity). Any member invites people
+// the upcoming group activities. Any member invites people
 // (Invite, /chats/groups/:slug/invite). Action bar: Edit (owner) or Leave
 // (everyone else), Chat and, for public groups, Share. The owner also makes
 // a member owner or removes them (tap them in the list). Each asks first.
 // Nobody leaves while they're in an upcoming activity of the group (the API
 // refuses it, the popup says so instead of asking).
-// Focus layout: no bottom nav, back leads to the chat
+// Focus layout: no bottom nav. Back goes where it came from (the Groups tab
+// or the chat), opened directly to the Groups tab
 definePageMeta({ middleware: "auth", layout: "focus" });
 
 const route = useRoute();
@@ -145,7 +146,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 
 <template>
 	<div>
-		<NavHeader :back="`/chats/groups/${slug()}`" transparent :profile="false" />
+		<NavHeader back="/chats?tab=groups" transparent :profile="false" />
 
 		<UiAlert v-if="error" type="error" class="mt-4">
 			{{ apiErrorMessage(error) }}
@@ -231,10 +232,6 @@ const NuxtLink = resolveComponent("NuxtLink");
 							<ActivityCard :activity="activity" />
 						</li>
 					</ul>
-					<UiButton class="w-full" :to="`/activities/new?group=${group.slug}`">
-						<Icon name="nav:create" class="size-5" aria-hidden="true" />
-						New activity
-					</UiButton>
 				</section>
 			</div>
 

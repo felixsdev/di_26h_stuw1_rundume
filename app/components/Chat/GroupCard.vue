@@ -1,14 +1,14 @@
 <script setup lang="ts">
 // Group chat card (/chats, Groups tab), laid out like ChatCard: the group's
 // cover (GroupCover: photo or icon), bold name with the time of the last
-// message, that message. now: taken on the server (useState), so the times
-// match
+// message, that message. Opens the group's overview (info page), which leads
+// on to the chat. now: taken on the server (useState), so the times match
 defineProps<{ group: GroupSummary; now: string }>();
 </script>
 
 <template>
 	<NuxtLink
-		:to="`/chats/groups/${group.slug}`"
+		:to="`/chats/groups/${group.slug}/info`"
 		class="flex hover-grow-card items-center gap-4 rounded-card bg-paper p-2 focus-visible:outline-2 focus-visible:outline-ink motion-safe:animate-fade-in"
 	>
 		<GroupCover
