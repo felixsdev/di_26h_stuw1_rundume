@@ -52,6 +52,7 @@ export default defineNuxtConfig({
 					"/notifications",
 					"/calendar",
 					"/settings",
+					"/settings/**",
 					"/safety",
 					"/onboarding",
 					"/confirm",
@@ -66,7 +67,30 @@ export default defineNuxtConfig({
 			),
 		},
 	},
-	modules: ["@nuxtjs/supabase", "@nuxt/icon", "@nuxt/fonts"],
+	modules: ["@nuxtjs/supabase", "@nuxt/icon", "@nuxt/fonts", "@nuxtjs/i18n"],
+	// German (the main language, used in Switzerland) and English (the base:
+	// keys and fallback text). Texts in i18n/locales/, Vue I18n options in
+	// i18n/i18n.config.ts. Another language: one more entry here and its file.
+	// Same URLs for every language; the choice lives in the "lang" cookie and,
+	// for logged-in users, in profiles.language (useLanguage.ts).
+	// First visit: the browser's language if it's one of these, else German
+	// Docs: https://i18n.nuxtjs.org/docs/api/options
+	i18n: {
+		strategy: "no_prefix",
+		defaultLocale: "de",
+		locales: [
+			{ code: "de", language: "de-CH", name: "Deutsch", file: "de.json" },
+			{ code: "en", language: "en-GB", name: "English", file: "en.json" },
+		],
+		detectBrowserLanguage: {
+			useCookie: true,
+			cookieKey: "lang",
+			fallbackLocale: "de",
+		},
+		vueI18n: "i18n.config.ts",
+		// Server routes translate their error messages with useTranslation(event)
+		experimental: { localeDetector: "localeDetector.ts" },
+	},
 	fonts: {
 		// Downloaded at build time and served from our own origin (CSP stays 'self').
 		// Bricolage Grotesque only bold (titles), Satoshi (Fontshare) for the rest
