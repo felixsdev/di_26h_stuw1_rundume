@@ -47,14 +47,19 @@ export type GroupDiscoverItem = Pick<
 	categories: CategorySummary[];
 };
 
+// Someone in a group (GroupView)
+export type GroupMember = UserSummary & { isOwner: boolean };
+
 // GET /api/groups/:slug: members get the whole group, others (a public
-// group, or invited to a private one) only what they need to join
+// group, or invited to a private one) what they need to join: also who is in it
 export type GroupView =
 	| (GroupBase & {
 			isMember: false;
 			isPublic: boolean;
 			// Who invited them, while the invite is open (null = none)
 			invitedBy: UserSummary | null;
+			// Owner first, then by name
+			members: GroupMember[];
 	  })
 	| (GroupBase & {
 			isMember: true;
@@ -64,7 +69,7 @@ export type GroupView =
 			// By name
 			categories: CategorySummary[];
 			// Owner first, then by name
-			members: (UserSummary & { isOwner: boolean })[];
+			members: GroupMember[];
 			// Upcoming, soonest first. membersOnly: only the group's members
 			// see it. Who is in one (status) can't leave the group yet
 			activities: (ActivitySummary & { membersOnly: boolean })[];

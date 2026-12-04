@@ -1,8 +1,28 @@
 // GET /api/groups/:slug → one group (GroupView).
 // Members get everything: categories, members and upcoming group activities.
-// Others only get the name, description and photo, to join: a public group
-// for anyone, a private one only with an open invite (and who sent it).
-// Anything else is a 404, so private groups can't be found by their slug
+// Others get the name, description, photo and who is in it, to join: a
+// public group for anyone, a private one only with an open invite (and who
+// sent it). Anything else is a 404, so private groups can't be found by
+// their slug
+
+// Who is in the group, owner first, then by name
+const loadMembers = async (group: { id: string; owner_id: string }) => {
+	const { data, error } = await supabase
+		.from("group_members")
+		.select("user_id, profiles(username, photo_path)")
+		.eq("group_id", group.id);
+	if (error) throw dbError(error);
+	return data
+		.map((row) => ({
+			...toUserSummary(row.profiles),
+			isOwner: row.user_id === group.owner_id,
+		}))
+		.sort(
+			(a, b) =>
+				Number(b.isOwner) - Number(a.isOwner) ||
+				a.username.localeCompare(b.username),
+		);
+};
 
 export default defineEventHandler(async (event): Promise<GroupView> => {
 	const { user, group, member } = await requireGroup(event);
@@ -24,15 +44,13 @@ export default defineEventHandler(async (event): Promise<GroupView> => {
 			...base,
 			isMember: false,
 			invitedBy: invite ? toUserSummary(invite.inviter) : null,
+			members: await loadMembers(group),
 		};
 	}
 
 	// Independent of each other, so they run at the same time
 	const [members, categories, activities] = await Promise.all([
-		supabase
-			.from("group_members")
-			.select("user_id, profiles(username, photo_path)")
-			.eq("group_id", group.id),
+		loadMembers(group),
 		// The join table wraps each category: [{ categories: {...} }]
 		supabase
 			.from("groups_has_categories")
@@ -47,20 +65,8 @@ export default defineEventHandler(async (event): Promise<GroupView> => {
 			.gt("starts_at", new Date().toISOString())
 			.order("starts_at"),
 	]);
-	if (members.error) throw dbError(members.error);
 	if (categories.error) throw dbError(categories.error);
 	if (activities.error) throw dbError(activities.error);
-
-	const list = members.data
-		.map((row) => ({
-			...toUserSummary(row.profiles),
-			isOwner: row.user_id === group.owner_id,
-		}))
-		.sort(
-			(a, b) =>
-				Number(b.isOwner) - Number(a.isOwner) ||
-				a.username.localeCompare(b.username),
-		);
 
 	return {
 		...base,
@@ -71,7 +77,7 @@ export default defineEventHandler(async (event): Promise<GroupView> => {
 		categories: categories.data
 			.map((row) => row.categories)
 			.sort((a, b) => a.name.localeCompare(b.name)),
-		members: list,
+		members,
 		// Same order as the rows, so members_only is added by index
 		activities: (await withParticipation(activities.data, user.sub)).map(
 			(summary, index) => ({
