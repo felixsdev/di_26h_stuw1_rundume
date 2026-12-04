@@ -146,17 +146,23 @@ const foundGroups = computed(() =>
 					{{ apiErrorMessage(groupsError) }}
 				</UiAlert>
 				<template v-else-if="foundGroups">
-					<p v-if="groups?.length === 0" class="text-base text-muted">
-						{{ $t("chat.emptyGroups") }}
-					</p>
-					<p v-else-if="foundGroups.length === 0" class="text-base text-muted">
+					<p
+						v-if="groups?.length !== 0 && foundGroups.length === 0"
+						class="text-base text-muted"
+					>
 						{{ $t("chat.noGroupsMatch", { term: search.trim() }) }}
 					</p>
-					<ul v-else class="space-y-2">
+					<ul v-else-if="foundGroups.length > 0" class="space-y-2">
 						<li v-for="group in foundGroups" :key="group.slug">
 							<ChatGroupCard :group="group" :now="now" />
 						</li>
 					</ul>
+					<UiNudgeCard
+						v-if="!search.trim()"
+						to="/chats/groups/discover"
+						:title="$t('chat.nudgeGroups')"
+						:text="$t('chat.nudgeGroupsText')"
+					/>
 				</template>
 				<UiSkeleton v-else />
 			</template>
