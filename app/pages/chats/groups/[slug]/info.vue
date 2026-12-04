@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// A group's info page (from the Groups tab and the chat header), members only, laid out like an
-// activity or a profile: the hero (cover, name, Public/Private and category
-// tags, description), then the members (avatars, a tap opens the list) and
-// the upcoming group activities. Any member invites people
+// A group's info page (from the Groups tab and the chat header), members
+// only, laid out like an activity or a profile: the hero (cover, name,
+// Public/Private tag, description), then its categories (GroupCategories),
+// the members (avatars, a tap opens the list) and the upcoming group
+// activities. Any member invites people
 // (Invite, /chats/groups/:slug/invite). Action bar: Edit (owner) or Leave
 // (everyone else), Chat and, for public groups, Share. The owner also makes
 // a member owner or removes them (tap them in the list). Each asks first.
@@ -10,8 +11,6 @@
 // refuses it, the popup says so instead of asking).
 // Focus layout: no bottom nav. Back goes where it came from (the Groups tab
 // or the chat), opened directly to the Groups tab
-// Category names in the app's language
-const categoryName = useCategoryName();
 definePageMeta({ middleware: "auth", layout: "focus" });
 
 const route = useRoute();
@@ -179,9 +178,6 @@ const NuxtLink = resolveComponent("NuxtLink");
 							/>
 							{{ group.isPublic ? $t("common.public") : $t("common.private") }}
 						</UiTag>
-						<UiTag v-for="category in group.categories" :key="category.id">
-							{{ categoryName(category) }}
-						</UiTag>
 					</p>
 				</template>
 				<!-- Under the title like an activity's description -->
@@ -195,6 +191,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 
 			<!-- 24 px under the title, sections 32 px apart (styleguide) -->
 			<div class="mt-6 space-y-8 motion-safe:animate-fade-in">
+				<GroupCategories :categories="group.categories" />
 				<!-- Like the friends card on a profile -->
 				<section class="space-y-3">
 					<h2 class="type-section">{{ $t("group.members") }}</h2>
