@@ -502,13 +502,11 @@
 	"error": {
 		"notFound": "Seite nicht gefunden",
 		"generic": "Etwas ist schiefgelaufen",
-		"code": "Fehler {status}",
-		"wrongTurn": "Da hast du dich wohl verlaufen.",
+		"pageMissing": "Diese Seite gibt es nicht.",
+		"pageMissingText": "Vielleicht hat der Link einen Tippfehler oder die Aktivität ist schon vorbei.",
 		"frozen": "Bei uns ist etwas eingefroren.",
-		"notFoundText": "Diese Seite gibt es nicht oder sie wurde verschoben. Vielleicht ist die Aktivität vorbei oder der Link hat einen Tippfehler.",
-		"unexpected": "Ein unerwarteter Fehler ist aufgetreten. Versuch es gleich nochmal.",
-		"backToDiscover": "Zurück zu Entdecken",
-		"browseCategories": "Kategorien ansehen"
+		"frozenText": "Versuch es gleich nochmal.",
+		"backToDiscover": "Zurück zu Entdecken"
 	},
 	"calendar": {
 		"title": "Kalender",
