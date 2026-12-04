@@ -5,8 +5,9 @@
 // Each result shows where you stand: Add, Requested, Accept or Friends
 definePageMeta({ middleware: "auth", layout: "focus" });
 
+const { t } = useI18n();
 useHead({
-	title: "Find friends",
+	title: () => t("profile.findFriends"),
 });
 
 const search = ref("");
@@ -29,10 +30,14 @@ const run = async (
 
 <template>
 	<div class="space-y-4">
-		<NavHeader back="/profile" title="Find friends" :profile="false" />
+		<NavHeader
+			back="/profile"
+			:title="$t('profile.findFriends')"
+			:profile="false"
+		/>
 
 		<label class="relative block">
-			<span class="sr-only">Search by username</span>
+			<span class="sr-only">{{ $t("friends.searchLabel") }}</span>
 			<Icon
 				name="nav:search"
 				class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink"
@@ -41,7 +46,7 @@ const run = async (
 			<input
 				v-model="search"
 				type="search"
-				placeholder="Search by username"
+				:placeholder="$t('friends.searchLabel')"
 				autocomplete="off"
 				autocapitalize="off"
 				class="field rounded-pill! pl-12"
@@ -51,7 +56,7 @@ const run = async (
 		<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
 
 		<p v-if="!ready" class="text-sm text-muted">
-			Type at least {{ USER_SEARCH_MIN }} letters of a username.
+			{{ $t("friends.typeMore", { min: USER_SEARCH_MIN }) }}
 		</p>
 		<UiAlert v-else-if="error" type="error">
 			{{ apiErrorMessage(error) }}
@@ -60,7 +65,7 @@ const run = async (
 			v-else-if="users && !users.length && !pending"
 			class="text-base text-muted"
 		>
-			No one found for “{{ term }}”.
+			{{ $t("friends.noneFound", { term }) }}
 		</p>
 		<ul v-else-if="users" class="space-y-2">
 			<!-- The whole card opens the profile (like the friends list): the
@@ -91,7 +96,7 @@ const run = async (
 					:disabled="busy === person.username"
 					@click="run(addFriend, person.username)"
 				>
-					Add
+					{{ $t("common.add") }}
 				</UiButton>
 				<UiButton
 					v-else-if="person.friendship === 'incoming'"
@@ -100,14 +105,18 @@ const run = async (
 					:disabled="busy === person.username"
 					@click="run(acceptFriend, person.username)"
 				>
-					Accept
+					{{ $t("profile.friend.accept") }}
 				</UiButton>
 				<UiTag
 					v-else
 					:type="person.friendship === 'friends' ? 'dark' : 'taupe'"
 					class="mr-2"
 				>
-					{{ person.friendship === "friends" ? "Friends" : "Requested" }}
+					{{
+						person.friendship === "friends"
+							? $t("profile.friend.friends")
+							: $t("profile.friend.requested")
+					}}
 				</UiTag>
 			</li>
 		</ul>

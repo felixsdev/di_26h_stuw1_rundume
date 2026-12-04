@@ -59,15 +59,17 @@ const id = useId();
 				aria-hidden="true"
 			/>
 			<span class="min-w-0 flex-1">
-				<span class="block type-label">Location</span>
+				<span class="block type-label">{{
+					$t("activity.location.label")
+				}}</span>
 				<span
 					class="block truncate text-base"
 					:class="point ? 'text-ink' : 'text-muted'"
 				>
 					{{
 						point
-							? (name ?? "Set on the map")
-							: "Search an address or meeting point"
+							? (name ?? $t("activity.location.setOnMap"))
+							: $t("activity.location.searchPrompt")
 					}}
 				</span>
 			</span>
@@ -78,9 +80,9 @@ const id = useId();
 			/>
 		</button>
 
-		<UiDialog v-model:open="open" title="Location">
+		<UiDialog v-model:open="open" :title="$t('activity.location.label')">
 			<label :for="`${id}-search`" class="relative block">
-				<span class="sr-only">Search an address</span>
+				<span class="sr-only">{{ $t("activity.location.search") }}</span>
 				<Icon
 					name="nav:search"
 					class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink"
@@ -91,7 +93,7 @@ const id = useId();
 					v-model="query"
 					type="search"
 					autocomplete="off"
-					placeholder="Search an address"
+					:placeholder="$t('activity.location.search')"
 					class="field rounded-pill! pl-12"
 				/>
 			</label>
@@ -112,7 +114,7 @@ const id = useId();
 					</button>
 				</li>
 			</ul>
-			<p class="text-sm text-muted">Or tap the map to set the pin</p>
+			<p class="text-sm text-muted">{{ $t("activity.location.tapMap") }}</p>
 			<!-- Only mounted while open: every mount is one Mapbox map load -->
 			<div class="h-72 overflow-hidden rounded-card bg-sand">
 				<MapView
@@ -123,7 +125,7 @@ const id = useId();
 				/>
 			</div>
 			<UiButton variant="primary" class="w-full" @click="open = false">
-				Done
+				{{ $t("common.done") }}
 			</UiButton>
 		</UiDialog>
 	</div>

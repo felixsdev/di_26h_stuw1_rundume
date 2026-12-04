@@ -6,6 +6,8 @@
 // onPaper: on a paper card the paper parts (arrows, today, years) are cream
 // Emits "pick" after a tap on a day, so a popup can close.
 // Usage: <UiCalendar v-model="day" :min="today" @pick="open = false" />
+// Dates in the app's language
+const { formatDayKey } = useDates();
 const props = defineProps<{
 	min?: string;
 	max?: string;
@@ -45,16 +47,19 @@ const showKey = (key: string) => {
 showKey(startKey());
 watch(model, (key) => key && showKey(key));
 
-// "December 2026" (UTC: only the date matters, no time zone)
+// "December 2026" / "Dezember 2026" (UTC: only the date matters, no time
+// zone), in the app's language
+const { t, localeProperties } = useI18n();
 const monthName = computed(() =>
-	new Intl.DateTimeFormat("en-GB", {
+	new Intl.DateTimeFormat(localeProperties.value.language, {
 		month: "long",
 		year: "numeric",
 		timeZone: "UTC",
 	}).format(Date.UTC(view.value.year, view.value.month, 1)),
 );
 
-const WEEKDAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+// Two letters each, Monday first
+const weekdays = computed(() => t("dates.weekdays").split(", "));
 
 // Blank cells before the 1st (Monday first), then the days
 const cells = computed(() => {
@@ -133,7 +138,7 @@ const arrow =
 			<button
 				type="button"
 				:class="[arrow, surface]"
-				aria-label="Previous month"
+				:aria-label="$t('ui.previousMonth')"
 				:disabled="!canPrev || pickingYear"
 				@click="shiftMonth(-1)"
 			>
@@ -160,7 +165,7 @@ const arrow =
 			<button
 				type="button"
 				:class="[arrow, surface]"
-				aria-label="Next month"
+				:aria-label="$t('ui.nextMonth')"
 				:disabled="!canNext || pickingYear"
 				@click="shiftMonth(1)"
 			>
@@ -189,7 +194,7 @@ const arrow =
 
 		<div v-else class="grid grid-cols-7 justify-items-center gap-y-1">
 			<span
-				v-for="weekday in WEEKDAYS"
+				v-for="weekday in weekdays"
 				:key="weekday"
 				class="grid h-8 place-items-center type-label"
 				aria-hidden="true"

@@ -38,7 +38,7 @@ export default defineEventHandler(async (event): Promise<GroupView> => {
 	if (!member) {
 		const invite = await findOpenInvite(group.id, user.sub);
 		if (!group.is_public && !invite) {
-			throw createError({ status: 404, message: "Group not found." });
+			throw await apiError(event, 404, "errors.groupNotFound");
 		}
 		return {
 			...base,

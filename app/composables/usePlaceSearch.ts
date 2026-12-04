@@ -24,20 +24,22 @@ type Feature = {
 };
 
 export const usePlaceSearch = ({ addresses = false } = {}) => {
+	const { locale } = useNuxtApp().$i18n;
 	const token = useRuntimeConfig().public.mapboxToken;
-	const common = {
+	// Read on each request: names in the app's language ("de", "en")
+	const common = () => ({
 		access_token: token,
 		country: "ch",
 		types: addresses ? "address,street,place,locality" : "place,locality",
-		language: "en",
-	};
+		language: locale.value,
+	});
 
 	const search = async (query: string): Promise<PlaceResult[]> => {
 		const { features } = await $fetch<{ features: Feature[] }>(
 			`${GEOCODING}/forward`,
 			{
 				query: {
-					...common,
+					...common(),
 					q: query,
 					limit: 5,
 					// Nearby places first
@@ -58,7 +60,7 @@ export const usePlaceSearch = ({ addresses = false } = {}) => {
 	const placeAt = async (point: MapPoint) => {
 		const { features } = await $fetch<{ features: Feature[] }>(
 			`${GEOCODING}/reverse`,
-			{ query: { ...common, longitude: point.lng, latitude: point.lat } },
+			{ query: { ...common(), longitude: point.lng, latitude: point.lat } },
 		);
 		const properties = features[0]?.properties;
 		return properties
@@ -78,6 +80,7 @@ export const usePlaceSearch = ({ addresses = false } = {}) => {
 // dropped. Used by FilterChips and ActivityLocationField
 export const usePlaceQuery = (options: { addresses?: boolean } = {}) => {
 	const { search } = usePlaceSearch(options);
+	const { t } = useNuxtApp().$i18n;
 	const query = ref("");
 	const results = ref<PlaceResult[]>([]);
 	const searchError = ref("");
@@ -97,7 +100,7 @@ export const usePlaceQuery = (options: { addresses?: boolean } = {}) => {
 				const found = await search(text.trim());
 				if (request === latest) results.value = found;
 			} catch {
-				if (request === latest) searchError.value = "Search failed. Try again.";
+				if (request === latest) searchError.value = t("errors.searchFailed");
 			}
 		}, 300);
 	});

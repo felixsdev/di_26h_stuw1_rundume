@@ -3,8 +3,9 @@
 // ProfileView's action bar (Edit profile, Share) takes the bottom nav's place
 definePageMeta({ middleware: "auth", layout: "focus" });
 
+const { t } = useI18n();
 useHead({
-	title: "Profile",
+	title: () => t("nav.profile"),
 });
 
 // The own profile as others see it; settings are behind the header button
@@ -21,7 +22,7 @@ const { profile, error } = await usePublicProfile();
 			<template #end>
 				<NuxtLink
 					to="/settings"
-					aria-label="Settings"
+					:aria-label="$t('settings.title')"
 					class="grid size-11 hover-grow place-items-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 				>
 					<Icon name="nav:settings" class="size-6" aria-hidden="true" />

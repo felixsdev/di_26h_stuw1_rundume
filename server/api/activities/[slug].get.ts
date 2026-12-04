@@ -23,14 +23,14 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 	]);
 
 	if (error) throw dbError(error);
-	if (!data) throw createError({ status: 404, message: "Activity not found." });
+	if (!data) throw await apiError(event, 404, "errors.activityNotFound");
 
 	const memberOf = await memberGroupIds(user?.sub ?? null);
 	const ownStatus = user
 		? data.activity_participants.find((row) => row.user_id === user.sub)?.status
 		: null;
 	if (!canSeeActivity(data, memberOf, ownStatus)) {
-		throw createError({ status: 404, message: "Activity not found." });
+		throw await apiError(event, 404, "errors.activityNotFound");
 	}
 
 	const {
@@ -49,7 +49,7 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 	// Logged out (also search engines): a started activity is gone, so who
 	// went there doesn't stay public
 	if (!user && isOver) {
-		throw createError({ status: 404, message: "Activity not found." });
+		throw await apiError(event, 404, "errors.activityNotFound");
 	}
 
 	const accepted = activity_participants.filter(
@@ -83,23 +83,26 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 			: ((own?.status as ParticipationStatus | undefined) ?? null),
 		// People only for logged-in users: logged out, the page is public (and
 		// can be indexed), so it shows the count and no names or photos
-		organizer: user && owner
-			? {
-					username: owner.profiles.username,
-					location: owner.profiles.location,
-					photo: photoUrl(owner.profiles.photo_path),
-				}
-			: null,
+		organizer:
+			user && owner
+				? {
+						username: owner.profiles.username,
+						location: owner.profiles.location,
+						photo: photoUrl(owner.profiles.photo_path),
+					}
+				: null,
 		// The creator (first) and who joined. Open and declined requests aren't
 		// listed
-		participants: !user ? [] : [
-			...accepted.filter((row) => row.user_id === user_id),
-			...accepted.filter((row) => row.user_id !== user_id),
-		].map((row) => ({
-			id: row.id,
-			...toUserSummary(row.profiles),
-			status: row.user_id === user_id ? "owner" : "accepted",
-			isMe: !!user && row.user_id === user.sub,
-		})),
+		participants: !user
+			? []
+			: [
+					...accepted.filter((row) => row.user_id === user_id),
+					...accepted.filter((row) => row.user_id !== user_id),
+				].map((row) => ({
+					id: row.id,
+					...toUserSummary(row.profiles),
+					status: row.user_id === user_id ? "owner" : "accepted",
+					isMe: !!user && row.user_id === user.sub,
+				})),
 	};
 });

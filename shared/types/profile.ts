@@ -3,6 +3,7 @@
 import type { Tables } from "#shared/types/database.types";
 import type { ActivitySummary } from "#shared/types/activity";
 import type { FriendshipStatus } from "#shared/types/friend";
+import type { Language } from "#shared/utils/languages";
 
 // Someone in a list (friends, search, notifications, direct chats): the
 // username and the profile photo URL, null = letter avatar
@@ -24,6 +25,8 @@ export type Profile = Pick<
 	| "instagram_url"
 	| "facebook_url"
 > & {
+	// App language (shared/utils/languages.ts), null = not chosen yet
+	language: Language | null;
 	// Public URL of the profile photo, null = none (letter avatar). Changed
 	// through /api/profile/photo, not PATCH /api/profile
 	photo: string | null;
@@ -35,7 +38,7 @@ export type Profile = Pick<
 // PROFILE_ACTIVITIES_PREVIEW activities they joined (soonest first).
 // friendship from the viewer's side (null on the own profile), friendCount
 // and the first few friends (by name)
-export type PublicProfile = Omit<Profile, "birth_date"> & {
+export type PublicProfile = Omit<Profile, "birth_date" | "language"> & {
 	age: number | null;
 	isMe: boolean;
 	friendship: FriendshipStatus | null;

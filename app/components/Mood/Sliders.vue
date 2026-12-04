@@ -50,7 +50,9 @@ const onPointerUp = () => {
 };
 
 // Read out by screen readers: "Any", "2 / 3"
-const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
+const { t } = useI18n();
+const levelText = (value: number) =>
+	value ? t("moods.level", { value, max: MOOD_MAX }) : t("moods.any");
 </script>
 
 <template>
@@ -69,7 +71,7 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 				:class="model[mood.key] ? 'text-ink' : 'text-muted'"
 				:aria-hidden="readonly || undefined"
 			>
-				{{ mood.label }}
+				{{ $t(mood.label) }}
 			</component>
 
 			<!-- touch-none: a drag moves the level, not the sheet or the page -->
@@ -81,7 +83,9 @@ const levelText = (value: number) => (value ? `${value} / ${MOOD_MAX}` : "Any");
 				]"
 				:role="readonly ? 'img' : undefined"
 				:aria-label="
-					readonly ? `${mood.label}: ${levelText(model[mood.key])}` : undefined
+					readonly
+						? `${$t(mood.label)}: ${levelText(model[mood.key])}`
+						: undefined
 				"
 				@pointerdown="onPointerDown(mood.key, $event)"
 				@pointermove="onPointerMove(mood.key, $event)"

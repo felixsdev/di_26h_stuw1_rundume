@@ -23,7 +23,7 @@ defineProps<{
 			<button
 				v-if="backDisabled"
 				type="button"
-				aria-label="Back"
+				:aria-label="$t('common.back')"
 				disabled
 				class="inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-sand text-muted"
 			>
@@ -32,7 +32,10 @@ defineProps<{
 			<NavBackButton v-else-if="back" :to="back" class="shrink-0" />
 			<span v-else class="size-11 shrink-0" aria-hidden="true" />
 		</slot>
-		<ol class="flex flex-1 gap-2" :aria-label="`Step ${step} of ${total}`">
+		<ol
+			class="flex flex-1 gap-2"
+			:aria-label="$t('nav.stepOf', { step, total })"
+		>
 			<li
 				v-for="index in total"
 				:key="index"
@@ -43,7 +46,7 @@ defineProps<{
 		</ol>
 		<div class="shrink-0">
 			<span class="text-sm text-muted" aria-hidden="true">
-				{{ step }} of {{ total }}
+				{{ $t("nav.stepShort", { step, total }) }}
 			</span>
 		</div>
 	</div>

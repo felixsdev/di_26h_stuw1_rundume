@@ -9,16 +9,18 @@
 // Response: 204, no body
 
 export default defineEventHandler(async (event) => {
+	// Messages in the request's language (server/utils/translate.ts)
+	const t = await serverT(event);
 	const user = await requireUser(event);
 	// Before the body check, so a non-owner gets a 403 and never a 400
 	const activity = await requireOwnActivity(event, user.sub);
 	// Also before the body check: a started activity gets a 409, not a 400
 	// about its (now past) start. The database checks again
-	assertNotStarted(activity.starts_at);
-	const values = validateActivity(await readBody(event));
+	assertNotStarted(activity.starts_at, t);
+	const values = validateActivity(await readBody(event), t);
 	// Moved into (or kept in) a group: only members may post there
 	const group = values.groupSlug
-		? await requireMemberGroup(values.groupSlug, user.sub)
+		? await requireMemberGroup(values.groupSlug, user.sub, t)
 		: null;
 
 	// Database function (Supabase project): updates the row and replaces the
@@ -29,7 +31,7 @@ export default defineEventHandler(async (event) => {
 		p_group_id: group?.id,
 	});
 
-	if (error) throw rpcError(error);
+	if (error) throw rpcError(error, t);
 
 	// The cover icon isn't part of update_activity. With an icon the photo goes
 	// (its file after the row has changed, removePhoto never throws)

@@ -17,21 +17,15 @@ export default defineEventHandler(async (event) => {
 		.eq("username", username)
 		.maybeSingle();
 	if (profileError) throw dbError(profileError);
-	if (!profile) throw createError({ status: 404, message: "User not found." });
+	if (!profile) throw await apiError(event, 404, "errors.userNotFound");
 
 	const isSelf = profile.id === user.sub;
 	const isOwner = group.owner_id === user.sub;
 	if (!isSelf && !isOwner) {
-		throw createError({
-			status: 403,
-			message: "Only the owner can remove members.",
-		});
+		throw await apiError(event, 403, "errors.ownerRemovesMembers");
 	}
 	if (profile.id === group.owner_id) {
-		throw createError({
-			status: 409,
-			message: "The owner can't leave. Make someone else the owner first.",
-		});
+		throw await apiError(event, 409, "errors.ownerCantLeave");
 	}
 
 	const open = await openGroupActivities(group.id, profile.id);

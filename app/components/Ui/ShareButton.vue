@@ -18,25 +18,19 @@ defineOptions({ inheritAttrs: false });
 
 const open = ref(false);
 const instagramHint = ref(false);
-const {
-	displayUrl,
-	facebookUrl,
-	copied,
-	canNative,
-	copy,
-	native,
-	instagram,
-} = useShare(
-	() => props.title,
-	() => props.path,
-);
+const { displayUrl, facebookUrl, copied, canNative, copy, native, instagram } =
+	useShare(
+		() => props.title,
+		() => props.path,
+	);
 
+const { t } = useI18n();
 const heading = computed(
 	() =>
 		({
-			activity: "Share activity",
-			profile: "Share profile",
-			group: "Share group",
+			activity: t("share.activity"),
+			profile: t("share.profile"),
+			group: t("share.group"),
 		})[props.kind],
 );
 
@@ -58,27 +52,27 @@ const blob = "grid size-12 place-items-center rounded-small";
 	<UiButton
 		variant="soft"
 		:icon="icon"
-		:aria-label="icon ? 'Share' : undefined"
+		:aria-label="icon ? $t('share.share') : undefined"
 		aria-haspopup="dialog"
 		v-bind="$attrs"
 		@click="open = true"
 	>
 		<Icon name="nav:share" class="size-5 -translate-x-px" aria-hidden="true" />
-		<template v-if="!icon">Share</template>
+		<template v-if="!icon">{{ $t("share.share") }}</template>
 	</UiButton>
 
 	<UiDialog v-model:open="open" :title="heading">
 		<p class="-mt-2 text-base text-muted">
-			Send the link to friends or post it in your story.
+			{{ $t("share.intro") }}
 		</p>
 		<div class="space-y-4 rounded-card bg-paper p-4">
 			<div class="flex items-center gap-2">
 				<div class="min-w-0 flex-1 rounded-small bg-cream px-4 py-2">
-					<span class="block type-label">Your link</span>
+					<span class="block type-label">{{ $t("share.yourLink") }}</span>
 					<span class="block truncate font-bold">{{ displayUrl }}</span>
 				</div>
 				<UiButton variant="primary" @click="copy">
-					{{ copied ? "Copied" : "Copy" }}
+					{{ copied ? $t("share.copied") : $t("share.copy") }}
 				</UiButton>
 			</div>
 			<div
@@ -89,7 +83,7 @@ const blob = "grid size-12 place-items-center rounded-small";
 					<span :class="[blob, 'bg-peach']">
 						<Icon name="nav:instagram" class="size-6" aria-hidden="true" />
 					</span>
-					Insta story
+					{{ $t("share.instaStory") }}
 				</button>
 				<a
 					:href="facebookUrl"
@@ -100,7 +94,7 @@ const blob = "grid size-12 place-items-center rounded-small";
 					<span :class="[blob, 'bg-sky-blue']">
 						<Icon name="nav:facebook" class="size-6" aria-hidden="true" />
 					</span>
-					Facebook
+					{{ $t("share.facebook") }}
 				</a>
 				<button v-if="canNative" type="button" :class="tile" @click="native">
 					<span :class="[blob, 'bg-mint']">
@@ -110,12 +104,12 @@ const blob = "grid size-12 place-items-center rounded-small";
 							aria-hidden="true"
 						/>
 					</span>
-					More apps
+					{{ $t("share.moreApps") }}
 				</button>
 			</div>
 		</div>
 		<p v-if="instagramHint" role="status" class="text-sm text-muted">
-			Link copied. Add it to your story as a link sticker.
+			{{ $t("share.instagramHint") }}
 		</p>
 	</UiDialog>
 </template>

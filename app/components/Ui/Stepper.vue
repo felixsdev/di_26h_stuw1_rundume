@@ -41,7 +41,7 @@ const buttonClass =
 			:class="buttonClass"
 			class="bg-cream text-ink disabled:bg-sand"
 			:disabled="model === null"
-			:aria-label="`Fewer: ${label}`"
+			:aria-label="$t('ui.fewer', { label })"
 			@click="decrease"
 		>
 			<!-- Drawn inline: icons are masks, so their stroke can't be thicker -->
@@ -73,7 +73,7 @@ const buttonClass =
 			:class="buttonClass"
 			class="bg-ink text-cream disabled:bg-sand"
 			:disabled="model !== null && model >= max"
-			:aria-label="`More: ${label}`"
+			:aria-label="$t('ui.more', { label })"
 			@click="increase"
 		>
 			<svg

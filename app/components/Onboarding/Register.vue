@@ -4,6 +4,8 @@
 // which has no link. A right code signs in; the page then goes on to step 2
 // (or right away, when Supabase needs no confirmation)
 const { signUp, verifySignupCode, resendSignupCode } = useAuth();
+// A new account takes the language in use now (useLanguage.ts)
+const { adoptAccountLanguage } = useLanguage();
 const email = ref("");
 const password = ref("");
 const code = ref("");
@@ -33,6 +35,8 @@ const register = () =>
 		if (await signUp(email.value, password.value)) {
 			emailSent.value = true;
 			startResendTimer();
+		} else {
+			await adoptAccountLanguage();
 		}
 	});
 
@@ -42,7 +46,12 @@ const verify = async () => {
 	resendError.value = "";
 	// Signed in: the page loads the profile and goes on to step 2. A wrong
 	// code is cleared
-	if (!(await run(() => verifySignupCode(email.value, code.value)))) {
+	if (
+		!(await run(async () => {
+			await verifySignupCode(email.value, code.value);
+			await adoptAccountLanguage();
+		}))
+	) {
 		code.value = "";
 	}
 };
@@ -84,27 +93,35 @@ const changeEmail = () => {
 			class="flex flex-1 flex-col gap-4"
 			@submit.prevent="verify"
 		>
-			<h1 class="type-title">Check your email</h1>
+			<h1 class="type-title">{{ $t("onboarding.register.checkEmail") }}</h1>
 			<p class="text-base text-muted">
-				We sent a {{ SIGNUP_CODE_LENGTH }}-digit code to
-				<strong class="text-ink">{{ email }}</strong>.
+				<i18n-t keypath="onboarding.register.codeSent" scope="global">
+					<template #length>{{ SIGNUP_CODE_LENGTH }}</template>
+					<template #email>
+						<strong class="text-ink">{{ email }}</strong>
+					</template>
+				</i18n-t>
 				<button
 					type="button"
 					class="cursor-pointer font-bold text-ink underline"
 					@click="changeEmail"
 				>
-					Change
+					{{ $t("common.change") }}
 				</button>
 			</p>
 			<AuthCodeInput
 				v-model="code"
-				label="Code from the email"
+				:label="$t('onboarding.register.codeLabel')"
 				@complete="verify"
 			/>
 			<p class="text-sm text-muted" aria-live="polite">
-				<template v-if="resent">New code sent. </template>
-				No code?
-				<span v-if="resendIn > 0">Send again in {{ resendIn }} s</span>
+				<template v-if="resent"
+					>{{ $t("onboarding.register.newCodeSent") }}
+				</template>
+				{{ $t("onboarding.register.noCode") }}
+				<span v-if="resendIn > 0">{{
+					$t("onboarding.register.sendAgainIn", { seconds: resendIn })
+				}}</span>
 				<button
 					v-else
 					type="button"
@@ -112,7 +129,11 @@ const changeEmail = () => {
 					:disabled="resending"
 					@click="resend"
 				>
-					{{ resending ? "Sending..." : "Send again" }}
+					{{
+						resending
+							? $t("common.sending")
+							: $t("onboarding.register.sendAgain")
+					}}
 				</button>
 			</p>
 			<UiActionBar sticky class="mt-auto">
@@ -125,27 +146,27 @@ const changeEmail = () => {
 					:disabled="pending || code.length < SIGNUP_CODE_LENGTH"
 					type="submit"
 				>
-					{{ pending ? "Checking..." : "Continue" }}
+					{{ pending ? $t("common.checking") : $t("common.continue") }}
 				</UiButton>
 			</UiActionBar>
 		</form>
 
 		<form v-else class="flex flex-1 flex-col gap-4" @submit.prevent="register">
-			<h1 class="type-title">Create your account</h1>
+			<h1 class="type-title">{{ $t("onboarding.register.title") }}</h1>
 			<p class="text-base text-muted">
-				We'll email you a code to confirm it's you.
+				{{ $t("onboarding.register.intro") }}
 			</p>
 			<UiFieldGroup>
 				<UiInput
 					v-model="email"
-					label="Email"
+					:label="$t('common.email')"
 					type="email"
 					autocomplete="email"
 					required
 				/>
 				<UiInput
 					v-model="password"
-					label="Password"
+					:label="$t('common.password')"
 					type="password"
 					autocomplete="new-password"
 					required
@@ -159,9 +180,9 @@ const changeEmail = () => {
 				<p
 					class="flex min-h-12 items-center justify-center gap-1 text-base text-muted"
 				>
-					Already have an account?
+					{{ $t("onboarding.register.haveAccount") }}
 					<NuxtLink to="/login" class="font-bold text-ink underline">
-						Sign in
+						{{ $t("common.signIn") }}
 					</NuxtLink>
 				</p>
 				<UiButton
@@ -170,7 +191,9 @@ const changeEmail = () => {
 					:disabled="pending || !isStrongPassword(password)"
 					type="submit"
 				>
-					{{ pending ? "Creating..." : "Continue" }}
+					{{
+						pending ? $t("onboarding.register.creating") : $t("common.continue")
+					}}
 				</UiButton>
 			</UiActionBar>
 		</form>

@@ -5,10 +5,14 @@
 const model = defineModel<string>({ required: true });
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const columns = [
-	{ label: "Hour", values: Array.from({ length: 24 }, (_, i) => pad(i)) },
-	{ label: "Minute", values: Array.from({ length: 12 }, (_, i) => pad(i * 5)) },
-];
+const { t } = useI18n();
+const columns = computed(() => [
+	{ label: t("ui.hour"), values: Array.from({ length: 24 }, (_, i) => pad(i)) },
+	{
+		label: t("ui.minute"),
+		values: Array.from({ length: 12 }, (_, i) => pad(i * 5)),
+	},
+]);
 
 // Minutes rounded to the 5 minute step
 const indexes = computed({
@@ -17,7 +21,7 @@ const indexes = computed({
 		return [h, Math.min(Math.round(m / 5), 11)];
 	},
 	set: ([h = 0, m = 0]) => {
-		model.value = `${columns[0]!.values[h]}:${columns[1]!.values[m]}`;
+		model.value = `${columns.value[0]!.values[h]}:${columns.value[1]!.values[m]}`;
 	},
 });
 </script>

@@ -45,7 +45,7 @@ const onInput = (event: Event) => {
 				autocomplete="one-time-code"
 				:maxlength="SIGNUP_CODE_LENGTH"
 				:pattern="`\\d{${SIGNUP_CODE_LENGTH}}`"
-				title="The code from the email"
+				:title="$t('auth.codeTitle')"
 				required
 				class="absolute inset-0 size-full cursor-pointer text-transparent caret-transparent opacity-0"
 				@input="onInput"

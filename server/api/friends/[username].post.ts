@@ -3,21 +3,23 @@
 // Response: 201, { friendship: "outgoing" | "friends" }
 
 export default defineEventHandler(async (event) => {
+	// Messages in the request's language (server/utils/translate.ts)
+	const t = await serverT(event);
 	const { user, other, friendship } = await requireFriendTarget(event);
 
 	if (friendship) {
 		const status = friendshipStatus(friendship, user.sub);
 		if (status !== "incoming") {
-			throw createError({
-				status: 409,
-				message:
-					status === "friends"
-						? "You are already friends."
-						: "You already asked to be friends.",
-			});
+			throw await apiError(
+				event,
+				409,
+				status === "friends"
+					? "errors.alreadyFriends"
+					: "errors.alreadyAskedFriend",
+			);
 		}
 
-		await acceptFriendship(friendship.id);
+		await acceptFriendship(friendship.id, t);
 		setResponseStatus(event, 201);
 		return { friendship: "friends" as const };
 	}
@@ -28,10 +30,7 @@ export default defineEventHandler(async (event) => {
 
 	// 23505: the other one asked at the same moment (unique pair index)
 	if (error?.code === "23505") {
-		throw createError({
-			status: 409,
-			message: "You already asked to be friends.",
-		});
+		throw await apiError(event, 409, "errors.alreadyAskedFriend");
 	}
 	if (error) throw dbError(error);
 

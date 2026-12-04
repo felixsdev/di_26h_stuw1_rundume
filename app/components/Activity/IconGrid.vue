@@ -10,7 +10,11 @@ const { activityIcons } = useRuntimeConfig().public;
 </script>
 
 <template>
-	<div class="grid grid-cols-5 gap-2" role="group" aria-label="Icon">
+	<div
+		class="grid grid-cols-5 gap-2"
+		role="group"
+		:aria-label="$t('activity.icon')"
+	>
 		<button
 			v-for="icon in activityIcons"
 			:key="icon"
@@ -18,7 +22,7 @@ const { activityIcons } = useRuntimeConfig().public;
 			class="grid aspect-square hover-grow cursor-pointer place-items-center rounded-small focus-visible:outline-2 focus-visible:outline-ink"
 			:class="selected === icon ? 'bg-ink text-cream' : 'bg-paper text-ink'"
 			:aria-pressed="selected === icon"
-			:aria-label="activityIconLabel(icon)"
+			:aria-label="$t(`icons.${icon}`)"
 			@click="$emit('pick', icon)"
 		>
 			<Icon :name="`activity:${icon}`" class="size-7" aria-hidden="true" />

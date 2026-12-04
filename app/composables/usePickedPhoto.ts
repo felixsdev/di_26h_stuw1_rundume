@@ -9,6 +9,7 @@
 // Usage: const { pickedUrl, reading, errorMessage, onPick } = usePickedPhoto(photo);
 
 export const usePickedPhoto = (photo: Ref<PhotoChange>) => {
+	const { t } = useNuxtApp().$i18n;
 	const pickedUrl = ref<string | null>(null);
 	const release = () => {
 		if (pickedUrl.value) URL.revokeObjectURL(pickedUrl.value);
@@ -38,7 +39,7 @@ export const usePickedPhoto = (photo: Ref<PhotoChange>) => {
 			photo.value = await resizePhoto(file);
 			return true;
 		} catch {
-			errorMessage.value = "This photo can't be read, try a JPEG or PNG.";
+			errorMessage.value = t("errors.photoUnreadable");
 			return false;
 		} finally {
 			reading.value = false;

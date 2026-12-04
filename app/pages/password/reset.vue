@@ -1,6 +1,7 @@
 <script setup lang="ts">
+const { t } = useI18n();
 useHead({
-	title: "Reset password",
+	title: () => t("password.resetTitle"),
 });
 
 const { user, requestPasswordReset } = useAuth();
@@ -19,19 +20,19 @@ const sendLink = () =>
 	<div class="space-y-4">
 		<NavHeader
 			:close="user ? '/settings' : '/login'"
-			title="Reset password"
+			:title="$t('password.resetTitle')"
 			:profile="false"
 		/>
 		<UiAlert v-if="sent" type="success">
-			Check your inbox: we sent a link to {{ email }} to set a new password.
+			{{ $t("password.resetSent", { email }) }}
 		</UiAlert>
 		<form v-else class="space-y-4" @submit.prevent="sendLink">
 			<p class="text-base text-muted">
-				Enter your email and we will send you a link to set a new password.
+				{{ $t("password.resetIntro") }}
 			</p>
 			<UiInput
 				v-model="email"
-				label="Email"
+				:label="$t('common.email')"
 				type="email"
 				autocomplete="email"
 				required
@@ -46,7 +47,7 @@ const sendLink = () =>
 					type="submit"
 					:disabled="pending"
 				>
-					{{ pending ? "Sending..." : "Send reset link" }}
+					{{ pending ? $t("common.sending") : $t("password.sendResetLink") }}
 				</UiButton>
 			</UiActionBar>
 		</form>

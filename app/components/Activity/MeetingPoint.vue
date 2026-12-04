@@ -33,7 +33,7 @@ const routeOpen = ref(false);
 		     part of the image (required) -->
 		<button
 			type="button"
-			aria-label="Route to the meeting point"
+			:aria-label="$t('activity.route.toMeetingPoint')"
 			aria-haspopup="dialog"
 			@click="routeOpen = true"
 			class="block w-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
@@ -54,7 +54,7 @@ const routeOpen = ref(false);
 			</span>
 			<div class="min-w-0 flex-1">
 				<p class="text-base font-bold">
-					{{ place?.name ?? "Pinned on the map" }}
+					{{ place?.name ?? $t("activity.location.pinned") }}
 				</p>
 				<p v-if="place?.detail" class="text-sm text-muted">
 					{{ place.detail }}
@@ -67,7 +67,7 @@ const routeOpen = ref(false);
 				class="flex h-11 shrink-0 hover-grow items-center gap-2 rounded-pill bg-cream pr-4 pl-3 text-sm font-bold text-ink"
 			>
 				<Icon name="nav:send" class="size-5" aria-hidden="true" />
-				Route
+				{{ $t("activity.route.label") }}
 			</button>
 		</div>
 		<ActivityRouteDialog v-model:open="routeOpen" :point="point" />

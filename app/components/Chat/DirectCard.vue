@@ -3,6 +3,8 @@
 // person's avatar, bold name with the time of the last message, that message
 // ("You: " when it is your own). now: taken on the server (useState), so the
 // times match
+// Dates in the app's language
+const { formatChatTime } = useDates();
 defineProps<{ chat: DirectChatSummary; now: string }>();
 </script>
 
@@ -27,7 +29,7 @@ defineProps<{ chat: DirectChatSummary; now: string }>();
 			</span>
 			<span class="block truncate text-base text-ink">
 				<template v-if="chat.lastMessage.username !== chat.partner.username">
-					You:
+					{{ $t("chat.you") }}
 				</template>
 				{{ chat.lastMessage.body }}
 			</span>

@@ -2,8 +2,9 @@
 // Only for logged-in users, see app/middleware/auth.ts
 definePageMeta({ middleware: "auth" });
 
+const { t } = useI18n();
 useHead({
-	title: "Settings",
+	title: () => t("settings.title"),
 });
 
 // Account settings, behind the gear on /profile
@@ -19,6 +20,30 @@ const onSignOut = async () => {
 	return navigateTo("/login");
 };
 
+// Language: the row opens a popup with the languages, each in its own
+// language. Picking one switches right away (useLanguage.ts)
+const { language, languages, setLanguage } = useLanguage();
+const languageOpen = ref(false);
+const { run: runLanguage, error: languageError } = useAction();
+const languageOptions = computed(() =>
+	languages.value.map(({ code, name }) => ({
+		value: code,
+		icon: "nav:globe",
+		title: name,
+	})),
+);
+const languageName = computed(
+	() => languages.value.find(({ code }) => code === language.value)?.name,
+);
+const chosenLanguage = computed({
+	get: () => language.value,
+	set: (code: Language) =>
+		runLanguage(async () => {
+			await setLanguage(code);
+			languageOpen.value = false;
+		}),
+});
+
 // Delete account: the row opens a popup that asks first
 const deleteOpen = ref(false);
 const { run, pending: deleting, error: deleteError } = useAction();
@@ -32,16 +57,17 @@ const onDeleteAccount = () =>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader back="/profile" title="Settings" :profile="false" />
+		<NavHeader back="/profile" :title="$t('settings.title')" :profile="false" />
 		<div class="space-y-8">
-			<UiSettingsGroup title="General">
+			<UiSettingsGroup :title="$t('settings.general')">
 				<UiSettingsRow
 					icon="nav:globe"
 					blob="dot:sky-blue"
 					color="text-sky-blue"
-					soon
+					:value="languageName"
+					@click="languageOpen = true"
 				>
-					Language
+					{{ $t("settings.language") }}
 				</UiSettingsRow>
 				<UiSettingsRow
 					icon="nav:bell"
@@ -49,18 +75,18 @@ const onDeleteAccount = () =>
 					color="text-peach"
 					soon
 				>
-					Push notifications
+					{{ $t("settings.pushNotifications") }}
 				</UiSettingsRow>
 			</UiSettingsGroup>
 
-			<UiSettingsGroup title="Account">
+			<UiSettingsGroup :title="$t('settings.account')">
 				<UiSettingsRow
 					icon="nav:mail"
 					blob="dot:lavender"
 					color="text-lavender"
 					to="/email/change"
 				>
-					Change email
+					{{ $t("settings.changeEmail") }}
 				</UiSettingsRow>
 				<UiSettingsRow
 					icon="nav:key"
@@ -68,7 +94,7 @@ const onDeleteAccount = () =>
 					color="text-vanilla"
 					to="/password/change"
 				>
-					Change password
+					{{ $t("settings.changePassword") }}
 				</UiSettingsRow>
 				<UiSettingsRow
 					icon="nav:send"
@@ -76,7 +102,7 @@ const onDeleteAccount = () =>
 					color="text-pink"
 					to="/password/reset"
 				>
-					Reset password via email
+					{{ $t("settings.resetPassword") }}
 				</UiSettingsRow>
 				<UiSettingsRow
 					icon="nav:log-out"
@@ -85,7 +111,7 @@ const onDeleteAccount = () =>
 					:disabled="signingOut"
 					@click="onSignOut"
 				>
-					{{ signingOut ? "Signing out..." : "Sign out" }}
+					{{ signingOut ? $t("settings.signingOut") : $t("settings.signOut") }}
 				</UiSettingsRow>
 				<UiSettingsRow
 					icon="nav:trash"
@@ -93,18 +119,18 @@ const onDeleteAccount = () =>
 					color="text-pink"
 					@click="deleteOpen = true"
 				>
-					Delete account
+					{{ $t("settings.deleteAccount") }}
 				</UiSettingsRow>
 			</UiSettingsGroup>
 
-			<UiSettingsGroup title="Safety">
+			<UiSettingsGroup :title="$t('settings.safety')">
 				<UiSettingsRow
 					icon="nav:user-blocked"
 					blob="dot:lilac"
 					color="text-lilac"
 					soon
 				>
-					Blocked profiles
+					{{ $t("settings.blocked") }}
 				</UiSettingsRow>
 				<UiSettingsRow
 					icon="nav:shield"
@@ -112,18 +138,18 @@ const onDeleteAccount = () =>
 					color="text-sage"
 					to="/safety"
 				>
-					Tips for safe meetups
+					{{ $t("settings.safetyTips") }}
 				</UiSettingsRow>
 			</UiSettingsGroup>
 
-			<UiSettingsGroup title="Help">
+			<UiSettingsGroup :title="$t('settings.help')">
 				<UiSettingsRow
 					icon="nav:lifebuoy"
 					blob="dot:coral"
 					color="text-coral"
 					soon
 				>
-					Support
+					{{ $t("settings.support") }}
 				</UiSettingsRow>
 				<UiSettingsRow
 					icon="nav:lock"
@@ -131,27 +157,40 @@ const onDeleteAccount = () =>
 					color="text-sky-blue"
 					soon
 				>
-					Privacy policy
+					{{ $t("settings.privacy") }}
 				</UiSettingsRow>
 			</UiSettingsGroup>
 		</div>
 
-		<UiDialog v-model:open="deleteOpen" title="Delete account">
+		<UiDialog v-model:open="languageOpen" :title="$t('settings.language')">
+			<div class="space-y-4">
+				<div class="rounded-card bg-paper px-4">
+					<UiRadioList
+						v-model="chosenLanguage"
+						:label="$t('settings.language')"
+						:options="languageOptions"
+					/>
+				</div>
+				<UiAlert v-if="languageError" type="error">{{ languageError }}</UiAlert>
+			</div>
+		</UiDialog>
+
+		<UiDialog v-model:open="deleteOpen" :title="$t('settings.deleteAccount')">
 			<div class="space-y-4">
 				<p class="text-base font-medium">
-					Delete your account and all your activities? This can't be undone.
+					{{ $t("settings.deleteConfirm") }}
 				</p>
 				<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>
 				<div class="grid grid-cols-2 gap-2">
 					<UiButton :disabled="deleting" @click="deleteOpen = false">
-						Cancel
+						{{ $t("common.cancel") }}
 					</UiButton>
 					<UiButton
 						variant="danger-solid"
 						:disabled="deleting"
 						@click="onDeleteAccount"
 					>
-						{{ deleting ? "Deleting..." : "Yes, delete" }}
+						{{ deleting ? $t("common.deleting") : $t("common.yesDelete") }}
 					</UiButton>
 				</div>
 			</div>

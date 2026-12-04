@@ -17,10 +17,12 @@ export default defineEventHandler(async (event) => {
 	if (ownedError) throw dbError(ownedError);
 	if (owned.length) {
 		const names = owned.map((group) => `“${group.name}”`).join(", ");
-		throw createError({
-			status: 409,
-			message: `You own ${owned.length === 1 ? "the group" : "the groups"} ${names}. Make someone else the owner or delete ${owned.length === 1 ? "it" : "them"} first.`,
-		});
+		throw await apiError(
+			event,
+			409,
+			owned.length === 1 ? "errors.ownedGroup" : "errors.ownedGroups",
+			{ names },
+		);
 	}
 
 	// Read before the rows are gone. Independent, so both run at the same time

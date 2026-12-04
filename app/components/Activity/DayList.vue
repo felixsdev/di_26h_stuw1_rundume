@@ -5,6 +5,8 @@
 // (useState), so "Today" matches. Default slot: after the last day (e.g.
 // "Show more")
 // Usage: <ActivityDayList :activities="upcoming" :now="now" />
+// Dates in the app's language
+const { groupByDay } = useDates();
 const props = defineProps<{ activities: ActivitySummary[]; now: string }>();
 
 const days = computed(() => groupByDay(props.activities, props.now));

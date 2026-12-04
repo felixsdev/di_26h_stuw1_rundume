@@ -6,8 +6,10 @@
 // Response: 201, { slug } (the form uploads the photo there next)
 
 export default defineEventHandler(async (event) => {
+	// Messages in the request's language (server/utils/translate.ts)
+	const t = await serverT(event);
 	const user = await requireUser(event);
-	const values = validateGroup(await readBody(event));
+	const values = validateGroup(await readBody(event), t);
 
 	// The secret key skips RLS: only write rows for the logged-in user
 	const insert = () =>
@@ -27,7 +29,7 @@ export default defineEventHandler(async (event) => {
 	// 23505: the slug is taken (unique), so try once more with a new suffix
 	let { data, error } = await insert();
 	if (error?.code === "23505") ({ data, error } = await insert());
-	if (error || !data) throw error ? groupError(error) : dbError(null);
+	if (error || !data) throw error ? groupError(error, t) : dbError(null);
 
 	const { error: memberError } = await supabase
 		.from("group_members")
@@ -46,7 +48,7 @@ export default defineEventHandler(async (event) => {
 		if (categoriesError) {
 			// A category that doesn't exist (23503): undo, the form shows why
 			await supabase.from("groups").delete().eq("id", data.id);
-			throw groupError(categoriesError);
+			throw groupError(categoriesError, t);
 		}
 	}
 

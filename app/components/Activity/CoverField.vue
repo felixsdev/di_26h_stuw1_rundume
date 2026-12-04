@@ -66,7 +66,9 @@ const chooseIcon = (name: string) => {
 			<button
 				type="button"
 				class="absolute top-2 right-2 grid size-11 hover-grow cursor-pointer place-items-center rounded-pill bg-paper text-ink drop-shadow-md focus-visible:outline-2 focus-visible:outline-ink"
-				:aria-label="cover === 'photo' ? 'Remove photo' : 'Remove icon'"
+				:aria-label="
+					cover === 'photo' ? $t('ui.removePhoto') : $t('activity.removeIcon')
+				"
 				@click="onRemove"
 			>
 				<Icon name="nav:close" class="size-5" aria-hidden="true" />
@@ -84,7 +86,7 @@ const chooseIcon = (name: string) => {
 					<Icon name="nav:image" class="size-6" aria-hidden="true" />
 				</span>
 				<span class="font-bold">
-					{{ reading ? "Reading..." : "Upload photo" }}
+					{{ reading ? $t("ui.readingPhoto") : $t("ui.uploadPhoto") }}
 				</span>
 				<input
 					type="file"
@@ -94,7 +96,7 @@ const chooseIcon = (name: string) => {
 					@change="onPick"
 				/>
 			</label>
-			<span class="shrink-0 text-sm text-muted">or</span>
+			<span class="shrink-0 text-sm text-muted">{{ $t("common.or") }}</span>
 			<button
 				type="button"
 				class="flex flex-1 hover-grow-card cursor-pointer flex-col items-center justify-center gap-1 rounded-card border-2 border-dashed border-muted/40 bg-paper px-4 py-6 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
@@ -105,11 +107,11 @@ const chooseIcon = (name: string) => {
 				>
 					<Icon name="nav:categories" class="size-6" aria-hidden="true" />
 				</span>
-				<span class="font-bold">Choose icon</span>
+				<span class="font-bold">{{ $t("activity.chooseIcon") }}</span>
 			</button>
 		</div>
 		<UiAlert v-if="errorMessage" type="error">{{ errorMessage }}</UiAlert>
-		<UiDialog v-model:open="pickerOpen" title="Icon">
+		<UiDialog v-model:open="pickerOpen" :title="$t('activity.icon')">
 			<ActivityIconGrid
 				:selected="cover === 'icon' ? icon : null"
 				@pick="chooseIcon"

@@ -9,6 +9,8 @@
 // invalid: struck through (an end before the start).
 // Something to the right (a remove button) goes in the default slot.
 // Usage: <ActivityWhenField v-model="startsAt" v-model:active="active" name="start" label="Starts" :min-date="today" />
+// Dates in the app's language
+const { formatDayKey } = useDates();
 const props = defineProps<{
 	name: string;
 	label: string;
@@ -54,7 +56,9 @@ const pill =
 					:class="[pill, 'bg-cream', invalid && 'line-through']"
 					:aria-expanded="isOpen('date')"
 					:aria-controls="panelId"
-					:aria-label="`${label} date: ${formatDayKey(date, true)}`"
+					:aria-label="
+						$t('activity.when.date', { label, date: formatDayKey(date, true) })
+					"
 					@click="toggle('date')"
 				>
 					{{ formatDayKey(date) }}
@@ -64,7 +68,7 @@ const pill =
 					:class="[pill, 'bg-cream', invalid && 'line-through']"
 					:aria-expanded="isOpen('time')"
 					:aria-controls="panelId"
-					:aria-label="`${label} time: ${time}`"
+					:aria-label="$t('activity.when.time', { label, time })"
 					@click="toggle('time')"
 				>
 					{{ time }}
@@ -77,7 +81,7 @@ const pill =
 				@click="emit('add')"
 			>
 				<Icon name="nav:create" class="size-4" aria-hidden="true" />
-				Add
+				{{ $t("common.add") }}
 			</button>
 			<slot />
 		</div>

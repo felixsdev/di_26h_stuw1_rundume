@@ -15,8 +15,12 @@ const { group, error: groupError } = await useGroup(slug);
 
 throwIfNotFound(groupError, "Group not found");
 
+const { t } = useI18n();
 useHead({
-	title: () => (group.value ? `Invite to ${group.value.name}` : "Invite"),
+	title: () =>
+		group.value
+			? t("group.inviteTo", { name: group.value.name })
+			: t("group.invite"),
 });
 
 const search = ref("");
@@ -40,7 +44,7 @@ const onInvite = async (username: string) => {
 	<div class="space-y-4">
 		<NavHeader
 			:back="`/chats/groups/${slug()}/info`"
-			title="Invite people"
+			:title="$t('group.invitePeople')"
 			:profile="false"
 		/>
 
@@ -48,11 +52,11 @@ const onInvite = async (username: string) => {
 			{{ apiErrorMessage(groupError) }}
 		</UiAlert>
 		<UiAlert v-else-if="group && !group.isMember" type="error">
-			Only members can invite people.
+			{{ $t("group.onlyMembersInvite") }}
 		</UiAlert>
 		<template v-else>
 			<label class="relative block">
-				<span class="sr-only">Search by username</span>
+				<span class="sr-only">{{ $t("friends.searchLabel") }}</span>
 				<Icon
 					name="nav:search"
 					class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink"
@@ -61,7 +65,7 @@ const onInvite = async (username: string) => {
 				<input
 					v-model="search"
 					type="search"
-					placeholder="Search by username"
+					:placeholder="$t('friends.searchLabel')"
 					autocomplete="off"
 					autocapitalize="off"
 					class="field rounded-pill! pl-12"
@@ -71,7 +75,7 @@ const onInvite = async (username: string) => {
 			<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
 
 			<p v-if="!ready" class="text-sm text-muted">
-				Type at least {{ USER_SEARCH_MIN }} letters of a username.
+				{{ $t("friends.typeMore", { min: USER_SEARCH_MIN }) }}
 			</p>
 			<UiAlert v-else-if="error" type="error">
 				{{ apiErrorMessage(error) }}
@@ -80,7 +84,7 @@ const onInvite = async (username: string) => {
 				v-else-if="people && !people.length && !pending"
 				class="text-base text-muted"
 			>
-				No one found for “{{ term }}”.
+				{{ $t("friends.noneFound", { term }) }}
 			</p>
 			<ul v-else-if="people" class="space-y-2">
 				<!-- Like Find friends: the whole card opens the profile (the link's
@@ -110,14 +114,18 @@ const onInvite = async (username: string) => {
 						:disabled="busy === person.username"
 						@click="onInvite(person.username)"
 					>
-						Invite
+						{{ $t("group.invite") }}
 					</UiButton>
 					<UiTag
 						v-else
 						:type="person.state === 'member' ? 'dark' : 'taupe'"
 						class="mr-2"
 					>
-						{{ person.state === "member" ? "Member" : "Invited" }}
+						{{
+							person.state === "member"
+								? $t("group.member")
+								: $t("group.invited")
+						}}
 					</UiTag>
 				</li>
 			</ul>

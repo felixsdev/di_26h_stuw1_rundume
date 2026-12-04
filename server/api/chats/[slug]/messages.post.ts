@@ -7,8 +7,10 @@
 // Docs: https://supabase.com/docs/guides/realtime/broadcast
 
 export default defineEventHandler(async (event): Promise<ChatMessage> => {
+	// Messages in the request's language (server/utils/translate.ts)
+	const t = await serverT(event);
 	const { user, activity } = await requireChatMember(event);
-	const body = validateChatMessage(await readBody(event));
+	const body = validateChatMessage(await readBody(event), t);
 
 	const { data, error } = await supabase
 		.from("chat_messages")

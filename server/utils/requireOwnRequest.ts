@@ -19,17 +19,11 @@ export const requireOwnRequest = async (event: H3Event, userId: string) => {
 	// 22P02: the id is not a valid uuid, so no such request
 	if (error && error.code !== "22P02") throw dbError(error);
 	if (!data) {
-		throw createError({
-			status: 404,
-			message: "This request is no longer open.",
-		});
+		throw await apiError(event, 404, "errors.requestClosed");
 	}
 	// Each participant row points to exactly one activity (many-to-one)
 	if (data.activities.user_id !== userId) {
-		throw createError({
-			status: 403,
-			message: "You can only answer requests for your own activities.",
-		});
+		throw await apiError(event, 403, "errors.onlyOwnRequests");
 	}
 	return data;
 };

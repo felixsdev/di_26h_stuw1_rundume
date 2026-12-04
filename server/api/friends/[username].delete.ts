@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
 	const { friendship } = await requireFriendTarget(event);
 
 	if (!friendship) {
-		throw createError({ status: 404, message: "You are not friends." });
+		throw await apiError(event, 404, "errors.notFriends");
 	}
 
 	const { error } = await supabase

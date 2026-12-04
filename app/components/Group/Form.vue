@@ -26,6 +26,7 @@ const categoryIds = ref<string[]>(props.initial?.categoryIds ?? []);
 const isPublic = ref(props.initial?.isPublic ?? false);
 
 const { run, pending, error } = useAction();
+const { t } = useI18n();
 
 const onSubmit = async () => {
 	// A new photo picked, or the saved one kept
@@ -37,13 +38,13 @@ const onSubmit = async () => {
 		(cover.value === "icon" && !icon.value) ||
 		!cover.value
 	) {
-		error.value = "Choose a cover photo or an icon.";
+		error.value = t("activity.form.errors.cover");
 		return;
 	}
 	// The name input validates this with its pattern attribute, which
 	// textareas don't support
 	if (EMOJI_PATTERN.test(description.value)) {
-		error.value = "Description can't contain emoji.";
+		error.value = t("activity.form.errors.descriptionEmoji");
 		return;
 	}
 	await run(() =>
@@ -73,22 +74,22 @@ const onSubmit = async () => {
 			:current="initialPhoto"
 		/>
 		<section class="space-y-4">
-			<h2 class="type-section">Details</h2>
+			<h2 class="type-section">{{ $t("activity.form.details") }}</h2>
 			<UiFieldGroup>
 				<UiInput
 					v-model="name"
-					label="Name"
-					placeholder="e.g. Luzern runners"
+					:label="$t('activity.form.name')"
+					:placeholder="$t('group.form.namePlaceholder')"
 					type="text"
 					:maxlength="GROUP_NAME_MAX"
 					:pattern="`${NO_EMOJI_CHARACTERS}*`"
-					title="No emoji"
+					:title="$t('activity.form.noEmoji')"
 					required
 				/>
 				<UiTextarea
 					v-model="description"
-					label="Description (optional)"
-					placeholder="What is this group about?"
+					:label="$t('activity.form.description')"
+					:placeholder="$t('group.form.descriptionPlaceholder')"
 					rows="3"
 					:maxlength="GROUP_DESCRIPTION_MAX"
 				/>
@@ -97,28 +98,28 @@ const onSubmit = async () => {
 
 		<CategoryPicker
 			v-model="categoryIds"
-			label="Categories"
+			:label="$t('activity.form.categories')"
 			:max="GROUP_CATEGORIES_MAX"
 		/>
 
 		<fieldset>
-			<legend class="sr-only">Who can join</legend>
+			<legend class="sr-only">{{ $t("activity.form.whoCanJoin") }}</legend>
 			<div class="rounded-card bg-paper px-4">
 				<UiRadioList
 					v-model="isPublic"
-					label="Who can join"
+					:label="$t('activity.form.whoCanJoin')"
 					:options="[
 						{
 							value: false,
 							icon: 'nav:lock',
-							title: 'Private',
-							description: 'Only people a member invites',
+							title: $t('common.private'),
+							description: $t('group.form.privateDescription'),
 						},
 						{
 							value: true,
 							icon: 'nav:globe',
-							title: 'Public',
-							description: 'Anyone can find and join it',
+							title: $t('common.public'),
+							description: $t('group.form.publicDescription'),
 						},
 					]"
 				/>

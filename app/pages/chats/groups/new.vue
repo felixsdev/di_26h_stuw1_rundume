@@ -3,8 +3,9 @@
 // takes the bottom nav's place. Opens the new group's chat afterwards
 definePageMeta({ middleware: "auth", layout: "focus" });
 
+const { t } = useI18n();
 useHead({
-	title: "New group",
+	title: () => t("group.newTitle"),
 });
 
 const { createGroup, saveGroupPhoto } = useGroupActions();
@@ -27,10 +28,14 @@ const onCreate = async (values: GroupInput, photo: PhotoChange) => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/chats?tab=groups" title="New group" :profile="false" />
+		<NavHeader
+			close="/chats?tab=groups"
+			:title="$t('group.newTitle')"
+			:profile="false"
+		/>
 		<GroupForm
-			submit-label="Create group"
-			loading-label="Creating..."
+			:submit-label="$t('group.create')"
+			:loading-label="$t('common.creating')"
 			:save="onCreate"
 		/>
 	</div>

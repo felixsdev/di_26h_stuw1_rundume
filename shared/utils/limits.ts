@@ -56,7 +56,8 @@ export const MOOD_STEPS = Array.from(
 );
 // The moods of an activity, in the order they are shown everywhere. levels:
 // one own icon per level (MOOD_STEPS, app/assets/icons/moods/), growing with
-// it; icon is the mood's own (the mood filter at 0, any level)
+// it; icon is the mood's own (the mood filter at 0, any level).
+// label: a translation key (i18n/locales/)
 export const MOODS: {
 	key: MoodKey;
 	label: string;
@@ -65,19 +66,19 @@ export const MOODS: {
 }[] = [
 	{
 		key: "mood_energy",
-		label: "Energy",
+		label: "moods.energy",
 		icon: "mood:energy-1",
 		levels: ["mood:energy-1", "mood:energy-2", "mood:energy-3"],
 	},
 	{
 		key: "mood_social",
-		label: "Social",
+		label: "moods.social",
 		icon: "mood:social-1",
 		levels: ["mood:social-1", "mood:social-2", "mood:social-3"],
 	},
 	{
 		key: "mood_adventure",
-		label: "Adventure",
+		label: "moods.adventure",
 		icon: "mood:adventure-1",
 		levels: ["mood:adventure-1", "mood:adventure-2", "mood:adventure-3"],
 	},
@@ -111,17 +112,24 @@ export const LIKE_PATTERN = new RegExp(`^${LIKE_CHARACTERS}+$`, "u");
 // Must match Supabase dashboard → Auth → Providers → Email (min length and
 // "Lowercase, uppercase letters, digits and symbols"). Supabase checks again.
 export const PASSWORD_MIN = 8;
+// label: a translation key (i18n/locales/), {min} is PASSWORD_MIN.
 // Symbols Supabase accepts: !@#$%^&*()_+-=[]{};'\:"|<>?,./`~
 export const PASSWORD_RULES = [
 	{
-		label: `At least ${PASSWORD_MIN} characters`,
+		label: "auth.passwordRules.min",
 		test: (p: string) => p.length >= PASSWORD_MIN,
 	},
-	{ label: "A lowercase letter", test: (p: string) => /[a-z]/.test(p) },
-	{ label: "An uppercase letter", test: (p: string) => /[A-Z]/.test(p) },
-	{ label: "A digit", test: (p: string) => /[0-9]/.test(p) },
 	{
-		label: "A symbol",
+		label: "auth.passwordRules.lowercase",
+		test: (p: string) => /[a-z]/.test(p),
+	},
+	{
+		label: "auth.passwordRules.uppercase",
+		test: (p: string) => /[A-Z]/.test(p),
+	},
+	{ label: "auth.passwordRules.digit", test: (p: string) => /[0-9]/.test(p) },
+	{
+		label: "auth.passwordRules.symbol",
 		test: (p: string) => /[!@#$%^&*()_+\-=[\]{};'\\:"|<>?,./`~]/.test(p),
 	},
 ];

@@ -4,9 +4,11 @@
 // Response: 204, no body
 
 export default defineEventHandler(async (event) => {
+	// Messages in the request's language (server/utils/translate.ts)
+	const t = await serverT(event);
 	const user = await requireUser(event);
 	const activity = await requireOwnActivity(event, user.sub);
-	assertNotStarted(activity.starts_at);
+	assertNotStarted(activity.starts_at, t);
 
 	await setPhoto(
 		"activities",

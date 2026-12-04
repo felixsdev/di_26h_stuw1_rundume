@@ -22,7 +22,7 @@ const rules = computed(() =>
 				:name="rule.met ? 'nav:check' : 'nav:circle'"
 				class="size-4 shrink-0"
 			/>
-			{{ rule.label }}
+			{{ $t(rule.label, { min: PASSWORD_MIN }) }}
 		</li>
 	</ul>
 </template>

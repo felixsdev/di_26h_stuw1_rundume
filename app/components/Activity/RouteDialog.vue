@@ -10,8 +10,8 @@ const apps = computed(() => mapApps(props.point));
 </script>
 
 <template>
-	<UiDialog v-model:open="open" title="Route">
-		<p class="-mt-2 text-base text-muted">Open the directions in</p>
+	<UiDialog v-model:open="open" :title="$t('activity.route.label')">
+		<p class="-mt-2 text-base text-muted">{{ $t("activity.route.openIn") }}</p>
 		<ul class="divide-y divide-line rounded-card bg-paper px-4">
 			<li v-for="app in apps" :key="app.name">
 				<a

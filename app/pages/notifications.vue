@@ -6,10 +6,13 @@
 // here), and answers to own requests and invites. New ones (since the last
 // visit) carry an ink dot. Each can be removed (x top right). Cards about an
 // activity or a group link to it as a whole. Opening the page marks everything as seen (badge goes away)
+// Dates in the app's language
+const { formatChatTime } = useDates();
 definePageMeta({ middleware: "auth", layout: "focus" });
 
+const { t } = useI18n();
 useHead({
-	title: "Notifications",
+	title: () => t("nav.notifications"),
 });
 
 const { notifications, error } = await useNotifications();
@@ -75,14 +78,13 @@ const cardUrl = (item: NotificationItem) =>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader back="/" title="Notifications" :profile="false" />
+		<NavHeader back="/" :title="$t('nav.notifications')" :profile="false" />
 
 		<UiAlert v-if="error" type="error">{{ apiErrorMessage(error) }}</UiAlert>
 		<template v-else-if="notifications">
 			<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
 			<p v-if="!notifications.length" class="text-base text-muted">
-				Nothing new. Friend requests, group invites and requests to join your
-				activities show up here.
+				{{ $t("notifications.empty") }}
 			</p>
 			<ul v-else class="space-y-2">
 				<li
@@ -100,7 +102,7 @@ const cardUrl = (item: NotificationItem) =>
 					/>
 					<button
 						type="button"
-						aria-label="Remove notification"
+						:aria-label="$t('notifications.remove')"
 						class="absolute top-2 right-2 grid size-8 hover-grow place-items-center rounded-pill text-muted focus-visible:outline-2 focus-visible:outline-ink disabled:opacity-50"
 						:disabled="busy"
 						@click="run(() => remove(item))"
@@ -135,74 +137,40 @@ const cardUrl = (item: NotificationItem) =>
 								v-if="item.unread"
 								class="absolute -top-0.5 -right-0.5 size-3 rounded-pill bg-ink ring-2 ring-paper"
 							>
-								<span class="sr-only">New</span>
+								<span class="sr-only">{{ $t("notifications.new") }}</span>
 							</span>
 						</div>
 
 						<div class="min-w-0 flex-1 pr-6">
-							<p class="text-base text-ink">
-								<template v-if="item.type === 'friend_request'">
+							<!-- One sentence per type, the names as links in it -->
+							<i18n-t
+								:keypath="`notifications.${item.type}`"
+								tag="p"
+								scope="global"
+								class="text-base text-ink"
+							>
+								<template v-if="'user' in item" #user>
 									<NuxtLink
 										:to="userUrl(item.user.username)"
 										class="relative font-bold hover:underline active:underline"
 										>{{ item.user.username }}</NuxtLink
 									>
-									wants to be your friend
 								</template>
-								<template v-else-if="item.type === 'join_request'">
-									<NuxtLink
-										:to="userUrl(item.user.username)"
-										class="relative font-bold hover:underline active:underline"
-										>{{ item.user.username }}</NuxtLink
-									>
-									wants to join
+								<template v-if="'activity' in item" #activity>
 									<NuxtLink
 										:to="`/activities/${item.activity.slug}`"
 										class="relative font-bold hover:underline active:underline"
 										>{{ item.activity.name }}</NuxtLink
 									>
 								</template>
-								<template v-else-if="item.type === 'friend_accepted'">
-									<NuxtLink
-										:to="userUrl(item.user.username)"
-										class="relative font-bold hover:underline active:underline"
-										>{{ item.user.username }}</NuxtLink
-									>
-									accepted your friend request
-								</template>
-								<template
-									v-else-if="
-										item.type === 'group_invite' ||
-										item.type === 'group_invite_accepted'
-									"
-								>
-									<NuxtLink
-										:to="userUrl(item.user.username)"
-										class="relative font-bold hover:underline active:underline"
-										>{{ item.user.username }}</NuxtLink
-									>
-									{{
-										item.type === "group_invite"
-											? "invited you to"
-											: "accepted your invite to"
-									}}
+								<template v-if="'group' in item" #group>
 									<NuxtLink
 										:to="`/chats/groups/${item.group.slug}`"
 										class="relative font-bold hover:underline active:underline"
 										>{{ item.group.name }}</NuxtLink
 									>
 								</template>
-								<template v-else>
-									Your request to join
-									<NuxtLink
-										:to="`/activities/${item.activity.slug}`"
-										class="relative font-bold hover:underline active:underline"
-										>{{ item.activity.name }}</NuxtLink
-									>
-									was
-									{{ item.type === "join_accepted" ? "accepted" : "declined" }}
-								</template>
-							</p>
+							</i18n-t>
 							<p class="text-sm text-muted">
 								{{ formatChatTime(item.at, now) }}
 							</p>
@@ -216,27 +184,27 @@ const cardUrl = (item: NotificationItem) =>
 						"
 						class="rounded-small bg-sand p-4"
 					>
-						<p class="type-label">Message</p>
+						<p class="type-label">{{ $t("notifications.message") }}</p>
 						<p class="text-base whitespace-pre-line">{{ item.message }}</p>
 					</div>
 
 					<div v-if="isDeclining(item)" class="relative space-y-2">
 						<UiTextarea
 							v-model="declineMessage"
-							label="Message (optional)"
+							:label="$t('notifications.messageOptional')"
 							rows="3"
 							:maxlength="PARTICIPATION_MESSAGE_MAX"
 						/>
 						<div class="grid grid-cols-2 gap-2">
 							<UiButton on-paper :disabled="busy" @click="decliningId = null">
-								Cancel
+								{{ $t("common.cancel") }}
 							</UiButton>
 							<UiButton
 								variant="danger-solid"
 								:disabled="busy"
 								@click="sendDecline(item)"
 							>
-								Decline request
+								{{ $t("notifications.declineRequest") }}
 							</UiButton>
 						</div>
 					</div>
@@ -245,14 +213,14 @@ const cardUrl = (item: NotificationItem) =>
 						class="relative grid grid-cols-2 gap-2"
 					>
 						<UiButton on-paper :disabled="busy" @click="onDecline(item)">
-							Decline
+							{{ $t("notifications.decline") }}
 						</UiButton>
 						<UiButton
 							variant="success"
 							:disabled="busy"
 							@click="answer(accept, item)"
 						>
-							Accept
+							{{ $t("profile.friend.accept") }}
 						</UiButton>
 					</div>
 				</li>

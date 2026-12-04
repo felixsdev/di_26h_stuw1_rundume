@@ -24,6 +24,7 @@ const props = withDefaults(
 );
 
 // Where the map starts without a point: [lng, lat] of Lucerne, street level
+const { locale } = useI18n();
 const CENTER: [number, number] = [8.3093, 47.0502];
 const ZOOM = 16;
 
@@ -199,6 +200,8 @@ onMounted(async () => {
 	if (unmounted || !container.value) return;
 	map = new mapboxgl.Map({
 		accessToken,
+		// Place names on the map in the app's language
+		language: locale.value,
 		container: container.value,
 		// A saved camera (back on the page) comes first, then an existing point
 		// (edit form), then the default center

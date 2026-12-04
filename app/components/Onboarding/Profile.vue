@@ -39,28 +39,28 @@ const skip = () => {
 <template>
 	<form ref="form" class="flex flex-1 flex-col gap-4" @submit.prevent="save()">
 		<NavSteps :step="2" :total="ONBOARDING_STEPS" back-disabled />
-		<h1 class="type-title">Tell us about you</h1>
-		<p class="text-base text-muted">You can change it all later.</p>
+		<h1 class="type-title">{{ $t("onboarding.profile.title") }}</h1>
+		<p class="text-base text-muted">{{ $t("onboarding.profile.intro") }}</p>
 		<ProfileUsernameInput v-model="username" :hint="false" />
-		<h2 class="mt-4 type-section">Optional</h2>
+		<h2 class="mt-4 type-section">{{ $t("onboarding.profile.optional") }}</h2>
 		<UiPhotoInput v-model="photo" :current="profile.photo" />
 		<UiDateInput
 			v-model="birthDate"
-			label="Birth date (only your age is shown)"
+			:label="$t('profile.birthDateLabel')"
 			min="1900-01-01"
 			:max="latestBirthDate()"
 		/>
 		<UiTextarea
 			v-model="bio"
-			label="Bio"
-			placeholder="What should others know about you?"
+			:label="$t('profile.bio')"
+			:placeholder="$t('profile.bioPlaceholder')"
 			rows="3"
 			:maxlength="BIO_MAX"
 		/>
 		<UiActionBar sticky class="mt-auto">
 			<UiAlert v-if="error" type="error">{{ error }}</UiAlert>
 			<UiButton variant="soft" class="w-full" :disabled="pending" @click="skip">
-				Skip onboarding
+				{{ $t("onboarding.profile.skip") }}
 			</UiButton>
 			<UiButton
 				variant="success"
@@ -68,7 +68,7 @@ const skip = () => {
 				type="submit"
 				:disabled="pending || !username.trim()"
 			>
-				{{ pending ? "Saving..." : "Continue" }}
+				{{ pending ? $t("common.saving") : $t("common.continue") }}
 			</UiButton>
 		</UiActionBar>
 	</form>

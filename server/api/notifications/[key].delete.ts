@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
 	const key = getRouterParam(event, "key", { decode: true });
 
 	if (!isNotificationKey(key)) {
-		throw createError({ status: 400, message: "Unknown notification." });
+		throw await apiError(event, 400, "errors.unknownNotification");
 	}
 
 	const { error } = await supabase

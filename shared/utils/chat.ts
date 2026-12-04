@@ -3,6 +3,8 @@
 // job in the Supabase project deletes the messages within the hour
 // Usage: isChatOpen(activity) / chatExpiresAt(activity)
 
+import type { DateLocale } from "./activityTime";
+
 type ChatTimes = { starts_at: string; ends_at: string | null };
 
 // ISO string
@@ -20,10 +22,14 @@ export const chatTopic = (activityId: string) => `chat:${activityId}`;
 
 // When a message was sent: "18:05" today, else the day ("Mon 24 Nov").
 // Pass a nowIso taken on the server (useState), like formatDayHeading
-export const formatChatTime = (iso: string, nowIso: string) =>
+export const formatChatTime = (
+	iso: string,
+	nowIso: string,
+	locale?: DateLocale,
+) =>
 	zurichDateKey(iso) === zurichDateKey(nowIso)
 		? isoToZurichLocal(iso).slice(11)
-		: formatDayHeading(iso, nowIso);
+		: formatDayHeading(iso, nowIso, locale);
 
 // Realtime topic of a user's direct chats: every new message in any of them,
 // sent or received. The policy on realtime.messages (Supabase project)

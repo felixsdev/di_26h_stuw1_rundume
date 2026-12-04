@@ -10,18 +10,17 @@ const username = defineModel<string>({ required: true });
 	<div class="space-y-4">
 		<UiInput
 			v-model="username"
-			label="Username"
+			:label="$t('profile.username')"
 			type="text"
 			:minlength="USERNAME_MIN"
 			:maxlength="USERNAME_MAX"
 			:pattern="`${USERNAME_CHARACTERS}+`"
-			title="Letters, numbers and _ . - only"
+			:title="$t('profile.usernameTitle')"
 			autocomplete="username"
 			required
 		/>
 		<p v-if="hint" class="text-sm text-muted">
-			{{ USERNAME_MIN }} to {{ USERNAME_MAX }} characters: letters, numbers and
-			_ . -
+			{{ $t("profile.usernameHint", { min: USERNAME_MIN, max: USERNAME_MAX }) }}
 		</p>
 	</div>
 </template>

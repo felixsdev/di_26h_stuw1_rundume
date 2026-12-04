@@ -13,30 +13,31 @@ if (!isConfirmed.value && !hasError.value) {
 }
 
 // Text and next step for the invalid link, per email type
+const { t } = useI18n();
 const linkError = computed(() => {
 	if (route.query.type === "recovery") {
 		return {
-			text: "This password reset link is invalid or has expired. Request a new one.",
-			button: "Request new link",
+			text: t("confirm.recoveryInvalid"),
+			button: t("confirm.requestNewLink"),
 			to: "/password/reset",
 		};
 	}
 	if (route.query.type === "email_change") {
 		return {
-			text: "This email change link is invalid or has expired. Change your email again to get a new link.",
-			button: "Change email",
+			text: t("confirm.emailChangeInvalid"),
+			button: t("confirm.changeEmail"),
 			to: "/email/change",
 		};
 	}
 	return {
-		text: "This confirmation link is invalid or has expired. Sign in, or register again to get a new link.",
-		button: "Sign in",
+		text: t("confirm.signupInvalid"),
+		button: t("common.signIn"),
 		to: "/login",
 	};
 });
 
 const title = computed(() =>
-	isConfirmed.value ? "Successfully confirmed!" : "Link not valid",
+	isConfirmed.value ? t("confirm.confirmed") : t("confirm.invalid"),
 );
 
 useHead({
@@ -49,10 +50,10 @@ useHead({
 		<NavHeader :title="title" />
 
 		<template v-if="isConfirmed">
-			<UiAlert type="success"> Your email address has been changed. </UiAlert>
+			<UiAlert type="success">{{ $t("confirm.emailChanged") }}</UiAlert>
 			<UiActionBar>
 				<UiButton to="/settings" variant="primary" class="w-full">
-					Continue
+					{{ $t("common.continue") }}
 				</UiButton>
 			</UiActionBar>
 		</template>

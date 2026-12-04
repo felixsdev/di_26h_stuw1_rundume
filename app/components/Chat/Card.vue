@@ -2,6 +2,8 @@
 // Chat card (/chats), laid out like ActivityCard: the activity's cover, bold
 // name with the time of the last message, that message. now: taken on the
 // server (useState), so the times match
+// Dates in the app's language
+const { formatChatTime } = useDates();
 defineProps<{ chat: ChatSummary; now: string }>();
 </script>
 
@@ -32,7 +34,7 @@ defineProps<{ chat: ChatSummary; now: string }>();
 				<template v-if="chat.lastMessage">
 					{{ chat.lastMessage.username }}: {{ chat.lastMessage.body }}
 				</template>
-				<span v-else class="text-muted">No messages yet</span>
+				<span v-else class="text-muted">{{ $t("chat.noMessages") }}</span>
 			</span>
 		</span>
 	</NuxtLink>

@@ -5,7 +5,7 @@
 // server to server) aren't made by a browser on someone's behalf, so they pass
 // and still need the login cookie like any other request
 
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
 	if (event.method === "GET" || event.method === "HEAD") return;
 	if (!event.path.startsWith("/api/")) return;
 
@@ -16,6 +16,6 @@ export default defineEventHandler((event) => {
 	// proxy in front of the app can end https, so the request itself is http
 	const originHost = origin.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "");
 	if (originHost !== getRequestHost(event, { xForwardedHost: true })) {
-		throw createError({ status: 403, message: "This request is not allowed." });
+		throw await apiError(event, 403, "errors.notAllowed");
 	}
 });

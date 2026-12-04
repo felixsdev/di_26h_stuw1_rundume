@@ -23,7 +23,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 		:is="canGoBack ? 'button' : NuxtLink"
 		:to="canGoBack ? undefined : to"
 		:type="canGoBack ? 'button' : undefined"
-		:aria-label="close ? 'Close' : 'Back'"
+		:aria-label="close ? $t('common.close') : $t('common.back')"
 		class="inline-flex size-11 hover-grow cursor-pointer items-center justify-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 		@click="canGoBack && router.back()"
 	>

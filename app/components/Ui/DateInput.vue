@@ -4,6 +4,8 @@
 // <UiDateWheel> right inside the card, like iOS birthdays; an empty field
 // starts at `start`. While open a round ink ✓ closes it, × empties it.
 // Usage: <UiDateInput v-model="birthDate" label="Birth date" min="1900-01-01" :max="latestBirthDate()" />
+// Dates in the app's language
+const { formatDayKey } = useDates();
 const props = withDefaults(
 	defineProps<{
 		label: string;
@@ -13,7 +15,7 @@ const props = withDefaults(
 		start?: string;
 		placeholder?: string;
 	}>(),
-	{ start: "2000-01-01", placeholder: "Choose a day" },
+	{ start: "2000-01-01", placeholder: undefined },
 );
 const model = defineModel<string>({ required: true });
 const inGroup = inject(FIELD_GROUP, false);
@@ -62,13 +64,17 @@ const round =
 					class="block text-lead"
 					:class="model ? 'text-ink' : 'text-muted'"
 				>
-					{{ model ? formatDayKey(model, true) : placeholder }}
+					{{
+						model
+							? formatDayKey(model, true)
+							: (placeholder ?? $t("ui.chooseDay"))
+					}}
 				</span>
 			</button>
 			<button
 				v-if="open"
 				type="button"
-				aria-label="Done"
+				:aria-label="$t('common.done')"
 				:class="[round, 'bg-ink text-cream']"
 				@click="open = false"
 			>
@@ -77,7 +83,7 @@ const round =
 			<button
 				v-if="model"
 				type="button"
-				:aria-label="`Remove ${label.toLowerCase()}`"
+				:aria-label="$t('ui.removeField', { field: label })"
 				:class="[round, '-mr-3 text-muted']"
 				@click="clear"
 			>

@@ -10,9 +10,15 @@
 const likes = defineModel<string[]>({ required: true });
 const icons = defineModel<string[]>("icons", { required: true });
 
+const { t } = useI18n();
+// The presets in the app's language
+const presets = computed(() =>
+	LIKE_PRESETS.map((preset) => ({ word: t(preset.word), icon: preset.icon })),
+);
+
 const sameWord = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 const isPreset = (word: string) =>
-	LIKE_PRESETS.some((preset) => sameWord(preset.word, word));
+	presets.value.some((preset) => sameWord(preset.word, word));
 
 // Own likes added here or saved before, shown after the presets
 const custom = ref(
@@ -20,7 +26,7 @@ const custom = ref(
 		.map((word, index) => ({ word, icon: icons.value[index] ?? "" }))
 		.filter((like) => !isPreset(like.word)),
 );
-const options = computed(() => [...LIKE_PRESETS, ...custom.value]);
+const options = computed(() => [...presets.value, ...custom.value]);
 
 const full = computed(() => likes.value.length >= LIKES_COUNT);
 const isPicked = (word: string) => likes.value.some((w) => sameWord(w, word));
@@ -53,11 +59,14 @@ const openAdd = () => {
 const add = () => {
 	const word = newWord.value.normalize("NFC").trim();
 	if (word.length < LIKE_MIN || word.length > LIKE_MAX) {
-		addError.value = `One word, ${LIKE_MIN} to ${LIKE_MAX} characters.`;
+		addError.value = t("profile.likes.errors.length", {
+			min: LIKE_MIN,
+			max: LIKE_MAX,
+		});
 		return;
 	}
 	if (!LIKE_PATTERN.test(word)) {
-		addError.value = "Only letters, numbers and - (one word).";
+		addError.value = t("profile.likes.errors.pattern");
 		return;
 	}
 	// A word that is already a chip just gets picked
@@ -68,7 +77,7 @@ const add = () => {
 		return;
 	}
 	if (!newIcon.value) {
-		addError.value = "Pick an icon.";
+		addError.value = t("profile.likes.errors.icon");
 		return;
 	}
 	const like = { word, icon: newIcon.value };
@@ -80,7 +89,9 @@ const add = () => {
 
 <template>
 	<fieldset class="min-w-0 space-y-3">
-		<legend class="sr-only">Pick {{ LIKES_COUNT }} likes</legend>
+		<legend class="sr-only">
+			{{ $t("profile.likes.pickCount", { count: LIKES_COUNT }) }}
+		</legend>
 		<div class="flex flex-wrap gap-2">
 			<button
 				v-for="like in options"
@@ -101,16 +112,16 @@ const add = () => {
 				@click="openAdd"
 			>
 				<Icon name="nav:create" class="size-5" aria-hidden="true" />
-				Your own
+				{{ $t("profile.likes.yourOwn") }}
 			</button>
 		</div>
 
-		<UiDialog v-model:open="adding" title="Your own like">
+		<UiDialog v-model:open="adding" :title="$t('profile.likes.yourOwnLike')">
 			<div class="space-y-4">
 				<UiInput
 					v-model="newWord"
-					label="Word"
-					placeholder="e.g. coffee"
+					:label="$t('profile.likes.wordLabel')"
+					:placeholder="$t('profile.likes.wordPlaceholder')"
 					type="text"
 					:maxlength="LIKE_MAX"
 					enterkeyhint="done"
@@ -118,7 +129,9 @@ const add = () => {
 				/>
 				<ActivityIconGrid :selected="newIcon" @pick="newIcon = $event" />
 				<UiAlert v-if="addError" type="error">{{ addError }}</UiAlert>
-				<UiButton variant="success" class="w-full" @click="add"> Add </UiButton>
+				<UiButton variant="success" class="w-full" @click="add">
+					{{ $t("common.add") }}
+				</UiButton>
 			</div>
 		</UiDialog>
 	</fieldset>

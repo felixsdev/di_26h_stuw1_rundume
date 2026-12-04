@@ -80,17 +80,19 @@ const removesOutsiders = computed(
 		!(props.initial.membersOnly && props.group?.slug === groupSlug.value),
 );
 
-// Who sees a group activity: the chips
+const { t } = useI18n();
+
+// Who sees a group activity: the chips (title: a translation key)
 const VISIBILITY = [
 	{
 		value: true,
 		icon: "nav:lock",
-		title: "Only members",
+		title: "activity.form.onlyMembers",
 	},
 	{
 		value: false,
 		icon: "nav:globe",
-		title: "Group & everyone",
+		title: "activity.form.groupAndEveryone",
 	},
 ];
 
@@ -98,20 +100,20 @@ const joinOptions = computed(() => {
 	const anyone = {
 		value: "anyone" as const,
 		icon: "nav:globe",
-		title: "Anyone",
-		description: "Everyone in the app can join right away",
+		title: t("activity.form.anyone"),
+		description: t("activity.form.anyoneDescription"),
 	};
 	const request = {
 		value: "request" as const,
 		icon: "nav:user-check",
-		title: "After request",
-		description: "You accept each person yourself",
+		title: t("activity.form.afterRequest"),
+		description: t("activity.form.afterRequestDescription"),
 	};
 	const group = {
 		value: "group" as const,
 		icon: "nav:chats",
-		title: "Group",
-		description: "Post it in one of your groups",
+		title: t("activity.form.group"),
+		description: t("activity.form.groupDescription"),
 	};
 	return myGroups.value?.length || props.group
 		? [anyone, request, group]
@@ -185,17 +187,17 @@ const onSubmit = async () => {
 		(cover.value === "icon" && !icon.value) ||
 		!cover.value
 	) {
-		error.value = "Choose a cover photo or an icon.";
+		error.value = t("activity.form.errors.cover");
 		return;
 	}
 	// Checked here for a quick message, the API checks it again
 	if (categoryIds.value.length < ACTIVITY_CATEGORIES_MIN) {
-		error.value = "Choose at least one category.";
+		error.value = t("activity.form.errors.category");
 		return;
 	}
 	// The name input validates this with its pattern attribute, which textareas don't support
 	if (EMOJI_PATTERN.test(description.value)) {
-		error.value = "Description can't contain emoji.";
+		error.value = t("activity.form.errors.descriptionEmoji");
 		return;
 	}
 	// The stepper keeps it in range, the API checks it again
@@ -205,25 +207,25 @@ const onSubmit = async () => {
 	const end = hasEnd.value ? zurichLocalToIso(endsAt.value) : null;
 	if (!start || (hasEnd.value && !end)) {
 		error.value = !startsAt.value
-			? "Choose when it starts."
-			: "Enter a valid time (it may fall in a clock change).";
+			? t("activity.form.errors.start")
+			: t("activity.form.errors.time");
 		return;
 	}
 	if (!location.value) {
-		error.value = "Choose a location.";
+		error.value = t("activity.form.errors.location");
 		return;
 	}
 	if (Date.parse(start) <= Date.now()) {
-		error.value = "Start must be in the future.";
+		error.value = t("activity.form.errors.startPast");
 		return;
 	}
 	if (end && Date.parse(end) <= Date.parse(start)) {
-		error.value = "End must be after the start.";
+		error.value = t("activity.form.errors.endBeforeStart");
 		return;
 	}
 	const isGroup = joinMode.value === "group";
 	if (isGroup && !chosenGroup.value) {
-		error.value = "Choose a group.";
+		error.value = t("activity.form.errors.group");
 		return;
 	}
 	await run(() =>
@@ -260,29 +262,29 @@ const onSubmit = async () => {
 		/>
 		<!-- Details: plain field cards 16 px apart under one heading, like Vibe -->
 		<section class="space-y-4">
-			<h2 class="type-section">Details</h2>
+			<h2 class="type-section">{{ $t("activity.form.details") }}</h2>
 			<UiFieldGroup>
 				<UiInput
 					v-model="name"
-					label="Name"
-					placeholder="e.g. Sunset hike on the Rigi"
+					:label="$t('activity.form.name')"
+					:placeholder="$t('activity.form.namePlaceholder')"
 					type="text"
 					:maxlength="ACTIVITY_NAME_MAX"
 					:pattern="`${NO_EMOJI_CHARACTERS}*`"
-					title="No emoji"
+					:title="$t('activity.form.noEmoji')"
 					required
 				/>
 				<UiTextarea
 					v-model="description"
-					label="Description (optional)"
-					placeholder="What will you do? What should people bring?"
+					:label="$t('activity.form.description')"
+					:placeholder="$t('activity.form.descriptionPlaceholder')"
 					rows="3"
 					:maxlength="ACTIVITY_DESCRIPTION_MAX"
 				/>
 			</UiFieldGroup>
 			<fieldset>
 				<!-- The rows name themselves, the heading is only for screen readers -->
-				<legend class="sr-only">When</legend>
+				<legend class="sr-only">{{ $t("activity.form.when") }}</legend>
 				<!-- Like a calendar app: start and end, each a date and a time
 				     pill that opens its picker below the row -->
 				<UiFieldGroup>
@@ -290,7 +292,7 @@ const onSubmit = async () => {
 						v-model="startsAt"
 						v-model:active="whenOpen"
 						name="start"
-						label="Starts"
+						:label="$t('activity.form.starts')"
 						:min-date="today"
 						:range-start="startsAt.slice(0, 10)"
 						:range-end="endsAt.slice(0, 10)"
@@ -300,7 +302,11 @@ const onSubmit = async () => {
 						v-model="endsAt"
 						v-model:active="whenOpen"
 						name="end"
-						:label="hasEnd ? 'Ends' : 'Ends (optional)'"
+						:label="
+							hasEnd
+								? $t('activity.form.ends')
+								: $t('activity.form.endsOptional')
+						"
 						:min-date="startsAt.slice(0, 10)"
 						:range-start="startsAt.slice(0, 10)"
 						:range-end="endsAt.slice(0, 10)"
@@ -311,7 +317,7 @@ const onSubmit = async () => {
 						<button
 							v-if="whenOpen?.startsWith('end')"
 							type="button"
-							aria-label="Done"
+							:aria-label="$t('common.done')"
 							class="grid size-11 shrink-0 hover-grow cursor-pointer place-items-center rounded-pill bg-ink text-cream focus-visible:outline-2 focus-visible:outline-ink"
 							@click="whenOpen = null"
 						>
@@ -320,7 +326,7 @@ const onSubmit = async () => {
 						<button
 							v-if="hasEnd"
 							type="button"
-							aria-label="Remove end"
+							:aria-label="$t('activity.form.removeEnd')"
 							class="-mr-3 grid size-11 shrink-0 hover-grow cursor-pointer place-items-center text-muted"
 							@click="removeEnd"
 						>
@@ -330,25 +336,25 @@ const onSubmit = async () => {
 				</UiFieldGroup>
 			</fieldset>
 			<fieldset>
-				<legend class="sr-only">Where</legend>
+				<legend class="sr-only">{{ $t("activity.form.where") }}</legend>
 				<ActivityLocationField v-model="location" />
 			</fieldset>
 			<fieldset class="min-w-0">
-				<legend class="sr-only">Participants</legend>
+				<legend class="sr-only">{{ $t("activity.form.participants") }}</legend>
 				<!-- One paper card, a line between the rows (like the When card) -->
 				<div class="divide-y divide-line rounded-card bg-paper px-4">
 					<UiStepper
 						v-model="maxParticipants"
-						label="Max. participants"
-						hint="You included"
+						:label="$t('activity.form.maxParticipants')"
+						:hint="$t('activity.form.youIncluded')"
 						icon="nav:users"
-						empty-label="No limit"
+						:empty-label="$t('activity.form.noLimit')"
 						:min="PARTICIPANTS_MIN"
 						:max="PARTICIPANTS_MAX"
 					/>
 					<UiRadioList
 						v-model="joinMode"
-						label="Who can join"
+						:label="$t('activity.form.whoCanJoin')"
 						:options="joinOptions"
 					/>
 					<!-- Group activity: one row of the card, two small labelled parts
@@ -356,8 +362,11 @@ const onSubmit = async () => {
 					     (chips), and on edit the warning when saving removes people -->
 					<div v-if="joinMode === 'group'" class="space-y-4 py-4">
 						<div class="space-y-2">
-							<p class="type-label">Who sees it</p>
-							<ul aria-label="Who sees it" class="flex flex-wrap gap-2">
+							<p class="type-label">{{ $t("activity.form.whoSeesIt") }}</p>
+							<ul
+								:aria-label="$t('activity.form.whoSeesIt')"
+								class="flex flex-wrap gap-2"
+							>
 								<li v-for="option in VISIBILITY" :key="String(option.value)">
 									<button
 										type="button"
@@ -370,17 +379,17 @@ const onSubmit = async () => {
 											class="size-4"
 											aria-hidden="true"
 										/>
-										{{ option.title }}
+										{{ $t(option.title) }}
 									</button>
 								</li>
 							</ul>
 						</div>
 						<div class="space-y-2">
-							<p class="type-label">Which group</p>
+							<p class="type-label">{{ $t("activity.form.whichGroup") }}</p>
 							<!-- Chips like the categories, cream on the paper card. Edge to
 							     edge of the card (-mx-4) -->
 							<ul
-								aria-label="Group"
+								:aria-label="$t('activity.form.group')"
 								class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
 							>
 								<li v-for="g in myGroups" :key="g.slug" class="shrink-0">
@@ -398,9 +407,11 @@ const onSubmit = async () => {
 						</div>
 						<!-- Edit: who'd be removed by saving this -->
 						<UiAlert v-if="removesOutsiders" type="warning">
-							Everyone who joined or asked to join but isn't in
-							{{ chosenGroup?.name ?? "the group" }} will be removed from the
-							activity when you save.
+							{{
+								$t("activity.form.removesOutsiders", {
+									group: chosenGroup?.name ?? $t("activity.form.theGroup"),
+								})
+							}}
 						</UiAlert>
 					</div>
 				</div>
@@ -408,17 +419,19 @@ const onSubmit = async () => {
 		</section>
 		<!-- One section for what it is (categories) and how it feels (mood) -->
 		<fieldset class="min-w-0 space-y-4">
-			<legend class="type-section">Vibe</legend>
+			<legend class="type-section">{{ $t("activity.form.vibe") }}</legend>
 			<!-- Two paper cards, each with a small label row like the fields -->
 			<CategoryPicker
 				v-model="categoryIds"
-				label="Categories"
+				:label="$t('activity.form.categories')"
 				:min="ACTIVITY_CATEGORIES_MIN"
 				:max="ACTIVITY_CATEGORIES_MAX"
 			/>
 			<fieldset class="space-y-3 rounded-card bg-paper p-4">
-				<legend class="sr-only">Mood</legend>
-				<p class="type-label" aria-hidden="true">Mood</p>
+				<legend class="sr-only">{{ $t("activity.form.mood") }}</legend>
+				<p class="type-label" aria-hidden="true">
+					{{ $t("activity.form.mood") }}
+				</p>
 				<MoodSliders v-model="moods" :min="MOOD_MIN" on-paper />
 			</fieldset>
 		</fieldset>

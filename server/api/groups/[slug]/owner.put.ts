@@ -7,7 +7,7 @@ export default defineEventHandler(async (event) => {
 	const body = await readBody<{ username?: unknown }>(event);
 	const username = body?.username;
 	if (typeof username !== "string" || !username) {
-		throw createError({ status: 400, message: "Choose a member." });
+		throw await apiError(event, 400, "errors.chooseMember");
 	}
 
 	// eq, not ilike: the name comes from the member list
@@ -19,10 +19,10 @@ export default defineEventHandler(async (event) => {
 		.maybeSingle();
 	if (profileError) throw dbError(profileError);
 	if (!profile || profile.group_members.length === 0) {
-		throw createError({ status: 404, message: "This person isn't a member." });
+		throw await apiError(event, 404, "errors.notAMember");
 	}
 	if (profile.id === user.sub) {
-		throw createError({ status: 400, message: "You own this group already." });
+		throw await apiError(event, 400, "errors.alreadyOwner");
 	}
 
 	const { error } = await supabase

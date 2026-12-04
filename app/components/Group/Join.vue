@@ -40,18 +40,25 @@ const membersPreview = computed(() =>
 						class="size-3.5"
 						aria-hidden="true"
 					/>
-					{{ group.isPublic ? "Public" : "Private" }}
+					{{ group.isPublic ? $t("common.public") : $t("common.private") }}
 				</UiTag>
 			</p>
 		</template>
-		<p v-if="group.invitedBy" class="pt-2 text-base text-ink">
-			<NuxtLink
-				:to="userUrl(group.invitedBy.username)"
-				class="font-bold hover:underline active:underline"
-				>{{ group.invitedBy.username }}</NuxtLink
-			>
-			invited you
-		</p>
+		<i18n-t
+			v-if="group.invitedBy"
+			keypath="group.invitedYou"
+			tag="p"
+			scope="global"
+			class="pt-2 text-base text-ink"
+		>
+			<template #name>
+				<NuxtLink
+					:to="userUrl(group.invitedBy.username)"
+					class="font-bold hover:underline active:underline"
+					>{{ group.invitedBy.username }}</NuxtLink
+				>
+			</template>
+		</i18n-t>
 		<p
 			v-if="group.description"
 			class="pt-2 text-intro font-medium whitespace-pre-line text-ink"
@@ -63,7 +70,7 @@ const membersPreview = computed(() =>
 	<!-- 24 px under the title, like the info page. Like the friends card on
 	     a profile -->
 	<section class="mt-6 space-y-3 motion-safe:animate-fade-in">
-		<h2 class="type-section">Members</h2>
+		<h2 class="type-section">{{ $t("group.members") }}</h2>
 		<button
 			type="button"
 			aria-haspopup="dialog"
@@ -92,7 +99,7 @@ const membersPreview = computed(() =>
 	</section>
 
 	<!-- Rows like "Who's going", each leads to the profile -->
-	<UiDialog v-model:open="membersOpen" title="Members">
+	<UiDialog v-model:open="membersOpen" :title="$t('group.members')">
 		<ul class="rounded-card bg-paper px-4 py-1">
 			<li v-for="member in group.members" :key="member.username">
 				<NuxtLink
@@ -108,7 +115,9 @@ const membersPreview = computed(() =>
 					<span class="min-w-0 flex-1 truncate text-base font-bold">
 						{{ member.username }}
 					</span>
-					<UiTag v-if="member.isOwner" type="info">Owner</UiTag>
+					<UiTag v-if="member.isOwner" type="info">{{
+						$t("common.owner")
+					}}</UiTag>
 					<Icon
 						name="nav:chevron-right"
 						class="size-5 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
@@ -129,7 +138,7 @@ const membersPreview = computed(() =>
 			@click="onJoin"
 		>
 			<Icon name="nav:users" class="size-5" aria-hidden="true" />
-			{{ pending ? "Joining..." : "Join group" }}
+			{{ pending ? $t("activity.joining") : $t("group.joinGroup") }}
 		</UiButton>
 	</UiActionBar>
 </template>

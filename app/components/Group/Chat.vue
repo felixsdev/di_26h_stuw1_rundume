@@ -20,7 +20,7 @@ const now = useState("group-chat-now", () => new Date().toISOString());
 			:now="now"
 			:note="{
 				at: chat.joinedAt,
-				text: chat.isOwner ? 'You created the group' : 'You joined the group',
+				text: chat.isOwner ? $t('group.createdNote') : $t('group.joinedNote'),
 			}"
 		/>
 		<ChatComposer :send="send" />

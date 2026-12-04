@@ -46,21 +46,21 @@ const onSend = async () => {
 	>
 		<UiAlert v-if="sendError" type="error">{{ sendError }}</UiAlert>
 		<div class="flex items-end gap-2">
-			<label for="chat-message" class="sr-only">Message</label>
+			<label for="chat-message" class="sr-only">{{ $t("chat.message") }}</label>
 			<textarea
 				id="chat-message"
 				ref="field"
 				v-model="draft"
 				rows="1"
 				:maxlength="CHAT_MESSAGE_MAX"
-				placeholder="Write a message"
+				:placeholder="$t('chat.writeMessage')"
 				enterkeyhint="send"
 				class="field max-h-40 min-h-12 flex-1 resize-none rounded-[1.5rem]! px-5"
 				@keydown.enter.exact="onEnter"
 			/>
 			<button
 				type="submit"
-				aria-label="Send"
+				:aria-label="$t('chat.send')"
 				:disabled="!draft.trim() || sending"
 				class="inline-flex size-12 shrink-0 hover-grow cursor-pointer items-center justify-center rounded-pill bg-ink text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:bg-sand disabled:text-muted"
 			>

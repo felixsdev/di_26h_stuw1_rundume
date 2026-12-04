@@ -1,6 +1,7 @@
 <script setup lang="ts">
+const { t } = useI18n();
 useHead({
-	title: "Discover",
+	title: () => t("nav.discover"),
 });
 
 const { points, error } = await useActivityMap();
@@ -102,7 +103,7 @@ watch(filterOpen, (open) => {
 
 		<UiSheet
 			v-model:open="filterOpen"
-			title="What are you in the mood for?"
+			:title="$t('discover.moodTitle')"
 			:meta="visibleCount"
 		>
 			<MoodSliders v-model="moodFilter" />

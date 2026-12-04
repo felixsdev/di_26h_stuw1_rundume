@@ -14,8 +14,11 @@ const { unread } = user.value
 
 // 9+ keeps the badge small
 const badge = computed(() => (unread.value > 9 ? "9+" : String(unread.value)));
+const { t } = useI18n();
 const label = computed(() =>
-	unread.value ? `Notifications, ${unread.value} new` : "Notifications",
+	unread.value
+		? t("nav.notificationsNew", { count: unread.value })
+		: t("nav.notifications"),
 );
 </script>
 

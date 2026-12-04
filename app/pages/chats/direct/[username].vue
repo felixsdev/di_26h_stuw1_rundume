@@ -15,8 +15,9 @@ const { chat, error, send } = await useDirectChat(username);
 
 throwIfNotFound(error, "User not found");
 
+const { t } = useI18n();
 useHead({
-	title: () => chat.value?.partner.username ?? "Chat",
+	title: () => chat.value?.partner.username ?? t("common.chat"),
 });
 
 // Taken on the server and reused in the browser, so the times match
@@ -42,7 +43,7 @@ const now = useState("direct-now", () => new Date().toISOString());
 							{{ chat.partner.username }}
 						</h1>
 						<span class="block truncate text-sm text-muted">
-							Show profile
+							{{ $t("chat.showProfile") }}
 						</span>
 					</span>
 				</NuxtLink>
@@ -57,7 +58,7 @@ const now = useState("direct-now", () => new Date().toISOString());
 				:messages="chat.messages"
 				:me="chat.me"
 				:now="now"
-				:empty="`No messages yet. Say hi to ${chat.partner.username}!`"
+				:empty="$t('chat.sayHiTo', { username: chat.partner.username })"
 			/>
 			<ChatComposer :send="send" />
 		</template>

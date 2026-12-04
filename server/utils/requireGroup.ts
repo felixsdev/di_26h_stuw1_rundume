@@ -28,7 +28,7 @@ export const requireGroup = async (event: H3Event) => {
 		.maybeSingle();
 
 	if (error) throw dbError(error);
-	if (!data) throw createError({ status: 404, message: "Group not found." });
+	if (!data) throw await apiError(event, 404, "errors.groupNotFound");
 
 	const { group_members, ...group } = data;
 	return {
@@ -42,10 +42,7 @@ export const requireGroup = async (event: H3Event) => {
 export const requireGroupMember = async (event: H3Event) => {
 	const found = await requireGroup(event);
 	if (!found.member) {
-		throw createError({
-			status: 403,
-			message: "Only members can do this.",
-		});
+		throw await apiError(event, 403, "errors.onlyMembers");
 	}
 	return { ...found, member: found.member };
 };
@@ -53,10 +50,7 @@ export const requireGroupMember = async (event: H3Event) => {
 export const requireGroupOwner = async (event: H3Event) => {
 	const found = await requireGroupMember(event);
 	if (found.group.owner_id !== found.user.sub) {
-		throw createError({
-			status: 403,
-			message: "Only the owner can change this group.",
-		});
+		throw await apiError(event, 403, "errors.onlyOwnerChange");
 	}
 	return found;
 };

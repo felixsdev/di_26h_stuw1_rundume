@@ -16,6 +16,6 @@ export const requireActivity = async (event: H3Event) => {
 		.maybeSingle();
 
 	if (error) throw dbError(error);
-	if (!data) throw createError({ status: 404, message: "Activity not found." });
+	if (!data) throw await apiError(event, 404, "errors.activityNotFound");
 	return data;
 };

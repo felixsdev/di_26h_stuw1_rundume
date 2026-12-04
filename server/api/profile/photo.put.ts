@@ -14,7 +14,7 @@ export default defineEventHandler(async (event) => {
 		.eq("id", user.sub)
 		.maybeSingle();
 	if (error) throw dbError(error);
-	if (!data) throw createError({ status: 404, message: "Profile not found." });
+	if (!data) throw await apiError(event, 404, "errors.profileNotFound");
 
 	return {
 		photo: await setPhoto(

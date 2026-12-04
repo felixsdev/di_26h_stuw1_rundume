@@ -1,21 +1,22 @@
 // Ready-made likes to pick from on the onboarding likes step
-// (ProfileLikesPicker): a word (same rules as LIKE_PATTERN) and its icon
+// (ProfileLikesPicker): the word as a translation key (i18n/locales/, each
+// translation follows LIKE_PATTERN; the picked one is saved as shown) and its icon
 // (app/assets/icons/activities/)
 export const LIKE_PRESETS = [
-	{ word: "Hiking", icon: "hiking" },
-	{ word: "Sports", icon: "fitness" },
-	{ word: "Yoga", icon: "yoga" },
-	{ word: "Climbing", icon: "climbing" },
-	{ word: "Cycling", icon: "bike" },
-	{ word: "Dancing", icon: "dance-ballet" },
-	{ word: "Swimming", icon: "swimming" },
-	{ word: "Skiing", icon: "ski" },
-	{ word: "Picnics", icon: "picnic" },
-	{ word: "Barbecue", icon: "barbecue" },
-	{ word: "Nature", icon: "nature-fir-trees" },
-	{ word: "Camping", icon: "camping" },
-	{ word: "Travel", icon: "travel" },
-	{ word: "Gardening", icon: "gardening" },
-	{ word: "Animals", icon: "animals" },
-	{ word: "Roadtrips", icon: "roadtrip-map" },
+	{ word: "likes.hiking", icon: "hiking" },
+	{ word: "likes.sports", icon: "fitness" },
+	{ word: "likes.yoga", icon: "yoga" },
+	{ word: "likes.climbing", icon: "climbing" },
+	{ word: "likes.cycling", icon: "bike" },
+	{ word: "likes.dancing", icon: "dance-ballet" },
+	{ word: "likes.swimming", icon: "swimming" },
+	{ word: "likes.skiing", icon: "ski" },
+	{ word: "likes.picnics", icon: "picnic" },
+	{ word: "likes.barbecue", icon: "barbecue" },
+	{ word: "likes.nature", icon: "nature-fir-trees" },
+	{ word: "likes.camping", icon: "camping" },
+	{ word: "likes.travel", icon: "travel" },
+	{ word: "likes.gardening", icon: "gardening" },
+	{ word: "likes.animals", icon: "animals" },
+	{ word: "likes.roadtrips", icon: "roadtrip-map" },
 ];

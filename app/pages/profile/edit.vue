@@ -3,8 +3,9 @@
 // action bar takes the bottom nav's place
 definePageMeta({ middleware: "auth", layout: "focus" });
 
+const { t } = useI18n();
 useHead({
-	title: "Edit profile",
+	title: () => t("profile.edit"),
 });
 
 // The photo, the username, the bio, the optional details and the likes (3
@@ -39,7 +40,7 @@ const save = () =>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/settings" title="Edit profile" :profile="false" />
+		<NavHeader close="/settings" :title="$t('profile.edit')" :profile="false" />
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>
@@ -49,23 +50,23 @@ const save = () =>
 			<ProfileUsernameInput v-model="fields.username" />
 			<UiTextarea
 				v-model="fields.bio"
-				label="Bio"
-				placeholder="What should others know about you?"
+				:label="$t('profile.bio')"
+				:placeholder="$t('profile.bioPlaceholder')"
 				rows="3"
 				:maxlength="BIO_MAX"
 			/>
 			<fieldset class="space-y-4">
-				<legend class="mb-4 type-section">About you</legend>
+				<legend class="mb-4 type-section">{{ $t("profile.aboutYou") }}</legend>
 				<UiFieldGroup>
 					<UiDateInput
 						v-model="fields.birth_date"
-						label="Birth date (only your age is shown)"
+						:label="$t('profile.birthDateLabel')"
 						min="1900-01-01"
 						:max="latestBirthDate()"
 					/>
 					<UiInput
 						v-model="fields.location"
-						label="Location"
+						:label="$t('profile.location')"
 						placeholder="Luzern, CH"
 						type="text"
 						:minlength="LOCATION_MIN"
@@ -74,8 +75,8 @@ const save = () =>
 					/>
 					<UiInput
 						v-model="fields.instagram_url"
-						label="Instagram link"
-						placeholder="instagram.com/yourname"
+						:label="$t('profile.instagram')"
+						:placeholder="$t('profile.instagramPlaceholder')"
 						type="text"
 						inputmode="url"
 						autocapitalize="off"
@@ -83,8 +84,8 @@ const save = () =>
 					/>
 					<UiInput
 						v-model="fields.facebook_url"
-						label="Facebook link"
-						placeholder="facebook.com/yourname"
+						:label="$t('profile.facebook')"
+						:placeholder="$t('profile.facebookPlaceholder')"
 						type="text"
 						inputmode="url"
 						autocapitalize="off"
@@ -105,7 +106,7 @@ const save = () =>
 					:disabled="pending"
 				>
 					<Icon name="nav:check" class="size-5" aria-hidden="true" />
-					{{ pending ? "Saving..." : "Save profile" }}
+					{{ pending ? $t("common.saving") : $t("profile.save") }}
 				</UiButton>
 			</UiActionBar>
 		</form>

@@ -84,12 +84,13 @@ const pickDay = (day: string) => {
 
 // --- Pills ---
 
+const { t } = useI18n();
 const pills = computed(() => [
 	{
 		key: "place",
 		icon: "nav:map-pin",
 		label: placeLabel.value,
-		name: "Location",
+		name: t("filter.location"),
 	},
 	...(noDate
 		? []
@@ -98,7 +99,7 @@ const pills = computed(() => [
 					key: "date",
 					icon: "nav:calendar",
 					label: dateLabel.value,
-					name: "Date",
+					name: t("filter.date"),
 				},
 			]),
 ]);
@@ -140,7 +141,9 @@ const panel =
 			type="button"
 			:popovertarget="`${id}-${item.key}`"
 			:class="compact ? iconPill : pill"
-			:aria-label="`${item.name} filter: ${item.label}`"
+			:aria-label="
+				$t('filter.chipLabel', { name: item.name, label: item.label })
+			"
 			:title="compact ? item.label : undefined"
 		>
 			<Icon :name="item.icon" class="size-5 shrink-0" aria-hidden="true" />
@@ -166,14 +169,14 @@ const panel =
 		<div class="space-y-4">
 			<div class="space-y-2">
 				<label :for="`${id}-search`" class="type-label">
-					Town or village
+					{{ $t("filter.town") }}
 				</label>
 				<input
 					:id="`${id}-search`"
 					v-model="query"
 					type="search"
 					autocomplete="off"
-					placeholder="e.g. Kriens"
+					:placeholder="$t('filter.townPlaceholder')"
 					class="field"
 				/>
 			</div>
@@ -202,15 +205,17 @@ const panel =
 				@click="useMyLocation"
 			>
 				<Icon name="nav:locate" class="size-4" aria-hidden="true" />
-				{{ locating ? "Finding you..." : "Use my location" }}
+				{{ locating ? $t("filter.findingYou") : $t("filter.useMyLocation") }}
 			</button>
 			<UiAlert v-if="locateError" type="error">{{ locateError }}</UiAlert>
 
 			<div class="space-y-3">
 				<div class="flex items-baseline justify-between">
-					<label :for="`${id}-radius`" class="type-label"> Distance </label>
+					<label :for="`${id}-radius`" class="type-label">{{
+						$t("filter.distance")
+					}}</label>
 					<span class="text-sm text-muted" aria-hidden="true">
-						{{ filter.place ? `${filter.radius} km` : "Anywhere" }}
+						{{ filter.place ? `${filter.radius} km` : $t("filter.anywhere") }}
 					</span>
 				</div>
 				<!-- Drawn track, fill and knob, with the real range input stretched
@@ -250,7 +255,9 @@ const panel =
 						:max="FILTER_RADIUS_MAX"
 						step="1"
 						:value="filter.radius"
-						:aria-valuetext="filter.place ? `${filter.radius} km` : 'Anywhere'"
+						:aria-valuetext="
+							filter.place ? `${filter.radius} km` : $t('filter.anywhere')
+						"
 						class="absolute inset-0 size-full cursor-pointer touch-pan-y opacity-0"
 						@input="setRadius"
 					/>
@@ -261,7 +268,7 @@ const panel =
 					class="chip hover-grow"
 					@click="pickPlace(null)"
 				>
-					Anywhere
+					{{ $t("filter.anywhere") }}
 				</button>
 			</div>
 		</div>
@@ -279,11 +286,11 @@ const panel =
 					class="chip hover-grow"
 					@click="pickWhen(preset.value)"
 				>
-					{{ preset.label }}
+					{{ $t(preset.label) }}
 				</button>
 			</div>
 			<div class="space-y-2">
-				<p class="type-label">Pick a day</p>
+				<p class="type-label">{{ $t("filter.pickDay") }}</p>
 				<UiCalendar
 					:model-value="filter.when === 'day' ? (filter.day ?? '') : ''"
 					:min="today"

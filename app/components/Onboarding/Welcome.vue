@@ -16,19 +16,19 @@
 			<Icon name="dot:peach-1" class="absolute inset-0 size-full text-peach" />
 			<Icon name="activity:hiking" class="relative size-32 text-ink" />
 		</div>
-		<h1 class="type-title">Meet new people by doing things.</h1>
+		<h1 class="type-title">{{ $t("onboarding.welcome.title") }}</h1>
 		<p class="text-base text-muted">
-			Hiking, cycling, game nights: join activities or start your own.
+			{{ $t("onboarding.welcome.intro") }}
 		</p>
 		<UiActionBar sticky class="mt-auto">
 			<NuxtLink
 				to="/login"
 				class="flex min-h-12 items-center justify-center text-base font-bold text-ink underline"
 			>
-				I already have an account
+				{{ $t("onboarding.welcome.haveAccount") }}
 			</NuxtLink>
 			<UiButton to="/onboarding?step=register" variant="primary" class="w-full">
-				Get started
+				{{ $t("onboarding.welcome.start") }}
 			</UiButton>
 		</UiActionBar>
 	</div>

@@ -8,32 +8,37 @@
 
 import { isAuthApiError } from "@supabase/supabase-js";
 
-const AUTH_MESSAGES: Record<string, string> = {
-	invalid_credentials: "Wrong email or password.",
-	email_not_confirmed:
-		"Confirm your email first: register again with this address to get a new code.",
-	otp_expired: "This code is wrong or has expired.",
-	current_password_mismatch: "Your current password is wrong.",
-	current_password_required: "Enter your current password.",
-	same_password: "Your new password must be different from the current one.",
-	weak_password: "This password does not meet the rules.",
-	email_exists: "This email address is already in use.",
-	email_address_invalid: "This email address can't be used, try another one.",
-	over_email_send_rate_limit:
-		"Too many emails sent, please wait a few minutes and try again.",
-	over_request_rate_limit:
-		"Too many attempts, please wait a few minutes and try again.",
-};
+// Supabase Auth error codes with our own text (authErrors.<code> in
+// i18n/locales/)
+const AUTH_CODES = new Set([
+	"invalid_credentials",
+	"email_not_confirmed",
+	"otp_expired",
+	"current_password_mismatch",
+	"current_password_required",
+	"same_password",
+	"weak_password",
+	"email_exists",
+	"email_address_invalid",
+	"over_email_send_rate_limit",
+	"over_request_rate_limit",
+]);
 
+// Our API already answers in the app's language (server/utils/errors.ts).
+// t: pass the one from setup when called later, e.g. after an await in an
+// event handler (useAction.ts); in templates the default works
 export const apiErrorMessage = (
 	error: unknown,
-	fallback = "Something went wrong, please try again.",
+	t: (key: string) => string = useNuxtApp().$i18n.t,
 ) => {
 	if (isAuthApiError(error)) {
-		return (error.code && AUTH_MESSAGES[error.code]) || error.message;
+		return error.code && AUTH_CODES.has(error.code)
+			? t(`authErrors.${error.code}`)
+			: error.message;
 	}
-	return (
-		(error as { data?: { message?: string } } | null | undefined)?.data
-			?.message || fallback
-	);
+	// A 5xx (dbError) says only "something went wrong": our own text for it
+	const fetchError = error as
+		{ status?: number; data?: { message?: string } } | null | undefined;
+	if ((fetchError?.status ?? 0) >= 500) return t("errors.generic");
+	return fetchError?.data?.message || t("errors.generic");
 };

@@ -10,6 +10,8 @@
 // refuses it, the popup says so instead of asking).
 // Focus layout: no bottom nav. Back goes where it came from (the Groups tab
 // or the chat), opened directly to the Groups tab
+// Category names in the app's language
+const categoryName = useCategoryName();
 definePageMeta({ middleware: "auth", layout: "focus" });
 
 const route = useRoute();
@@ -35,8 +37,9 @@ watch(
 	{ immediate: true },
 );
 
+const { t } = useI18n();
 useHead({
-	title: () => group.value?.name ?? "Group",
+	title: () => group.value?.name ?? t("group.fallbackTitle"),
 });
 
 // Upcoming group activities you're in (your own, joined or asked to join):
@@ -56,11 +59,11 @@ const leaveBlocked = computed(
 const leaveText = computed(() => {
 	const names = keepingActivities.value.map((a) => `“${a.name}”`);
 	if (names.length) {
-		return `You're in upcoming activities of this group: ${names.join(", ")}. Leave them (your own: delete them or move them out of the group) or wait until they have started, then you can leave.`;
+		return t("group.leaveBlockedText", { names: names.join(", ") });
 	}
 	return group.value?.isPublic
-		? "Leave this group? You can join again in Discover."
-		: "Leave this group? You can only join again when a member invites you.";
+		? t("group.leavePublic")
+		: t("group.leavePrivate");
 });
 
 // One confirmation popup for every action here
@@ -80,19 +83,23 @@ const confirmText = computed(() => {
 	if (!c) return { title: "", text: "", button: "" };
 	return {
 		leave: {
-			title: leaveBlocked.value ? "You can't leave yet" : "Leave group",
+			title: leaveBlocked.value ? t("group.cantLeaveYet") : t("group.leave"),
 			text: leaveText.value,
-			button: "Yes, leave",
+			button: t("activity.yesLeave"),
 		},
 		remove: {
-			title: "Remove member",
-			text: `Remove ${"username" in c ? c.username : ""} from the group? Not possible while they're in one of its upcoming activities.`,
-			button: "Yes, remove",
+			title: t("group.removeMember"),
+			text: t("group.removeConfirm", {
+				username: "username" in c ? c.username : "",
+			}),
+			button: t("group.yesRemove"),
 		},
 		owner: {
-			title: "Make owner",
-			text: `Make ${"username" in c ? c.username : ""} the owner? You stay a member, but can't edit the group anymore.`,
-			button: "Yes, make owner",
+			title: t("group.makeOwner"),
+			text: t("group.makeOwnerConfirm", {
+				username: "username" in c ? c.username : "",
+			}),
+			button: t("group.yesMakeOwner"),
 		},
 	}[c.kind];
 });
@@ -170,10 +177,10 @@ const NuxtLink = resolveComponent("NuxtLink");
 								class="size-3.5"
 								aria-hidden="true"
 							/>
-							{{ group.isPublic ? "Public" : "Private" }}
+							{{ group.isPublic ? $t("common.public") : $t("common.private") }}
 						</UiTag>
 						<UiTag v-for="category in group.categories" :key="category.id">
-							{{ category.name }}
+							{{ categoryName(category) }}
 						</UiTag>
 					</p>
 				</template>
@@ -190,7 +197,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 			<div class="mt-6 space-y-8 motion-safe:animate-fade-in">
 				<!-- Like the friends card on a profile -->
 				<section class="space-y-3">
-					<h2 class="type-section">Members</h2>
+					<h2 class="type-section">{{ $t("group.members") }}</h2>
 					<button
 						type="button"
 						aria-haspopup="dialog"
@@ -218,14 +225,14 @@ const NuxtLink = resolveComponent("NuxtLink");
 					</button>
 					<UiButton class="w-full" :to="`/chats/groups/${group.slug}/invite`">
 						<Icon name="nav:user-plus" class="size-5" aria-hidden="true" />
-						Invite people
+						{{ $t("group.invitePeople") }}
 					</UiButton>
 				</section>
 
 				<section class="space-y-3">
-					<h2 class="type-section">Activities</h2>
+					<h2 class="type-section">{{ $t("group.activities") }}</h2>
 					<p v-if="!group.activities.length" class="text-base text-muted">
-						No upcoming activities yet.
+						{{ $t("group.noActivities") }}
 					</p>
 					<ul v-else class="space-y-2">
 						<li v-for="activity in group.activities" :key="activity.id">
@@ -246,7 +253,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 						class="flex-1"
 					>
 						<Icon name="nav:pencil" class="size-5" aria-hidden="true" />
-						Edit
+						{{ $t("common.edit") }}
 					</UiButton>
 					<UiButton
 						v-else
@@ -255,7 +262,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 						@click="ask({ kind: 'leave' })"
 					>
 						<Icon name="nav:log-out" class="size-5" aria-hidden="true" />
-						Leave
+						{{ $t("activity.leave") }}
 					</UiButton>
 					<UiButton
 						:to="`/chats/groups/${group.slug}`"
@@ -263,7 +270,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 						class="flex-1"
 					>
 						<Icon name="nav:chats" class="size-5" aria-hidden="true" />
-						Chat
+						{{ $t("common.chat") }}
 					</UiButton>
 					<UiShareButton
 						v-if="group.isPublic"
@@ -277,7 +284,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 
 			<!-- Rows like "Who's going": the owner taps others for actions,
 			     everyone else (and the owner's own row) leads to the profile -->
-			<UiDialog v-model:open="membersOpen" title="Members">
+			<UiDialog v-model:open="membersOpen" :title="$t('group.members')">
 				<ul class="rounded-card bg-paper px-4 py-1">
 					<li v-for="member in group.members" :key="member.username">
 						<component
@@ -303,7 +310,9 @@ const NuxtLink = resolveComponent("NuxtLink");
 							<span class="min-w-0 flex-1 truncate text-base font-bold">
 								{{ member.username }}
 							</span>
-							<UiTag v-if="member.isOwner" type="info">Owner</UiTag>
+							<UiTag v-if="member.isOwner" type="info">{{
+								$t("common.owner")
+							}}</UiTag>
 							<Icon
 								name="nav:chevron-right"
 								class="size-5 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
@@ -316,18 +325,20 @@ const NuxtLink = resolveComponent("NuxtLink");
 
 			<UiDialog v-model:open="pickedOpen" :title="picked ?? ''">
 				<div v-if="picked" class="space-y-2">
-					<UiLinkRow :to="userUrl(picked)">Show profile</UiLinkRow>
+					<UiLinkRow :to="userUrl(picked)">{{
+						$t("chat.showProfile")
+					}}</UiLinkRow>
 					<UiButton
 						class="w-full"
 						@click="ask({ kind: 'owner', username: picked })"
 					>
-						Make owner
+						{{ $t("group.makeOwner") }}
 					</UiButton>
 					<UiButton
 						class="w-full"
 						@click="ask({ kind: 'remove', username: picked })"
 					>
-						Remove from group
+						{{ $t("group.removeFromGroup") }}
 					</UiButton>
 				</div>
 			</UiDialog>
@@ -336,23 +347,19 @@ const NuxtLink = resolveComponent("NuxtLink");
 				<div class="space-y-4">
 					<p class="text-base font-medium">{{ confirmText.text }}</p>
 					<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
-					<UiButton
-						v-if="leaveBlocked"
-						class="w-full"
-						@click="confirm = null"
-					>
-						OK
+					<UiButton v-if="leaveBlocked" class="w-full" @click="confirm = null">
+						{{ $t("common.ok") }}
 					</UiButton>
 					<div v-else class="grid grid-cols-2 gap-2">
 						<UiButton :disabled="pending" @click="confirm = null">
-							Cancel
+							{{ $t("common.cancel") }}
 						</UiButton>
 						<UiButton
 							variant="danger-solid"
 							:disabled="pending"
 							@click="onConfirm"
 						>
-							{{ pending ? "One moment..." : confirmText.button }}
+							{{ pending ? $t("group.oneMoment") : confirmText.button }}
 						</UiButton>
 					</div>
 				</div>

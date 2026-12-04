@@ -27,10 +27,9 @@ const allowLocation = async () => {
 			:total="ONBOARDING_STEPS"
 			back="/onboarding?step=likes"
 		/>
-		<h1 class="type-title">Almost done!</h1>
+		<h1 class="type-title">{{ $t("onboarding.permissions.title") }}</h1>
 		<p class="text-base text-muted">
-			Two permissions so the app works better for you. Notifications are coming
-			soon.
+			{{ $t("onboarding.permissions.intro") }}
 		</p>
 		<ul class="space-y-4">
 			<li class="flex items-center gap-4 rounded-card bg-paper p-4">
@@ -42,10 +41,11 @@ const allowLocation = async () => {
 					<Icon name="nav:map-pin" class="relative m-2.5 size-6" />
 				</span>
 				<span class="min-w-0 flex-1">
-					<span class="block text-base font-bold">Location</span>
+					<span class="block text-base font-bold">{{
+						$t("onboarding.permissions.location")
+					}}</span>
 					<span class="block text-sm text-muted">
-						Shows activities near you. Others never see where you are. You can
-						turn it off in your browser's settings.
+						{{ $t("onboarding.permissions.locationText") }}
 					</span>
 				</span>
 				<span
@@ -53,14 +53,20 @@ const allowLocation = async () => {
 					class="grid size-8 shrink-0 place-items-center rounded-pill bg-green-100 text-green-700 motion-safe:animate-pop-in"
 				>
 					<Icon name="nav:check" class="size-5" aria-hidden="true" />
-					<span class="sr-only">Allowed</span>
+					<span class="sr-only">{{
+						$t("onboarding.permissions.allowed")
+					}}</span>
 				</span>
 				<UiTag
 					v-else-if="permission !== 'prompt'"
 					type="faded"
 					class="shrink-0"
 				>
-					{{ permission === "denied" ? "Blocked" : "Not available" }}
+					{{
+						permission === "denied"
+							? $t("onboarding.permissions.blocked")
+							: $t("onboarding.permissions.notAvailable")
+					}}
 				</UiTag>
 				<UiButton
 					v-else
@@ -69,7 +75,11 @@ const allowLocation = async () => {
 					:disabled="locating"
 					@click="allowLocation"
 				>
-					{{ locating ? "Asking..." : "Allow" }}
+					{{
+						locating
+							? $t("onboarding.permissions.asking")
+							: $t("onboarding.permissions.allow")
+					}}
 				</UiButton>
 			</li>
 			<li class="flex items-center gap-4 rounded-card bg-paper p-4">
@@ -81,17 +91,21 @@ const allowLocation = async () => {
 					<Icon name="nav:bell" class="relative m-2.5 size-6" />
 				</span>
 				<span class="min-w-0 flex-1">
-					<span class="block text-base font-bold">Notifications</span>
+					<span class="block text-base font-bold">{{
+						$t("onboarding.permissions.notifications")
+					}}</span>
 					<span class="block text-sm text-muted">
-						When someone joins, writes to you or an activity starts soon.
+						{{ $t("onboarding.permissions.notificationsText") }}
 					</span>
 				</span>
-				<UiTag type="faded" class="shrink-0">Coming soon</UiTag>
+				<UiTag type="faded" class="shrink-0">{{
+					$t("common.comingSoon")
+				}}</UiTag>
 			</li>
 		</ul>
 		<UiActionBar sticky class="mt-auto">
 			<UiButton variant="primary" class="w-full" @click="$emit('next')">
-				Continue
+				{{ $t("common.continue") }}
 			</UiButton>
 		</UiActionBar>
 	</div>

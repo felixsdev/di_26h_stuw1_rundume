@@ -3,21 +3,23 @@
 // Runs on the server because requests can skip the frontend
 // Returns clean values or throws a 400 with a message for the form.
 // Whether the categories exist is checked by the database (23503, groupError)
-// Usage: const values = validateGroup(await readBody(event));
+// Usage: const values = validateGroup(await readBody(event), t);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const validateGroup = (
 	body: Record<string, unknown> | null | undefined,
+	t: Translate,
 ): GroupInput => {
 	const name = cleanLineText(body?.name);
-	if (!name) throw createError({ status: 400, message: "Name is required." });
+	if (!name)
+		throw createError({ status: 400, message: t("errors.nameRequired") });
 	if (EMOJI_PATTERN.test(name))
-		throw createError({ status: 400, message: "Name can't contain emoji." });
+		throw createError({ status: 400, message: t("errors.nameEmoji") });
 	if (name.length > GROUP_NAME_MAX) {
 		throw createError({
 			status: 400,
-			message: `Name can be at most ${GROUP_NAME_MAX} characters.`,
+			message: t("errors.nameMax", { max: GROUP_NAME_MAX }),
 		});
 	}
 
@@ -26,13 +28,13 @@ export const validateGroup = (
 	if (EMOJI_PATTERN.test(description)) {
 		throw createError({
 			status: 400,
-			message: "Description can't contain emoji.",
+			message: t("activity.form.errors.descriptionEmoji"),
 		});
 	}
 	if (description.length > GROUP_DESCRIPTION_MAX) {
 		throw createError({
 			status: 400,
-			message: `Description can be at most ${GROUP_DESCRIPTION_MAX} characters.`,
+			message: t("errors.descriptionMax", { max: GROUP_DESCRIPTION_MAX }),
 		});
 	}
 
@@ -43,16 +45,13 @@ export const validateGroup = (
 		!Array.isArray(rawIds) ||
 		!rawIds.every((id) => typeof id === "string" && UUID.test(id))
 	) {
-		throw createError({
-			status: 400,
-			message: "categoryIds must be a list of category ids.",
-		});
+		throw createError({ status: 400, message: t("errors.categoryIds") });
 	}
 	const categoryIds = [...new Set(rawIds as string[])];
 	if (categoryIds.length > GROUP_CATEGORIES_MAX) {
 		throw createError({
 			status: 400,
-			message: `Choose at most ${GROUP_CATEGORIES_MAX} categories.`,
+			message: t("errors.categoriesMax", { max: GROUP_CATEGORIES_MAX }),
 		});
 	}
 
@@ -60,7 +59,7 @@ export const validateGroup = (
 	if (typeof isPublic !== "boolean") {
 		throw createError({
 			status: 400,
-			message: "isPublic must be true or false.",
+			message: t("errors.mustBeBoolean", { field: "isPublic" }),
 		});
 	}
 
@@ -74,7 +73,7 @@ export const validateGroup = (
 			useRuntimeConfig().public.activityIcons.includes(icon)
 		)
 	) {
-		throw createError({ status: 400, message: "Choose a valid icon." });
+		throw createError({ status: 400, message: t("errors.validIcon") });
 	}
 
 	return {
@@ -88,8 +87,8 @@ export const validateGroup = (
 
 // Database errors when saving a group: 23503 is a category id from the
 // form (the only foreign key from the request), anything else is a 500
-// Usage: if (error) throw groupError(error);
-export const groupError = (error: { code: string }) =>
+// Usage: if (error) throw groupError(error, t);
+export const groupError = (error: { code: string }, t: Translate) =>
 	error.code === "23503"
-		? createError({ status: 400, message: "A category does not exist." })
+		? createError({ status: 400, message: t("errors.categoryMissing") })
 		: dbError(error);

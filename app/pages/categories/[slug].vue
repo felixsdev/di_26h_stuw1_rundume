@@ -1,6 +1,8 @@
 <script setup lang="ts">
 // Big title with the category icon, below it the location pill and a row of
 // date chips, then a list of paper activity cards
+// Category names in the app's language
+const categoryName = useCategoryName();
 
 const route = useRoute();
 // Location and date filters, shared with Discover
@@ -16,7 +18,7 @@ throwIfNotFound(error, "Category not found");
 
 // Getter so the title updates once the data has loaded
 useHead({
-	title: () => category.value?.name,
+	title: () => category.value && categoryName(category.value),
 });
 
 // Upcoming activities that pass the filters
@@ -38,7 +40,7 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 
 <template>
 	<div class="space-y-4">
-		<NavHeader back="/categories" :title="category?.name" />
+		<NavHeader back="/categories" :title="category && categoryName(category)" />
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
@@ -73,7 +75,7 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 							class="chip hover-grow"
 							@click="pickWhen(preset.value)"
 						>
-							{{ preset.label }}
+							{{ $t(preset.label) }}
 						</button>
 					</li>
 				</ul>
@@ -89,8 +91,8 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 				>
 					{{
 						category.activities.length
-							? "Nothing here matches your filters."
-							: "No upcoming activities in this category."
+							? $t("categories.noMatch")
+							: $t("categories.noUpcoming")
 					}}
 				</p>
 				<!-- Soonest first (the API's order), by day -->
@@ -100,7 +102,7 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 						class="w-full"
 						@click="showAll = true"
 					>
-						Show {{ hiddenCount }} more
+						{{ $t("categories.showMore", { count: hiddenCount }) }}
 						<Icon name="nav:chevron-down" class="size-5" />
 					</UiButton>
 				</ActivityDayList>
@@ -108,8 +110,8 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 
 			<UiNudgeCard
 				to="/activities/new"
-				title="Nothing that fits?"
-				:text="`Start your own ${category.name} activity`"
+				:title="$t('categories.nudgeTitle')"
+				:text="$t('categories.nudgeText', { name: categoryName(category) })"
 			/>
 		</template>
 		<UiSkeleton v-else />

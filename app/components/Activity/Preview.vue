@@ -6,6 +6,8 @@
 // (Join / Request to join, Chat once in, Sign in to join when logged out).
 // The place name is looked up in the browser like ActivityMeetingPoint.
 // Usage: <ActivityPreview :activity="point" />
+// Dates in the app's language
+const { formatActivityTime } = useDates();
 const props = defineProps<{ activity: ActivityMapPoint }>();
 
 const { user } = useAuth();
@@ -68,7 +70,9 @@ const canJoin = computed(
 			<div class="min-w-0 flex-1 space-y-1">
 				<div v-if="tags.length" class="flex gap-1 overflow-hidden">
 					<UiTag v-for="tag in tags" :key="tag.label" :type="tag.type">
-						{{ tag.label }}
+						{{
+							tag.count === undefined ? $t(tag.label) : $t(tag.label, tag.count)
+						}}
 					</UiTag>
 				</div>
 				<h2 class="line-clamp-2 type-section text-ink">
@@ -88,13 +92,15 @@ const canJoin = computed(
 			</li>
 			<li class="flex items-center gap-2">
 				<Icon name="nav:map-pin" class="size-5 shrink-0" aria-hidden="true" />
-				<span class="truncate">{{ place?.name ?? "Pinned on the map" }}</span>
+				<span class="truncate">{{
+					place?.name ?? $t("activity.location.pinned")
+				}}</span>
 			</li>
 		</ul>
 		<UiAlert v-if="error" type="error">{{ error }}</UiAlert>
 		<div class="flex gap-2">
 			<UiButton :to="`/activities/${activity.slug}`" on-paper class="flex-1">
-				All details
+				{{ $t("activity.preview.allDetails") }}
 			</UiButton>
 			<UiButton
 				v-if="!user && !activity.isOver"
@@ -102,7 +108,7 @@ const canJoin = computed(
 				variant="primary"
 				class="flex-1"
 			>
-				Sign in to join
+				{{ $t("activity.signInToJoin") }}
 			</UiButton>
 			<UiButton
 				v-else-if="
@@ -112,14 +118,14 @@ const canJoin = computed(
 				variant="primary"
 				class="flex-1"
 			>
-				Chat
+				{{ $t("common.chat") }}
 			</UiButton>
 			<UiButton
 				v-else-if="activity.status === 'pending'"
 				disabled
 				class="flex-1"
 			>
-				Requested
+				{{ $t("activity.requested") }}
 			</UiButton>
 			<UiButton
 				v-else-if="canJoin"
@@ -129,12 +135,16 @@ const canJoin = computed(
 				@click="onJoin"
 			>
 				<template v-if="busy">
-					{{ activity.requires_approval ? "Sending..." : "Joining..." }}
+					{{
+						activity.requires_approval
+							? $t("common.sending")
+							: $t("activity.joining")
+					}}
 				</template>
 				<template v-else-if="activity.requires_approval">
-					Request to join
+					{{ $t("activity.requestToJoin") }}
 				</template>
-				<template v-else>Join</template>
+				<template v-else>{{ $t("activity.join") }}</template>
 			</UiButton>
 		</div>
 	</div>

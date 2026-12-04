@@ -4,15 +4,17 @@
 // Response: 201, { status: "accepted" | "pending" }
 
 export default defineEventHandler(async (event) => {
+	// Messages in the request's language (server/utils/translate.ts)
+	const t = await serverT(event);
 	const user = await requireUser(event);
 	const activity = await requireActivity(event);
 	// Members-only: like on its page, it doesn't exist for anyone else
 	if (!canSeeActivity(activity, await memberGroupIds(user.sub))) {
-		throw createError({ status: 404, message: "Activity not found." });
+		throw await apiError(event, 404, "errors.activityNotFound");
 	}
 	// For a clear message. join_activity checks again with the row locked
-	assertNotStarted(activity.starts_at);
-	const message = validateMessage(await readBody(event));
+	assertNotStarted(activity.starts_at, t);
+	const message = validateMessage(await readBody(event), t);
 
 	// Database function (Supabase project): checks owner, duplicate and free
 	// spots while the activity row is locked, so two people can't take the
@@ -23,7 +25,7 @@ export default defineEventHandler(async (event) => {
 		p_message: message ?? undefined,
 	});
 
-	if (error) throw rpcError(error);
+	if (error) throw rpcError(error, t);
 
 	setResponseStatus(event, 201);
 	return { status: status as "accepted" | "pending" };

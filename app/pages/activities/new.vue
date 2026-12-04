@@ -5,8 +5,9 @@
 // returns to afterwards
 definePageMeta({ middleware: "auth", layout: "focus" });
 
+const { t } = useI18n();
 useHead({
-	title: "New activity",
+	title: () => t("activity.newTitle"),
 });
 
 const route = useRoute();
@@ -48,19 +49,23 @@ const onCreate = async (values: ActivityInput, photo: PhotoChange) => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader :close="backTo" title="New activity" :profile="false" />
+		<NavHeader
+			:close="backTo"
+			:title="$t('activity.newTitle')"
+			:profile="false"
+		/>
 		<UiAlert v-if="groupSlug && (groupError || !group)" type="error">
 			{{
 				groupError
 					? apiErrorMessage(groupError)
-					: "Only members can post activities in this group."
+					: $t("activity.onlyMembersPost")
 			}}
 		</UiAlert>
 		<ActivityForm
 			v-else
 			:group="group"
-			submit-label="Create activity"
-			loading-label="Creating..."
+			:submit-label="$t('activity.create')"
+			:loading-label="$t('common.creating')"
 			:save="onCreate"
 		/>
 	</div>

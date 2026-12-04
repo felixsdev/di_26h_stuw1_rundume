@@ -13,7 +13,7 @@ withDefaults(defineProps<{ variant?: "list" | "hero" | "grid" }>(), {
 	<div
 		role="status"
 		class="animate-pulse motion-reduce:animate-none"
-		aria-label="Loading"
+		:aria-label="$t('common.loading')"
 	>
 		<ul v-if="variant === 'list'" class="space-y-2">
 			<li v-for="n in 3" :key="n" class="h-32 rounded-card bg-paper" />

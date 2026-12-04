@@ -35,9 +35,9 @@ const save = async () => {
 			:total="ONBOARDING_STEPS"
 			back="/onboarding?step=profile"
 		/>
-		<h1 class="type-title">What do you enjoy?</h1>
+		<h1 class="type-title">{{ $t("onboarding.likes.title") }}</h1>
 		<p class="text-base text-muted">
-			Pick {{ LIKES_COUNT }}, or add your own. They show on your profile.
+			{{ $t("onboarding.likes.intro", { count: LIKES_COUNT }) }}
 		</p>
 		<ProfileLikesPicker v-model="likes" v-model:icons="likeIcons" />
 		<UiActionBar sticky class="mt-auto">
@@ -50,10 +50,13 @@ const save = async () => {
 			>
 				{{
 					pending
-						? "Saving..."
+						? $t("common.saving")
 						: complete
-							? "Continue"
-							: `${likes.length} of ${LIKES_COUNT} picked`
+							? $t("common.continue")
+							: $t("onboarding.likes.picked", {
+									picked: likes.length,
+									count: LIKES_COUNT,
+								})
 				}}
 			</UiButton>
 		</UiActionBar>

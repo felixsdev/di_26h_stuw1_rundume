@@ -13,8 +13,9 @@
 // everything after it is optional ("Skip onboarding" on the profile step)
 definePageMeta({ layout: "focus" });
 
+const { t } = useI18n();
 useHead({
-	title: "Welcome",
+	title: () => t("onboarding.title"),
 });
 
 const STEPS = ["profile", "likes", "permissions", "done"] as const;

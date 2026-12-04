@@ -4,11 +4,13 @@
 // Response: 204, no body
 
 export default defineEventHandler(async (event) => {
+	// Messages in the request's language (server/utils/translate.ts)
+	const t = await serverT(event);
 	const user = await requireUser(event);
 	const request = await requireOwnRequest(event, user.sub);
 	// Each participant row points to exactly one activity (many-to-one)
-	assertNotStarted(request.activities.starts_at);
-	const message = validateMessage(await readBody(event));
+	assertNotStarted(request.activities.starts_at, t);
+	const message = validateMessage(await readBody(event), t);
 
 	const { error } = await supabase
 		.from("activity_participants")

@@ -36,7 +36,7 @@ const onRemove = () => {
 				<Icon name="nav:image" class="size-6" aria-hidden="true" />
 			</span>
 			<span class="font-bold">
-				{{ reading ? "Reading..." : "Upload photo" }}
+				{{ reading ? $t("ui.readingPhoto") : $t("ui.uploadPhoto") }}
 			</span>
 			<input
 				type="file"
@@ -56,7 +56,7 @@ const onRemove = () => {
 			<button
 				type="button"
 				class="absolute -top-1 -right-3 grid size-11 hover-grow cursor-pointer place-items-center rounded-pill bg-paper text-ink drop-shadow-md focus-visible:outline-2 focus-visible:outline-ink"
-				aria-label="Remove photo"
+				:aria-label="$t('ui.removePhoto')"
 				@click="onRemove"
 			>
 				<Icon name="nav:close" class="size-5" aria-hidden="true" />

@@ -2,8 +2,9 @@
 // Only for logged-in users, see app/middleware/auth.ts
 definePageMeta({ middleware: "auth" });
 
+const { t } = useI18n();
 useHead({
-	title: "Change email",
+	title: () => t("confirm.changeEmail"),
 });
 
 // Logged-in only. The email changes once the link sent to the new address
@@ -22,23 +23,28 @@ const sendLink = () =>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/settings" title="Change email" :profile="false" />
+		<NavHeader
+			close="/settings"
+			:title="$t('confirm.changeEmail')"
+			:profile="false"
+		/>
 		<template v-if="sent">
 			<UiAlert type="success">
-				Check your inbox: we sent a link to {{ newEmail }} to confirm your new
-				email. After confirming, sign in with the new address.
+				{{ $t("email.sent", { email: newEmail }) }}
 			</UiAlert>
 			<UiActionBar>
 				<UiButton to="/settings" variant="primary" class="w-full">
-					Back to settings
+					{{ $t("email.backToSettings") }}
 				</UiButton>
 			</UiActionBar>
 		</template>
 		<form v-else class="space-y-4" @submit.prevent="sendLink">
-			<p class="text-base text-muted">Current email: {{ user?.email }}</p>
+			<p class="text-base text-muted">
+				{{ $t("email.current", { email: user?.email }) }}
+			</p>
 			<UiInput
 				v-model="newEmail"
-				label="New email"
+				:label="$t('email.new')"
 				type="email"
 				autocomplete="email"
 				required
@@ -53,7 +59,7 @@ const sendLink = () =>
 					type="submit"
 					:disabled="pending"
 				>
-					{{ pending ? "Sending..." : "Send confirmation link" }}
+					{{ pending ? $t("common.sending") : $t("email.sendLink") }}
 				</UiButton>
 			</UiActionBar>
 		</form>

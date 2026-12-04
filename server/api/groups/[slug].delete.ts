@@ -16,11 +16,7 @@ export default defineEventHandler(async (event) => {
 		.gt("starts_at", new Date().toISOString());
 	if (countError) throw dbError(countError);
 	if (count) {
-		throw createError({
-			status: 409,
-			message:
-				"This group still has upcoming activities. You can delete it once they have started.",
-		});
+		throw await apiError(event, 409, "group.deleteBlocked");
 	}
 
 	// The started ones out of the group first, so the cascade can't take them

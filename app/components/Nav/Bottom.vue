@@ -8,7 +8,7 @@
 const tabs = [
 	{
 		to: "/",
-		label: "Discover",
+		label: "nav.discover",
 		icon: "nav:discover",
 		blob: "dot:nav-discover",
 		color: "text-mint",
@@ -16,28 +16,28 @@ const tabs = [
 	{
 		to: "/categories",
 		section: "/categories/",
-		label: "Categories",
+		label: "nav.categories",
 		icon: "nav:categories",
 		blob: "dot:nav-categories",
 		color: "text-peach",
 	},
 	{
 		to: "/activities/new",
-		label: "Create",
+		label: "nav.create",
 		icon: "nav:create",
 		blob: "dot:nav-create",
 		create: true,
 	},
 	{
 		to: "/calendar",
-		label: "Calendar",
+		label: "nav.calendar",
 		icon: "nav:calendar",
 		blob: "dot:nav-calendar",
 		color: "text-vanilla",
 	},
 	{
 		to: "/chats",
-		label: "Chats",
+		label: "nav.chats",
 		icon: "nav:chats",
 		blob: "dot:nav-chats",
 		color: "text-lavender",
@@ -62,7 +62,7 @@ const isActive = (tab: { to: string; section?: string }) =>
 				<NuxtLink
 					v-if="tab.create"
 					:to="tab.to"
-					:aria-label="tab.label"
+					:aria-label="$t(tab.label)"
 					class="group flex h-full items-center justify-center focus-visible:outline-none"
 				>
 					<span
@@ -93,7 +93,7 @@ const isActive = (tab: { to: string; section?: string }) =>
 						<Icon :name="tab.icon" class="relative size-6" />
 					</span>
 					<!-- -mt-1: the blob box leaves 8px below the icon, pull the label closer -->
-					<span class="-mt-1 leading-none">{{ tab.label }}</span>
+					<span class="-mt-1 leading-none">{{ $t(tab.label) }}</span>
 				</NuxtLink>
 			</li>
 		</ul>

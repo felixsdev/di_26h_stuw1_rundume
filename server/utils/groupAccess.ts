@@ -63,8 +63,12 @@ export const openGroupActivities = async (groupId: string, userId: string) => {
 
 // Checks a group slug from the activity form: the user has to be a member.
 // Returns the group's id and slug, or throws 404/403
-// Usage: const group = await requireMemberGroup(values.groupSlug, user.sub);
-export const requireMemberGroup = async (slug: string, userId: string) => {
+// Usage: const group = await requireMemberGroup(values.groupSlug, user.sub, t);
+export const requireMemberGroup = async (
+	slug: string,
+	userId: string,
+	t: Translate,
+) => {
 	const { data, error } = await supabase
 		.from("groups")
 		.select("id, slug, group_members(user_id)")
@@ -72,12 +76,10 @@ export const requireMemberGroup = async (slug: string, userId: string) => {
 		.eq("group_members.user_id", userId)
 		.maybeSingle();
 	if (error) throw dbError(error);
-	if (!data) throw createError({ status: 404, message: "Group not found." });
+	if (!data)
+		throw createError({ status: 404, message: t("errors.groupNotFound") });
 	if (data.group_members.length === 0) {
-		throw createError({
-			status: 403,
-			message: "Only members can post activities in this group.",
-		});
+		throw createError({ status: 403, message: t("activity.onlyMembersPost") });
 	}
 	return { id: data.id, slug: data.slug };
 };

@@ -19,10 +19,10 @@ const removeOpen = ref(false);
 const friendButton = computed(
 	() =>
 		({
-			none: { label: "Add friend", icon: "nav:users" },
-			outgoing: { label: "Requested", icon: "nav:clock" },
-			incoming: { label: "Accept", icon: "nav:check" },
-			friends: { label: "Friends", icon: "nav:user-check" },
+			none: { label: "profile.friend.add", icon: "nav:users" },
+			outgoing: { label: "profile.friend.requested", icon: "nav:clock" },
+			incoming: { label: "profile.friend.accept", icon: "nav:check" },
+			friends: { label: "profile.friend.friends", icon: "nav:user-check" },
 		})[props.profile.friendship ?? "none"],
 );
 
@@ -84,7 +84,7 @@ const socials = computed(() =>
 
 		<!-- Chips with icon and name, so they read as links (not likes) -->
 		<section v-if="socials.length" class="space-y-3">
-			<h2 class="type-section">Socials</h2>
+			<h2 class="type-section">{{ $t("profile.socials") }}</h2>
 			<div class="flex flex-wrap gap-2">
 				<a
 					v-for="social in socials"
@@ -101,7 +101,7 @@ const socials = computed(() =>
 		</section>
 
 		<section v-if="profile.likes.length" class="space-y-3">
-			<h2 class="type-section">Likes</h2>
+			<h2 class="type-section">{{ $t("profile.likes.title") }}</h2>
 			<ul class="flex flex-wrap gap-2">
 				<!-- The blob sits 6 px from the edge, like above and below -->
 				<li
@@ -121,7 +121,7 @@ const socials = computed(() =>
 		</section>
 
 		<section class="space-y-3">
-			<h2 class="type-section">Friends</h2>
+			<h2 class="type-section">{{ $t("profile.friends") }}</h2>
 			<!-- Own profile without friends: straight to the search -->
 			<NuxtLink
 				:to="profile.isMe && !profile.friendCount ? '/friends/add' : friendsUrl"
@@ -138,11 +138,12 @@ const socials = computed(() =>
 				</span>
 				<span class="min-w-0 flex-1 text-base font-bold text-ink">
 					<template v-if="profile.friendCount">
-						{{ profile.friendCount }}
-						{{ profile.friendCount === 1 ? "friend" : "friends" }}
+						{{ $t("profile.friendCount", profile.friendCount) }}
 					</template>
-					<template v-else-if="profile.isMe">Find friends</template>
-					<template v-else>No friends yet</template>
+					<template v-else-if="profile.isMe">{{
+						$t("profile.findFriends")
+					}}</template>
+					<template v-else>{{ $t("profile.noFriends") }}</template>
 				</span>
 				<Icon
 					name="nav:chevron-right"
@@ -154,10 +155,12 @@ const socials = computed(() =>
 
 		<section class="space-y-3">
 			<h2 class="type-section">
-				Next {{ PROFILE_ACTIVITIES_PREVIEW }} Activities
+				{{
+					$t("profile.nextActivities", { count: PROFILE_ACTIVITIES_PREVIEW })
+				}}
 			</h2>
 			<p v-if="!profile.activities.length" class="text-base text-muted">
-				No upcoming activities.
+				{{ $t("profile.noActivities") }}
 			</p>
 			<ul v-else class="space-y-2">
 				<li v-for="activity in profile.activities" :key="activity.id">
@@ -173,7 +176,7 @@ const socials = computed(() =>
 			<div v-if="profile.isMe" class="flex gap-2">
 				<UiButton to="/profile/edit" variant="primary" class="flex-1">
 					<Icon name="nav:pencil" class="size-5" aria-hidden="true" />
-					Edit profile
+					{{ $t("profile.edit") }}
 				</UiButton>
 				<UiShareButton
 					icon
@@ -190,7 +193,7 @@ const socials = computed(() =>
 					class="flex-1"
 				>
 					<Icon name="nav:chats" class="size-5" aria-hidden="true" />
-					Chat
+					{{ $t("common.chat") }}
 				</UiButton>
 				<UiButton
 					:variant="profile.friendship === 'incoming' ? 'success' : 'soft'"
@@ -199,7 +202,7 @@ const socials = computed(() =>
 					@click="onFriend"
 				>
 					<Icon :name="friendButton.icon" class="size-5" aria-hidden="true" />
-					{{ friendButton.label }}
+					{{ $t(friendButton.label) }}
 				</UiButton>
 				<UiShareButton
 					icon
@@ -214,22 +217,30 @@ const socials = computed(() =>
 		<UiDialog
 			v-model:open="removeOpen"
 			:title="
-				profile.friendship === 'friends' ? 'Remove friend' : 'Take back request'
+				profile.friendship === 'friends'
+					? $t('profile.friend.remove')
+					: $t('profile.friend.takeBack')
 			"
 		>
 			<div class="space-y-4">
 				<p class="text-base font-medium">
 					<template v-if="profile.friendship === 'friends'">
-						Remove {{ profile.username }} from your friends?
+						{{
+							$t("profile.friend.removeConfirm", { username: profile.username })
+						}}
 					</template>
 					<template v-else>
-						Take back your friend request to {{ profile.username }}?
+						{{
+							$t("profile.friend.takeBackConfirm", {
+								username: profile.username,
+							})
+						}}
 					</template>
 				</p>
 				<UiAlert v-if="friendError" type="error">{{ friendError }}</UiAlert>
 				<div class="grid grid-cols-2 gap-2">
 					<UiButton :disabled="friendBusy" @click="removeOpen = false">
-						Cancel
+						{{ $t("common.cancel") }}
 					</UiButton>
 					<UiButton
 						variant="danger-solid"
@@ -238,8 +249,8 @@ const socials = computed(() =>
 					>
 						{{
 							profile.friendship === "friends"
-								? "Yes, remove"
-								: "Yes, take back"
+								? $t("profile.friend.yesRemove")
+								: $t("profile.friend.yesTakeBack")
 						}}
 					</UiButton>
 				</div>

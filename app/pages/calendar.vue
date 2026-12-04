@@ -2,8 +2,9 @@
 // Only for logged-in users, see app/middleware/auth.ts
 definePageMeta({ middleware: "auth" });
 
+const { t } = useI18n();
 useHead({
-	title: "Calendar",
+	title: () => t("calendar.title"),
 });
 
 const { activities, error } = await useCalendar();
@@ -20,10 +21,10 @@ const past = computed(() =>
 
 // Kept in the URL (?tab=past), so coming back opens the same tab
 const tab = useTab(["upcoming", "past"]);
-const tabs = [
-	{ value: "upcoming" as const, label: "Upcoming" },
-	{ value: "past" as const, label: "Past" },
-];
+const tabs = computed(() => [
+	{ value: "upcoming" as const, label: t("calendar.upcoming") },
+	{ value: "past" as const, label: t("calendar.past") },
+]);
 const shown = computed(
 	() => (tab.value === "upcoming" ? upcoming : past).value,
 );
@@ -34,7 +35,7 @@ const now = useState("calendar-now", () => new Date().toISOString());
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Calendar" />
+		<NavHeader :title="$t('calendar.title')" />
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
@@ -43,12 +44,12 @@ const now = useState("calendar-now", () => new Date().toISOString());
 		<UiTabs
 			v-else-if="activities"
 			v-model="tab"
-			label="Activities"
+			:label="$t('calendar.activities')"
 			:tabs="tabs"
 		>
 			<p v-if="shown.length === 0" class="text-base text-muted">
 				{{
-					tab === "upcoming" ? "No upcoming activities." : "No past activities."
+					tab === "upcoming" ? $t("calendar.noUpcoming") : $t("calendar.noPast")
 				}}
 			</p>
 			<!-- By day, in the tab's order -->
@@ -56,14 +57,14 @@ const now = useState("calendar-now", () => new Date().toISOString());
 			<UiNudgeCard
 				v-if="tab === 'upcoming'"
 				to="/"
-				title="Want more?"
-				text="Find new activities near you"
+				:title="$t('calendar.nudgeMore')"
+				:text="$t('calendar.nudgeMoreText')"
 			/>
 			<UiNudgeCard
 				v-else
 				to="/categories"
-				title="Up for something new?"
-				text="Browse activities by category"
+				:title="$t('calendar.nudgeNew')"
+				:text="$t('calendar.nudgeNewText')"
 			/>
 		</UiTabs>
 		<UiSkeleton v-else />

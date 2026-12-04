@@ -1,5 +1,7 @@
 <script setup lang="ts">
 // Tilted cards in two staggered columns
+// Category names in the app's language
+const categoryName = useCategoryName();
 const { categories, error } = await useCategories();
 // Per category the number of upcoming activities (no header filters on this
 // page). Most first; ties stay alphabetical (the API sorts by name).
@@ -13,8 +15,9 @@ const sorted = computed(() =>
 		.sort((a, b) => b.count - a.count),
 );
 
+const { t } = useI18n();
 useHead({
-	title: "Categories",
+	title: () => t("nav.categories"),
 });
 
 // Cycles through the cards, so they look hand-placed
@@ -23,14 +26,14 @@ const tilts = ["-rotate-1", "rotate-[0.5deg]", "rotate-1", "-rotate-[0.5deg]"];
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Categories" />
+		<NavHeader :title="$t('nav.categories')" />
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
 		<UiSkeleton v-else-if="!categories" variant="grid" />
 		<p v-else-if="categories.length === 0" class="text-base text-muted">
-			No categories yet.
+			{{ $t("categories.empty") }}
 		</p>
 		<!-- Right column sits lower; pb-8 makes room for its last card -->
 		<ul v-else class="grid grid-cols-2 gap-4 pb-8">
@@ -40,7 +43,7 @@ const tilts = ["-rotate-1", "rotate-[0.5deg]", "rotate-1", "-rotate-[0.5deg]"];
 				class="even:translate-y-8"
 			>
 				<CategoryCard
-					:name="category.name"
+					:name="categoryName(category)"
 					:slug="category.slug"
 					:icon="category.icon"
 					:upcoming="category.count"

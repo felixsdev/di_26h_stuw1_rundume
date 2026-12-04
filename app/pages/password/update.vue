@@ -1,6 +1,7 @@
 <script setup lang="ts">
+const { t } = useI18n();
 useHead({
-	title: "Set new password",
+	title: () => t("password.updateTitle"),
 });
 
 // Landing page of the reset email (recovery session, no current password).
@@ -39,33 +40,33 @@ const savePassword = () =>
 	<div class="space-y-4">
 		<NavHeader
 			:close="user ? '/settings' : '/login'"
-			title="Set new password"
+			:title="$t('password.updateTitle')"
 			:profile="false"
 		/>
 		<template v-if="updated">
 			<UiAlert type="success">
-				Your password has been updated. Sign in with your new password.
+				{{ $t("password.updatedSignIn") }}
 			</UiAlert>
 			<UiActionBar>
 				<UiButton to="/login" variant="primary" class="w-full">
-					Sign in
+					{{ $t("common.signIn") }}
 				</UiButton>
 			</UiActionBar>
 		</template>
 		<template v-else-if="!user">
 			<UiAlert type="error">
-				This link has expired, request a new one.
+				{{ $t("password.linkExpired") }}
 			</UiAlert>
 			<UiActionBar>
 				<UiButton to="/password/reset" variant="primary" class="w-full">
-					Request new link
+					{{ $t("confirm.requestNewLink") }}
 				</UiButton>
 			</UiActionBar>
 		</template>
 		<form v-else class="space-y-4" @submit.prevent="savePassword">
 			<UiInput
 				v-model="newPassword"
-				label="New password"
+				:label="$t('password.new')"
 				type="password"
 				autocomplete="new-password"
 				required
@@ -81,7 +82,7 @@ const savePassword = () =>
 					:disabled="pending || !isStrongPassword(newPassword)"
 					type="submit"
 				>
-					{{ pending ? "Saving..." : "Save new password" }}
+					{{ pending ? $t("common.saving") : $t("password.save") }}
 				</UiButton>
 			</UiActionBar>
 		</form>

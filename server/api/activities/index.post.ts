@@ -4,11 +4,13 @@
 // Response: 201, { slug } (the form uploads the photo there next)
 
 export default defineEventHandler(async (event) => {
+	// Messages in the request's language (server/utils/translate.ts)
+	const t = await serverT(event);
 	const user = await requireUser(event);
-	const values = validateActivity(await readBody(event));
+	const values = validateActivity(await readBody(event), t);
 	// A group activity: only members may post in the group
 	const group = values.groupSlug
-		? await requireMemberGroup(values.groupSlug, user.sub)
+		? await requireMemberGroup(values.groupSlug, user.sub, t)
 		: null;
 
 	// The secret key skips RLS: only write rows for the logged-in user.
@@ -30,7 +32,7 @@ export default defineEventHandler(async (event) => {
 		slug = toSlug(values.name, "activity");
 		({ error } = await create());
 	}
-	if (error) throw rpcError(error);
+	if (error) throw rpcError(error, t);
 
 	// The cover icon isn't part of create_activity, so it's set right after.
 	// The activity exists already: a failure here is only logged, so the form

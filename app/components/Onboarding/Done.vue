@@ -21,15 +21,19 @@ const finish = () => navigateTo(takeReturn(), { replace: true });
 			:photo="profile.photo"
 			class="mx-auto size-32 rounded-[50%]! font-display text-[4rem] motion-safe:animate-pop-in"
 		/>
-		<h1 class="text-center type-title">Thanks, {{ profile.username }}!</h1>
-		<p class="text-center text-base text-muted">Your profile is ready.</p>
+		<h1 class="text-center type-title">
+			{{ $t("onboarding.done.thanks", { username: profile.username }) }}
+		</h1>
+		<p class="text-center text-base text-muted">
+			{{ $t("onboarding.done.ready") }}
+		</p>
 		<ul class="divide-y divide-line rounded-card bg-paper px-4">
 			<li
 				v-for="item in [
-					'Email confirmed',
-					'Profile created',
-					...(profile.likes.length ? ['Likes added'] : []),
-					...(permission === 'granted' ? ['Location on'] : []),
+					'onboarding.done.emailConfirmed',
+					'onboarding.done.profileCreated',
+					...(profile.likes.length ? ['onboarding.done.likesAdded'] : []),
+					...(permission === 'granted' ? ['onboarding.done.locationOn'] : []),
 				]"
 				:key="item"
 				class="flex min-h-14 items-center gap-4 py-2 text-base font-bold"
@@ -40,33 +44,33 @@ const finish = () => navigateTo(takeReturn(), { replace: true });
 				>
 					<Icon name="nav:check" class="size-5" />
 				</span>
-				{{ item }}
+				{{ $t(item) }}
 			</li>
 			<!-- Not on: the badge and notifications (not built yet), location while
 			     not allowed (step 4) -->
 			<li
 				v-for="item in [
 					{
-						label: 'Verified badge',
+						label: 'onboarding.done.verifiedBadge',
 						icon: 'nav:user-check',
 						bg: 'bg-sky-blue',
-						tag: 'Coming soon',
+						tag: 'common.comingSoon',
 					},
 					...(permission === 'granted'
 						? []
 						: [
 								{
-									label: 'Location',
+									label: 'onboarding.done.location',
 									icon: 'nav:map-pin',
 									bg: 'bg-vanilla',
-									tag: 'Off',
+									tag: 'onboarding.done.off',
 								},
 							]),
 					{
-						label: 'Notifications',
+						label: 'onboarding.done.notifications',
 						icon: 'nav:bell',
 						bg: 'bg-peach',
-						tag: 'Coming soon',
+						tag: 'common.comingSoon',
 					},
 				]"
 				:key="item.label"
@@ -79,13 +83,13 @@ const finish = () => navigateTo(takeReturn(), { replace: true });
 				>
 					<Icon :name="item.icon" class="size-5" />
 				</span>
-				<span class="min-w-0 flex-1">{{ item.label }}</span>
-				<UiTag type="faded">{{ item.tag }}</UiTag>
+				<span class="min-w-0 flex-1">{{ $t(item.label) }}</span>
+				<UiTag type="faded">{{ $t(item.tag) }}</UiTag>
 			</li>
 		</ul>
 		<UiActionBar sticky class="mt-auto">
 			<UiButton variant="primary" class="w-full" @click="finish">
-				Let's go
+				{{ $t("onboarding.done.letsGo") }}
 			</UiButton>
 		</UiActionBar>
 	</div>

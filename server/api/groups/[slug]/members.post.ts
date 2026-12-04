@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
 		const invite = await findOpenInvite(group.id, user.sub);
 		// Like GET: without an invite a private group doesn't exist for them
 		if (!group.is_public && !invite) {
-			throw createError({ status: 404, message: "Group not found." });
+			throw await apiError(event, 404, "errors.groupNotFound");
 		}
 		if (invite) {
 			await acceptInvite({ id: invite.id, group_id: group.id }, user.sub);

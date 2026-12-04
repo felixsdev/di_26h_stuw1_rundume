@@ -3,8 +3,9 @@
 // form's action bar takes the bottom nav's place
 definePageMeta({ middleware: "auth", layout: "focus" });
 
+const { t } = useI18n();
 useHead({
-	title: "Edit activity",
+	title: () => t("activity.editTitle"),
 });
 
 const route = useRoute();
@@ -70,12 +71,11 @@ const onDelete = () =>
 	<div class="space-y-4">
 		<NavHeader
 			:close="`/activities/${route.params.slug}`"
-			title="Edit activity"
+			:title="$t('activity.editTitle')"
 			:profile="false"
 		/>
 		<UiAlert v-if="photoFailed" type="warning">
-			Your activity was created, but its photo couldn't be saved. Try again
-			here.
+			{{ $t("activity.photoFailed") }}
 		</UiAlert>
 
 		<UiAlert v-if="loadError" type="error">
@@ -84,16 +84,18 @@ const onDelete = () =>
 
 		<!-- Show the form only to the owner (the API checks this again) -->
 		<UiAlert v-else-if="!activity?.isOwner" type="error">
-			You can only edit your own activities.
+			{{ $t("activity.onlyOwnEdit") }}
 		</UiAlert>
 
 		<!-- Started activities are locked (the API checks this again), they
 		     can only be deleted -->
 		<template v-else-if="activity?.isOver">
 			<UiAlert type="error">
-				This activity has started and can't be edited anymore.
+				{{ $t("activity.startedLocked") }}
 			</UiAlert>
-			<UiButton class="w-full" @click="openDelete">Delete activity</UiButton>
+			<UiButton class="w-full" @click="openDelete">{{
+				$t("activity.delete")
+			}}</UiButton>
 		</template>
 
 		<ActivityForm
@@ -101,29 +103,31 @@ const onDelete = () =>
 			:initial="initial"
 			:initial-photo="activity?.photo"
 			:group="activity?.group"
-			submit-label="Save changes"
-			loading-label="Saving..."
+			:submit-label="$t('activity.saveChanges')"
+			:loading-label="$t('common.saving')"
 			:save="saveActivity"
 		>
-			<UiButton class="w-full" @click="openDelete">Delete activity</UiButton>
+			<UiButton class="w-full" @click="openDelete">{{
+				$t("activity.delete")
+			}}</UiButton>
 		</ActivityForm>
 
-		<UiDialog v-model:open="deleteOpen" title="Delete activity">
+		<UiDialog v-model:open="deleteOpen" :title="$t('activity.delete')">
 			<div class="space-y-4">
 				<p class="text-base font-medium">
-					Delete this activity? This can't be undone.
+					{{ $t("activity.deleteConfirm") }}
 				</p>
 				<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>
 				<div class="grid grid-cols-2 gap-2">
 					<UiButton :disabled="deleting" @click="deleteOpen = false">
-						Cancel
+						{{ $t("common.cancel") }}
 					</UiButton>
 					<UiButton
 						variant="danger-solid"
 						:disabled="deleting"
 						@click="onDelete"
 					>
-						{{ deleting ? "Deleting..." : "Yes, delete" }}
+						{{ deleting ? $t("common.deleting") : $t("common.yesDelete") }}
 					</UiButton>
 				</div>
 			</div>

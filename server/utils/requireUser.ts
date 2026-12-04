@@ -15,6 +15,6 @@ export const currentUser = (event: H3Event) =>
 // Usage: const user = await requireUser(event);
 export const requireUser = async (event: H3Event) => {
 	const user = await currentUser(event);
-	if (!user) throw createError({ status: 401, message: "Please sign in." });
+	if (!user) throw await apiError(event, 401, "errors.signIn");
 	return user;
 };

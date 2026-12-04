@@ -50,7 +50,7 @@ const onClick = (event: MouseEvent) => {
 				<button
 					type="button"
 					class="grid size-11 shrink-0 hover-grow place-items-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
-					aria-label="Close"
+					:aria-label="$t('common.close')"
 					autofocus
 					@click="open = false"
 				>

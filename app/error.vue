@@ -5,12 +5,15 @@ import type { NuxtError } from "#app";
 const props = defineProps<{ error: NuxtError }>();
 
 const isNotFound = computed(() => props.error.status === 404);
+const { t } = useI18n();
 const title = computed(() =>
-	isNotFound.value ? "Page not found" : "Something went wrong",
+	isNotFound.value ? t("error.notFound") : t("error.generic"),
 );
 
-// The same title in the tab and the header, following the error
-useHead({ title });
+// The same title in the tab and the header, following the error. <html lang>
+// as in app.vue, which this page replaces
+const head = useLocaleHead();
+useHead({ title, htmlAttrs: { lang: () => head.value.htmlAttrs.lang } });
 
 // Clear the error state and leave the error page
 const leave = (to: string) => clearError({ redirect: to });
@@ -42,27 +45,28 @@ const leave = (to: string) => clearError({ redirect: to });
 			</div>
 
 			<div class="space-y-2 text-center">
-				<p class="type-label">Error {{ error.status }}</p>
+				<p class="type-label">
+					{{ $t("error.code", { status: error.status }) }}
+				</p>
 				<h2 class="type-section">
-					{{ isNotFound ? "Looks like you took a wrong turn." : "Our side froze up." }}
+					{{ isNotFound ? $t("error.wrongTurn") : $t("error.frozen") }}
 				</h2>
 				<p v-if="isNotFound" class="text-base text-muted">
-					This page does not exist or has been moved. Maybe the activity
-					ended or the link has a typo.
+					{{ $t("error.notFoundText") }}
 				</p>
 			</div>
 			<UiAlert v-if="!isNotFound" type="error">
-				An unexpected error occurred. Please try again in a moment.
+				{{ $t("error.unexpected") }}
 			</UiAlert>
 
 			<UiActionBar>
 				<UiButton variant="primary" class="w-full" @click="leave('/')">
 					<Icon name="nav:discover" class="size-5" aria-hidden="true" />
-					Back to Discover
+					{{ $t("error.backToDiscover") }}
 				</UiButton>
 				<UiButton class="w-full" @click="leave('/categories')">
 					<Icon name="nav:categories" class="size-5" aria-hidden="true" />
-					Browse categories
+					{{ $t("error.browseCategories") }}
 				</UiButton>
 			</UiActionBar>
 		</div>

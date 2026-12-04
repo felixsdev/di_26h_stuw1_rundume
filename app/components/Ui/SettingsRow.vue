@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // One row in a settings card (UiSettingsGroup): an ink icon on a colored blob,
 // the label, then a chevron (link), nothing (button) or a "Coming soon" tag.
-// to: a link · soon: not clickable yet · neither: a button (@click)
+// to: a link · soon: not clickable yet · neither: a button (@click).
+// value: the current setting, muted before the chevron ("Deutsch")
 // Usage: <UiSettingsRow icon="nav:mail" blob="dot:sky-blue" color="text-sky-blue" to="/email/change">Change email</UiSettingsRow>
 defineProps<{
 	icon: string;
@@ -10,6 +11,7 @@ defineProps<{
 	to?: string;
 	soon?: boolean;
 	disabled?: boolean;
+	value?: string;
 }>();
 defineEmits<{ click: [] }>();
 
@@ -35,7 +37,8 @@ const NuxtLink = resolveComponent("NuxtLink");
 				<Icon :name="icon" class="relative m-2.5 size-6" />
 			</span>
 			<span class="min-w-0 flex-1"><slot /></span>
-			<UiTag v-if="soon" type="faded">Coming soon</UiTag>
+			<span v-if="value" class="shrink-0 text-sm text-muted">{{ value }}</span>
+			<UiTag v-if="soon" type="faded">{{ $t("common.comingSoon") }}</UiTag>
 			<Icon
 				v-else-if="to"
 				name="nav:chevron-right"

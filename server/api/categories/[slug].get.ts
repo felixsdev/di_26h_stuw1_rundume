@@ -26,7 +26,7 @@ export default defineEventHandler(async (event): Promise<Category> => {
 	]);
 
 	if (error) throw dbError(error);
-	if (!data) throw createError({ status: 404, message: "Category not found." });
+	if (!data) throw await apiError(event, 404, "errors.categoryNotFound");
 
 	// The join table wraps each activity: [{ activities: {...} }] → [{...}]
 	const { activities_has_categories, ...category } = data;
@@ -39,7 +39,8 @@ export default defineEventHandler(async (event): Promise<Category> => {
 		.map((row) => row.activities)
 		.filter(
 			(activity) =>
-				Date.parse(activity.starts_at) > now && canSeeActivity(activity, groups),
+				Date.parse(activity.starts_at) > now &&
+				canSeeActivity(activity, groups),
 		)
 		.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
 	const summaries = await withParticipation(upcoming, user?.sub ?? null);

@@ -7,6 +7,8 @@
 // in while you are at the bottom anyway, and when you sent one.
 // Leaves room at the bottom for the fixed <ChatComposer>.
 // now: taken on the server (useState), so the times match
+// Dates in the app's language
+const { formatDayHeading, formatChatTime } = useDates();
 const props = defineProps<{
 	messages: ChatMessage[];
 	me: string;
@@ -144,7 +146,9 @@ onMounted(() => {
 						<NuxtLink
 							v-if="row.last"
 							:to="userUrl(row.message.username)"
-							:aria-label="`Profile of ${row.message.username}`"
+							:aria-label="
+								$t('chat.profileOf', { username: row.message.username })
+							"
 							class="mb-6 shrink-0 hover-grow rounded-pill focus-visible:outline-2 focus-visible:outline-ink"
 						>
 							<UiAvatar
@@ -193,7 +197,7 @@ onMounted(() => {
 			v-if="messages.length === 0"
 			class="py-8 text-center text-base text-muted"
 		>
-			{{ empty ?? "No messages yet. Say hi!" }}
+			{{ empty ?? $t("chat.noMessagesSayHi") }}
 		</p>
 	</div>
 </template>

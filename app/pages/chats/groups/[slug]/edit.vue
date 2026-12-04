@@ -5,8 +5,9 @@
 // the popup says so instead)
 definePageMeta({ middleware: "auth", layout: "focus" });
 
+const { t } = useI18n();
 useHead({
-	title: "Edit group",
+	title: () => t("group.editTitle"),
 });
 
 const route = useRoute();
@@ -63,42 +64,40 @@ const onDelete = () =>
 	<div class="space-y-4">
 		<NavHeader
 			:close="`/chats/groups/${route.params.slug}/info`"
-			title="Edit group"
+			:title="$t('group.editTitle')"
 			:profile="false"
 		/>
 		<UiAlert v-if="photoFailed" type="warning">
-			Your group was created, but its photo couldn't be saved. Try again here.
+			{{ $t("group.photoFailed") }}
 		</UiAlert>
 
 		<UiAlert v-if="loadError" type="error">
 			{{ apiErrorMessage(loadError) }}
 		</UiAlert>
 		<UiAlert v-else-if="!owned" type="error">
-			Only the owner can edit this group.
+			{{ $t("group.onlyOwnerEdit") }}
 		</UiAlert>
 
 		<GroupForm
 			v-else
 			:initial="initial"
 			:initial-photo="owned.photo"
-			submit-label="Save changes"
-			loading-label="Saving..."
+			:submit-label="$t('activity.saveChanges')"
+			:loading-label="$t('common.saving')"
 			:save="save"
 		>
 			<UiButton class="w-full" @click="deleteOpen = true">
-				Delete group
+				{{ $t("group.delete") }}
 			</UiButton>
 		</GroupForm>
 
-		<UiDialog v-model:open="deleteOpen" title="Delete group">
+		<UiDialog v-model:open="deleteOpen" :title="$t('group.delete')">
 			<div class="space-y-4">
 				<p v-if="hasActivities" class="text-base font-medium">
-					This group still has upcoming activities. You can delete it once
-					they have started.
+					{{ $t("group.deleteBlocked") }}
 				</p>
 				<p v-else class="text-base font-medium">
-					Delete this group with its chat? Activities that already happened
-					stay, just without the group. This can't be undone.
+					{{ $t("group.deleteConfirm") }}
 				</p>
 				<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>
 				<UiButton
@@ -106,18 +105,18 @@ const onDelete = () =>
 					class="w-full"
 					@click="deleteOpen = false"
 				>
-					OK
+					{{ $t("common.ok") }}
 				</UiButton>
 				<div v-else class="grid grid-cols-2 gap-2">
 					<UiButton :disabled="deleting" @click="deleteOpen = false">
-						Cancel
+						{{ $t("common.cancel") }}
 					</UiButton>
 					<UiButton
 						variant="danger-solid"
 						:disabled="deleting"
 						@click="onDelete"
 					>
-						{{ deleting ? "Deleting..." : "Yes, delete" }}
+						{{ deleting ? $t("common.deleting") : $t("common.yesDelete") }}
 					</UiButton>
 				</div>
 			</div>

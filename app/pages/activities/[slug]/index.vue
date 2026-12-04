@@ -4,6 +4,8 @@
 // (map preview), the mood and the actions on a bar at the bottom (Share last). With actions
 // the page has no bottom nav (focus layout).
 // Join requests are answered on /notifications (the bell)
+// Dates in the app's language
+const { formatActivityWhen } = useDates();
 
 const route = useRoute();
 
@@ -22,6 +24,7 @@ definePageMeta({ layout: false });
 throwIfNotFound(error, "Activity not found");
 
 // Getter so the title updates once the data has loaded
+const { t } = useI18n();
 useHead({
 	title: () => activity.value?.name,
 });
@@ -75,11 +78,17 @@ const spots = computed(() => {
 	if (!activity.value) return { count: "", rest: "" };
 	const { participantCount, max_participants, full } = activity.value;
 	if (max_participants === null)
-		return { count: `${participantCount} joined`, rest: "Open to all" };
+		return {
+			count: t("activity.spots.joined", { n: participantCount }),
+			rest: t("activity.spots.openToAll"),
+		};
 	const left = max_participants - participantCount;
 	return {
-		count: `${participantCount} of ${max_participants} joined`,
-		rest: full ? "Full" : `${left} ${left === 1 ? "spot" : "spots"} left`,
+		count: t("activity.spots.joinedOf", {
+			n: participantCount,
+			max: max_participants,
+		}),
+		rest: full ? t("activity.spots.full") : t("activity.spots.left", left),
 	};
 });
 
@@ -227,7 +236,7 @@ const onLeave = () => {
 				<!-- 24 px under the title, sections 32 px apart, each heading 12 px
 			     above its card (styleguide) -->
 				<div class="mt-6 space-y-8 motion-safe:animate-fade-in">
-					<UiDialog v-model:open="goingOpen" title="Who's going">
+					<UiDialog v-model:open="goingOpen" :title="$t('activity.whosGoing')">
 						<ul class="rounded-card bg-paper px-4 py-1">
 							<li
 								v-for="participant in activity.participants"
@@ -247,7 +256,7 @@ const onLeave = () => {
 										{{ participant.username }}
 									</span>
 									<UiTag v-if="participant.status === 'owner'" type="info">
-										Creator
+										{{ $t("activity.creator") }}
 									</UiTag>
 									<Icon
 										name="nav:chevron-right"
@@ -261,7 +270,9 @@ const onLeave = () => {
 
 					<div class="rounded-card bg-paper px-4 py-2">
 						<ActivityInfoRow icon="nav:calendar" :title="dateLine">
-							<UiTag v-if="activity.isOver" type="dark">Started</UiTag>
+							<UiTag v-if="activity.isOver" type="dark">{{
+								$t("activity.started")
+							}}</UiTag>
 						</ActivityInfoRow>
 						<!-- Who's going: a cream pill opens the list, like the Route pill -->
 						<ActivityInfoRow
@@ -275,7 +286,7 @@ const onLeave = () => {
 								to="/login"
 								class="flex h-11 shrink-0 hover-grow items-center rounded-pill bg-cream px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
 							>
-								Log in to view
+								{{ $t("activity.logInToView") }}
 							</NuxtLink>
 							<button
 								v-else
@@ -283,7 +294,7 @@ const onLeave = () => {
 								class="flex h-11 shrink-0 hover-grow cursor-pointer items-center rounded-pill bg-cream px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
 								@click="goingOpen = true"
 							>
-								View Participants
+								{{ $t("activity.viewParticipants") }}
 							</button>
 						</ActivityInfoRow>
 						<!-- Posted in a group: its name, the pill opens it -->
@@ -291,7 +302,11 @@ const onLeave = () => {
 							v-if="activity.group"
 							icon="nav:chats"
 							:title="activity.group.name"
-							:detail="activity.membersOnly ? 'Group members only' : 'Group'"
+							:detail="
+								activity.membersOnly
+									? $t('activity.groupMembersOnly')
+									: $t('activity.form.group')
+							"
 						>
 							<!-- The group's overview. Non-members (a public group) are
 							     sent on from there to its join view -->
@@ -299,7 +314,7 @@ const onLeave = () => {
 								:to="`/chats/groups/${activity.group.slug}/info`"
 								class="flex h-11 shrink-0 hover-grow items-center rounded-pill bg-cream px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
 							>
-								Show group
+								{{ $t("activity.showGroup") }}
 							</NuxtLink>
 						</ActivityInfoRow>
 						<!-- The creator, laid out like the rows above with their avatar
@@ -313,7 +328,9 @@ const onLeave = () => {
 								class="size-12 shrink-0 text-section"
 							/>
 							<div class="min-w-0 flex-1">
-								<p class="text-base font-bold">Organizer</p>
+								<p class="text-base font-bold">
+									{{ $t("activity.organizer") }}
+								</p>
 								<p class="truncate text-sm text-muted">
 									{{ activity.organizer.username }}
 								</p>
@@ -321,7 +338,11 @@ const onLeave = () => {
 							<div class="flex shrink-0 gap-2">
 								<NuxtLink
 									:to="userUrl(activity.organizer.username)"
-									:aria-label="`Profile of ${activity.organizer.username}`"
+									:aria-label="
+										$t('chat.profileOf', {
+											username: activity.organizer.username,
+										})
+									"
 									class="grid size-11 hover-grow place-items-center rounded-pill bg-cream text-ink focus-visible:outline-2 focus-visible:outline-ink"
 								>
 									<Icon name="nav:profile" class="size-5" aria-hidden="true" />
@@ -329,7 +350,11 @@ const onLeave = () => {
 								<NuxtLink
 									v-if="!activity.isOwner"
 									:to="directChatUrl(activity.organizer.username)"
-									:aria-label="`Chat with ${activity.organizer.username}`"
+									:aria-label="
+										$t('activity.chatWith', {
+											username: activity.organizer.username,
+										})
+									"
 									class="grid size-11 hover-grow place-items-center rounded-pill bg-cream text-ink focus-visible:outline-2 focus-visible:outline-ink"
 								>
 									<Icon name="nav:chats" class="size-5" aria-hidden="true" />
@@ -339,12 +364,12 @@ const onLeave = () => {
 					</div>
 
 					<section v-if="point" class="space-y-3">
-						<h2 class="type-section">Meeting point</h2>
+						<h2 class="type-section">{{ $t("activity.meetingPoint") }}</h2>
 						<ActivityMeetingPoint :point="point" />
 					</section>
 
 					<section class="space-y-3">
-						<h2 class="type-section">Mood</h2>
+						<h2 class="type-section">{{ $t("activity.form.mood") }}</h2>
 						<!-- The same pills as in the activity form, only shown -->
 						<div class="rounded-card bg-paper p-4">
 							<MoodSliders
@@ -370,18 +395,18 @@ const onLeave = () => {
 					<div v-if="panel" class="space-y-4 rounded-card bg-cream p-4">
 						<UiTextarea
 							v-model="requestMessage"
-							label="Message to the creator (optional)"
+							:label="$t('activity.requestMessage')"
 							rows="3"
 							:maxlength="PARTICIPATION_MESSAGE_MAX"
 						/>
 						<div class="grid grid-cols-2 gap-2">
 							<UiButton variant="soft" :disabled="busy" @click="panel = null">
 								<Icon name="nav:close" class="size-5" aria-hidden="true" />
-								Cancel
+								{{ $t("common.cancel") }}
 							</UiButton>
 							<UiButton variant="primary" :disabled="busy" @click="onJoin">
 								<Icon name="nav:send" class="size-5" aria-hidden="true" />
-								{{ busy ? "Sending..." : "Send request" }}
+								{{ busy ? $t("common.sending") : $t("activity.sendRequest") }}
 							</UiButton>
 						</div>
 					</div>
@@ -389,7 +414,7 @@ const onLeave = () => {
 					<div v-else class="flex gap-2">
 						<UiButton v-if="!user" to="/login" variant="primary" class="flex-1">
 							<Icon name="nav:log-in" class="size-5" aria-hidden="true" />
-							Sign in to join
+							{{ $t("activity.signInToJoin") }}
 						</UiButton>
 						<!-- The API checks the owner again. Delete is at the bottom of
 					     the edit page. A started activity can't be edited anymore,
@@ -402,7 +427,7 @@ const onLeave = () => {
 								@click="openDelete"
 							>
 								<Icon name="nav:trash" class="size-5" aria-hidden="true" />
-								Delete
+								{{ $t("common.delete") }}
 							</UiButton>
 							<UiButton
 								v-else
@@ -411,7 +436,7 @@ const onLeave = () => {
 								class="flex-1"
 							>
 								<Icon name="nav:pencil" class="size-5" aria-hidden="true" />
-								Edit
+								{{ $t("common.edit") }}
 							</UiButton>
 						</template>
 						<UiButton
@@ -421,7 +446,7 @@ const onLeave = () => {
 							@click="leaveOpen = true"
 						>
 							<Icon name="nav:log-out" class="size-5" aria-hidden="true" />
-							Leave
+							{{ $t("activity.leave") }}
 						</UiButton>
 						<UiButton
 							v-else-if="activity.myStatus === 'pending'"
@@ -431,7 +456,7 @@ const onLeave = () => {
 							@click="onWithdraw"
 						>
 							<Icon name="nav:close" class="size-5" aria-hidden="true" />
-							{{ busy ? "Withdrawing..." : "Withdraw request" }}
+							{{ busy ? $t("activity.withdrawing") : $t("activity.withdraw") }}
 						</UiButton>
 						<UiButton
 							v-else-if="activity.myStatus !== 'declined'"
@@ -456,12 +481,18 @@ const onLeave = () => {
 								class="size-5"
 								aria-hidden="true"
 							/>
-							<template v-if="activity.isOver">Started</template>
-							<template v-else-if="activity.full">Full</template>
-							<template v-else-if="activity.requires_approval"
-								>Request to join</template
-							>
-							<template v-else>{{ busy ? "Joining..." : "Join" }}</template>
+							<template v-if="activity.isOver">{{
+								$t("activity.started")
+							}}</template>
+							<template v-else-if="activity.full">{{
+								$t("activity.spots.full")
+							}}</template>
+							<template v-else-if="activity.requires_approval">{{
+								$t("activity.requestToJoin")
+							}}</template>
+							<template v-else>{{
+								busy ? $t("activity.joining") : $t("activity.join")
+							}}</template>
 						</UiButton>
 						<!-- The chat, next to the other actions (creator and who joined) -->
 						<UiButton
@@ -471,7 +502,7 @@ const onLeave = () => {
 							class="flex-1"
 						>
 							<Icon name="nav:chats" class="size-5" aria-hidden="true" />
-							Chat
+							{{ $t("common.chat") }}
 						</UiButton>
 						<!-- Share, last: icon only, with its label when alone (declined) -->
 						<UiShareButton
@@ -486,48 +517,47 @@ const onLeave = () => {
 				<!-- Just above the action bar -->
 				<UiToast
 					v-model:open="joinedToast"
-					title="You're in!"
-					text="We added you to the chat."
+					:title="$t('activity.joinedToast')"
+					:text="$t('activity.joinedToastText')"
 					class="bottom-[calc(env(safe-area-inset-bottom)+(--spacing(20)))]"
 				/>
 
 				<!-- Leave and delete ask in a popup first -->
-				<UiDialog v-model:open="leaveOpen" title="Leave activity">
+				<UiDialog v-model:open="leaveOpen" :title="$t('activity.leaveTitle')">
 					<div class="space-y-4">
 						<p class="text-base font-medium">
-							Leave this activity? If it's full or needs a request, you may not
-							get back in.
+							{{ $t("activity.leaveConfirm") }}
 						</p>
 						<div class="grid grid-cols-2 gap-2">
 							<UiButton :disabled="busy" @click="leaveOpen = false">
-								Cancel
+								{{ $t("common.cancel") }}
 							</UiButton>
 							<UiButton
 								variant="danger-solid"
 								:disabled="busy"
 								@click="onLeave"
 							>
-								{{ busy ? "Leaving..." : "Yes, leave" }}
+								{{ busy ? $t("activity.leaving") : $t("activity.yesLeave") }}
 							</UiButton>
 						</div>
 					</div>
 				</UiDialog>
-				<UiDialog v-model:open="deleteOpen" title="Delete activity">
+				<UiDialog v-model:open="deleteOpen" :title="$t('activity.delete')">
 					<div class="space-y-4">
 						<p class="text-base font-medium">
-							Delete this activity? This can't be undone.
+							{{ $t("activity.deleteConfirm") }}
 						</p>
 						<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>
 						<div class="grid grid-cols-2 gap-2">
 							<UiButton :disabled="deleting" @click="deleteOpen = false">
-								Cancel
+								{{ $t("common.cancel") }}
 							</UiButton>
 							<UiButton
 								variant="danger-solid"
 								:disabled="deleting"
 								@click="onDelete"
 							>
-								{{ deleting ? "Deleting..." : "Yes, delete" }}
+								{{ deleting ? $t("common.deleting") : $t("common.yesDelete") }}
 							</UiButton>
 						</div>
 					</div>

@@ -6,6 +6,8 @@
 // description and Join (GroupJoin): public groups for anyone, private ones
 // only with an open invite, else a 404.
 // No bottom nav (focus layout): the composer sits at the bottom instead
+// Category names in the app's language
+const categoryName = useCategoryName();
 definePageMeta({ middleware: "auth", layout: "focus" });
 
 const route = useRoute();
@@ -17,15 +19,15 @@ const { group, error } = await useGroup(slug);
 
 throwIfNotFound(error, "Group not found");
 
+const { t } = useI18n();
 useHead({
-	title: () => group.value?.name ?? "Group",
+	title: () => group.value?.name ?? t("group.fallbackTitle"),
 });
 
 const infoOpen = ref(false);
 
 // "5 members" (the owner included)
-const memberCount = (count: number) =>
-	`${count} ${count === 1 ? "member" : "members"}`;
+const memberCount = (count: number) => t("group.memberCount", count);
 const owner = computed(() =>
 	group.value?.isMember
 		? group.value.members.find((member) => member.isOwner)
@@ -50,10 +52,7 @@ const owner = computed(() =>
 					:to="`/chats/groups/${group.slug}/info`"
 					class="flex min-w-0 hover-grow-card items-center gap-2 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
 				>
-					<GroupCover
-						:group="group"
-						class="size-11"
-					/>
+					<GroupCover :group="group" class="size-11" />
 					<span class="min-w-0">
 						<h1 class="truncate text-base font-bold text-ink">
 							{{ group.name }}
@@ -67,7 +66,7 @@ const owner = computed(() =>
 			<button
 				v-if="group?.isMember"
 				type="button"
-				aria-label="Chat info"
+				:aria-label="$t('chat.info')"
 				aria-haspopup="dialog"
 				class="inline-flex size-11 hover-grow cursor-pointer items-center justify-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 				@click="infoOpen = true"
@@ -87,31 +86,35 @@ const owner = computed(() =>
 		<UiDialog
 			v-if="group?.isMember"
 			v-model:open="infoOpen"
-			title="Chat"
+			:title="$t('common.chat')"
 		>
 			<div class="rounded-card bg-paper px-4 py-2">
 				<ActivityInfoRow
 					v-if="group.isPublic"
 					icon="nav:globe"
-					title="Public group"
-					detail="Anyone can find and join it in Discover."
+					:title="$t('group.publicGroup')"
+					:detail="$t('group.publicGroupText')"
 				/>
 				<ActivityInfoRow
 					v-else
 					icon="nav:lock"
-					title="Private group"
-					detail="Just for members. Any member can invite people."
+					:title="$t('group.privateGroup')"
+					:detail="$t('group.privateGroupText')"
 				/>
 				<ActivityInfoRow
 					icon="nav:users"
 					:title="memberCount(group.members.length)"
-					:detail="owner ? `${owner.username} is the owner` : undefined"
+					:detail="
+						owner
+							? $t('group.isOwner', { username: owner.username })
+							: undefined
+					"
 				/>
 				<ActivityInfoRow
 					v-if="group.categories.length"
 					icon="nav:categories"
-					:title="group.categories.map((c) => c.name).join(', ')"
-					:detail="group.categories.length === 1 ? 'Category' : 'Categories'"
+					:title="group.categories.map((c) => categoryName(c)).join(', ')"
+					:detail="$t('group.category', group.categories.length)"
 				/>
 			</div>
 		</UiDialog>

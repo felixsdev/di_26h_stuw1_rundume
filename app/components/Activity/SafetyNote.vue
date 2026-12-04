@@ -14,9 +14,9 @@
 			aria-hidden="true"
 		/>
 		<div class="min-w-0 flex-1">
-			<p class="text-base font-bold">Safety tips</p>
+			<p class="text-base font-bold">{{ $t("activity.safety.title") }}</p>
 			<p class="text-sm text-muted">
-				Meet in a public place and tell someone where you're going.
+				{{ $t("activity.safety.note") }}
 			</p>
 		</div>
 		<Icon

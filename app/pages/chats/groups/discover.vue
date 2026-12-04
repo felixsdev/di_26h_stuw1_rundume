@@ -2,10 +2,13 @@
 // Find groups (from the Groups tab): public groups the user isn't in yet,
 // newest first. The search filters them by name, the chips by category (one
 // at a time, a group shows under each of its categories)
+// Category names in the app's language
+const categoryName = useCategoryName();
 definePageMeta({ middleware: "auth" });
 
+const { t } = useI18n();
 useHead({
-	title: "Discover groups",
+	title: () => t("group.discoverTitle"),
 });
 
 const { groups, error } = await useDiscoverGroups();
@@ -37,10 +40,10 @@ const pickCategory = (id: string) => {
 
 <template>
 	<div class="space-y-4">
-		<NavHeader back="/chats?tab=groups" title="Discover groups" />
+		<NavHeader back="/chats?tab=groups" :title="$t('group.discoverTitle')" />
 
 		<label class="relative block">
-			<span class="sr-only">Search groups</span>
+			<span class="sr-only">{{ $t("group.search") }}</span>
 			<Icon
 				name="nav:search"
 				class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink"
@@ -49,7 +52,7 @@ const pickCategory = (id: string) => {
 			<input
 				v-model="search"
 				type="search"
-				placeholder="Search groups"
+				:placeholder="$t('group.search')"
 				class="field rounded-pill! pl-12"
 			/>
 		</label>
@@ -70,7 +73,7 @@ const pickCategory = (id: string) => {
 						class="chip hover-grow"
 						@click="pickCategory(c.id)"
 					>
-						{{ c.name }}
+						{{ categoryName(c) }}
 					</button>
 				</li>
 			</ul>
@@ -79,11 +82,7 @@ const pickCategory = (id: string) => {
 				class="text-base text-muted"
 				aria-live="polite"
 			>
-				{{
-					groups?.length
-						? "No public groups match."
-						: "No public groups to join yet."
-				}}
+				{{ groups?.length ? $t("group.noPublicMatch") : $t("group.noPublic") }}
 			</p>
 			<ul v-else class="space-y-2">
 				<li v-for="group in found" :key="group.slug">

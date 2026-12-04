@@ -2,8 +2,9 @@
 // Only for logged-in users, see app/middleware/auth.ts
 definePageMeta({ middleware: "auth" });
 
+const { t } = useI18n();
 useHead({
-	title: "Change password",
+	title: () => t("password.changeTitle"),
 });
 
 // Logged-in only. The Auth server checks the current password (useAuth.ts)
@@ -24,12 +25,16 @@ const savePassword = () =>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader close="/settings" title="Change password" :profile="false" />
+		<NavHeader
+			close="/settings"
+			:title="$t('password.changeTitle')"
+			:profile="false"
+		/>
 		<template v-if="updated">
-			<UiAlert type="success">Your password has been updated.</UiAlert>
+			<UiAlert type="success">{{ $t("password.updated") }}</UiAlert>
 			<UiActionBar>
 				<UiButton to="/settings" variant="primary" class="w-full">
-					Back to settings
+					{{ $t("email.backToSettings") }}
 				</UiButton>
 			</UiActionBar>
 		</template>
@@ -37,14 +42,14 @@ const savePassword = () =>
 			<UiFieldGroup>
 				<UiInput
 					v-model="currentPassword"
-					label="Current password"
+					:label="$t('password.current')"
 					type="password"
 					autocomplete="current-password"
 					required
 				/>
 				<UiInput
 					v-model="newPassword"
-					label="New password"
+					:label="$t('password.new')"
 					type="password"
 					autocomplete="new-password"
 					required
@@ -61,7 +66,7 @@ const savePassword = () =>
 					:disabled="pending || !isStrongPassword(newPassword)"
 					type="submit"
 				>
-					{{ pending ? "Saving..." : "Save new password" }}
+					{{ pending ? $t("common.saving") : $t("password.save") }}
 				</UiButton>
 			</UiActionBar>
 		</form>

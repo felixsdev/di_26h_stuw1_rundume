@@ -17,8 +17,9 @@ const isMe = computed(() => me.value?.username === username());
 
 throwIfNotFound(error, "User not found");
 
+const { t } = useI18n();
 useHead({
-	title: () => `Friends of ${username()}`,
+	title: () => t("users.friendsOf", { username: username() }),
 });
 </script>
 
@@ -26,13 +27,13 @@ useHead({
 	<div class="space-y-4">
 		<NavHeader
 			:back="isMe ? '/profile' : userUrl(username())"
-			title="Friends"
+			:title="$t('profile.friends')"
 			:profile="false"
 		>
 			<NuxtLink
 				v-if="isMe"
 				to="/friends/add"
-				aria-label="Find friends"
+				:aria-label="$t('profile.findFriends')"
 				class="grid size-11 hover-grow place-items-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 			>
 				<Icon name="nav:create" class="size-6" aria-hidden="true" />
@@ -43,8 +44,8 @@ useHead({
 		<template v-else-if="friends">
 			<p v-if="!isMe" class="text-base text-muted">{{ username() }}</p>
 			<p v-if="!friends.length" class="text-base text-muted">
-				<template v-if="isMe">No friends yet. Tap + to find people.</template>
-				<template v-else>No friends yet.</template>
+				<template v-if="isMe">{{ $t("users.noFriendsMe") }}</template>
+				<template v-else>{{ $t("users.noFriends") }}</template>
 			</p>
 			<ul v-else class="space-y-2">
 				<li v-for="friend in friends" :key="friend.username">

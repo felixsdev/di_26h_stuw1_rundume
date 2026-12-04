@@ -8,8 +8,10 @@
 // Docs: https://supabase.com/docs/guides/realtime/broadcast
 
 export default defineEventHandler(async (event): Promise<ChatMessage> => {
+	// Messages in the request's language (server/utils/translate.ts)
+	const t = await serverT(event);
 	const { user, partner, pair, chatId } = await requireDirectPartner(event);
-	const body = validateChatMessage(await readBody(event));
+	const body = validateChatMessage(await readBody(event), t);
 
 	// The pair's chat, created with the first message. Upsert: two first
 	// messages at the same time end up in the same chat

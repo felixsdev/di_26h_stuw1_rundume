@@ -7,8 +7,9 @@
 // ?tab=groups / ?tab=direct opens that tab
 definePageMeta({ middleware: "auth" });
 
+const { t } = useI18n();
 useHead({
-	title: "Chats",
+	title: () => t("nav.chats"),
 });
 
 const { chats, error } = await useChats();
@@ -20,11 +21,11 @@ const now = useState("chats-now", () => new Date().toISOString());
 
 // Kept in the URL, so coming back to Chats opens the same tab
 const tab = useTab(["activities", "groups", "direct"]);
-const tabs = [
-	{ value: "activities" as const, label: "Activities" },
-	{ value: "groups" as const, label: "Groups" },
-	{ value: "direct" as const, label: "Direct" },
-];
+const tabs = computed(() => [
+	{ value: "activities" as const, label: t("chat.tabs.activities") },
+	{ value: "groups" as const, label: t("chat.tabs.groups") },
+	{ value: "direct" as const, label: t("chat.tabs.direct") },
+]);
 
 const search = ref("");
 const matches = (texts: (string | undefined)[]) => {
@@ -50,10 +51,10 @@ const foundGroups = computed(() =>
 
 <template>
 	<div class="space-y-4">
-		<NavHeader title="Chats" />
+		<NavHeader :title="$t('nav.chats')" />
 
 		<label class="relative block">
-			<span class="sr-only">Search chats</span>
+			<span class="sr-only">{{ $t("chat.search") }}</span>
 			<Icon
 				name="nav:search"
 				class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-ink"
@@ -62,12 +63,12 @@ const foundGroups = computed(() =>
 			<input
 				v-model="search"
 				type="search"
-				placeholder="Search chats"
+				:placeholder="$t('chat.search')"
 				class="field rounded-pill! pl-12"
 			/>
 		</label>
 
-		<UiTabs v-model="tab" label="Chats" :tabs="tabs">
+		<UiTabs v-model="tab" :label="$t('nav.chats')" :tabs="tabs">
 			<template v-if="tab === 'activities'">
 				<UiAlert v-if="error" type="error">
 					{{ apiErrorMessage(error) }}
@@ -75,14 +76,14 @@ const foundGroups = computed(() =>
 
 				<template v-else-if="found">
 					<p v-if="chats?.length === 0" class="text-base text-muted">
-						Join an activity to chat with the others going.
+						{{ $t("chat.emptyActivities") }}
 					</p>
 					<p v-else-if="found.length === 0" class="text-base text-muted">
-						No chats match “{{ search.trim() }}”.
+						{{ $t("chat.noMatch", { term: search.trim() }) }}
 					</p>
 					<div v-else class="space-y-4">
 						<p class="text-center text-sm text-muted">
-							Activity chats close {{ CHAT_TTL_HOURS }} h after the activity
+							{{ $t("chat.closeAfter", { hours: CHAT_TTL_HOURS }) }}
 						</p>
 						<ul class="space-y-2">
 							<li v-for="chat in found" :key="chat.slug">
@@ -93,8 +94,8 @@ const foundGroups = computed(() =>
 					<UiNudgeCard
 						v-if="!search.trim()"
 						to="/"
-						title="More people, more chats"
-						text="Join an activity near you"
+						:title="$t('chat.nudgeActivities')"
+						:text="$t('chat.nudgeActivitiesText')"
 					/>
 				</template>
 				<UiSkeleton v-else />
@@ -107,10 +108,10 @@ const foundGroups = computed(() =>
 
 				<template v-else-if="foundDirect">
 					<p v-if="directChats?.length === 0" class="text-base text-muted">
-						Open someone's profile and tap the chat button to message them.
+						{{ $t("chat.emptyDirect") }}
 					</p>
 					<p v-else-if="foundDirect.length === 0" class="text-base text-muted">
-						No chats match “{{ search.trim() }}”.
+						{{ $t("chat.noMatch", { term: search.trim() }) }}
 					</p>
 					<ul v-else class="space-y-2">
 						<li v-for="chat in foundDirect" :key="chat.partner.username">
@@ -120,8 +121,8 @@ const foundGroups = computed(() =>
 					<UiNudgeCard
 						v-if="!search.trim()"
 						to="/friends/add"
-						title="Know someone here?"
-						text="Find friends and say hi"
+						:title="$t('chat.nudgeDirect')"
+						:text="$t('chat.nudgeDirectText')"
 					/>
 				</template>
 				<UiSkeleton v-else />
@@ -131,7 +132,7 @@ const foundGroups = computed(() =>
 				<div class="flex gap-2">
 					<UiButton variant="primary" class="flex-1" to="/chats/groups/new">
 						<Icon name="nav:create" class="size-5" aria-hidden="true" />
-						New group
+						{{ $t("chat.newGroup") }}
 					</UiButton>
 					<UiButton
 						variant="secondary"
@@ -139,7 +140,7 @@ const foundGroups = computed(() =>
 						to="/chats/groups/discover"
 					>
 						<Icon name="nav:discover" class="size-5" aria-hidden="true" />
-						Discover groups
+						{{ $t("chat.discoverGroups") }}
 					</UiButton>
 				</div>
 
@@ -148,10 +149,10 @@ const foundGroups = computed(() =>
 				</UiAlert>
 				<template v-else-if="foundGroups">
 					<p v-if="groups?.length === 0" class="text-base text-muted">
-						Create a group or discover one to join.
+						{{ $t("chat.emptyGroups") }}
 					</p>
 					<p v-else-if="foundGroups.length === 0" class="text-base text-muted">
-						No groups match “{{ search.trim() }}”.
+						{{ $t("chat.noGroupsMatch", { term: search.trim() }) }}
 					</p>
 					<ul v-else class="space-y-2">
 						<li v-for="group in foundGroups" :key="group.slug">

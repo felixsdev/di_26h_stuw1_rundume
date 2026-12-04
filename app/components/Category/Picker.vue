@@ -3,6 +3,8 @@
 // row (name, how many), the chosen ones as tiles and a dashed Add tile. Both
 // open a popup with all categories: tap one to select it, tap again to
 // deselect. v-model: the chosen ids. With max 1 a tap swaps the choice
+// Category names in the app's language
+const categoryName = useCategoryName();
 const props = withDefaults(
 	defineProps<{
 		label: string;
@@ -34,10 +36,14 @@ const toggle = (id: string) => {
 
 // "1 to 3" before one is chosen, then "2 of 3". "Optional" when none is
 // required, nothing for a single one once it's chosen
+const { t } = useI18n();
 const count = computed(() => {
 	const n = categoryIds.value.length;
-	if (n) return props.max > 1 ? `${n} of ${props.max}` : "";
-	return props.min ? `${props.min} to ${props.max}` : "Optional";
+	if (n)
+		return props.max > 1 ? t("category.countOf", { n, max: props.max }) : "";
+	return props.min
+		? t("category.range", { min: props.min, max: props.max })
+		: t("common.optional");
 });
 </script>
 
@@ -62,7 +68,7 @@ const count = computed(() => {
 					<CategoryTile
 						:slug="category.slug"
 						:icon="category.icon"
-						:name="category.name"
+						:name="categoryName(category)"
 						on-paper
 						@click="open = true"
 					/>
@@ -76,7 +82,7 @@ const count = computed(() => {
 					<button
 						type="button"
 						class="flex size-28 hover-grow cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-muted/40 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-						:aria-label="`Add ${label.toLowerCase()}`"
+						:aria-label="$t('category.addField', { field: label })"
 						@click="open = true"
 					>
 						<span
@@ -96,7 +102,7 @@ const count = computed(() => {
 								/>
 							</svg>
 						</span>
-						Add
+						{{ $t("common.add") }}
 					</button>
 				</li>
 			</ul>
@@ -107,17 +113,15 @@ const count = computed(() => {
 					<CategoryTile
 						:slug="category.slug"
 						:icon="category.icon"
-						:name="category.name"
+						:name="categoryName(category)"
 						:selected="categoryIds.includes(category.id)"
-						:disabled="
-							max > 1 && full && !categoryIds.includes(category.id)
-						"
+						:disabled="max > 1 && full && !categoryIds.includes(category.id)"
 						@click="toggle(category.id)"
 					/>
 				</li>
 			</ul>
 			<UiButton variant="primary" class="w-full" @click="open = false">
-				Done
+				{{ $t("common.done") }}
 			</UiButton>
 		</UiDialog>
 	</fieldset>

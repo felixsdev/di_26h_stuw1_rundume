@@ -6,6 +6,8 @@
 // Below it the messages (ChatMessages) with a note where you joined. New
 // ones come in live (useChat).
 // No bottom nav (focus layout): the composer sits at the bottom instead
+// Dates in the app's language
+const { formatDayHeading, formatTimeRange, formatActivityWhen } = useDates();
 definePageMeta({ middleware: "auth", layout: "focus" });
 
 const route = useRoute();
@@ -17,8 +19,9 @@ const { chat, error, send } = await useChat(slug);
 
 throwIfNotFound(error, "Chat not found");
 
+const { t } = useI18n();
 useHead({
-	title: () => chat.value?.activity.name ?? "Chat",
+	title: () => chat.value?.activity.name ?? t("common.chat"),
 });
 
 // Taken on the server and reused in the browser, so the times match
@@ -61,11 +64,12 @@ const openRoute = () => {
 const deleted = computed(() => {
 	const at = chat.value?.activity.expiresAt;
 	if (!at) return "";
-	const day = formatDayHeading(at, now.value);
-	const when = ["Today", "Tomorrow"].includes(day)
-		? day.toLowerCase()
-		: `on ${day}`;
-	return `Deleted ${when} at ${formatTimeRange(at, null)}`;
+	const time = formatTimeRange(at, null);
+	const day = zurichDateKey(at);
+	const today = zurichDateKey(now.value);
+	if (day === today) return t("chat.deletedToday", { time });
+	if (day === addDays(today, 1)) return t("chat.deletedTomorrow", { time });
+	return t("chat.deletedOn", { day: formatDayHeading(at, now.value), time });
 });
 </script>
 
@@ -88,7 +92,9 @@ const deleted = computed(() => {
 							{{ chat.activity.name }}
 						</h1>
 						<span class="block truncate text-sm text-muted">
-							{{ chat.activity.participantCount }} going · {{ when }}
+							{{
+								$t("chat.going", { n: chat.activity.participantCount, when })
+							}}
 						</span>
 					</span>
 				</NuxtLink>
@@ -96,7 +102,7 @@ const deleted = computed(() => {
 			<button
 				v-if="chat"
 				type="button"
-				aria-label="Chat info"
+				:aria-label="$t('chat.info')"
 				aria-haspopup="dialog"
 				class="inline-flex size-11 hover-grow cursor-pointer items-center justify-center rounded-pill bg-paper text-ink focus-visible:outline-2 focus-visible:outline-ink"
 				@click="menuOpen = true"
@@ -108,7 +114,9 @@ const deleted = computed(() => {
 		<!-- 403 (not going) and other errors; 404 shows the error page -->
 		<template v-if="error">
 			<UiAlert type="error">{{ apiErrorMessage(error) }}</UiAlert>
-			<UiButton :to="`/activities/${slug()}`">Show activity</UiButton>
+			<UiButton :to="`/activities/${slug()}`">{{
+				$t("chat.showActivity")
+			}}</UiButton>
 		</template>
 
 		<template v-else-if="chat">
@@ -119,31 +127,31 @@ const deleted = computed(() => {
 				:note="{
 					at: chat.joinedAt,
 					text: chat.isOwner
-						? 'You created the activity'
-						: 'You joined the activity',
+						? $t('chat.createdActivity')
+						: $t('chat.joinedActivity'),
 				}"
 			/>
 
 			<!-- When the chat is deleted, who can be in it and where to meet
 			     (when is in the header), in one paper card like the activity
 			     page's info rows -->
-			<UiDialog v-model:open="menuOpen" title="Chat">
+			<UiDialog v-model:open="menuOpen" :title="$t('common.chat')">
 				<div class="rounded-card bg-paper px-4 py-2">
 					<ActivityInfoRow
 						icon="nav:clock"
 						:title="deleted"
-						:detail="`${CHAT_TTL_HOURS} h after the activity ends, with all messages.`"
+						:detail="$t('chat.ttlDetail', { hours: CHAT_TTL_HOURS })"
 					/>
 					<ActivityInfoRow
 						icon="nav:lock"
-						title="Private chat"
-						detail="Just for people going. Leave the activity and you leave the chat."
+						:title="$t('chat.privateChat')"
+						:detail="$t('chat.privateChatText')"
 					/>
 					<ActivityInfoRow
 						v-if="chat.activity.point"
 						icon="nav:map-pin"
-						title="Meeting point"
-						:detail="place ?? 'Pinned on the map'"
+						:title="$t('activity.meetingPoint')"
+						:detail="place ?? $t('activity.location.pinned')"
 					>
 						<button
 							type="button"
@@ -152,7 +160,7 @@ const deleted = computed(() => {
 							@click="openRoute"
 						>
 							<Icon name="nav:send" class="size-5" aria-hidden="true" />
-							Route
+							{{ $t("activity.route.label") }}
 						</button>
 					</ActivityInfoRow>
 				</div>

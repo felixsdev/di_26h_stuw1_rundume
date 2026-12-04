@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
 	const body = await readBody<{ username?: unknown }>(event);
 	const username = body?.username;
 	if (typeof username !== "string" || !username) {
-		throw createError({ status: 400, message: "Choose someone to invite." });
+		throw await apiError(event, 400, "errors.chooseInvitee");
 	}
 
 	// eq, not ilike: the name comes from the search results. With their member
@@ -22,12 +22,9 @@ export default defineEventHandler(async (event) => {
 		.eq("group_members.group_id", group.id)
 		.maybeSingle();
 	if (profileError) throw dbError(profileError);
-	if (!profile) throw createError({ status: 404, message: "User not found." });
+	if (!profile) throw await apiError(event, 404, "errors.userNotFound");
 	if (profile.group_members.length) {
-		throw createError({
-			status: 409,
-			message: `${username} is in this group already.`,
-		});
+		throw await apiError(event, 409, "errors.alreadyInGroup", { username });
 	}
 
 	// An answered invite (accepted and left since, or declined) makes room

@@ -11,6 +11,8 @@
 
 export const useAction = () => {
 	const pending = ref(false);
+	// Taken now: run() may end after an await, outside the component's setup
+	const { t } = useNuxtApp().$i18n;
 	const error = ref("");
 
 	const run = async (action: () => Promise<unknown>) => {
@@ -20,7 +22,7 @@ export const useAction = () => {
 			await action();
 			return true;
 		} catch (caught) {
-			error.value = apiErrorMessage(caught);
+			error.value = apiErrorMessage(caught, t);
 			return false;
 		} finally {
 			pending.value = false;

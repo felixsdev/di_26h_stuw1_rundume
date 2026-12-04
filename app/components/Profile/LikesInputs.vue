@@ -10,7 +10,8 @@
 // them are required.
 const likes = defineModel<string[]>({ required: true });
 const icons = defineModel<string[]>("icons", { required: true });
-const examples = ["hiking", "coffee", "jazz"];
+const { t } = useI18n();
+const examples = computed(() => t("profile.likes.examples").split(", "));
 const required = computed(
 	() => likes.value.some((word) => word.trim()) || icons.value.some(Boolean),
 );
@@ -50,8 +51,11 @@ const onMissingIcon = (index: number) => {
 				"
 				:aria-label="
 					icons[index]
-						? `Icon for word ${index + 1}: ${activityIconLabel(icons[index]!)}, change`
-						: `Pick an icon for word ${index + 1}`
+						? $t('profile.likes.iconFor', {
+								n: index + 1,
+								icon: $t(`icons.${icons[index]}`),
+							})
+						: $t('profile.likes.pickIconFor', { n: index + 1 })
 				"
 				@click="picking = index"
 			>
@@ -80,13 +84,13 @@ const onMissingIcon = (index: number) => {
 			/>
 			<UiInput
 				v-model="likes[index]!"
-				:label="`Word ${index + 1}`"
+				:label="$t('profile.likes.word', { n: index + 1 })"
 				:placeholder="examples[index]"
 				type="text"
 				:minlength="LIKE_MIN"
 				:maxlength="LIKE_MAX"
 				:pattern="`${LIKE_CHARACTERS}+`"
-				title="One word: letters, numbers and - only"
+				:title="$t('profile.likes.wordTitle')"
 				:required
 				class="min-w-0 flex-1"
 			/>
@@ -96,8 +100,8 @@ const onMissingIcon = (index: number) => {
 			v-model:open="pickerOpen"
 			:title="
 				picking !== null && likes[picking]
-					? `Icon for “${likes[picking]}”`
-					: 'Pick an icon'
+					? $t('profile.likes.iconForWord', { word: likes[picking] })
+					: $t('profile.likes.pickIcon')
 			"
 		>
 			<ActivityIconGrid

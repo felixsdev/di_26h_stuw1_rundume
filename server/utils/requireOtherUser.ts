@@ -1,13 +1,14 @@
 // For routes with a :username of someone else (direct chats, friends): the
 // logged-in user and the other person. Anyone logged in can reach anyone,
 // just not themselves.
-// Throws 401, 404 (no such user) or 400 (own username, with ownMessage).
+// Throws 401, 404 (no such user) or 400 (own username, with ownKey: a
+// translation key, server/utils/translate.ts).
 // The photo key stays here; callers turn it into a URL (photoUrl)
-// Usage: const { user, other } = await requireOtherUser(event, "You can't message yourself.");
+// Usage: const { user, other } = await requireOtherUser(event, "errors.messageYourself");
 
 import type { H3Event } from "h3";
 
-export const requireOtherUser = async (event: H3Event, ownMessage: string) => {
+export const requireOtherUser = async (event: H3Event, ownKey: string) => {
 	const user = await requireUser(event);
 	// The router only matches these routes with a username. Decoded, since
 	// usernames can contain letters like "é" (like /api/users/:username)
@@ -21,9 +22,9 @@ export const requireOtherUser = async (event: H3Event, ownMessage: string) => {
 		.maybeSingle();
 
 	if (error) throw dbError(error);
-	if (!other) throw createError({ status: 404, message: "User not found." });
+	if (!other) throw await apiError(event, 404, "errors.userNotFound");
 	if (other.id === user.sub) {
-		throw createError({ status: 400, message: ownMessage });
+		throw await apiError(event, 400, ownKey);
 	}
 
 	return { user, other };

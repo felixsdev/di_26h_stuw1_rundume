@@ -43,10 +43,7 @@ export const requireOwnInvite = async (event: H3Event, userId: string) => {
 	// 22P02: the id is not a valid uuid, so no such invite
 	if (error && error.code !== "22P02") throw dbError(error);
 	if (!data) {
-		throw createError({
-			status: 404,
-			message: "This invite is no longer open.",
-		});
+		throw await apiError(event, 404, "errors.inviteClosed");
 	}
 	return data;
 };

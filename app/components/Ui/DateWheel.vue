@@ -7,11 +7,17 @@ const props = defineProps<{ min: string; max: string }>();
 const model = defineModel<string>({ required: true });
 
 const pad = (n: number) => String(n).padStart(2, "0");
-const MONTHS = Array.from({ length: 12 }, (_, i) =>
-	new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(
-		Date.UTC(2000, i, 1),
-	),
-);
+// Short month names in the app's language ("Dez." / "Dec")
+const { t, localeProperties } = useI18n();
+const months = computed(() => {
+	const format = new Intl.DateTimeFormat(localeProperties.value.language, {
+		month: "short",
+		timeZone: "UTC",
+	});
+	return Array.from({ length: 12 }, (_, i) =>
+		format.format(Date.UTC(2000, i, 1)),
+	);
+});
 const firstYear = computed(() => Number(props.min.slice(0, 4)));
 const years = computed(() =>
 	Array.from(
@@ -31,14 +37,14 @@ const parts = computed(() => {
 
 const columns = computed(() => [
 	{
-		label: "Day",
+		label: t("ui.day"),
 		values: Array.from(
 			{ length: daysIn(parts.value.y, parts.value.m) },
 			(_, i) => String(i + 1),
 		),
 	},
-	{ label: "Month", values: MONTHS },
-	{ label: "Year", values: years.value },
+	{ label: t("ui.month"), values: months.value },
+	{ label: t("ui.year"), values: years.value },
 ]);
 
 const indexes = computed({

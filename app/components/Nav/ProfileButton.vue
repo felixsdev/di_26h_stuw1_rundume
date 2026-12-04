@@ -25,7 +25,7 @@ const hidden = computed(() =>
 	<NuxtLink
 		v-if="user && !hidden"
 		to="/profile"
-		aria-label="Profile"
+		:aria-label="$t('nav.profile')"
 		class="inline-flex size-11 hover-grow items-center justify-center rounded-pill focus-visible:outline-2 focus-visible:outline-ink"
 	>
 		<UiAvatar
@@ -48,6 +48,6 @@ const hidden = computed(() =>
 		class="inline-flex h-11 hover-grow items-center gap-2 rounded-pill bg-paper px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
 	>
 		<Icon name="nav:log-in" class="size-5" />
-		Sign in
+		{{ $t("common.signIn") }}
 	</NuxtLink>
 </template>

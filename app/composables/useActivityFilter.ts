@@ -37,18 +37,20 @@ export const useActivityFilter = () => {
 		return distanceKm(place, { lat, lng }) <= radius;
 	};
 
-	// Labels of the two pills: "Luzern · 10 km", "Today"
+	// Labels of the two pills: "Luzern · 10 km", "Today" (in the app's language)
+	const { t } = useNuxtApp().$i18n;
+	const { formatDayKey } = useDates();
 	const placeLabel = computed(() =>
 		filter.value.place
 			? `${filter.value.place.name} · ${filter.value.radius} km`
-			: "Anywhere",
+			: t("filter.anywhere"),
 	);
 	const dateLabel = computed(() => {
 		const { when, day } = filter.value;
 		if (when === "day" && day) return formatDayKey(day);
-		return (
+		return t(
 			DATE_PRESETS.find((preset) => preset.value === when)?.label ??
-			"Pick a day"
+				"filter.pickDay",
 		);
 	});
 
@@ -67,11 +69,11 @@ export const useActivityFilter = () => {
 	};
 };
 
-// Date quick picks, null = any date
+// Date quick picks, null = any date. label: a translation key
 export const DATE_PRESETS: { value: ActivityWhen | null; label: string }[] = [
-	{ value: null, label: "Any date" },
-	{ value: "today", label: "Today" },
-	{ value: "tomorrow", label: "Tomorrow" },
-	{ value: "weekend", label: "This weekend" },
-	{ value: "week", label: "This week" },
+	{ value: null, label: "filter.anyDate" },
+	{ value: "today", label: "filter.today" },
+	{ value: "tomorrow", label: "filter.tomorrow" },
+	{ value: "weekend", label: "filter.weekend" },
+	{ value: "week", label: "filter.week" },
 ];
