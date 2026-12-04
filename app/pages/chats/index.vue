@@ -81,22 +81,20 @@ const foundGroups = computed(() =>
 					<p v-else-if="found.length === 0" class="text-base text-muted">
 						{{ $t("chat.noMatch", { term: search.trim() }) }}
 					</p>
-					<div v-else class="space-y-4">
-						<p class="text-center text-sm text-muted">
-							{{ $t("chat.closeAfter", { hours: CHAT_TTL_HOURS }) }}
-						</p>
-						<ul class="space-y-2">
-							<li v-for="chat in found" :key="chat.slug">
-								<ChatCard :chat="chat" :now="now" />
-							</li>
-						</ul>
-					</div>
+					<ul v-else class="space-y-2">
+						<li v-for="chat in found" :key="chat.slug">
+							<ChatCard :chat="chat" :now="now" />
+						</li>
+					</ul>
 					<UiNudgeCard
 						v-if="!search.trim()"
 						to="/"
 						:title="$t('chat.nudgeActivities')"
 						:text="$t('chat.nudgeActivitiesText')"
 					/>
+					<p v-if="found.length > 0" class="text-center text-sm text-muted">
+						{{ $t("chat.closeAfter", { hours: CHAT_TTL_HOURS }) }}
+					</p>
 				</template>
 				<UiSkeleton v-else />
 			</template>
