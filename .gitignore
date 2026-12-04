@@ -24,8 +24,5 @@ logs
 !.env.example
 
 # Local tooling
-.claude/
-CLAUDE.md
-docs/
 supabase/.temp/
 .vscode
