@@ -27,5 +27,4 @@
 
 ## Test Logins
 
-- felix@felixsteiner.ch | Password1!
-- felixsteiner51@gmail.com | Password1!
+in CLAUDE.local.md
