@@ -297,7 +297,18 @@ const onSubmit = async () => {
 						:range-start="startsAt.slice(0, 10)"
 						:range-end="endsAt.slice(0, 10)"
 						@add="startNextHour"
-					/>
+					>
+						<!-- Done: closes the start's picker (the value is saved already) -->
+						<button
+							v-if="whenOpen?.startsWith('start')"
+							type="button"
+							:aria-label="$t('common.done')"
+							class="grid size-11 shrink-0 hover-grow cursor-pointer place-items-center rounded-pill bg-ink text-cream focus-visible:outline-2 focus-visible:outline-ink"
+							@click="whenOpen = null"
+						>
+							<Icon name="nav:check" class="size-5" aria-hidden="true" />
+						</button>
+					</ActivityWhenField>
 					<ActivityWhenField
 						v-model="endsAt"
 						v-model:active="whenOpen"
