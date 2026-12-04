@@ -116,7 +116,7 @@ const id = useId();
 			</ul>
 			<p class="text-sm text-muted">{{ $t("activity.location.tapMap") }}</p>
 			<!-- Only mounted while open: every mount is one Mapbox map load -->
-			<div class="h-72 overflow-hidden rounded-card bg-sand">
+			<div class="h-[50dvh] overflow-hidden rounded-card bg-sand">
 				<MapView
 					v-if="open"
 					v-model:point="point"
