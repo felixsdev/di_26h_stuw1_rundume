@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The messages of a chat (activity or direct), oldest first, grouped by day
 // and by sender; own ones on the right (ink), the others on the left (paper,
-// with avatar and name, both linking to the profile). note: a pill at its
+// with avatar and name, only the avatar links to the profile). note: a pill at its
 // time between the messages ("You joined the event"), activity chats only.
 // Scrolls the page to the newest message when the chat opens, when one comes
 // in while you are at the bottom anyway, and when you sent one.
@@ -164,13 +164,12 @@ onMounted(() => {
 						class="flex max-w-[80%] flex-col"
 						:class="row.mine ? 'items-end' : 'items-start'"
 					>
-						<NuxtLink
+						<span
 							v-if="!row.mine && row.first"
-							:to="userUrl(row.message.username)"
-							class="mb-1 px-4 text-sm font-bold text-ink hover:underline active:underline"
+							class="mb-1 px-4 text-sm font-bold text-ink"
 						>
 							{{ row.message.username }}
-						</NuxtLink>
+						</span>
 						<!-- The bottom corner toward the sender is nearly square -->
 						<p
 							class="rounded-card px-4 py-2 text-base break-words whitespace-pre-line"
