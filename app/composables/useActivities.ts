@@ -72,6 +72,11 @@ export const useActivity = async (
 export const forgetActivity = (slug: string) =>
 	clearNuxtData(activityKey(slug));
 
+// The activity as an .ics file, for a plain link ("Add to calendar"): the
+// browser hands it to the device's calendar app
+export const activityCalendarUrl = (slug: string) =>
+	`/api/activities/${encodeURIComponent(slug)}/calendar`;
+
 // Uses $fetch instead of useFetch, since these run on user interaction.
 // Errors are thrown; use apiErrorMessage() to display them
 // Typed as a plain string: the URL pattern also matches the GET-only

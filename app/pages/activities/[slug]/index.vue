@@ -273,6 +273,15 @@ const onLeave = () => {
 							<UiTag v-if="activity.isOver" type="dark">{{
 								$t("activity.started")
 							}}</UiTag>
+							<!-- A plain link to the .ics file: the browser hands it to the
+							     device's calendar app (not a route, so no NuxtLink) -->
+							<a
+								v-else
+								:href="activityCalendarUrl(activity.slug)"
+								class="flex h-11 shrink-0 hover-grow items-center rounded-pill bg-cream px-4 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
+							>
+								{{ $t("activity.addToCalendar") }}
+							</a>
 						</ActivityInfoRow>
 						<!-- Who's going: a cream pill opens the list, like the Route pill -->
 						<ActivityInfoRow
