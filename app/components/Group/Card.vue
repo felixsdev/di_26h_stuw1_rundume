@@ -1,9 +1,7 @@
 <script setup lang="ts">
 // A public group in Discover (/chats, Groups tab), laid out like ChatGroupCard:
-// cover (GroupCover), bold name, how many are in it and its categories.
-// Leads to the group's page, which offers to join
-// Category names in the app's language
-const categoryName = useCategoryName();
+// cover (GroupCover), bold name and how many are in it. Leads to the
+// group's page, which offers to join (and shows its categories)
 defineProps<{ group: GroupDiscoverItem }>();
 </script>
 
@@ -19,9 +17,6 @@ defineProps<{ group: GroupDiscoverItem }>();
 			</span>
 			<span class="block truncate text-sm text-muted">
 				{{ $t("group.memberCount", group.memberCount) }}
-				<template v-for="category in group.categories" :key="category.id">
-					· {{ categoryName(category) }}
-				</template>
 			</span>
 		</span>
 	</NuxtLink>

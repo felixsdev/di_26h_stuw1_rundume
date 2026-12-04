@@ -1,11 +1,13 @@
 <script setup lang="ts">
 // A group as non-members see it (/chats/groups/:slug, public or invited to a
 // private one), laid out like an activity: the hero (cover, name,
-// Public/Private, who invited them, description), who is in it (like the
+// Public/Private and category tags, who invited them, description), who is in it (like the
 // info page: avatars, a tap lists them, each leads to the profile), and Join
 // on the action bar.
 // Joining accepts an open invite. After joining the page shows the chat (the
 // group reloads)
+// Category names in the app's language
+const categoryName = useCategoryName();
 const props = defineProps<{
 	group: GroupView & { isMember: false };
 }>();
@@ -41,6 +43,9 @@ const membersPreview = computed(() =>
 						aria-hidden="true"
 					/>
 					{{ group.isPublic ? $t("common.public") : $t("common.private") }}
+				</UiTag>
+				<UiTag v-for="category in group.categories" :key="category.id">
+					{{ categoryName(category) }}
 				</UiTag>
 			</p>
 		</template>

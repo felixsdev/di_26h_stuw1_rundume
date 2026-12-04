@@ -43,8 +43,6 @@ export type GroupDiscoverItem = Pick<
 	"slug" | "name" | "photo" | "icon"
 > & {
 	memberCount: number;
-	// By name
-	categories: CategorySummary[];
 };
 
 // Someone in a group (GroupView)
@@ -58,6 +56,8 @@ export type GroupView =
 			isPublic: boolean;
 			// Who invited them, while the invite is open (null = none)
 			invitedBy: UserSummary | null;
+			// By name
+			categories: CategorySummary[];
 			// Owner first, then by name
 			members: GroupMember[];
 	  })

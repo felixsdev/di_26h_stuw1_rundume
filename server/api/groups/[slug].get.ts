@@ -1,9 +1,9 @@
 // GET /api/groups/:slug → one group (GroupView).
 // Members get everything: categories, members and upcoming group activities.
-// Others get the name, description, photo and who is in it, to join: a
-// public group for anyone, a private one only with an open invite (and who
-// sent it). Anything else is a 404, so private groups can't be found by
-// their slug
+// Others get the name, description, photo, categories and who is in it, to
+// join: a public group for anyone, a private one only with an open invite
+// (and who sent it). Anything else is a 404, so private groups can't be
+// found by their slug
 
 // Who is in the group, owner first, then by name
 const loadMembers = async (group: { id: string; owner_id: string }) => {
@@ -24,6 +24,20 @@ const loadMembers = async (group: { id: string; owner_id: string }) => {
 		);
 };
 
+// The group's categories, by name
+const loadCategories = async (groupId: string) => {
+	// The join table wraps each category: [{ categories: {...} }]
+	const { data, error } = await supabase
+		.from("groups_has_categories")
+		.select("categories(id, name, slug, icon)")
+		.eq("group_id", groupId);
+	if (error) throw dbError(error);
+	// Each join row points to exactly one category (many-to-one)
+	return data
+		.map((row) => row.categories)
+		.sort((a, b) => a.name.localeCompare(b.name));
+};
+
 export default defineEventHandler(async (event): Promise<GroupView> => {
 	const { user, group, member } = await requireGroup(event);
 	const base = {
@@ -40,22 +54,23 @@ export default defineEventHandler(async (event): Promise<GroupView> => {
 		if (!group.is_public && !invite) {
 			throw await apiError(event, 404, "errors.groupNotFound");
 		}
+		const [members, categories] = await Promise.all([
+			loadMembers(group),
+			loadCategories(group.id),
+		]);
 		return {
 			...base,
 			isMember: false,
 			invitedBy: invite ? toUserSummary(invite.inviter) : null,
-			members: await loadMembers(group),
+			categories,
+			members,
 		};
 	}
 
 	// Independent of each other, so they run at the same time
 	const [members, categories, activities] = await Promise.all([
 		loadMembers(group),
-		// The join table wraps each category: [{ categories: {...} }]
-		supabase
-			.from("groups_has_categories")
-			.select("categories(id, name, slug, icon)")
-			.eq("group_id", group.id),
+		loadCategories(group.id),
 		supabase
 			.from("activities")
 			.select(
@@ -65,7 +80,6 @@ export default defineEventHandler(async (event): Promise<GroupView> => {
 			.gt("starts_at", new Date().toISOString())
 			.order("starts_at"),
 	]);
-	if (categories.error) throw dbError(categories.error);
 	if (activities.error) throw dbError(activities.error);
 
 	return {
@@ -73,10 +87,7 @@ export default defineEventHandler(async (event): Promise<GroupView> => {
 		isMember: true,
 		id: group.id,
 		isOwner: group.owner_id === user.sub,
-		// Each join row points to exactly one category (many-to-one)
-		categories: categories.data
-			.map((row) => row.categories)
-			.sort((a, b) => a.name.localeCompare(b.name)),
+		categories,
 		members,
 		// Same order as the rows, so members_only is added by index
 		activities: (await withParticipation(activities.data, user.sub)).map(

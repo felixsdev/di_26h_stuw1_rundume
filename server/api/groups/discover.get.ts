@@ -1,6 +1,5 @@
 // GET /api/groups/discover → public groups the logged-in user isn't in yet,
-// newest first (at most GROUP_DISCOVER_LIMIT), with their categories (by
-// name) and how many are in each. The Groups tab filters them by category
+// newest first (at most GROUP_DISCOVER_LIMIT), with how many are in each
 
 export default defineEventHandler(
 	async (event): Promise<GroupDiscoverItem[]> => {
@@ -11,7 +10,7 @@ export default defineEventHandler(
 			supabase
 				.from("groups")
 				.select(
-					"id, slug, name, photo_path, icon, groups_has_categories(categories(id, name, slug, icon)), group_members(count)",
+					"id, slug, name, photo_path, icon, group_members(count)",
 				)
 				.eq("is_public", true)
 				.order("created_at", { ascending: false })
@@ -26,16 +25,11 @@ export default defineEventHandler(
 				({
 					id,
 					photo_path,
-					groups_has_categories,
 					group_members: [count],
 					...group
 				}) => ({
 					...group,
 					photo: photoUrl(photo_path),
-					// The join table wraps each category (many-to-one)
-					categories: groups_has_categories
-						.map((row) => row.categories)
-						.sort((a, b) => a.name.localeCompare(b.name)),
 					memberCount: count?.count ?? 0,
 				}),
 			);
