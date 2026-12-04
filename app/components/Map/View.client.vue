@@ -278,7 +278,20 @@ onMounted(async () => {
 	// (Mapbox docs: map.resize())
 	resizeObserver = new ResizeObserver(() => map?.resize());
 	resizeObserver.observe(container.value);
+
+	// Mapbox measures with getBoundingClientRect, which includes transforms.
+	// A UiDialog grows in from scale-95, so a map mounted inside it would keep
+	// a canvas 5% too small (gap right and bottom). The ResizeObserver misses
+	// this (scale doesn't change layout size), so resize once the dialog's own
+	// transition ends
+	dialog = container.value.closest("dialog");
+	dialog?.addEventListener("transitionend", onDialogTransitionEnd);
 });
+
+let dialog: HTMLDialogElement | null = null;
+const onDialogTransitionEnd = (event: TransitionEvent) => {
+	if (event.target === dialog) map?.resize();
+};
 
 watch(() => props.markers, drawMarkers, { deep: true });
 watch(point, drawPoint, { deep: true });
@@ -299,6 +312,7 @@ watch(
 onUnmounted(() => {
 	unmounted = true;
 	resizeObserver?.disconnect();
+	dialog?.removeEventListener("transitionend", onDialogTransitionEnd);
 	map?.remove();
 	map = null;
 });
