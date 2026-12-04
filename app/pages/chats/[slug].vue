@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The chat of an activity, only for people going. Header: the activity's
-// cover, name, who's going and when (taps lead to the activity), an info
+// cover, name and when it happens (taps lead to the activity), an info
 // button for the chat popup (when the chat is deleted, who can be in it, the
 // meeting point with a route link).
 // Below it the messages (ChatMessages) with a note where you joined. New
@@ -80,7 +80,7 @@ const deleted = computed(() => {
 				<NuxtLink
 					v-if="chat"
 					:to="`/activities/${chat.activity.slug}`"
-					class="flex min-w-0 hover-grow-card items-center gap-2 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
+					class="flex min-w-0 items-center gap-2 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
 				>
 					<ActivityCover
 						:photo="chat.activity.photo"
@@ -92,9 +92,7 @@ const deleted = computed(() => {
 							{{ chat.activity.name }}
 						</h1>
 						<span class="block truncate text-sm text-muted">
-							{{
-								$t("chat.going", { n: chat.activity.participantCount, when })
-							}}
+							{{ $t("chat.happening", { when }) }}
 						</span>
 					</span>
 				</NuxtLink>

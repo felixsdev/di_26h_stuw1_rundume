@@ -50,7 +50,7 @@ const owner = computed(() =>
 				<NuxtLink
 					v-if="group?.isMember"
 					:to="`/chats/groups/${group.slug}/info`"
-					class="flex min-w-0 hover-grow-card items-center gap-2 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
+					class="flex min-w-0 items-center gap-2 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
 				>
 					<GroupCover :group="group" class="size-11" />
 					<span class="min-w-0">

@@ -31,21 +31,16 @@ const now = useState("direct-now", () => new Date().toISOString());
 				<NuxtLink
 					v-if="chat"
 					:to="userUrl(chat.partner.username)"
-					class="flex min-w-0 hover-grow-card items-center gap-2 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
+					class="flex min-w-0 items-center gap-2 rounded-small focus-visible:outline-2 focus-visible:outline-ink"
 				>
 					<UiAvatar
 						:name="chat.partner.username"
 						:photo="chat.partner.photo"
 						class="size-11 text-base"
 					/>
-					<span class="min-w-0">
-						<h1 class="truncate text-base font-bold text-ink">
-							{{ chat.partner.username }}
-						</h1>
-						<span class="block truncate text-sm text-muted">
-							{{ $t("chat.showProfile") }}
-						</span>
-					</span>
+					<h1 class="min-w-0 truncate text-base font-bold text-ink">
+						{{ chat.partner.username }}
+					</h1>
 				</NuxtLink>
 			</template>
 		</NavHeader>
