@@ -3,7 +3,7 @@
 @theme {
 	--color-*: initial;
 	/* The palette (docs/STYLEGUIDE.md) */
-	--color-cream: #eee5d4; /* page background */
+	--color-cream: #f4edde; /* page background */
 	--color-paper: #fcf9f3; /* cards, light surfaces (no pure white anywhere) */
 	--color-sand: #e4d8c2; /* surfaces, icon tiles */
 	--color-line: #d9cab1; /* timeline dots, faded tag (no borders) */
