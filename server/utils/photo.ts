@@ -14,7 +14,7 @@ import { AwsClient } from "aws4fetch";
 import type { H3Event } from "h3";
 
 // The browser shrinks photos before uploading (app/utils/resizePhoto.ts), so
-// this only stops odd requests. Below Vercel's 4.5 MB body limit
+// this only stops odd requests
 const MAX_BYTES = 4 * 1024 * 1024;
 
 // R2 has no bucket-level type check, so the first bytes must match the type
