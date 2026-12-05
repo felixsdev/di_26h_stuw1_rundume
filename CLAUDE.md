@@ -22,7 +22,7 @@
 - Browser uses `useSupabaseClient()` only for `.auth.*` in `app/composables/useAuth.ts` and for Realtime (chats, receive only) in `app/composables/useChat.ts`. Pages call composables, never the API or Supabase directly.
 - No hard-coded UI text or API message: every text is a key in `i18n/locales/` (`en.json` is the base, `de.json` needs every key). Pages use `$t` / `useI18n()`, dates `useDates()`, category names `useCategoryName()`, server routes `serverT(event)` / `apiError()` (`server/utils/translate.ts`).
 - Keep the README.md as it is.
-- Follow the rules in [CHEATSHEET.md](docs/CHEATSHEET.md) for commits.
+- Follow the rules in [CHEATSHEET.md](docs/CHEATSHEET.md) for commits. No `Co-Authored-By` lines.
 - Update the styleguide only for rules that apply across pages or that pick a component, never for how a single screen looks. Keep it short.
 
 ## Test Logins
