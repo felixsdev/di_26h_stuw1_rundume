@@ -1,0 +1,18 @@
+// Cloudflare Workers (app.rundume.ch), deployed by Workers Builds on every
+// push to main: npm run build, then npx wrangler deploy. Steps and dashboard
+// settings: docs/DEPLOYMENT.md
+// Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// Must match the Worker's name in the dashboard
+	"name": "rundume",
+	// What Nuxt builds with the cloudflare_module preset (nuxt.config.ts)
+	"main": ".output/server/index.mjs",
+	"assets": { "directory": ".output/public", "binding": "ASSETS" },
+	"compatibility_date": "2026-12-01",
+	"compatibility_flags": ["nodejs_compat"],
+	// Variables and secrets live only in the dashboard (Settings → Variables
+	// and Secrets), so deploys must not remove them
+	"keep_vars": true,
+	"observability": { "enabled": true },
+}

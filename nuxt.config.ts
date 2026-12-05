@@ -160,4 +160,11 @@ export default defineNuxtConfig({
 	vite: {
 		plugins: [tailwindcss()],
 	},
+	// Cloudflare Workers (wrangler.jsonc, docs/DEPLOYMENT.md). No deployConfig:
+	// that would discard the variables set in the dashboard
+	// Docs: https://v2.nitro.build/deploy/providers/cloudflare
+	nitro: {
+		preset: "cloudflare_module",
+		cloudflare: { nodeCompat: true },
+	},
 });
