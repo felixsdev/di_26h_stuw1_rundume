@@ -493,6 +493,7 @@ export type Database = {
           description: string
           icon: string | null
           id: string
+          invite_code: string
           is_public: boolean
           name: string
           owner_id: string
@@ -505,6 +506,7 @@ export type Database = {
           description?: string
           icon?: string | null
           id?: string
+          invite_code?: string
           is_public?: boolean
           name: string
           owner_id: string
@@ -516,6 +518,7 @@ export type Database = {
           description?: string
           icon?: string | null
           id?: string
+          invite_code?: string
           is_public?: boolean
           name?: string
           owner_id?: string
@@ -604,6 +607,7 @@ export type Database = {
           facebook_url: string | null
           id: string
           instagram_url: string | null
+          language: string | null
           like_icons: string[]
           likes: string[]
           location: string | null
@@ -619,6 +623,7 @@ export type Database = {
           facebook_url?: string | null
           id?: string
           instagram_url?: string | null
+          language?: string | null
           like_icons?: string[]
           likes?: string[]
           location?: string | null
@@ -633,6 +638,7 @@ export type Database = {
           facebook_url?: string | null
           id?: string
           instagram_url?: string | null
+          language?: string | null
           like_icons?: string[]
           likes?: string[]
           location?: string | null
