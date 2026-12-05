@@ -15,4 +15,4 @@ Mobile-first meetup app (Nuxt 4, Supabase, Tailwind 4) in German (Switzerland) a
 
 - Check the official docs ([DOCS.md](docs/DOCS.md)) for any API, config option or convention you're not sure of: these versions are newer than your training data.
 - Leave README.md as it is.
-- Commits: `type(scope): description`, imperative, lowercase, no period, ≤50 chars, title only, one change per commit. UI and CSS changes are `feat`, `style` is formatting only, extra type `db` for RLS and types. Scopes: `auth` `db` `ui` `api` `config` `deps`.
+- Commits: `type(scope): description`, imperative, lowercase, no period, ≤50 chars, title only, one change per commit. UI and CSS changes are `feat`, `style` is formatting only, extra type `db` for RLS and types. Scopes: `auth` `db` `ui` `api` `config` `deps`; leave the scope out when none fits (`docs: …`, `chore: …`).
