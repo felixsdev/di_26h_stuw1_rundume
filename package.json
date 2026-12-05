@@ -2,6 +2,7 @@
 	"name": "meetup-v3",
 	"type": "module",
 	"private": true,
+	"packageManager": "npm@11.20.0",
 	"scripts": {
 		"build": "nuxt build",
 		"dev": "nuxt dev",
