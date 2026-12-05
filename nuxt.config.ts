@@ -21,6 +21,9 @@ export default defineNuxtConfig({
 					"X-Frame-Options": "DENY",
 					"X-Content-Type-Options": "nosniff",
 					"Referrer-Policy": "strict-origin-when-cross-origin",
+					// Until launch: keep the whole app out of search. At launch remove
+					// this line, the per-path rules below stay.
+					"X-Robots-Tag": "noindex, nofollow",
 					"Content-Security-Policy": [
 						"default-src 'self'",
 						// wasm-unsafe-eval, blob: workers/images and the Mapbox hosts:
