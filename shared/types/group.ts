@@ -33,7 +33,10 @@ type GroupBase = {
 // - GroupSummary: the user's groups in the Groups tab (GET /api/groups),
 //   id for the Realtime topic (groupTopic)
 // - GroupDiscoverItem: a public group to join (GET /api/groups/discover)
-export type GroupSummary = Pick<GroupBase, "slug" | "name" | "photo" | "icon"> & {
+export type GroupSummary = Pick<
+	GroupBase,
+	"slug" | "name" | "photo" | "icon"
+> & {
 	id: string;
 	memberCount: number;
 	lastMessage: Pick<ChatMessage, "body" | "username" | "createdAt"> | null;

@@ -279,7 +279,11 @@ const onLeave = () => {
 										class="grid size-11 hover-grow place-items-center rounded-pill bg-cream text-ink focus-visible:outline-2 focus-visible:outline-ink"
 										@click="goingOpen = false"
 									>
-										<Icon name="nav:profile" class="size-5" aria-hidden="true" />
+										<Icon
+											name="nav:profile"
+											class="size-5"
+											aria-hidden="true"
+										/>
 									</NuxtLink>
 									<NuxtLink
 										:to="directChatUrl(participant.username)"

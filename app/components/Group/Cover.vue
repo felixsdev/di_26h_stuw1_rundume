@@ -7,9 +7,5 @@ defineProps<{ group: { photo: string | null; icon: string | null } }>();
 </script>
 
 <template>
-	<ActivityCover
-		:photo="group.photo"
-		:icon="group.icon"
-		class="rounded-pill"
-	/>
+	<ActivityCover :photo="group.photo" :icon="group.icon" class="rounded-pill" />
 </template>

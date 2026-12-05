@@ -7,12 +7,7 @@
 // that ask first. In the bottom bar (UiActionBar fixed) nothing is
 // white: soft (sand).
 // icon: round, icon only (give it an aria-label). Grows on hover (hover-grow in main.css)
-type Variant =
-	| "primary"
-	| "secondary"
-	| "success"
-	| "danger-solid"
-	| "soft";
+type Variant = "primary" | "secondary" | "success" | "danger-solid" | "soft";
 
 // onPaper: on a paper surface the paper variants
 // turn cream, so they keep their shape

@@ -5,6 +5,12 @@
 export default defineEventHandler(async (event) => {
 	const { group } = await requireGroupOwner(event);
 
-	await setPhoto("groups", group.id, `groups/${group.id}`, null, group.photo_path);
+	await setPhoto(
+		"groups",
+		group.id,
+		`groups/${group.id}`,
+		null,
+		group.photo_path,
+	);
 	return null;
 });

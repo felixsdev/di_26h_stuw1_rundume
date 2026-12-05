@@ -52,7 +52,7 @@ const background = computed(() => {
 			</span>
 		</div>
 		<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-			<h1 class="type-title min-w-0 wrap-break-word">{{ title }}</h1>
+			<h1 class="min-w-0 type-title wrap-break-word">{{ title }}</h1>
 			<slot name="aside" />
 		</div>
 		<slot />

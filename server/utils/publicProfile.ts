@@ -62,7 +62,8 @@ export const loadPublicProfile = async (
 		.map((row) => row.activities)
 		.filter(
 			(activity) =>
-				Date.parse(activity.starts_at) > now && canSeeActivity(activity, groups),
+				Date.parse(activity.starts_at) > now &&
+				canSeeActivity(activity, groups),
 		)
 		.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
 		.slice(0, PROFILE_ACTIVITIES_PREVIEW);

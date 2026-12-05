@@ -7,7 +7,10 @@
 // link sticker) and on touch screens opens the Instagram story camera.
 // facebookUrl: Facebook's share page for the link.
 // Docs: https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share
-export const useShare = (title: MaybeRefOrGetter<string>, path: MaybeRefOrGetter<string>) => {
+export const useShare = (
+	title: MaybeRefOrGetter<string>,
+	path: MaybeRefOrGetter<string>,
+) => {
 	const origin = useRequestURL().origin;
 	const url = computed(() => `${origin}${toValue(path)}`);
 	// Shown in the link field: without https://
@@ -52,5 +55,14 @@ export const useShare = (title: MaybeRefOrGetter<string>, path: MaybeRefOrGetter
 
 	onBeforeUnmount(() => clearTimeout(timer));
 
-	return { url, displayUrl, facebookUrl, copied, canNative, copy, native, instagram };
+	return {
+		url,
+		displayUrl,
+		facebookUrl,
+		copied,
+		canNative,
+		copy,
+		native,
+		instagram,
+	};
 };
