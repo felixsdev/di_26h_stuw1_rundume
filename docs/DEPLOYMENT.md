@@ -60,18 +60,18 @@ The app runs on **Cloudflare Workers** (Free plan) at **https://app.rundume.ch**
 
 ### 4. Runtime variables (Worker → Settings → Variables and Secrets)
 
-| Name                                   | Type                               |
-| -------------------------------------- | ---------------------------------- |
-| `NUXT_PUBLIC_SUPABASE_URL`             | Text                               |
-| `NUXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Text                               |
-| `NUXT_SUPABASE_SECRET_KEY`             | **Secret**                         |
-| `NUXT_PUBLIC_MAPBOX_TOKEN`             | Text                               |
-| `NUXT_R2_ACCOUNT_ID`                   | Text                               |
-| `NUXT_R2_ACCESS_KEY_ID`                | **Secret**                         |
-| `NUXT_R2_SECRET_ACCESS_KEY`            | **Secret**                         |
-| `NUXT_R2_BUCKET`                       | Text (`rundume`)                   |
-| `NUXT_R2_JURISDICTION`                 | Text (`eu`)                        |
-| `NUXT_PUBLIC_R2_PUBLIC_URL`            | Text (`https://photos.rundume.ch`) |
+| Name                        | Type                               |
+| --------------------------- | ---------------------------------- |
+| `NUXT_PUBLIC_SUPABASE_URL`  | Text                               |
+| `NUXT_PUBLIC_SUPABASE_KEY`  | Text                               |
+| `NUXT_SUPABASE_SECRET_KEY`  | **Secret**                         |
+| `NUXT_PUBLIC_MAPBOX_TOKEN`  | Text                               |
+| `NUXT_R2_ACCOUNT_ID`        | Text                               |
+| `NUXT_R2_ACCESS_KEY_ID`     | **Secret**                         |
+| `NUXT_R2_SECRET_ACCESS_KEY` | **Secret**                         |
+| `NUXT_R2_BUCKET`            | Text (`rundume`)                   |
+| `NUXT_R2_JURISDICTION`      | Text (`eu`)                        |
+| `NUXT_PUBLIC_R2_PUBLIC_URL` | Text (`https://photos.rundume.ch`) |
 
 Changes take effect after a redeploy (**Deployments → Retry**, or a push). Ignore the dashboard's suggestion to copy the `vars` into the Wrangler config: `keep_vars` keeps them, and the values stay out of Git.
 
