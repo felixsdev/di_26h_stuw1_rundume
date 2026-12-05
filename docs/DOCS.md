@@ -3,7 +3,7 @@
 Nuxt: https://nuxt.com/docs
 Nuxt Supabase Module: https://supabase.nuxtjs.org
 Supabase: https://supabase.com/docs
-Lucide: https://lucide.dev/icons/
+Tailwind CSS: https://tailwindcss.com/docs
 Cloudflare R2: https://developers.cloudflare.com/r2/
 aws4fetch: https://github.com/mhart/aws4fetch
 Nuxt i18n: https://i18n.nuxtjs.org/docs
