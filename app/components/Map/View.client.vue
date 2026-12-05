@@ -15,6 +15,7 @@
 // Main build, not mapbox-gl/esm (used in the Mapbox npm guide): with
 // fingerprinting protection (private mode) the ESM build never loads its
 // Lite module and crashes on every frame (setupElevationDraw, v3.35)
+import type { Feature, FeatureCollection } from "geojson";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
@@ -165,7 +166,7 @@ const circle = computed(() => {
 			type: "Feature",
 			properties: {},
 			geometry: { type: "Polygon", coordinates: [ring] },
-		} satisfies GeoJSON.Feature,
+		} satisfies Feature,
 		bounds: [
 			Math.min(...lngs),
 			Math.min(...lats),
@@ -176,7 +177,7 @@ const circle = computed(() => {
 });
 // Room around the circle when framing it, in px (Mapbox docs: fitBounds padding)
 const CIRCLE_PADDING = 24;
-const EMPTY: GeoJSON.FeatureCollection = {
+const EMPTY: FeatureCollection = {
 	type: "FeatureCollection",
 	features: [],
 };

@@ -1,4 +1,7 @@
 <script setup lang="ts">
+// Imported, else <Icon> in this file (Icon.vue) means the file itself
+import { Icon } from "#components";
+
 // A category icon in ink on its colored blob (categoryBlob.ts).
 // Square; the size comes from the parent (class on the component)
 const props = defineProps<{ slug: string; icon: string }>();
