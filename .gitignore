@@ -26,3 +26,4 @@ logs
 # Local tooling
 supabase/.temp/
 .vscode
+CLAUDE.local.md
