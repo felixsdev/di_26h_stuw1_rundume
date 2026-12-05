@@ -8,7 +8,8 @@
 		"generate": "nuxt generate",
 		"preview": "nuxt preview",
 		"postinstall": "nuxt prepare",
-		"format": "prettier --write ."
+		"format": "prettier --write .",
+		"preview:cf": "nuxt build && wrangler dev"
 	},
 	"dependencies": {
 		"@nuxt/fonts": "^1.2.0",
@@ -28,6 +29,7 @@
 		"@tailwindcss/vite": "^4.3.5",
 		"prettier": "^3.10.1",
 		"prettier-plugin-tailwindcss": "^0.8.1",
-		"tailwindcss": "^4.3.5"
+		"tailwindcss": "^4.3.5",
+		"wrangler": "^4.171.0"
 	}
 }
