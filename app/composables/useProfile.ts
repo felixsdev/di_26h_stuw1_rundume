@@ -11,7 +11,7 @@
 //   const { profile, refresh } = await useProfile({ immediate: !!user.value });
 //   const { profile, error } = await usePublicProfile();
 //   const { profile, error } = await useUserProfile(() => route.params.username);
-//   const { updateProfile, saveProfilePhoto, deleteAccount } = useProfileActions();
+//   const { fetchProfile, updateProfile, saveProfilePhoto, deleteAccount } = useProfileActions();
 //   const likes = ref(likesToEdit(profile.value));
 //   const likeIcons = ref(likeIconsToEdit(profile.value));
 
@@ -87,6 +87,10 @@ export const useProfileActions = () => {
 		sameSite: "lax",
 	});
 
+	// The own profile, fresh from the API (not the kept data). Sends the login
+	// cookie during SSR too (requestFetch)
+	const fetchProfile = () => requestFetch(dataKeys.profile.url);
+
 	// Only the fields given are changed. Refreshes the loaded profile, so the
 	// profile page shows the new values. Public profiles seen before are
 	// dropped (one may be the user's own), so they load fresh next time
@@ -112,7 +116,7 @@ export const useProfileActions = () => {
 	const needsOnboarding = async () => {
 		const id = user.value?.sub;
 		if (!id || onboardedUser.value === id) return false;
-		const profile = await requestFetch("/api/profile");
+		const profile = await fetchProfile();
 		if (!profile.username) return true;
 		onboardedUser.value = id;
 		return false;
@@ -124,7 +128,13 @@ export const useProfileActions = () => {
 		await signOut();
 	};
 
-	return { updateProfile, saveProfilePhoto, needsOnboarding, deleteAccount };
+	return {
+		fetchProfile,
+		updateProfile,
+		saveProfilePhoto,
+		needsOnboarding,
+		deleteAccount,
+	};
 };
 
 // Starting value of the likes fields: a copy of the saved likes, or

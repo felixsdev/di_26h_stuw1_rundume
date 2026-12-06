@@ -11,6 +11,7 @@
 export const useLanguage = () => {
 	const { $i18n } = useNuxtApp();
 	const { user } = useAuth();
+	const { fetchProfile, updateProfile } = useProfileActions();
 
 	const language = computed(() => $i18n.locale.value as Language);
 	// { code, name } of each language, the name in its own language
@@ -22,13 +23,10 @@ export const useLanguage = () => {
 		),
 	);
 
-	const saveToAccount = (code: Language) =>
-		$fetch("/api/profile", { method: "PATCH", body: { language: code } });
-
 	// Switches the app (and the cookie), and saves it on the account
 	const setLanguage = async (code: Language) => {
 		await $i18n.setLocale(code);
-		if (user.value) await saveToAccount(code);
+		if (user.value) await updateProfile({ language: code });
 	};
 
 	// After login or signup: the account's language wins over this device's.
@@ -36,11 +34,11 @@ export const useLanguage = () => {
 	// Never throws: the language is not worth a failed login
 	const adoptAccountLanguage = async () => {
 		try {
-			const { language: saved } = await $fetch("/api/profile");
+			const { language: saved } = await fetchProfile();
 			if (saved) {
 				if (saved !== language.value) await $i18n.setLocale(saved);
 			} else {
-				await saveToAccount(language.value);
+				await updateProfile({ language: language.value });
 			}
 		} catch (error) {
 			console.error(error);
