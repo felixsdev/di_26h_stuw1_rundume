@@ -432,8 +432,8 @@
 		"title": "Willkommen"
 	},
 	"profile": {
-		"birthDateLabel": "Geburtsdatum (nur dein Alter wird gezeigt)",
-		"bio": "Bio",
+		"birthDateLabel": "Geburtsdatum (optional, nur dein Alter wird gezeigt)",
+		"bio": "Bio (optional)",
 		"bioPlaceholder": "Was sollen andere über dich wissen?",
 		"likes": {
 			"iconFor": "Icon für Wort {n}: {icon}, ändern",
@@ -490,10 +490,10 @@
 		"noActivities": "Keine kommenden Aktivitäten.",
 		"edit": "Profil bearbeiten",
 		"aboutYou": "Über dich",
-		"location": "Wohnort",
-		"instagram": "Instagram-Link",
+		"location": "Wohnort (optional)",
+		"instagram": "Instagram-Link (optional)",
 		"instagramPlaceholder": "instagram.com/deinname",
-		"facebook": "Facebook-Link",
+		"facebook": "Facebook-Link (optional)",
 		"facebookPlaceholder": "facebook.com/deinname",
 		"save": "Profil speichern",
 		"age": "{n} Jahre",

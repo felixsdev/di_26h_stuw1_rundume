@@ -432,8 +432,8 @@
 		"title": "Welcome"
 	},
 	"profile": {
-		"birthDateLabel": "Birth date (only your age is shown)",
-		"bio": "Bio",
+		"birthDateLabel": "Birth date (optional, only your age is shown)",
+		"bio": "Bio (optional)",
 		"bioPlaceholder": "What should others know about you?",
 		"likes": {
 			"iconFor": "Icon for word {n}: {icon}, change",
@@ -490,10 +490,10 @@
 		"noActivities": "No upcoming activities.",
 		"edit": "Edit profile",
 		"aboutYou": "About you",
-		"location": "Location",
-		"instagram": "Instagram link",
+		"location": "Location (optional)",
+		"instagram": "Instagram link (optional)",
 		"instagramPlaceholder": "instagram.com/yourname",
-		"facebook": "Facebook link",
+		"facebook": "Facebook link (optional)",
 		"facebookPlaceholder": "facebook.com/yourname",
 		"save": "Save profile",
 		"age": "{n} years",
