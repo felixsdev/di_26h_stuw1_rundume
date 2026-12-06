@@ -16,6 +16,9 @@ const finish = () => navigateTo(takeReturn(), { replace: true });
 			:total="ONBOARDING_STEPS"
 			back="/onboarding?step=permissions"
 		/>
+		<!-- Exceptions (styleguide Type, Corners): the big avatar letter
+		     (4rem), and a 50% radius, since the pill radius isn't round at
+		     128 px -->
 		<UiAvatar
 			:name="profile.username"
 			:photo="profile.photo"

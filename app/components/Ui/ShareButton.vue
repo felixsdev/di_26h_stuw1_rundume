@@ -69,7 +69,9 @@ const blob = "grid size-12 place-items-center rounded-small";
 			<div class="flex items-center gap-2">
 				<div class="min-w-0 flex-1 rounded-small bg-cream px-4 py-2">
 					<span class="block type-label">{{ $t("share.yourLink") }}</span>
-					<span class="block truncate font-bold">{{ displayUrl }}</span>
+					<span class="block truncate text-base font-bold">{{
+						displayUrl
+					}}</span>
 				</div>
 				<UiButton variant="primary" @click="copy">
 					{{ copied ? $t("share.copied") : $t("share.copy") }}

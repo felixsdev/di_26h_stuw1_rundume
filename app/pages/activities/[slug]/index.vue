@@ -564,7 +564,7 @@ const onLeave = () => {
 				<!-- Leave and delete ask in a popup first -->
 				<UiDialog v-model:open="leaveOpen" :title="$t('activity.leaveTitle')">
 					<div class="space-y-4">
-						<p class="text-base font-medium">
+						<p class="text-base">
 							{{ $t("activity.leaveConfirm") }}
 						</p>
 						<div class="grid grid-cols-2 gap-2">
@@ -583,7 +583,7 @@ const onLeave = () => {
 				</UiDialog>
 				<UiDialog v-model:open="deleteOpen" :title="$t('activity.delete')">
 					<div class="space-y-4">
-						<p class="text-base font-medium">
+						<p class="text-base">
 							{{ $t("activity.deleteConfirm") }}
 						</p>
 						<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>

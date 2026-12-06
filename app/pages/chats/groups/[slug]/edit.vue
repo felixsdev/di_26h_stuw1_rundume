@@ -93,10 +93,10 @@ const onDelete = () =>
 
 		<UiDialog v-model:open="deleteOpen" :title="$t('group.delete')">
 			<div class="space-y-4">
-				<p v-if="hasActivities" class="text-base font-medium">
+				<p v-if="hasActivities" class="text-base">
 					{{ $t("group.deleteBlocked") }}
 				</p>
-				<p v-else class="text-base font-medium">
+				<p v-else class="text-base">
 					{{ $t("group.deleteConfirm") }}
 				</p>
 				<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>

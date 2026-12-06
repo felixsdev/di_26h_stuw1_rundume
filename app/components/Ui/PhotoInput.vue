@@ -35,7 +35,7 @@ const onRemove = () => {
 			<span class="mb-2 grid size-14 place-items-center rounded-pill bg-cream">
 				<Icon name="nav:image" class="size-6" aria-hidden="true" />
 			</span>
-			<span class="font-bold">
+			<span class="text-base font-bold">
 				{{ reading ? $t("ui.readingPhoto") : $t("ui.uploadPhoto") }}
 			</span>
 			<input

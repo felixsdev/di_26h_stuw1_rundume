@@ -25,7 +25,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 			:to="soon ? undefined : to"
 			:type="!soon && !to ? 'button' : undefined"
 			:disabled="!soon && !to ? disabled : undefined"
-			class="group flex min-h-16 w-full items-center gap-4 py-2 text-left text-base font-medium text-ink"
+			class="group flex min-h-16 w-full items-center gap-4 py-2 text-left text-base font-bold text-ink"
 			:class="
 				!soon &&
 				'press-card cursor-pointer focus-visible:outline-2 focus-visible:outline-ink'

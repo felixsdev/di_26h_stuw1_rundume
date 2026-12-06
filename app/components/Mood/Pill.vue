@@ -328,7 +328,7 @@ const iconStyle = computed(() => {
 		<component
 			:is="readonly ? 'p' : 'label'"
 			:for="readonly ? undefined : id"
-			class="text-base font-medium transition-colors duration-150"
+			class="text-base font-bold transition-colors duration-150"
 			:class="shown ? 'text-ink' : 'text-muted'"
 			:aria-hidden="readonly || undefined"
 		>

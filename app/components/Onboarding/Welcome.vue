@@ -13,7 +13,7 @@
 		<div class="mx-auto aspect-square w-full max-w-96">
 			<Chummli />
 		</div>
-		<h1 class="mx-auto mt-4 max-w-80 text-center type-title text-[2.5rem]/12">
+		<h1 class="mx-auto mt-4 max-w-80 text-center type-title">
 			{{ $t("onboarding.welcome.title") }}
 		</h1>
 		<UiActionBar sticky class="mt-auto">

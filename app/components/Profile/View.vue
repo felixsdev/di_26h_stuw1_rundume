@@ -275,7 +275,7 @@ const socials = computed(() =>
 			"
 		>
 			<div class="space-y-4">
-				<p class="text-base font-medium">
+				<p class="text-base">
 					<template v-if="profile.friendship === 'friends'">
 						{{
 							$t("profile.friend.removeConfirm", { username: profile.username })
@@ -314,7 +314,7 @@ const socials = computed(() =>
 			:title="$t('profile.block.title', { username: profile.username })"
 		>
 			<div class="space-y-4">
-				<p class="text-base font-medium">
+				<p class="text-base">
 					{{ $t("profile.block.confirm", { username: profile.username }) }}
 				</p>
 				<UiAlert v-if="blockError" type="error">{{ blockError }}</UiAlert>

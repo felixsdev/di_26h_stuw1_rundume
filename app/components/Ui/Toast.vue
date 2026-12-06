@@ -36,7 +36,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 					<Icon name="nav:check" class="size-5" aria-hidden="true" />
 				</span>
 				<span>
-					<span class="block font-bold">{{ title }}</span>
+					<span class="block text-base font-bold">{{ title }}</span>
 					<span v-if="text" class="block text-sm">{{ text }}</span>
 				</span>
 			</div>

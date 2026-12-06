@@ -19,7 +19,7 @@ defineProps<{
 		<h2 class="type-section wrap-break-word">
 			{{ name }}
 		</h2>
-		<p class="text-sm font-medium text-muted">
+		<p class="text-sm text-muted">
 			{{ $t("discover.activityCount", upcoming) }}
 		</p>
 	</NuxtLink>

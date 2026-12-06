@@ -85,7 +85,7 @@ const chooseIcon = (name: string) => {
 				>
 					<Icon name="nav:image" class="size-6" aria-hidden="true" />
 				</span>
-				<span class="font-bold">
+				<span class="text-base font-bold">
 					{{ reading ? $t("ui.readingPhoto") : $t("ui.uploadPhoto") }}
 				</span>
 				<input
@@ -107,7 +107,7 @@ const chooseIcon = (name: string) => {
 				>
 					<Icon name="nav:categories" class="size-6" aria-hidden="true" />
 				</span>
-				<span class="font-bold">{{ $t("activity.chooseIcon") }}</span>
+				<span class="text-base font-bold">{{ $t("activity.chooseIcon") }}</span>
 			</button>
 		</div>
 		<UiAlert v-if="errorMessage" type="error">{{ errorMessage }}</UiAlert>

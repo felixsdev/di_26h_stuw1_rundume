@@ -343,7 +343,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 
 			<UiDialog v-model:open="confirmOpen" :title="confirmText.title">
 				<div class="space-y-4">
-					<p class="text-base font-medium">{{ confirmText.text }}</p>
+					<p class="text-base">{{ confirmText.text }}</p>
 					<UiAlert v-if="actionError" type="error">{{ actionError }}</UiAlert>
 					<UiButton v-if="leaveBlocked" class="w-full" @click="confirm = null">
 						{{ $t("common.ok") }}

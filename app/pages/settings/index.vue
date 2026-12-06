@@ -177,7 +177,7 @@ const onDeleteAccount = () =>
 
 		<UiDialog v-model:open="deleteOpen" :title="$t('settings.deleteAccount')">
 			<div class="space-y-4">
-				<p class="text-base font-medium">
+				<p class="text-base">
 					{{ $t("settings.deleteConfirm") }}
 				</p>
 				<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>

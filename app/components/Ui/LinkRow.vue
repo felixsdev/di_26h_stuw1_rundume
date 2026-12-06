@@ -8,7 +8,7 @@ defineProps<{ to: string }>();
 <template>
 	<NuxtLink
 		:to="to"
-		class="group flex min-h-12 press-card items-center justify-between gap-4 rounded-card bg-paper p-4 text-base font-medium focus-visible:outline-2 focus-visible:outline-ink"
+		class="group flex min-h-12 press-card items-center justify-between gap-4 rounded-card bg-paper p-4 text-base font-bold focus-visible:outline-2 focus-visible:outline-ink"
 	>
 		<span><slot /></span>
 		<Icon

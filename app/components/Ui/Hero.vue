@@ -43,6 +43,8 @@ const background = computed(() => {
 				class="size-28 text-ink"
 				aria-hidden="true"
 			/>
+			<!-- 7rem: big avatar letters are the one exception to the type
+			     scale (styleguide Type) -->
 			<span
 				v-else-if="avatar"
 				class="font-display text-[7rem] leading-none font-bold text-ink"

@@ -51,7 +51,7 @@ const leave = (to: string) => clearError({ redirect: to });
 
 			<!-- The big title, then a short line on what to do next -->
 			<div class="mx-auto mt-4 max-w-80 space-y-2 text-center">
-				<h1 class="type-title text-[2.5rem]/12">
+				<h1 class="type-title">
 					{{ isNotFound ? $t("error.pageMissing") : $t("error.frozen") }}
 				</h1>
 				<p class="text-base text-muted">

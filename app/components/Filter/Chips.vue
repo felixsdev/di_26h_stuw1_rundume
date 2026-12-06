@@ -190,7 +190,7 @@ const panel =
 						@click="pickPlace(place)"
 					>
 						<span
-							class="block font-bold group-hover:underline group-active:underline"
+							class="block text-base font-bold group-hover:underline group-active:underline"
 							>{{ place.name }}</span
 						>
 						<span class="block text-sm text-muted">{{ place.detail }}</span>
