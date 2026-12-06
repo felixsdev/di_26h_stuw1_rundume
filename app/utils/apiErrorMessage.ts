@@ -2,8 +2,9 @@
 // - Our API: useFetch and $fetch errors keep the parsed response body in
 //   `data`, and the createError message is in there (server/utils/errors.ts)
 // - Supabase Auth (useAuth.ts): our own text for the common
-//   error codes, otherwise the Auth server's message. Network errors aren't
-//   Auth API errors, so they get the fallback
+//   error codes, otherwise the fallback (the Auth server's message is only
+//   in English, it goes to the console). Network errors aren't Auth API
+//   errors, so they get the fallback too
 // Codes: https://supabase.com/docs/guides/auth/debugging/error-codes
 
 import { isAuthApiError } from "@supabase/supabase-js";
@@ -32,9 +33,10 @@ export const apiErrorMessage = (
 	t: (key: string) => string = useNuxtApp().$i18n.t,
 ) => {
 	if (isAuthApiError(error)) {
-		return error.code && AUTH_CODES.has(error.code)
-			? t(`authErrors.${error.code}`)
-			: error.message;
+		if (error.code && AUTH_CODES.has(error.code))
+			return t(`authErrors.${error.code}`);
+		console.error(error);
+		return t("errors.generic");
 	}
 	// A 5xx (dbError) says only "something went wrong": our own text for it
 	const fetchError = error as
