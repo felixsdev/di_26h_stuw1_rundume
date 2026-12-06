@@ -44,9 +44,7 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 		.from("profiles")
 		.update(changes)
 		.eq("id", user.sub)
-		.select(
-			"username, likes, like_icons, bio, birth_date, location, instagram_url, facebook_url, language, photo_path",
-		)
+		.select(PROFILE_COLUMNS)
 		.maybeSingle();
 
 	if (error) {
@@ -59,10 +57,5 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 	}
 	if (!data) throw await apiError(event, 404, "errors.profileNotFound");
 
-	const { photo_path, language, ...profile } = data;
-	return {
-		...profile,
-		language: isLanguage(language) ? language : null,
-		photo: photoUrl(photo_path),
-	};
+	return toProfile(data);
 });
