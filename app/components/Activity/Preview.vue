@@ -19,21 +19,13 @@ const { place } = usePlaceAt(() => props.activity);
 // only on the activity page). Then the map data reloads, so the status tag
 // and the button follow. The activity page's data may be preloaded already
 // (hovering "All details"), so it is dropped and that page loads fresh
-const busy = ref(false);
-const error = ref("");
-const onJoin = async () => {
-	busy.value = true;
-	error.value = "";
-	try {
+const { run, pending: busy, error } = useAction();
+const onJoin = () =>
+	run(async () => {
 		await join(props.activity.slug);
 		forgetActivity(props.activity.slug);
-		await refreshNuxtData("activity-map");
-	} catch (caught) {
-		error.value = apiErrorMessage(caught);
-	} finally {
-		busy.value = false;
-	}
-};
+		await refreshActivityMap();
+	});
 // Another pin: the old error doesn't belong to it
 watch(
 	() => props.activity.id,
