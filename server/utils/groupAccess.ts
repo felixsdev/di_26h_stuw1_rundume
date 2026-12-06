@@ -10,6 +10,7 @@
 //   const groups = await memberGroupIds(user?.sub ?? null);
 //   rows.filter((activity) => canSeeActivity(activity, groups));
 //   canSeeActivity(activity, groups, ownRow?.status);
+//   rows.filter(isUpcomingAndVisible(groups));
 
 // Ids of the groups the user is in (none when logged out)
 export const memberGroupIds = async (userId: string | null) => {
@@ -32,6 +33,17 @@ export const canSeeActivity = (
 	ownStatus === "accepted" ||
 	ownStatus === "pending" ||
 	(activity.group_id !== null && groupIds.has(activity.group_id));
+
+// For lists of upcoming activities (category pages, profiles): one that
+// hasn't started and that the viewer may see. now: taken once per request
+export const isUpcomingAndVisible =
+	(groupIds: Set<string>, now = Date.now()) =>
+	(activity: {
+		starts_at: string;
+		members_only: boolean;
+		group_id: string | null;
+	}) =>
+		Date.parse(activity.starts_at) > now && canSeeActivity(activity, groupIds);
 
 // The group rule: who has an upcoming activity in a group (their own, or one
 // they joined or asked to join) stays in it until those have started. Leaving

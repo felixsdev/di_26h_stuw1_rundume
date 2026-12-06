@@ -21,16 +21,12 @@ export default defineEventHandler(
 
 		// Filtered here rather than in the query, like in [slug].get.ts.
 		// Each join row points to exactly one activity (many-to-one)
-		const now = Date.now();
+		const visible = isUpcomingAndVisible(groups);
 		return data.map(({ activities_has_categories, ...category }) => ({
 			...category,
 			activities: activities_has_categories
 				.map((row) => row.activities)
-				.filter(
-					(activity) =>
-						Date.parse(activity.starts_at) > now &&
-						canSeeActivity(activity, groups),
-				)
+				.filter(visible)
 				.map(({ starts_at, lat, lng }) => ({ starts_at, lat, lng })),
 		}));
 	},

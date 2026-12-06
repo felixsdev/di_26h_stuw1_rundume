@@ -59,14 +59,9 @@ export const loadPublicProfile = async (
 	// The next few that haven't started, soonest first, without members-only
 	// ones of groups the viewer isn't in. Each participant row points to
 	// exactly one activity (many-to-one)
-	const now = Date.now();
 	const upcoming = rows.data
 		.map((row) => row.activities)
-		.filter(
-			(activity) =>
-				Date.parse(activity.starts_at) > now &&
-				canSeeActivity(activity, groups),
-		)
+		.filter(isUpcomingAndVisible(groups))
 		.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
 		.slice(0, PROFILE_ACTIVITIES_PREVIEW);
 

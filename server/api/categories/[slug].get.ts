@@ -33,15 +33,10 @@ export default defineEventHandler(async (event): Promise<Category> => {
 	// Each join row points to exactly one activity (many-to-one).
 	// Filtered here rather than in the nested select, which keeps the query simple
 	// Members-only activities only for their group's members
-	const now = Date.now();
 	const groups = await memberGroupIds(user?.sub ?? null);
 	const upcoming = activities_has_categories
 		.map((row) => row.activities)
-		.filter(
-			(activity) =>
-				Date.parse(activity.starts_at) > now &&
-				canSeeActivity(activity, groups),
-		)
+		.filter(isUpcomingAndVisible(groups))
 		.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
 	const summaries = await withParticipation(upcoming, user?.sub ?? null);
 	return {
