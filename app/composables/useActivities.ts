@@ -27,8 +27,8 @@ export type LoadOptions = { lazy?: boolean };
 // Returns the activities the logged-in user created, joined or asked to join,
 // soonest first
 export const useCalendar = async ({ lazy = true }: LoadOptions = {}) => {
-	const { data: activities, error } = await useFetch("/api/calendar", {
-		key: "calendar",
+	const { data: activities, error } = await useFetch(dataKeys.calendar.url, {
+		key: dataKeys.calendar.key,
 		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
@@ -37,15 +37,13 @@ export const useCalendar = async ({ lazy = true }: LoadOptions = {}) => {
 
 // Upcoming activities with a location, as pins for the Discover map
 export const useActivityMap = async ({ lazy = true }: LoadOptions = {}) => {
-	const { data: points, error } = await useFetch("/api/activities/map", {
-		key: "activity-map",
+	const { data: points, error } = await useFetch(dataKeys.activityMap.url, {
+		key: dataKeys.activityMap.key,
 		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
 	return { points, error };
 };
-
-const activityKey = (slug: string) => `activity-${slug}`;
 
 // Pass a getter, so the data is refetched when the slug changes.
 // Typed by hand: the URL pattern also matches /api/activities/map, so Nuxt
@@ -58,11 +56,14 @@ export const useActivity = async (
 		data: activity,
 		error,
 		refresh,
-	} = await useFetch<ActivityDetail>(() => `/api/activities/${toValue(slug)}`, {
-		key: () => activityKey(toValue(slug)),
-		lazy,
-		getCachedData: staleWhileRevalidate,
-	});
+	} = await useFetch<ActivityDetail>(
+		() => dataKeys.activity(toValue(slug)).url,
+		{
+			key: () => dataKeys.activity(toValue(slug)).key,
+			lazy,
+			getCachedData: staleWhileRevalidate,
+		},
+	);
 	// refresh: load again after joining or leaving
 	return { activity, error, refresh };
 };
@@ -70,7 +71,11 @@ export const useActivity = async (
 // Drops an activity's kept data (e.g. preloaded from a link), so its page
 // loads fresh next time. For changes made while that page isn't open
 export const forgetActivity = (slug: string) =>
-	clearNuxtData(activityKey(slug));
+	clearNuxtData(dataKeys.activity(slug).key);
+
+// Loads the Discover map's pins again, e.g. after joining from its preview card
+export const refreshActivityMap = () =>
+	refreshNuxtData(dataKeys.activityMap.key);
 
 // The activity as an .ics file, for a plain link ("Add to calendar"): the
 // browser hands it to the device's calendar app
@@ -91,7 +96,7 @@ export const useActivityActions = () => {
 	// Refreshes the loaded activity, so the detail page shows the changes
 	const updateActivity = async (slug: string, values: ActivityInput) => {
 		await $fetch(activityUrl(slug), { method: "PATCH", body: values });
-		await refreshNuxtData(activityKey(slug));
+		await refreshNuxtData(dataKeys.activity(slug).key);
 	};
 
 	const deleteActivity = (slug: string) =>
@@ -107,7 +112,7 @@ export const useActivityActions = () => {
 					body: photoForm(change),
 				})
 			: $fetch(`${activityUrl(slug)}/photo`, { method: "DELETE" }));
-		await refreshNuxtData(activityKey(slug));
+		await refreshNuxtData(dataKeys.activity(slug).key);
 	};
 
 	return { createActivity, updateActivity, deleteActivity, saveActivityPhoto };
@@ -120,7 +125,7 @@ export const useParticipationActions = () => {
 	// Both change the calendar, which usually isn't open then (e.g. joining
 	// from the map), so refreshNuxtData wouldn't reach it and its kept
 	// (maybe just preloaded) data would show. Dropped, so it loads fresh
-	const forgetCalendar = () => clearNuxtData("calendar");
+	const forgetCalendar = () => clearNuxtData(dataKeys.calendar.key);
 
 	// Joins right away, or sends a request when the owner accepts each one.
 	// The optional message only goes with a request

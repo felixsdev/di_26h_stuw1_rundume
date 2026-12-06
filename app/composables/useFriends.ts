@@ -14,19 +14,15 @@ export const useFriends = async (
 	{ lazy = true }: LoadOptions = {},
 ) => {
 	const { data: friends, error } = await useFetch(
-		() => `/api/users/${encodeURIComponent(toValue(username))}/friends`,
+		() => dataKeys.friends(toValue(username)).url,
 		{
-			key: () => `friends-${toValue(username)}`,
+			key: () => dataKeys.friends(toValue(username)).key,
 			lazy,
 			getCachedData: staleWhileRevalidate,
 		},
 	);
 	return { friends, error };
 };
-
-// "users-", not "user-": a profile's key is `user-${username}`, and someone
-// may be called "search". Also refreshed after a block (useBlocks.ts)
-export const USER_SEARCH_KEY = "users-search";
 
 // Users whose username contains the search (UserResult[]), each with the
 // friendship. Searches once typing pauses (term) and only with at least
@@ -39,8 +35,8 @@ export const useUserSearch = (search: Ref<string>) => {
 		data: users,
 		pending,
 		error,
-	} = useFetch("/api/users", {
-		key: USER_SEARCH_KEY,
+	} = useFetch(dataKeys.userSearch.url, {
+		key: dataKeys.userSearch.key,
 		query: { search: term },
 		server: false,
 		lazy: true,
@@ -53,19 +49,18 @@ export const useUserSearch = (search: Ref<string>) => {
 // After a change: every loaded profile, friends list and the search show the
 // new state, and the bell its new count (an accepted request is gone).
 // Refreshes what is on screen; data of pages seen before refreshes when they
-// open again (staleWhileRevalidate)
-const refreshFriendships = () => {
-	const keys = Object.keys(useNuxtApp().payload.data).filter(
-		(key) => key.startsWith("user-") || key.startsWith("friends-"),
-	);
-	return refreshNuxtData([
-		...keys,
-		USER_SEARCH_KEY,
-		"public-profile",
-		NOTIFICATIONS_KEY,
-		NOTIFICATION_COUNT_KEY,
+// open again (staleWhileRevalidate).
+// extraKeys: more to refresh with them (a block also changes the blocked
+// list and the direct chats, useBlocks.ts)
+export const refreshFriendships = (extraKeys: string[] = []) =>
+	refreshNuxtData([
+		...loadedUserKeys(),
+		dataKeys.userSearch.key,
+		dataKeys.publicProfile.key,
+		dataKeys.notifications.key,
+		dataKeys.notificationCount.key,
+		...extraKeys,
 	]);
-};
 
 // Uses $fetch instead of useFetch, since these run on user interaction.
 // Errors are thrown; use apiErrorMessage() to display them

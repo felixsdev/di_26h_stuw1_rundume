@@ -7,23 +7,23 @@
 //   const { unread } = await useNotificationCount();
 //   const { markSeen, accept, decline, remove } = useNotificationActions();
 
-export const NOTIFICATIONS_KEY = "notifications";
-export const NOTIFICATION_COUNT_KEY = "notification-count";
-
 export const useNotifications = async ({ lazy = true }: LoadOptions = {}) => {
-	const { data: notifications, error } = await useFetch("/api/notifications", {
-		key: NOTIFICATIONS_KEY,
-		lazy,
-		getCachedData: staleWhileRevalidate,
-	});
+	const { data: notifications, error } = await useFetch(
+		dataKeys.notifications.url,
+		{
+			key: dataKeys.notifications.key,
+			lazy,
+			getCachedData: staleWhileRevalidate,
+		},
+	);
 	return { notifications, error };
 };
 
 // Unread notifications for the badge, 0 until loaded. Loads again with every
 // page (staleWhileRevalidate), there is no live update
 export const useNotificationCount = async () => {
-	const { data } = await useFetch("/api/notifications/count", {
-		key: NOTIFICATION_COUNT_KEY,
+	const { data } = await useFetch(dataKeys.notificationCount.url, {
+		key: dataKeys.notificationCount.key,
 		lazy: true,
 		getCachedData: staleWhileRevalidate,
 	});
@@ -41,16 +41,16 @@ export const useNotificationActions = () => {
 	// its dots until it loads again
 	const markSeen = async () => {
 		await $fetch("/api/notifications/seen", { method: "POST" });
-		await refreshNuxtData(NOTIFICATION_COUNT_KEY);
+		await refreshNuxtData(dataKeys.notificationCount.key);
 	};
 
 	// A join request changes the activity (participants) and the calendar
 	const afterJoinAnswer = (slug: string) =>
 		refreshNuxtData([
-			NOTIFICATIONS_KEY,
-			NOTIFICATION_COUNT_KEY,
-			`activity-${slug}`,
-			"calendar",
+			dataKeys.notifications.key,
+			dataKeys.notificationCount.key,
+			dataKeys.activity(slug).key,
+			dataKeys.calendar.key,
 		]);
 
 	// Only open requests (friend_request, join_request, group_invite) have
@@ -76,13 +76,15 @@ export const useNotificationActions = () => {
 
 	// Removes one from the list (stored, so it stays away). The card goes at
 	// once, the badge follows
-	const { data: list } = useNuxtData<NotificationItem[]>(NOTIFICATIONS_KEY);
+	const { data: list } = useNuxtData<NotificationItem[]>(
+		dataKeys.notifications.key,
+	);
 	const remove = async (item: NotificationItem) => {
 		await $fetch(`/api/notifications/${encodeURIComponent(item.key)}`, {
 			method: "DELETE",
 		});
 		if (list.value) list.value = list.value.filter((it) => it.key !== item.key);
-		await refreshNuxtData(NOTIFICATION_COUNT_KEY);
+		await refreshNuxtData(dataKeys.notificationCount.key);
 	};
 
 	return { markSeen, accept, decline, remove };

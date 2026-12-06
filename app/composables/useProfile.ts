@@ -15,9 +15,6 @@
 //   const likes = ref(likesToEdit(profile.value));
 //   const likeIcons = ref(likeIconsToEdit(profile.value));
 
-const PROFILE_KEY = "profile";
-const PUBLIC_PROFILE_KEY = "public-profile";
-
 // immediate: false loads nothing yet (logged out); refresh() loads it once
 // there is a user (/onboarding, after the signup code)
 export const useProfile = async ({
@@ -28,8 +25,8 @@ export const useProfile = async ({
 		data: profile,
 		error,
 		refresh,
-	} = await useFetch("/api/profile", {
-		key: PROFILE_KEY,
+	} = await useFetch(dataKeys.profile.url, {
+		key: dataKeys.profile.key,
 		lazy,
 		immediate,
 		getCachedData: staleWhileRevalidate,
@@ -39,8 +36,8 @@ export const useProfile = async ({
 
 // The logged-in user's own profile as others see it (for /profile)
 export const usePublicProfile = async ({ lazy = true }: LoadOptions = {}) => {
-	const { data: profile, error } = await useFetch("/api/profile/public", {
-		key: PUBLIC_PROFILE_KEY,
+	const { data: profile, error } = await useFetch(dataKeys.publicProfile.url, {
+		key: dataKeys.publicProfile.key,
 		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
@@ -54,9 +51,9 @@ export const useUserProfile = async (
 	{ lazy = true }: LoadOptions = {},
 ) => {
 	const { data: profile, error } = await useFetch(
-		() => `/api/users/${encodeURIComponent(toValue(username))}`,
+		() => dataKeys.user(toValue(username)).url,
 		{
-			key: () => `user-${toValue(username)}`,
+			key: () => dataKeys.user(toValue(username)).key,
 			lazy,
 			getCachedData: staleWhileRevalidate,
 		},
@@ -68,7 +65,7 @@ export const useUserProfile = async (
 // profiles seen before are dropped (one may be the user's own)
 const refreshProfiles = async () => {
 	clearNuxtData((key) => key.startsWith("user-"));
-	await refreshNuxtData([PROFILE_KEY, PUBLIC_PROFILE_KEY]);
+	await refreshNuxtData([dataKeys.profile.key, dataKeys.publicProfile.key]);
 };
 
 // Uses $fetch instead of useFetch, since these run on user interaction.

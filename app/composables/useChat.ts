@@ -129,8 +129,8 @@ const appendMessage = <T extends { messages: ChatMessage[] }>(
 // The chats of the logged-in user, latest message first. A new message moves
 // its chat to the top with that message
 export const useChats = async ({ lazy = true }: LoadOptions = {}) => {
-	const request = useFetch("/api/chats", {
-		key: "chats",
+	const request = useFetch(dataKeys.chats.url, {
+		key: dataKeys.chats.key,
 		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
@@ -167,8 +167,8 @@ export const useChats = async ({ lazy = true }: LoadOptions = {}) => {
 // One chat with its latest messages, kept live while the page is open.
 // Pass a getter, so the data is refetched when the slug changes
 export const useChat = async (slug: MaybeRefOrGetter<string>) => {
-	const request = useFetch<ChatDetail>(() => `/api/chats/${toValue(slug)}`, {
-		key: () => `chat-${toValue(slug)}`,
+	const request = useFetch<ChatDetail>(() => dataKeys.chat(toValue(slug)).url, {
+		key: () => dataKeys.chat(toValue(slug)).key,
 		lazy: true,
 		getCachedData: staleWhileRevalidate,
 	});
@@ -206,10 +206,8 @@ const ownDirectTopic = () => {
 // The direct chats of the logged-in user, latest message first. A new
 // message moves its chat to the top (or adds it, the first one from someone)
 export const useDirectChats = async ({ lazy = true }: LoadOptions = {}) => {
-	// Not "direct-…": a chat's key is `direct-${username}`, and someone may be
-	// called "chats"
-	const request = useFetch("/api/direct", {
-		key: "chats-direct",
+	const request = useFetch(dataKeys.directChats.url, {
+		key: dataKeys.directChats.key,
 		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
@@ -243,9 +241,9 @@ export const useDirectChats = async ({ lazy = true }: LoadOptions = {}) => {
 // the page is open. Pass a getter, so the data is refetched when the
 // username changes
 export const useDirectChat = async (username: MaybeRefOrGetter<string>) => {
-	const path = () => `/api/direct/${encodeURIComponent(toValue(username))}`;
+	const path = () => dataKeys.directChat(toValue(username)).url;
 	const request = useFetch<DirectChatDetail>(path, {
-		key: () => `direct-${toValue(username)}`,
+		key: () => dataKeys.directChat(toValue(username)).key,
 		lazy: true,
 		getCachedData: staleWhileRevalidate,
 	});
@@ -279,8 +277,8 @@ export const useDirectChat = async (username: MaybeRefOrGetter<string>) => {
 // The groups of the logged-in user, latest message first. A new message
 // moves its group to the top with that message
 export const useGroupChats = async ({ lazy = true }: LoadOptions = {}) => {
-	const request = useFetch("/api/groups", {
-		key: "chats-groups",
+	const request = useFetch(dataKeys.groupChats.url, {
+		key: dataKeys.groupChats.key,
 		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
@@ -318,9 +316,9 @@ export const useGroupChats = async ({ lazy = true }: LoadOptions = {}) => {
 // Only for members (403 otherwise). Pass a getter, so the data is refetched
 // when the slug changes
 export const useGroupChat = async (slug: MaybeRefOrGetter<string>) => {
-	const path = () => `/api/groups/${toValue(slug)}/messages`;
+	const path = () => dataKeys.groupChat(toValue(slug)).url;
 	const request = useFetch<GroupChatDetail>(path, {
-		key: () => `group-chat-${toValue(slug)}`,
+		key: () => dataKeys.groupChat(toValue(slug)).key,
 		lazy: true,
 		getCachedData: staleWhileRevalidate,
 	});

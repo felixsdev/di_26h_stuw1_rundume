@@ -12,12 +12,10 @@
 //     leaveGroup, removeMember, makeOwner, invite, acceptInvite,
 //     declineInvite } = useGroupActions();
 
-// "group-…", not "groups-…": the discover list is "groups-discover", and a
-// group's slug always ends in a random suffix
-const groupKey = (slug: string) => `group-${slug}`;
-const DISCOVER_KEY = "groups-discover";
-const LIST_KEY = "chats-groups";
-const INVITE_SEARCH_KEY = "group-invite-search";
+const groupKey = (slug: string) => dataKeys.group(slug).key;
+const DISCOVER_KEY = dataKeys.groupsDiscover.key;
+const LIST_KEY = dataKeys.groupChats.key;
+const INVITE_SEARCH_KEY = dataKeys.groupInviteSearch;
 
 // One group (GroupView): everything for members, else only what's needed to
 // join (public, or invited to a private one). Pass a getter, so the data is
@@ -30,7 +28,7 @@ export const useGroup = async (
 		data: group,
 		error,
 		refresh,
-	} = await useFetch<GroupView>(() => `/api/groups/${toValue(slug)}`, {
+	} = await useFetch<GroupView>(() => dataKeys.group(toValue(slug)).url, {
 		key: () => groupKey(toValue(slug)),
 		lazy,
 		getCachedData: staleWhileRevalidate,
@@ -40,7 +38,7 @@ export const useGroup = async (
 
 // Public groups the user isn't in yet, newest first
 export const useDiscoverGroups = async ({ lazy = true }: LoadOptions = {}) => {
-	const { data: groups, error } = await useFetch("/api/groups/discover", {
+	const { data: groups, error } = await useFetch(dataKeys.groupsDiscover.url, {
 		key: DISCOVER_KEY,
 		lazy,
 		getCachedData: staleWhileRevalidate,
@@ -51,7 +49,7 @@ export const useDiscoverGroups = async ({ lazy = true }: LoadOptions = {}) => {
 // The groups the user is in, without the live updates of the Groups tab
 // (useGroupChats shares the data): e.g. to pick one for a new activity
 export const useMyGroups = async ({ lazy = true }: LoadOptions = {}) => {
-	const { data: groups, error } = await useFetch("/api/groups", {
+	const { data: groups, error } = await useFetch(dataKeys.groupChats.url, {
 		key: LIST_KEY,
 		lazy,
 		getCachedData: staleWhileRevalidate,
@@ -118,7 +116,7 @@ export const useGroupActions = () => {
 	// The group and its chat are dropped, not loaded again: that would be a
 	// 404 (deleted, or a private group just left)
 	const forgetGroup = async (slug: string) => {
-		clearNuxtData([groupKey(slug), `group-chat-${slug}`]);
+		clearNuxtData([groupKey(slug), dataKeys.groupChat(slug).key]);
 		await refreshNuxtData([LIST_KEY, DISCOVER_KEY]);
 	};
 
@@ -131,7 +129,10 @@ export const useGroupActions = () => {
 	const joinGroup = async (slug: string) => {
 		await $fetch(`${url(slug)}/members`, { method: "POST" });
 		await refreshAll(slug);
-		await refreshNuxtData([NOTIFICATIONS_KEY, NOTIFICATION_COUNT_KEY]);
+		await refreshNuxtData([
+			dataKeys.notifications.key,
+			dataKeys.notificationCount.key,
+		]);
 	};
 
 	// username: the logged-in user's own (the owner can't leave). Refused
@@ -169,8 +170,8 @@ export const useGroupActions = () => {
 	// returns its slug
 	const afterInviteAnswer = () =>
 		refreshNuxtData([
-			NOTIFICATIONS_KEY,
-			NOTIFICATION_COUNT_KEY,
+			dataKeys.notifications.key,
+			dataKeys.notificationCount.key,
 			LIST_KEY,
 			DISCOVER_KEY,
 		]);

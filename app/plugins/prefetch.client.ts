@@ -9,44 +9,24 @@
 // Errors are ignored: the page then just loads as usual.
 // Docs: https://nuxt.com/docs/4.x/guide/directory-structure/app/plugins
 
-// Path → [useFetch key, API URL]. The keys must match the composables
-// (useActivities.ts, useCategories.ts, useChat.ts, useProfile.ts,
-// useFriends.ts, useNotifications.ts)
-type Request = [key: string, url: string];
+// Path → the data its page loads (key and URL from app/utils/dataKeys.ts,
+// the same the composables use)
+type Request = { key: string; url: string };
 const ROUTES: [RegExp, (param: string) => Request[]][] = [
-	[/^\/$/, () => [["activity-map", "/api/activities/map"]]],
-	[/^\/categories$/, () => [["categories", "/api/categories"]]],
-	[/^\/calendar$/, () => [["calendar", "/api/calendar"]]],
-	[
-		/^\/chats$/,
-		() => [
-			["chats", "/api/chats"],
-			["chats-direct", "/api/direct"],
-		],
-	],
-	[
-		/^\/categories\/([^/]+)$/,
-		(slug) => [[`category-${slug}`, `/api/categories/${slug}`]],
-	],
-	[
-		/^\/chats\/direct\/([^/]+)$/,
-		(name) => [[`direct-${name}`, `/api/direct/${encodeURIComponent(name)}`]],
-	],
-	[/^\/chats\/([^/]+)$/, (slug) => [[`chat-${slug}`, `/api/chats/${slug}`]]],
-	[
-		/^\/users\/([^/]+)\/friends$/,
-		(name) => [
-			[`friends-${name}`, `/api/users/${encodeURIComponent(name)}/friends`],
-		],
-	],
-	[
-		/^\/users\/([^/]+)$/,
-		(name) => [[`user-${name}`, `/api/users/${encodeURIComponent(name)}`]],
-	],
+	[/^\/$/, () => [dataKeys.activityMap]],
+	[/^\/categories$/, () => [dataKeys.categories]],
+	[/^\/calendar$/, () => [dataKeys.calendar]],
+	[/^\/chats$/, () => [dataKeys.chats, dataKeys.directChats]],
+	[/^\/categories\/([^/]+)$/, (slug) => [dataKeys.category(slug)]],
+	[/^\/chats\/direct\/([^/]+)$/, (name) => [dataKeys.directChat(name)]],
+	// Not /chats/direct and /chats/groups (pages of their own)
+	[/^\/chats\/(?!direct$|groups$)([^/]+)$/, (slug) => [dataKeys.chat(slug)]],
+	[/^\/users\/([^/]+)\/friends$/, (name) => [dataKeys.friends(name)]],
+	[/^\/users\/([^/]+)$/, (name) => [dataKeys.user(name)]],
 	// Not /activities/new
 	[
 		/^\/activities\/(?!new$)([^/]+)(?:\/edit)?$/,
-		(slug) => [[`activity-${slug}`, `/api/activities/${slug}`]],
+		(slug) => [dataKeys.activity(slug)],
 	],
 ];
 
@@ -60,10 +40,10 @@ const saveData = () =>
 		?.saveData === true;
 
 export default defineNuxtPlugin((nuxtApp) => {
-	const user = useSupabaseUser();
+	const { user } = useAuth();
 	const loading = new Set<string>();
 
-	const load = ([key, url]: Request) => {
+	const load = ({ key, url }: Request) => {
 		if (nuxtApp.payload.data[key] !== undefined || loading.has(key)) return;
 		loading.add(key);
 		$fetch(url)

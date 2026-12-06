@@ -7,36 +7,21 @@
 //   const { blocked, error } = await useBlockedUsers();
 //   const { block, unblock } = useBlockActions();
 
-const BLOCKS_KEY = "blocks";
-
 // The people the logged-in user blocked (UserSummary[], by name)
 export const useBlockedUsers = async ({ lazy = true }: LoadOptions = {}) => {
-	const { data: blocked, error } = await useFetch("/api/blocks", {
-		key: BLOCKS_KEY,
+	const { data: blocked, error } = await useFetch(dataKeys.blocks.url, {
+		key: dataKeys.blocks.key,
 		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
 	return { blocked, error };
 };
 
-// After a change: profiles, friends lists, the search, the direct chats and
-// the notifications show the new state (a block ends friendships, requests
-// and invites between the two). Data of pages seen before refreshes when
-// they open again (staleWhileRevalidate)
-const refreshAfterBlock = () => {
-	const keys = Object.keys(useNuxtApp().payload.data).filter(
-		(key) => key.startsWith("user-") || key.startsWith("friends-"),
-	);
-	return refreshNuxtData([
-		...keys,
-		BLOCKS_KEY,
-		USER_SEARCH_KEY,
-		"chats-direct",
-		"public-profile",
-		NOTIFICATIONS_KEY,
-		NOTIFICATION_COUNT_KEY,
-	]);
-};
+// After a change: what a friendship change refreshes (a block ends
+// friendships, requests and invites between the two), plus the blocked list
+// and the direct chats
+const refreshAfterBlock = () =>
+	refreshFriendships([dataKeys.blocks.key, dataKeys.directChats.key]);
 
 // Uses $fetch instead of useFetch, since these run on user interaction.
 // Errors are thrown; use apiErrorMessage() to display them

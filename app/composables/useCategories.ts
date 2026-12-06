@@ -8,8 +8,8 @@
 //   const { category, error } = await useCategory(() => route.params.slug);
 
 export const useCategories = async ({ lazy = true }: LoadOptions = {}) => {
-	const { data: categories, error } = await useFetch("/api/categories", {
-		key: "categories",
+	const { data: categories, error } = await useFetch(dataKeys.categories.url, {
+		key: dataKeys.categories.key,
 		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
@@ -22,9 +22,9 @@ export const useCategory = async (
 	{ lazy = true }: LoadOptions = {},
 ) => {
 	const { data: category, error } = await useFetch(
-		() => `/api/categories/${toValue(slug)}`,
+		() => dataKeys.category(toValue(slug)).url,
 		{
-			key: () => `category-${toValue(slug)}`,
+			key: () => dataKeys.category(toValue(slug)).key,
 			lazy,
 			getCachedData: staleWhileRevalidate,
 		},
