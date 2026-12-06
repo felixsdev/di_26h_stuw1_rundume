@@ -96,7 +96,7 @@ const run = async (
 					:disabled="busy === person.username"
 					@click="run(addFriend, person.username)"
 				>
-					{{ $t("common.add") }}
+					{{ $t("profile.friend.add") }}
 				</UiButton>
 				<UiButton
 					v-else-if="person.friendship === 'incoming'"
