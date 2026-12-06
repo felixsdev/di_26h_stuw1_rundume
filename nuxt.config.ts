@@ -91,7 +91,8 @@ export default defineNuxtConfig({
 			fallbackLocale: "de",
 		},
 		vueI18n: "i18n.config.ts",
-		// Server routes translate their error messages with useTranslation(event)
+		// Server routes translate their error messages with serverT(event)
+		// (server/utils/translate.ts)
 		experimental: { localeDetector: "localeDetector.ts" },
 	},
 	fonts: {
