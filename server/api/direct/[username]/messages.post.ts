@@ -11,6 +11,8 @@ export default defineEventHandler(async (event): Promise<ChatMessage> => {
 	// Messages in the request's language (server/utils/translate.ts)
 	const t = await serverT(event);
 	const { user, partner, pair, chatId } = await requireDirectPartner(event);
+	// Not when either one blocked the other (server/utils/blocks.ts)
+	await assertNotBlocked(event, user.sub, partner.id);
 	const body = validateChatMessage(await readBody(event), t);
 
 	// The pair's chat, created with the first message. Upsert: two first

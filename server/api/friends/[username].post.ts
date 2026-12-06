@@ -1,11 +1,15 @@
 // POST /api/friends/:username → asks someone to be friends. When they already
-// asked the logged-in user, that request is accepted instead
+// asked the logged-in user, that request is accepted instead.
+// After they declined an earlier request, only once CONTACT_COOLDOWN_DAYS have
+// passed (409). The one who declined may ask any time. Not when either one
+// blocked the other (403, server/utils/blocks.ts)
 // Response: 201, { friendship: "outgoing" | "friends" }
 
 export default defineEventHandler(async (event) => {
 	// Messages in the request's language (server/utils/translate.ts)
 	const t = await serverT(event);
 	const { user, other, friendship } = await requireFriendTarget(event);
+	await assertNotBlocked(event, user.sub, other.id);
 
 	if (friendship?.status === "declined") {
 		if (

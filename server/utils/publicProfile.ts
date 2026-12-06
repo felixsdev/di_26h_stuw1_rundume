@@ -39,7 +39,7 @@ export const loadPublicProfile = async (
 
 	// Independent of each other, so they run at the same time. Activities
 	// they joined (or created: the creator is a participant too)
-	const [rows, friends, friendship, groups] = await Promise.all([
+	const [rows, friends, friendship, groups, blocked] = await Promise.all([
 		supabase
 			.from("activity_participants")
 			.select(
@@ -50,6 +50,8 @@ export const loadPublicProfile = async (
 		loadFriends(id),
 		isMe ? null : findFriendship(viewerId, id),
 		memberGroupIds(viewerId),
+		// Only whether the viewer blocked them, never the other way round
+		isMe ? false : hasBlocked(viewerId, id),
 	]);
 
 	if (rows.error) throw dbError(rows.error);
@@ -75,6 +77,7 @@ export const loadPublicProfile = async (
 		isMe,
 		// From the viewer's side, null on the own profile
 		friendship: isMe ? null : friendshipStatus(friendship, viewerId),
+		blocked,
 		friendCount: friends.length,
 		// The first few for the avatar row, the full list is on its own page
 		friends: friends.slice(0, PROFILE_FRIENDS_PREVIEW),

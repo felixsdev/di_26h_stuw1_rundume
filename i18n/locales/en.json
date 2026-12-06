@@ -745,6 +745,9 @@
 			"bio": "Bio",
 			"location": "Location",
 			"birthDate": "Birth date",
+		"blockYourself": "You can't block yourself.",
+		"blocked": "You can't contact this person.",
+		"notBlocked": "You haven't blocked this person.",
 			"instagram": "Instagram link",
 			"facebook": "Facebook link"
 		},

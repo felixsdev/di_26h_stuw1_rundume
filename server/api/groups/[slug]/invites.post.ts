@@ -27,6 +27,8 @@ export default defineEventHandler(async (event) => {
 	if (profile.group_members.length) {
 		throw await apiError(event, 409, "errors.alreadyInGroup", { username });
 	}
+	// Not when either one blocked the other (server/utils/blocks.ts)
+	await assertNotBlocked(event, user.sub, profile.id);
 
 	// Declined lately: not again until CONTACT_COOLDOWN_DAYS have passed,
 	// whoever in the group asks

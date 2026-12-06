@@ -1,5 +1,6 @@
 // Profiles whose username contains the search, by name (at most
-// USER_SEARCH_LIMIT), never the logged-in user. Used by GET /api/users (find
+// USER_SEARCH_LIMIT), never the logged-in user or anyone blocked between
+// them and the user. Used by GET /api/users (find
 // friends) and GET /api/groups/:slug/invites (invite people).
 // Too short a search (USER_SEARCH_MIN): none
 // Usage: const users = await searchUsers(getQuery(event).search, user.sub);
@@ -18,11 +19,16 @@ export const searchUsers = async (search: unknown, userId: string) => {
 		.replaceAll("_", "\\_");
 	if (term.replaceAll("\\", "").length < USER_SEARCH_MIN) return [];
 
-	const { data, error } = await supabase
+	// Never anyone the user blocked or was blocked by (server/utils/blocks.ts).
+	// The ids are uuids from the database, so they are safe in the filter
+	const blocked = await blockedIds(userId);
+	let query = supabase
 		.from("profiles")
 		.select("id, username, photo_path")
 		.ilike("username", `%${term}%`)
-		.neq("id", userId)
+		.neq("id", userId);
+	if (blocked.size) query = query.not("id", "in", `(${[...blocked]})`);
+	const { data, error } = await query
 		.order("username")
 		.limit(USER_SEARCH_LIMIT);
 
