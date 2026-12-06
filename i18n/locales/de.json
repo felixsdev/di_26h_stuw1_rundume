@@ -67,7 +67,7 @@
 		"instaStory": "Insta-Story",
 		"facebook": "Facebook",
 		"moreApps": "Weitere Apps",
-		"instagramHint": "Link kopiert. Füg ihn in deiner Story als Link-Sticker ein.",
+		"instagramHint": "Link kopiert. Füg ihn als Link-Sticker in deine Story ein.",
 		"copy": "Kopieren",
 		"copied": "Kopiert"
 	},
@@ -138,15 +138,15 @@
 			"note": "Triff dich an einem öffentlichen Ort und sag jemandem, wohin du gehst."
 		},
 		"when": {
-			"date": "{label} Datum: {date}",
-			"time": "{label} Zeit: {time}"
+			"date": "{label}, Datum: {date}",
+			"time": "{label}, Zeit: {time}"
 		},
 		"preview": {
 			"allDetails": "Alle Details"
 		},
 		"signInToJoin": "Anmelden zum Mitmachen",
 		"requested": "Angefragt",
-		"joining": "Trete bei...",
+		"joining": "Einen Moment...",
 		"requestToJoin": "Teilnahme anfragen",
 		"join": "Mitmachen",
 		"newTitle": "Neue Aktivität",
@@ -167,15 +167,15 @@
 			"left": "{n} Platz frei | {n} Plätze frei"
 		},
 		"whosGoing": "Wer ist dabei",
-		"creator": "Organisiert",
+		"creator": "Leitung",
 		"you": "Du",
 		"started": "Begonnen",
 		"logInToView": "Anmelden zum Ansehen",
 		"viewParticipants": "Teilnehmende ansehen",
-		"addToCalendar": "In Kalender",
+		"addToCalendar": "In den Kalender",
 		"groupMembersOnly": "Nur Gruppenmitglieder",
 		"showGroup": "Gruppe zeigen",
-		"organizer": "Organisation",
+		"organizer": "Organisiert von",
 		"chatWith": "Chat mit {username}",
 		"meetingPoint": "Treffpunkt",
 		"requestMessage": "Nachricht an die organisierende Person (optional)",
@@ -481,7 +481,7 @@
 		"friendCount": "{n} Freund | {n} Freunde",
 		"findFriends": "Freunde finden",
 		"noFriends": "Noch keine Freunde",
-		"nextActivities": "Nächste {count} Aktivitäten",
+		"nextActivities": "Nächste Aktivitäten",
 		"noActivities": "Keine kommenden Aktivitäten.",
 		"edit": "Profil bearbeiten",
 		"aboutYou": "Über dich",
@@ -557,7 +557,7 @@
 		"deleteAccount": "Konto löschen",
 		"safety": "Sicherheit",
 		"blocked": "Blockierte Profile",
-		"blockedNone": "Du hast niemanden blockiert. Du kannst jemanden am Ende seines Profils blockieren.",
+		"blockedNone": "Du hast niemanden blockiert. Du kannst jemanden am Ende des Profils blockieren.",
 		"safetyTips": "Tipps für sichere Treffen",
 		"help": "Hilfe",
 		"support": "Support",
@@ -600,7 +600,7 @@
 		"at": {
 			"title": "Beim Treffen",
 			"public": "Triff dich an einem öffentlichen, belebten Ort, besonders beim ersten Mal.",
-			"own": "Komm selbst hin und wieder nach Hause, damit du jederzeit gehen kannst.",
+			"own": "Organisier deinen Hin- und Heimweg selbst, damit du jederzeit gehen kannst.",
 			"phone": "Halte dein Handy geladen und deine Sachen bei dir.",
 			"alcohol": "Kenn deine Grenzen beim Alkohol und lass dein Getränk nie unbeaufsichtigt."
 		},

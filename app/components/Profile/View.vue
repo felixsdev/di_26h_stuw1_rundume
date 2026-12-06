@@ -171,9 +171,7 @@ const socials = computed(() =>
 
 		<section class="space-y-3">
 			<h2 class="type-section">
-				{{
-					$t("profile.nextActivities", { count: PROFILE_ACTIVITIES_PREVIEW })
-				}}
+				{{ $t("profile.nextActivities") }}
 			</h2>
 			<p v-if="!profile.activities.length" class="text-base text-muted">
 				{{ $t("profile.noActivities") }}
