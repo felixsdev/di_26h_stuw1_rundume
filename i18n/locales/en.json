@@ -194,7 +194,10 @@
 			"accepted": "Joined",
 			"pending": "Requested",
 			"declined": "Declined"
-		}
+		},
+		"withdrawTitle": "Withdraw request",
+		"withdrawConfirm": "Withdraw your request to join? You can send a new one later.",
+		"yesWithdraw": "Yes, withdraw"
 	},
 	"icons": {
 		"animals": "animals",

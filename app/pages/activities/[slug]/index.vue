@@ -113,8 +113,8 @@ const dateLine = computed(() =>
 // always there (a declined request only gets Share)
 const hasAction = computed(() => !!activity.value);
 
-// Request to join opens into a small panel for a message. Leaving asks in a
-// popup first
+// Request to join opens into a small panel for a message. Leaving and
+// withdrawing ask in a popup first
 const panel = ref<"request" | null>(null);
 const leaveOpen = ref(false);
 
@@ -195,7 +195,12 @@ const onJoin = async () => {
 	requestMessage.value = "";
 	if (!needsRequest) joinedToast.value = true;
 };
-const onWithdraw = () => run(() => leave(slug()), left);
+// Withdrawing a request asks first, like leaving
+const withdrawOpen = ref(false);
+const onWithdraw = () => {
+	withdrawOpen.value = false;
+	run(() => leave(slug()), left);
+};
 const onLeave = () => {
 	leaveOpen.value = false;
 	run(() => leave(slug()), left);
@@ -492,7 +497,7 @@ const onLeave = () => {
 							variant="soft"
 							class="flex-1"
 							:disabled="busy"
-							@click="onWithdraw"
+							@click="withdrawOpen = true"
 						>
 							<Icon name="nav:close" class="size-5" aria-hidden="true" />
 							{{ busy ? $t("activity.withdrawing") : $t("activity.withdraw") }}
@@ -561,7 +566,7 @@ const onLeave = () => {
 					class="bottom-[calc(env(safe-area-inset-bottom)+(--spacing(20)))]"
 				/>
 
-				<!-- Leave and delete ask in a popup first -->
+				<!-- Leave, withdraw and delete ask in a popup first -->
 				<UiDialog v-model:open="leaveOpen" :title="$t('activity.leaveTitle')">
 					<div class="space-y-4">
 						<p class="text-base">
@@ -577,6 +582,30 @@ const onLeave = () => {
 								@click="onLeave"
 							>
 								{{ busy ? $t("activity.leaving") : $t("activity.yesLeave") }}
+							</UiButton>
+						</div>
+					</div>
+				</UiDialog>
+				<UiDialog
+					v-model:open="withdrawOpen"
+					:title="$t('activity.withdrawTitle')"
+				>
+					<div class="space-y-4">
+						<p class="text-base">
+							{{ $t("activity.withdrawConfirm") }}
+						</p>
+						<div class="grid grid-cols-2 gap-2">
+							<UiButton :disabled="busy" @click="withdrawOpen = false">
+								{{ $t("common.cancel") }}
+							</UiButton>
+							<UiButton
+								variant="danger-solid"
+								:disabled="busy"
+								@click="onWithdraw"
+							>
+								{{
+									busy ? $t("activity.withdrawing") : $t("activity.yesWithdraw")
+								}}
 							</UiButton>
 						</div>
 					</div>

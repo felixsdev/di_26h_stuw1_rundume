@@ -194,7 +194,10 @@
 			"accepted": "Dabei",
 			"pending": "Angefragt",
 			"declined": "Abgelehnt"
-		}
+		},
+		"withdrawTitle": "Anfrage zurückziehen",
+		"withdrawConfirm": "Deine Anfrage zurückziehen? Du kannst später eine neue schicken.",
+		"yesWithdraw": "Ja, zurückziehen"
 	},
 	"icons": {
 		"animals": "Tiere",
