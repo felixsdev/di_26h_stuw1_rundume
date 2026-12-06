@@ -103,17 +103,21 @@ const cardUrl = (item: NotificationItem) =>
 					<button
 						type="button"
 						:aria-label="$t('notifications.remove')"
-						class="absolute top-2 right-2 grid size-8 hover-grow place-items-center rounded-pill text-muted focus-visible:outline-2 focus-visible:outline-ink disabled:opacity-50"
+						class="absolute top-0 right-0 grid size-11 hover-grow place-items-center rounded-pill text-muted focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-default disabled:text-line"
 						:disabled="busy"
 						@click="run(() => remove(item))"
 					>
-						<Icon name="nav:close" class="size-4" aria-hidden="true" />
+						<Icon name="nav:close" class="size-5" aria-hidden="true" />
 					</button>
 					<div class="flex items-start gap-4">
+						<!-- The picture repeats the name linked in the sentence: a tap
+						     target only, skipped by keyboard and screen readers -->
 						<div class="relative shrink-0">
 							<NuxtLink
 								v-if="'user' in item"
 								:to="userUrl(item.user.username)"
+								tabindex="-1"
+								aria-hidden="true"
 								class="shrink-0 hover-grow rounded-pill focus-visible:outline-2 focus-visible:outline-ink"
 							>
 								<UiAvatar
@@ -125,6 +129,8 @@ const cardUrl = (item: NotificationItem) =>
 							<NuxtLink
 								v-else
 								:to="`/activities/${item.activity.slug}`"
+								tabindex="-1"
+								aria-hidden="true"
 								class="shrink-0 hover-grow rounded-pill focus-visible:outline-2 focus-visible:outline-ink"
 							>
 								<ActivityCover
@@ -141,7 +147,7 @@ const cardUrl = (item: NotificationItem) =>
 							</span>
 						</div>
 
-						<div class="min-w-0 flex-1 pr-6">
+						<div class="min-w-0 flex-1 pr-8">
 							<!-- One sentence per type, the names as links in it -->
 							<i18n-t
 								:keypath="`notifications.${item.type}`"
