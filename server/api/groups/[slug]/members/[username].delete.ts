@@ -31,12 +31,12 @@ export default defineEventHandler(async (event) => {
 	const open = await openGroupActivities(group.id, profile.id);
 	if (open.length) {
 		const names = open.map((name) => `“${name}”`).join(", ");
-		throw createError({
-			status: 409,
-			message: isSelf
-				? `You can't leave while you're in upcoming activities of this group: ${names}. Leave them (your own: delete them or move them out of the group) or wait until they have started.`
-				: `${username} is in upcoming activities of this group: ${names}. You can remove them once these have started.`,
-		});
+		throw isSelf
+			? await apiError(event, 409, "group.leaveBlockedText", { names })
+			: await apiError(event, 409, "group.removeBlockedText", {
+					username,
+					names,
+				});
 	}
 
 	const { error } = await supabase

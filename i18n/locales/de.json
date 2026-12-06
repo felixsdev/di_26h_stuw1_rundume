@@ -346,6 +346,7 @@
 		"isOwner": "{username} ist Admin",
 		"category": "Kategorie | Kategorien",
 		"leaveBlockedText": "Du bist bei kommenden Aktivitäten dieser Gruppe dabei: {names}. Verlass sie (deine eigenen: lösch sie oder nimm sie aus der Gruppe) oder warte, bis sie begonnen haben, dann kannst du die Gruppe verlassen.",
+		"removeBlockedText": "{username} ist bei kommenden Aktivitäten dieser Gruppe dabei: {names}. Du kannst die Person entfernen, sobald diese begonnen haben.",
 		"leavePublic": "Diese Gruppe verlassen? Du kannst unter Entdecken wieder beitreten.",
 		"leavePrivate": "Diese Gruppe verlassen? Du kannst nur wieder beitreten, wenn dich ein Mitglied einlädt.",
 		"cantLeaveYet": "Du kannst noch nicht austreten",

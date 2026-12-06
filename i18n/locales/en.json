@@ -346,6 +346,7 @@
 		"isOwner": "{username} is the owner",
 		"category": "Category | Categories",
 		"leaveBlockedText": "You're in upcoming activities of this group: {names}. Leave them (your own: delete them or move them out of the group) or wait until they have started, then you can leave.",
+		"removeBlockedText": "{username} is in upcoming activities of this group: {names}. You can remove them once these have started.",
 		"leavePublic": "Leave this group? You can join again in Discover.",
 		"leavePrivate": "Leave this group? You can only join again when a member invites you.",
 		"cantLeaveYet": "You can't leave yet",
