@@ -12,6 +12,14 @@ if (!isConfirmed.value && !hasError.value) {
 	await navigateTo("/", { replace: true });
 }
 
+// The link signed the user in, maybe on a new device: the account's
+// language wins, like after a login (useLanguage.ts, never throws)
+const { user } = useAuth();
+const { adoptAccountLanguage } = useLanguage();
+onMounted(() => {
+	if (isConfirmed.value && user.value) adoptAccountLanguage();
+});
+
 // Text and next step for the invalid link, per email type
 const { t } = useI18n();
 const linkError = computed(() => {
