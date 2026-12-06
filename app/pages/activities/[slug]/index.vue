@@ -170,8 +170,6 @@ const joined = (a: ActivityDetail): ActivityDetail =>
 				participants: [
 					...a.participants,
 					{
-						// Placeholder until refresh brings the real row
-						id: "me",
 						username: profile.value?.username ?? "",
 						photo: profile.value?.photo ?? null,
 						status: "accepted",
@@ -242,7 +240,7 @@ const onLeave = () => {
 							     their profile and the direct chat (none on your own row) -->
 							<li
 								v-for="participant in activity.participants"
-								:key="participant.id"
+								:key="participant.username"
 								class="flex min-h-12 items-center gap-4 py-3"
 							>
 								<UiAvatar

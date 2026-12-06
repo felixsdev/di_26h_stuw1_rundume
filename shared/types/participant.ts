@@ -2,8 +2,7 @@
 
 // Someone in the participant list of an activity: its creator or who joined
 export type Participant = {
-	// Row id in activity_participants
-	id: string;
+	// Unique, so it also keys the list
 	username: string;
 	// Profile photo URL, null = letter avatar
 	photo: string | null;

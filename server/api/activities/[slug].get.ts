@@ -16,7 +16,7 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 		supabase
 			.from("activities")
 			.select(
-				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, user_id, photo_path, icon, group_id, members_only, groups(slug, name, is_public), activities_has_categories(categories(id, name, slug, icon)), activity_participants(id, user_id, status, profiles(username, photo_path, location))",
+				"name, slug, description, mood_energy, mood_social, mood_adventure, max_participants, requires_approval, starts_at, ends_at, lat, lng, user_id, photo_path, icon, group_id, members_only, groups(slug, name, is_public), activities_has_categories(categories(id, name, slug, icon)), activity_participants(user_id, status, profiles(username, photo_path, location))",
 			)
 			.eq("slug", slug)
 			.maybeSingle(),
@@ -99,7 +99,6 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 					...accepted.filter((row) => row.user_id === user_id),
 					...accepted.filter((row) => row.user_id !== user_id),
 				].map((row) => ({
-					id: row.id,
 					...toUserSummary(row.profiles),
 					status: row.user_id === user_id ? "owner" : "accepted",
 					isMe: !!user && row.user_id === user.sub,
