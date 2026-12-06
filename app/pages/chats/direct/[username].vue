@@ -13,7 +13,7 @@ const username = () => route.params.username as string;
 
 const { chat, error, send } = await useDirectChat(username);
 
-throwIfNotFound(error, "User not found");
+throwIfNotFound(error);
 
 const { t } = useI18n();
 useHead({

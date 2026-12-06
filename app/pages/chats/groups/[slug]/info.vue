@@ -23,7 +23,7 @@ const { leaveGroup, removeMember, makeOwner } = useGroupActions();
 // The logged-in user's username (to leave), from the cached profile
 const { profile } = await useProfile();
 
-throwIfNotFound(error, "Group not found");
+throwIfNotFound(error);
 
 // Non-members (e.g. just removed) go to the chat page, which offers to join
 const group = computed(() => (view.value?.isMember ? view.value : null));

@@ -13,7 +13,7 @@ const slug = () => route.params.slug as string;
 
 const { group, error: groupError } = await useGroup(slug);
 
-throwIfNotFound(groupError, "Group not found");
+throwIfNotFound(groupError);
 
 const { t } = useI18n();
 useHead({

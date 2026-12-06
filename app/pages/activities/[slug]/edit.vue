@@ -21,7 +21,7 @@ const { updateActivity, saveActivityPhoto, deleteActivity } =
 // Set by /activities/new when the activity was created but its photo wasn't
 const photoFailed = route.query.photo === "failed";
 
-throwIfNotFound(loadError, "Activity not found");
+throwIfNotFound(loadError);
 
 // The form works with category ids and wall times, the API sends whole
 // categories and UTC times

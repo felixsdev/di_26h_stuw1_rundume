@@ -21,7 +21,7 @@ const { user } = useAuth();
 // The layout follows hasAction (below), see the <NuxtLayout> in the template
 definePageMeta({ layout: false });
 
-throwIfNotFound(error, "Activity not found");
+throwIfNotFound(error);
 
 // Getter so the title updates once the data has loaded
 const { t } = useI18n();

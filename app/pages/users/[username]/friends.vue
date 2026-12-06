@@ -15,7 +15,7 @@ const { friends, error } = await useFriends(username);
 const { profile: me } = await useProfile();
 const isMe = computed(() => me.value?.username === username());
 
-throwIfNotFound(error, "User not found");
+throwIfNotFound(error);
 
 const { t } = useI18n();
 useHead({

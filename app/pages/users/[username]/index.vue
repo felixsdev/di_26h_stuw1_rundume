@@ -11,7 +11,7 @@ const username = () => route.params.username as string;
 
 const { profile, error } = await useUserProfile(username);
 
-throwIfNotFound(error, "User not found");
+throwIfNotFound(error);
 
 useHead({
 	title: () => profile.value?.username,

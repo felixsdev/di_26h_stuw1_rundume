@@ -14,7 +14,7 @@ const { category, error } = await useCategory(
 	() => route.params.slug as string,
 );
 
-throwIfNotFound(error, "Category not found");
+throwIfNotFound(error);
 
 // Getter so the title updates once the data has loaded
 useHead({

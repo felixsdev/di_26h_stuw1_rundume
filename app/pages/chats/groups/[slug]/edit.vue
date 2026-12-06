@@ -19,7 +19,7 @@ const slug = () => route.params.slug as string;
 const { group, error: loadError } = await useGroup(slug, { lazy: false });
 const { updateGroup, saveGroupPhoto, deleteGroup } = useGroupActions();
 
-throwIfNotFound(loadError, "Group not found");
+throwIfNotFound(loadError);
 
 // Set by /chats/groups/new when the group was created but its photo wasn't
 const photoFailed = route.query.photo === "failed";

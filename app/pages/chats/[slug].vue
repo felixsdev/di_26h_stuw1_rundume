@@ -17,7 +17,7 @@ const slug = () => route.params.slug as string;
 
 const { chat, error, send } = await useChat(slug);
 
-throwIfNotFound(error, "Chat not found");
+throwIfNotFound(error);
 
 const { t } = useI18n();
 useHead({
