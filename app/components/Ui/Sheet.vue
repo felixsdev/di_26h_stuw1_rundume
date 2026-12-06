@@ -120,7 +120,10 @@ const transform = computed(() => {
 	<section
 		ref="sheet"
 		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col bg-cream text-ink drop-shadow-[0_-4px_16px_rgb(0_0_0/0.08)]"
-		:class="drag === null && 'transition-transform duration-300'"
+		:class="
+			drag === null &&
+			'transition-transform duration-300 motion-reduce:transition-none'
+		"
 		:style="{ transform }"
 		@keydown.esc="open = false"
 	>

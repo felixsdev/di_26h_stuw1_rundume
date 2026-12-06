@@ -18,11 +18,16 @@ const ROW = 44; // px, h-11
 const live = ref([...model.value]);
 
 const lists = ref<(HTMLElement | null)[]>([]);
+// Rolls smoothly, except with reduced motion: then it jumps
+const roll = (smooth: boolean): ScrollBehavior =>
+	smooth && !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+		? "smooth"
+		: "instant";
 const scrollTo = (smooth: boolean) => {
 	model.value.forEach((index, column) =>
 		lists.value[column]?.scrollTo({
 			top: index * ROW,
-			behavior: smooth ? "smooth" : "instant",
+			behavior: roll(smooth),
 		}),
 	);
 };
@@ -62,7 +67,7 @@ onBeforeUnmount(() => {
 });
 
 const pick = (column: number, index: number) => {
-	lists.value[column]?.scrollTo({ top: index * ROW, behavior: "smooth" });
+	lists.value[column]?.scrollTo({ top: index * ROW, behavior: roll(true) });
 };
 </script>
 

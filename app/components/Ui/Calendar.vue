@@ -152,7 +152,7 @@ const arrow =
 				<span aria-live="polite">{{ monthName }}</span>
 				<Icon
 					name="nav:chevron-down"
-					class="size-4 transition-transform duration-300"
+					class="size-4 transition-transform duration-300 motion-reduce:transition-none"
 					:class="pickingYear && 'rotate-180'"
 					aria-hidden="true"
 				/>
