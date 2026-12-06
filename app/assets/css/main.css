@@ -58,8 +58,18 @@
 	--radius-card: 1.75rem 1rem 1.5rem 0.875rem / 0.875rem 1.5rem 1rem 1.75rem;
 	--radius-pill: 2rem 1.625rem 2.25rem 1.75rem / 1.75rem 2.25rem 1.625rem 2rem;
 	--radius-edge: 1.25rem;
+	/* Chat bubbles: the bottom corner toward the sender, nearly square
+	   (rounded-br-tail, rounded-bl-tail) */
+	--radius-tail: 0.25rem;
 	/* The bottom bars' small shadow upward (NavBottom, fixed UiActionBar) */
 	--shadow-bar: 0 -2px 8px rgb(0 0 0 / 0.06);
+	/* Things that float over the map or a photo: map pins, the map preview
+	   card, the filter panels, the slider knob. drop-shadow-float: the same
+	   for round shapes and groups (× on a photo, header buttons over a hero) */
+	--shadow-float: 0 4px 12px rgb(0 0 0 / 0.12);
+	--drop-shadow-float: 0 4px 12px rgb(0 0 0 / 0.12);
+	/* The bottom sheet's wavy top edge, upward (UiSheet) */
+	--drop-shadow-sheet: 0 -4px 16px rgb(0 0 0 / 0.08);
 	/* The same shadow downward, under the scrolled header (NavHeader) */
 	--shadow-header: 0 2px 8px rgb(0 0 0 / 0.06);
 	/* Self-hosted by @nuxt/fonts (nuxt.config): Bricolage Grotesque for titles,
