@@ -126,6 +126,40 @@ const appendMessage = <T extends { messages: ChatMessage[] }>(
 	chat.value = { ...current, messages: [...current.messages, message] };
 };
 
+// Keeps a list of chats (activities or groups, by id) live: a new message
+// moves its entry to the top with that message. Entries listened to before:
+// SUBSCRIBED again means the connection was lost, so the list loads what was
+// missed. Not on the first one, the list is fresh
+const listenToList = <
+	T extends { id: string; lastMessage: LastMessage | null },
+>(
+	list: Ref<T[] | undefined>,
+	topicOf: (id: string) => string,
+	refresh: () => unknown,
+) => {
+	const seen = new Set<string>();
+	listenToTopics(
+		() => list.value?.map(({ id }) => topicOf(id)) ?? [],
+		(topic) => ({
+			onMessage: (payload) => {
+				const current = list.value;
+				const entry = current?.find(({ id }) => topicOf(id) === topic);
+				if (!current || !entry) return;
+				const { body, username, createdAt } = payload as ChatMessage;
+				// Replaced, not changed in place: useFetch data is shallow
+				list.value = [
+					{ ...entry, lastMessage: { body, username, createdAt } },
+					...current.filter((other) => other !== entry),
+				];
+			},
+			onSubscribed: () => {
+				if (seen.has(topic)) refresh();
+				seen.add(topic);
+			},
+		}),
+	);
+};
+
 // The chats of the logged-in user, latest message first. A new message moves
 // its chat to the top with that message
 export const useChats = async ({ lazy = true }: LoadOptions = {}) => {
@@ -135,30 +169,7 @@ export const useChats = async ({ lazy = true }: LoadOptions = {}) => {
 		getCachedData: staleWhileRevalidate,
 	});
 	const { data: chats, refresh } = request;
-
-	// Chats listened to before: SUBSCRIBED again means the connection was
-	// lost, so load what was missed. Not on the first one, the list is fresh
-	const seen = new Set<string>();
-	listenToTopics(
-		() => chats.value?.map((chat) => chatTopic(chat.id)) ?? [],
-		(topic) => ({
-			onMessage: (payload) => {
-				const list = chats.value;
-				const chat = list?.find(({ id }) => chatTopic(id) === topic);
-				if (!list || !chat) return;
-				const { body, username, createdAt } = payload as ChatMessage;
-				// Replaced, not changed in place: useFetch data is shallow
-				chats.value = [
-					{ ...chat, lastMessage: { body, username, createdAt } },
-					...list.filter((other) => other !== chat),
-				];
-			},
-			onSubscribed: () => {
-				if (seen.has(topic)) refresh();
-				seen.add(topic);
-			},
-		}),
-	);
+	listenToList(chats, chatTopic, refresh);
 
 	await request;
 	return { chats, error: request.error };
@@ -283,30 +294,7 @@ export const useGroupChats = async ({ lazy = true }: LoadOptions = {}) => {
 		getCachedData: staleWhileRevalidate,
 	});
 	const { data: groups, refresh } = request;
-
-	// Groups listened to before: SUBSCRIBED again means the connection was
-	// lost, so load what was missed (like useChats)
-	const seen = new Set<string>();
-	listenToTopics(
-		() => groups.value?.map((group) => groupTopic(group.id)) ?? [],
-		(topic) => ({
-			onMessage: (payload) => {
-				const list = groups.value;
-				const group = list?.find(({ id }) => groupTopic(id) === topic);
-				if (!list || !group) return;
-				const { body, username, createdAt } = payload as ChatMessage;
-				// Replaced, not changed in place: useFetch data is shallow
-				groups.value = [
-					{ ...group, lastMessage: { body, username, createdAt } },
-					...list.filter((other) => other !== group),
-				];
-			},
-			onSubscribed: () => {
-				if (seen.has(topic)) refresh();
-				seen.add(topic);
-			},
-		}),
-	);
+	listenToList(groups, groupTopic, refresh);
 
 	await request;
 	return { groups, error: request.error };
