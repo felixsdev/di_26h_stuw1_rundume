@@ -338,7 +338,7 @@ const onSubmit = async () => {
 							v-if="hasEnd"
 							type="button"
 							:aria-label="$t('activity.form.removeEnd')"
-							class="-mr-3 grid size-11 shrink-0 hover-grow cursor-pointer place-items-center text-muted"
+							class="-mr-3 grid size-11 shrink-0 hover-grow cursor-pointer place-items-center rounded-pill text-muted focus-visible:outline-2 focus-visible:outline-ink"
 							@click="removeEnd"
 						>
 							<Icon name="nav:close" class="size-5" />

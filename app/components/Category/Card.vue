@@ -13,7 +13,7 @@ defineProps<{
 <template>
 	<NuxtLink
 		:to="`/categories/${slug}`"
-		class="block hover-grow-card space-y-2 rounded-card bg-paper p-4 motion-safe:animate-fade-in"
+		class="block hover-grow-card space-y-2 rounded-card bg-paper p-4 focus-visible:outline-2 focus-visible:outline-ink motion-safe:animate-fade-in"
 	>
 		<CategoryIcon :slug="slug" :icon="icon" />
 		<h2 class="type-section wrap-break-word">

@@ -186,7 +186,7 @@ const panel =
 				<li v-for="place in results" :key="`${place.lng},${place.lat}`">
 					<button
 						type="button"
-						class="group min-h-11 w-full cursor-pointer py-2 text-left"
+						class="group min-h-11 w-full cursor-pointer rounded-small py-2 text-left focus-visible:outline-2 focus-visible:outline-ink"
 						@click="pickPlace(place)"
 					>
 						<span

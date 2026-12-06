@@ -70,7 +70,8 @@ const ICONS = import.meta.glob<string>("../../assets/icons/activities/*.svg", {
 const pinElement = (marker: MapMarker) => {
 	const pin = document.createElement("button");
 	pin.type = "button";
-	pin.className = "group block cursor-pointer";
+	pin.className =
+		"group block cursor-pointer rounded-pill focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 	pin.setAttribute("aria-label", marker.label);
 
 	// A faded pin turns solid while selected

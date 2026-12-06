@@ -146,7 +146,7 @@ const deleted = computed(() => {
 						<button
 							type="button"
 							aria-haspopup="dialog"
-							class="flex h-11 shrink-0 hover-grow items-center gap-2 rounded-pill bg-cream pr-4 pl-3 text-sm font-bold text-ink"
+							class="flex h-11 shrink-0 hover-grow items-center gap-2 rounded-pill bg-cream pr-4 pl-3 text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-ink"
 							@click="openRoute"
 						>
 							<Icon name="nav:send" class="size-5" aria-hidden="true" />
