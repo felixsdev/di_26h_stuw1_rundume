@@ -84,7 +84,7 @@ export const validateActivity = (
 	}
 
 	const moods = {} as Record<MoodKey, number>;
-	for (const { key: mood } of MOODS) {
+	for (const { key: mood, label } of MOODS) {
 		const value = body?.[mood];
 		if (
 			typeof value !== "number" ||
@@ -94,7 +94,11 @@ export const validateActivity = (
 		) {
 			throw createError({
 				status: 400,
-				message: t("errors.moodRange", { mood, min: MOOD_MIN, max: MOOD_MAX }),
+				message: t("errors.moodRange", {
+					mood: t(label),
+					min: MOOD_MIN,
+					max: MOOD_MAX,
+				}),
 			});
 		}
 		moods[mood] = value;
@@ -145,7 +149,9 @@ export const validateActivity = (
 	if (typeof requires_approval !== "boolean") {
 		throw createError({
 			status: 400,
-			message: t("errors.mustBeBoolean", { field: "requires_approval" }),
+			message: t("errors.mustBeBoolean", {
+				field: t("errors.fields.requiresApproval"),
+			}),
 		});
 	}
 
@@ -211,7 +217,9 @@ export const validateActivity = (
 	if (typeof membersOnly !== "boolean") {
 		throw createError({
 			status: 400,
-			message: t("errors.mustBeBoolean", { field: "membersOnly" }),
+			message: t("errors.mustBeBoolean", {
+				field: t("errors.fields.membersOnly"),
+			}),
 		});
 	}
 

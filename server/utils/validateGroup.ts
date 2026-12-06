@@ -59,7 +59,9 @@ export const validateGroup = (
 	if (typeof isPublic !== "boolean") {
 		throw createError({
 			status: 400,
-			message: t("errors.mustBeBoolean", { field: "isPublic" }),
+			message: t("errors.mustBeBoolean", {
+				field: t("errors.fields.isPublic"),
+			}),
 		});
 	}
 
