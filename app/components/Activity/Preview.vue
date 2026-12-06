@@ -47,7 +47,7 @@ const canJoin = computed(
 </script>
 
 <template>
-	<div class="space-y-4 rounded-card bg-paper p-4 shadow-lg">
+	<div class="space-y-4 rounded-card bg-paper p-4 shadow-float">
 		<div class="flex items-center gap-4">
 			<ActivityCover
 				:photo="activity.photo"

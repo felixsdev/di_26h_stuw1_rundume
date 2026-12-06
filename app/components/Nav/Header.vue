@@ -77,7 +77,7 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 			     doesn't touch them -->
 			<div
 				class="flex h-11 items-center gap-4 transition-[filter] duration-300 ease-out *:pointer-events-auto motion-reduce:transition-none"
-				:class="!solid && 'drop-shadow-md'"
+				:class="!solid && 'drop-shadow-float'"
 			>
 				<NavBackButton v-if="back" :to="back" class="shrink-0" />
 				<NavBackButton v-else-if="close" :to="close" close class="shrink-0" />

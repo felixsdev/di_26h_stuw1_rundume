@@ -79,7 +79,7 @@ const pinElement = (marker: MapMarker) => {
 	body.className = `flex origin-bottom flex-col items-center transition-[scale,opacity] duration-200 group-[:hover:not(.pin-selected)]:scale-105 group-[:active:not(.pin-selected)]:scale-95 group-[.pin-selected]:scale-115 group-[.pin-selected]:opacity-100 motion-reduce:transition-none ${marker.faded ? "opacity-50" : ""}`;
 
 	const head = document.createElement("span");
-	head.className = `grid size-11 place-items-center overflow-hidden rounded-pill border-2 border-paper text-ink shadow-lg group-[.pin-selected]:border-ink ${!marker.photo && marker.icon ? iconBlob(marker.icon).background : "bg-gray"}`;
+	head.className = `grid size-11 place-items-center overflow-hidden rounded-pill border-2 border-paper text-ink shadow-float group-[.pin-selected]:border-ink ${!marker.photo && marker.icon ? iconBlob(marker.icon).background : "bg-gray"}`;
 	if (marker.photo) {
 		const photo = document.createElement("img");
 		photo.src = marker.photo;

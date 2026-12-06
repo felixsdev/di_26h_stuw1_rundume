@@ -128,7 +128,7 @@ const pill =
 const iconPill =
 	"flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-paper text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink";
 const panel =
-	"fixed inset-x-4 top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-ink shadow-lg backdrop:bg-transparent";
+	"fixed inset-x-4 top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-ink shadow-float backdrop:bg-transparent";
 </script>
 
 <template>
@@ -241,7 +241,7 @@ const panel =
 					<!-- The knob's center moves from 0.75rem to 100% - 0.75rem, so it
 					     never sticks out at the ends -->
 					<span
-						class="absolute top-1/2 size-6 -translate-y-1/2 rounded-pill shadow-md transition-colors duration-300"
+						class="absolute top-1/2 size-6 -translate-y-1/2 rounded-pill shadow-float transition-colors duration-300"
 						:class="filter.place ? 'bg-paper' : 'bg-sand'"
 						:style="{
 							left: `calc(${radiusPercent}% - ${radiusPercent * 0.015}rem)`,

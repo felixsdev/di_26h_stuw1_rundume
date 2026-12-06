@@ -55,7 +55,7 @@ const onRemove = () => {
 			/>
 			<button
 				type="button"
-				class="absolute -top-1 -right-3 grid size-11 hover-grow cursor-pointer place-items-center rounded-pill bg-paper text-ink drop-shadow-md focus-visible:outline-2 focus-visible:outline-ink"
+				class="absolute -top-1 -right-3 grid size-11 hover-grow cursor-pointer place-items-center rounded-pill bg-paper text-ink drop-shadow-float focus-visible:outline-2 focus-visible:outline-ink"
 				:aria-label="$t('ui.removePhoto')"
 				@click="onRemove"
 			>
