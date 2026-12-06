@@ -8,7 +8,7 @@ const props = defineProps<{ slug: string }>();
 const { chat, error, send } = await useGroupChat(() => props.slug);
 
 // Taken on the server and reused in the browser, so the times match
-const now = useState("group-chat-now", () => new Date().toISOString());
+const now = useNow("group-chat");
 </script>
 
 <template>

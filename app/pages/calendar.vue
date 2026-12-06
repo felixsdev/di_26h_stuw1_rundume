@@ -30,7 +30,7 @@ const shown = computed(
 );
 
 // Taken on the server and reused in the browser, so "Today" matches
-const now = useState("calendar-now", () => new Date().toISOString());
+const now = useNow("calendar");
 </script>
 
 <template>

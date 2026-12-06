@@ -44,7 +44,7 @@ const onDelete = () =>
 	});
 
 // Taken on the server and reused in the browser, so "Today" matches
-const now = useState("activity-now", () => new Date().toISOString());
+const now = useNow("activity");
 
 // Its chat: for the creator and who joined, until it is deleted (chat.ts)
 const canChat = computed(() => {

@@ -17,7 +17,7 @@ const { chats: directChats, error: directError } = await useDirectChats();
 const { groups, error: groupsError } = await useGroupChats();
 
 // Taken on the server and reused in the browser, so the times match
-const now = useState("chats-now", () => new Date().toISOString());
+const now = useNow("chats");
 
 // Kept in the URL, so coming back to Chats opens the same tab
 const tab = useTab(["activities", "groups", "direct"]);

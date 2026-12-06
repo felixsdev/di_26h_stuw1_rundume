@@ -19,7 +19,7 @@ const { notifications, error } = await useNotifications();
 const { markSeen, accept, decline, remove } = useNotificationActions();
 
 // Taken on the server and reused in the browser, so the times match
-const now = useState("notifications-now", () => new Date().toISOString());
+const now = useNow("notifications");
 
 // Once the list is shown (in the browser). Errors only keep the badge
 let marked = false;

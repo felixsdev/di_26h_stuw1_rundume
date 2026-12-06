@@ -21,7 +21,7 @@ useHead({
 });
 
 // Taken on the server and reused in the browser, so the times match
-const now = useState("direct-now", () => new Date().toISOString());
+const now = useNow("direct");
 </script>
 
 <template>

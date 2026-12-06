@@ -15,7 +15,7 @@ export const useActivityFilter = () => {
 		day: null,
 	}));
 	// Taken on the server and reused in the browser, so "Today" matches
-	const now = useState("activity-filter-now", () => new Date().toISOString());
+	const now = useNow("activity-filter");
 
 	// Date keys that pass the date filter, null = any date
 	const days = computed(() => {

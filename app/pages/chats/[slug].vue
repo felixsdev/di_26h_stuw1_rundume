@@ -25,7 +25,7 @@ useHead({
 });
 
 // Taken on the server and reused in the browser, so the times match
-const now = useState("chat-now", () => new Date().toISOString());
+const now = useNow("chat");
 
 // When it happens, like on the activity page: "Tomorrow, 18:00-20:00"
 const when = computed(() => {
