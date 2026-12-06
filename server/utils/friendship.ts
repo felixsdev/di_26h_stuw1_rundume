@@ -1,11 +1,13 @@
 // Friendships: one row per pair (unique in the Supabase project, whatever the
-// direction), pending until the addressee accepts. Declining, withdrawing and
-// unfriending delete the row.
+// direction), pending until the addressee accepts. Declining keeps the row as
+// declined, so the requester can only ask again after CONTACT_COOLDOWN_DAYS
+// (isCoolingDown); withdrawing and unfriending delete it.
 // Usage:
 //   const row = await findFriendship(user.sub, other.id);
 //   const status = friendshipStatus(row, user.sub);
 //   const { user, other, friendship } = await requireFriendTarget(event);
 //   await acceptFriendship(friendship.id, t);
+//   if (isCoolingDown(row.answered_at)) …
 
 import type { H3Event } from "h3";
 
@@ -14,12 +16,19 @@ type FriendshipRow = Pick<
 	"id" | "requester_id" | "addressee_id" | "status"
 >;
 
+// Whether a declined request (or group invite) was answered less than
+// CONTACT_COOLDOWN_DAYS ago, so it can't be sent again yet
+export const isCoolingDown = (answeredAt: string | null) =>
+	!!answeredAt &&
+	Date.now() - Date.parse(answeredAt) <
+		CONTACT_COOLDOWN_DAYS * 24 * 60 * 60 * 1000;
+
 // The pair's row, or null. Both ids come from the session or the database
 // (uuids), so they are safe inside the or() filter string
 export const findFriendship = async (a: string, b: string) => {
 	const { data, error } = await supabase
 		.from("friendships")
-		.select("id, requester_id, addressee_id, status")
+		.select("id, requester_id, addressee_id, status, answered_at")
 		.or(
 			`and(requester_id.eq.${a},addressee_id.eq.${b}),and(requester_id.eq.${b},addressee_id.eq.${a})`,
 		)
@@ -29,12 +38,13 @@ export const findFriendship = async (a: string, b: string) => {
 	return data;
 };
 
-// The row seen from the viewer's side
+// The row seen from the viewer's side. A declined request counts as none
+// (who asked sees the cooldown when asking again)
 export const friendshipStatus = (
 	row: FriendshipRow | null | undefined,
 	viewerId: string,
 ): FriendshipStatus => {
-	if (!row) return "none";
+	if (!row || row.status === "declined") return "none";
 	if (row.status === "accepted") return "friends";
 	return row.requester_id === viewerId ? "outgoing" : "incoming";
 };

@@ -676,6 +676,8 @@
 		"ownerCantLeave": "The owner can't leave. Make someone else the owner first.",
 		"chooseMember": "Choose a member.",
 		"notAMember": "This person isn't a member.",
+		"friendCooldown": "This request was declined. You can ask again {days} days after that.",
+		"inviteCooldown": "{username} declined an invite to this group. You can invite them again {days} days after that.",
 		"alreadyOwner": "You own this group already.",
 		"unknownNotification": "Unknown notification.",
 		"profileNotFound": "Profile not found.",

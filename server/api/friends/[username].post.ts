@@ -7,7 +7,23 @@ export default defineEventHandler(async (event) => {
 	const t = await serverT(event);
 	const { user, other, friendship } = await requireFriendTarget(event);
 
-	if (friendship) {
+	if (friendship?.status === "declined") {
+		if (
+			friendship.requester_id === user.sub &&
+			isCoolingDown(friendship.answered_at)
+		) {
+			throw await apiError(event, 409, "errors.friendCooldown", {
+				days: CONTACT_COOLDOWN_DAYS,
+			});
+		}
+		// A new row (new id) instead of reusing the declined one, so a removed
+		// notification of the old request can't hide the new one
+		const { error } = await supabase
+			.from("friendships")
+			.delete()
+			.eq("id", friendship.id);
+		if (error) throw dbError(error);
+	} else if (friendship) {
 		const status = friendshipStatus(friendship, user.sub);
 		if (status !== "incoming") {
 			throw await apiError(

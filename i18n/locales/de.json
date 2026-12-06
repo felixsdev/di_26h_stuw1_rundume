@@ -676,6 +676,8 @@
 		"ownerCantLeave": "Der Admin kann nicht austreten. Mach zuerst jemand anderen zum Admin.",
 		"chooseMember": "Wähl ein Mitglied.",
 		"notAMember": "Diese Person ist kein Mitglied.",
+		"friendCooldown": "Diese Anfrage wurde abgelehnt. Du kannst {days} Tage danach wieder fragen.",
+		"inviteCooldown": "{username} hat eine Einladung in diese Gruppe abgelehnt. Du kannst die Person {days} Tage danach wieder einladen.",
 		"alreadyOwner": "Du bist schon Admin dieser Gruppe.",
 		"unknownNotification": "Unbekannte Mitteilung.",
 		"profileNotFound": "Profil nicht gefunden.",

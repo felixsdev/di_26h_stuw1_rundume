@@ -173,3 +173,7 @@ export const PROFILE_ACTIVITIES_PREVIEW = 3;
 // long, at most NOTIFICATIONS_LIMIT of them
 export const NOTIFICATIONS_DAYS = 30;
 export const NOTIFICATIONS_LIMIT = 50;
+
+// After a declined friend request or group invite, the same request can only
+// be sent again after this many days. Who declined may reach out any time
+export const CONTACT_COOLDOWN_DAYS = 30;

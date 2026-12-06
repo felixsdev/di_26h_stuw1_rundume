@@ -1,7 +1,8 @@
 // POST /api/groups/:slug/invites → a member invites someone to the group
 // (any member may). It shows up in their notifications to accept or
 // decline. Invited already (open invite): nothing changes. An earlier
-// answered invite is replaced, so the new one is a new notification
+// answered invite is replaced, so the new one is a new notification; a
+// declined one only after CONTACT_COOLDOWN_DAYS (409)
 // Body: { username }
 // Response: 201, no body
 
@@ -27,8 +28,25 @@ export default defineEventHandler(async (event) => {
 		throw await apiError(event, 409, "errors.alreadyInGroup", { username });
 	}
 
-	// An answered invite (accepted and left since, or declined) makes room
-	// for the new one: one row per group and person (unique)
+	// Declined lately: not again until CONTACT_COOLDOWN_DAYS have passed,
+	// whoever in the group asks
+	const { data: declined, error: declinedError } = await supabase
+		.from("group_invites")
+		.select("answered_at")
+		.eq("group_id", group.id)
+		.eq("invitee_id", profile.id)
+		.eq("status", "declined")
+		.maybeSingle();
+	if (declinedError) throw dbError(declinedError);
+	if (declined && isCoolingDown(declined.answered_at)) {
+		throw await apiError(event, 409, "errors.inviteCooldown", {
+			username,
+			days: CONTACT_COOLDOWN_DAYS,
+		});
+	}
+
+	// An answered invite (accepted and left since, or declined long enough
+	// ago) makes room for the new one: one row per group and person (unique)
 	const { error: oldError } = await supabase
 		.from("group_invites")
 		.delete()
