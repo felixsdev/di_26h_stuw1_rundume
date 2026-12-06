@@ -4,6 +4,7 @@
 // Usage:
 //   .select(CHAT_MESSAGE_COLUMNS) … rows.map(toChatMessage)
 //   await broadcast(chatTopic(activity.id), message);
+//   const me = await ownUsername(user.sub);
 
 export const CHAT_MESSAGE_COLUMNS =
 	"id, body, created_at, profiles(username, photo_path)" as const;
@@ -19,6 +20,17 @@ export const toChatMessage = (row: {
 	createdAt: row.created_at,
 	...toUserSummary(row.profiles),
 });
+
+// The logged-in user's username, so a chat can tell own messages apart
+export const ownUsername = async (userId: string) => {
+	const { data, error } = await supabase
+		.from("profiles")
+		.select("username")
+		.eq("id", userId)
+		.single();
+	if (error) throw dbError(error);
+	return data.username;
+};
 
 // Sends a new message on a private Realtime topic, over REST without
 // subscribing. Who may listen is checked by the policy on realtime.messages

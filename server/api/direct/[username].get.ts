@@ -6,7 +6,7 @@ export default defineEventHandler(async (event): Promise<DirectChatDetail> => {
 	const { user, partner, chatId } = await requireDirectPartner(event);
 
 	// Independent of each other, so both run at the same time
-	const [messages, profile] = await Promise.all([
+	const [messages, me] = await Promise.all([
 		chatId
 			? supabase
 					.from("direct_messages")
@@ -15,14 +15,13 @@ export default defineEventHandler(async (event): Promise<DirectChatDetail> => {
 					.order("created_at", { ascending: false })
 					.limit(CHAT_MESSAGES_LIMIT)
 			: { data: [], error: null },
-		supabase.from("profiles").select("username").eq("id", user.sub).single(),
+		ownUsername(user.sub),
 	]);
 	if (messages.error) throw dbError(messages.error);
-	if (profile.error) throw dbError(profile.error);
 
 	return {
 		partner: { username: partner.username, photo: partner.photo },
-		me: profile.data.username,
+		me,
 		// Loaded newest first (for the limit), shown oldest first
 		messages: messages.data.reverse().map(toChatMessage),
 	};

@@ -6,17 +6,16 @@ export default defineEventHandler(async (event): Promise<ChatDetail> => {
 	const { user, activity, joinedAt } = await requireChatMember(event);
 
 	// Independent of each other, so both run at the same time
-	const [messages, profile] = await Promise.all([
+	const [messages, me] = await Promise.all([
 		supabase
 			.from("chat_messages")
 			.select(CHAT_MESSAGE_COLUMNS)
 			.eq("activity_id", activity.id)
 			.order("created_at", { ascending: false })
 			.limit(CHAT_MESSAGES_LIMIT),
-		supabase.from("profiles").select("username").eq("id", user.sub).single(),
+		ownUsername(user.sub),
 	]);
 	if (messages.error) throw dbError(messages.error);
-	if (profile.error) throw dbError(profile.error);
 
 	const { starts_at, ends_at, lat, lng, user_id, ...rest } = activity;
 	return {
@@ -26,7 +25,7 @@ export default defineEventHandler(async (event): Promise<ChatDetail> => {
 			endsAt: ends_at,
 			point: lat !== null && lng !== null ? { lat, lng } : null,
 		},
-		me: profile.data.username,
+		me,
 		joinedAt,
 		isOwner: user_id === user.sub,
 		// Loaded newest first (for the limit), shown oldest first
