@@ -69,7 +69,12 @@ export const byLastMessage =
 // (Supabase project). Never throws: a failed broadcast is only logged, the
 // message is saved and shows when the chat opens again
 // Docs: https://supabase.com/docs/guides/realtime/broadcast
-export const broadcast = async (topic: string, payload: unknown) => {
+// payload: what useChat reads on that topic (a chat or group message, or a
+// direct one with its partner). Typed here, the browser can't check it
+export const broadcast = async (
+	topic: string,
+	payload: ChatMessage | DirectBroadcast,
+) => {
 	const channel = supabase.channel(topic, { config: { private: true } });
 	try {
 		const sent = await channel.httpSend("message", payload);
