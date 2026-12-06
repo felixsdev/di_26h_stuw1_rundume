@@ -39,7 +39,7 @@ const onMissingIcon = (index: number) => {
 
 <template>
 	<fieldset class="min-w-0 space-y-2">
-		<legend class="mb-4 type-section">
+		<legend class="mb-3 type-section">
 			{{ $t("profile.likes.wordsYouLike", { count: LIKES_COUNT }) }}
 		</legend>
 		<div v-for="(_, index) in likes" :key="index" class="relative flex gap-2">

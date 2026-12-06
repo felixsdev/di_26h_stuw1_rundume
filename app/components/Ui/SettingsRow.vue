@@ -32,9 +32,12 @@ const NuxtLink = resolveComponent("NuxtLink");
 			"
 			@click="!soon && !to && $emit('click')"
 		>
-			<span class="relative size-11 shrink-0" aria-hidden="true">
+			<span
+				class="relative grid size-11 shrink-0 place-items-center"
+				aria-hidden="true"
+			>
 				<Icon :name="blob" class="absolute inset-0 size-full" :class="color" />
-				<Icon :name="icon" class="relative m-2.5 size-6" />
+				<Icon :name="icon" class="relative size-6" />
 			</span>
 			<span class="min-w-0 flex-1"><slot /></span>
 			<span v-if="value" class="shrink-0 text-sm text-muted">{{ value }}</span>

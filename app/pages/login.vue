@@ -59,13 +59,16 @@ const login = () =>
 			{{ $t("login.noAccount") }}
 			<NuxtLink
 				to="/onboarding?step=register"
-				class="font-bold text-ink underline"
+				class="inline-flex min-h-11 items-center font-bold text-ink underline"
 			>
 				{{ $t("login.createAccount") }}
 			</NuxtLink>
 		</p>
 		<p class="text-base text-muted">
-			<NuxtLink to="/password/reset" class="font-bold text-ink underline">
+			<NuxtLink
+				to="/password/reset"
+				class="inline-flex min-h-11 items-center font-bold text-ink underline"
+			>
 				{{ $t("login.forgotPassword") }}
 			</NuxtLink>
 		</p>

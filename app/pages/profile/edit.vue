@@ -55,8 +55,8 @@ const save = () =>
 				rows="3"
 				:maxlength="BIO_MAX"
 			/>
-			<fieldset class="space-y-4">
-				<legend class="mb-4 type-section">{{ $t("profile.aboutYou") }}</legend>
+			<fieldset class="space-y-3">
+				<legend class="type-section">{{ $t("profile.aboutYou") }}</legend>
 				<UiFieldGroup>
 					<UiDateInput
 						v-model="fields.birth_date"

@@ -201,7 +201,7 @@ const arrow =
 				<button
 					v-else
 					type="button"
-					class="grid size-11 hover-grow cursor-pointer place-items-center rounded-pill text-base tabular-nums focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-default disabled:text-muted aria-pressed:bg-ink aria-pressed:font-bold aria-pressed:text-cream"
+					class="grid h-11 w-full max-w-11 hover-grow cursor-pointer place-items-center rounded-pill text-base tabular-nums focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-default disabled:text-muted aria-pressed:bg-ink aria-pressed:font-bold aria-pressed:text-cream"
 					:class="[
 						cell.key === today && 'font-bold',
 						cell.key !== model &&

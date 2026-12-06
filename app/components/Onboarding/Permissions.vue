@@ -33,12 +33,15 @@ const allowLocation = async () => {
 		</p>
 		<ul class="space-y-4">
 			<li class="flex items-center gap-4 rounded-card bg-paper p-4">
-				<span class="relative size-11 shrink-0" aria-hidden="true">
+				<span
+					class="relative grid size-11 shrink-0 place-items-center"
+					aria-hidden="true"
+				>
 					<Icon
 						name="dot:vanilla-1"
 						class="absolute inset-0 size-full text-vanilla"
 					/>
-					<Icon name="nav:map-pin" class="relative m-2.5 size-6" />
+					<Icon name="nav:map-pin" class="relative size-6" />
 				</span>
 				<span class="min-w-0 flex-1">
 					<span class="block text-base font-bold">{{
@@ -83,12 +86,15 @@ const allowLocation = async () => {
 				</UiButton>
 			</li>
 			<li class="flex items-center gap-4 rounded-card bg-paper p-4">
-				<span class="relative size-11 shrink-0" aria-hidden="true">
+				<span
+					class="relative grid size-11 shrink-0 place-items-center"
+					aria-hidden="true"
+				>
 					<Icon
 						name="dot:peach-2"
 						class="absolute inset-0 size-full text-peach"
 					/>
-					<Icon name="nav:bell" class="relative m-2.5 size-6" />
+					<Icon name="nav:bell" class="relative size-6" />
 				</span>
 				<span class="min-w-0 flex-1">
 					<span class="block text-base font-bold">{{

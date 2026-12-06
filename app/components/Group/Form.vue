@@ -73,7 +73,7 @@ const onSubmit = async () => {
 			v-model:icon="icon"
 			:current="initialPhoto"
 		/>
-		<section class="space-y-4">
+		<section class="space-y-3">
 			<h2 class="type-section">{{ $t("activity.form.details") }}</h2>
 			<UiFieldGroup>
 				<UiInput

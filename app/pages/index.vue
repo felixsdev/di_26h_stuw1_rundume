@@ -140,7 +140,7 @@ watch(filterOpen, (open) => {
 		>
 			<div
 				v-if="selected"
-				class="fixed inset-x-0 bottom-(--nav-height) z-10 px-2 pb-2"
+				class="fixed inset-x-0 bottom-(--nav-height) z-10 px-4 pb-4"
 			>
 				<ActivityPreview :activity="selected" />
 			</div>

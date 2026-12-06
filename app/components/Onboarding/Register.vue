@@ -103,7 +103,7 @@ const changeEmail = () => {
 				</i18n-t>
 				<button
 					type="button"
-					class="cursor-pointer font-bold text-ink underline"
+					class="inline-flex min-h-11 cursor-pointer items-center font-bold text-ink underline"
 					@click="changeEmail"
 				>
 					{{ $t("common.change") }}
@@ -125,7 +125,7 @@ const changeEmail = () => {
 				<button
 					v-else
 					type="button"
-					class="cursor-pointer font-bold text-ink underline disabled:cursor-default"
+					class="inline-flex min-h-11 cursor-pointer items-center font-bold text-ink underline disabled:cursor-default"
 					:disabled="resending"
 					@click="resend"
 				>

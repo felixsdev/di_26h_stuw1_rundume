@@ -23,7 +23,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 		:type="to ? undefined : 'button'"
 		:aria-pressed="props.selected"
 		:class="onPaper ? 'bg-cream' : 'bg-paper'"
-		class="relative flex size-28 hover-grow cursor-pointer flex-col justify-between rounded-card border-2 border-transparent p-[10px] text-left focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-default disabled:bg-sand aria-pressed:border-ink"
+		class="relative flex size-28 hover-grow cursor-pointer flex-col justify-between rounded-card border-2 border-transparent p-2 text-left focus-visible:outline-2 focus-visible:outline-ink disabled:cursor-default disabled:bg-sand aria-pressed:border-ink"
 	>
 		<CategoryIcon :slug="slug" :icon="icon" class="size-14" />
 		<span class="text-sm leading-tight font-bold text-ink">{{ name }}</span>
