@@ -80,7 +80,9 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 			accepted.length >= activity.max_participants,
 		myStatus: isOwner
 			? "owner"
-			: ((own?.status as ParticipationStatus | undefined) ?? null),
+			: own && isParticipantStatus(own.status)
+				? own.status
+				: null,
 		// People only for logged-in users: logged out, the page is public (and
 		// can be indexed), so it shows the count and no names or photos
 		organizer:

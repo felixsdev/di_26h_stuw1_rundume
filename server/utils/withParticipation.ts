@@ -49,7 +49,10 @@ export const withParticipation = async (
 		counts.set(activity_id, (counts.get(activity_id) ?? 0) + 1);
 	}
 	const statuses = new Map(
-		own.data.map((row) => [row.activity_id, row.status as ParticipationStatus]),
+		own.data.map((row) => [
+			row.activity_id,
+			isParticipantStatus(row.status) ? row.status : null,
+		]),
 	);
 
 	const now = Date.now();

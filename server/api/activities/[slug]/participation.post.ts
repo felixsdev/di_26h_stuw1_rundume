@@ -26,7 +26,11 @@ export default defineEventHandler(async (event) => {
 	});
 
 	if (error) throw rpcError(error, t);
+	// join_activity returns text: anything else means the function changed
+	if (status !== "accepted" && status !== "pending") {
+		throw dbError({ message: `join_activity returned ${status}` });
+	}
 
 	setResponseStatus(event, 201);
-	return { status: status as "accepted" | "pending" };
+	return { status };
 });
