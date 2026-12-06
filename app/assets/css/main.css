@@ -102,7 +102,12 @@
 }
 
 /* Height of the bottom nav (NavBottom), and how much of a closed bottom sheet (UiSheet)
-   peeks out above it */
+   peeks out above it.
+   Safe areas: the viewport has no viewport-fit=cover (nuxt.config), so the
+   browser keeps the page out of the notch and home indicator and every
+   env(safe-area-inset-*) is 0. The env() fallbacks (UiActionBar,
+   ChatComposer) only matter if that changes; then NavBottom, NavHeader,
+   UiSheet and the filter panels need insets too */
 :root {
 	--nav-height: 4.5rem;
 	--sheet-peek: 2rem;
@@ -171,10 +176,11 @@
 	@apply block w-full bg-transparent text-lead text-ink outline-none placeholder:text-muted;
 }
 
-/* Text field style for the filter panel, chat search and composer. 16 px,
-   not text-base: iOS zooms into smaller fields */
+/* Label-less pill field: search fields (chats, groups, people, places,
+   the filter's town) and the chat composer. 16 px, not text-base: iOS
+   zooms into smaller fields */
 @utility field {
-	@apply block w-full rounded-small bg-paper px-4 py-3 text-[1rem]/6 text-ink transition-colors duration-300 placeholder:text-muted focus:outline-2 focus:outline-ink;
+	@apply block w-full rounded-pill bg-paper px-4 py-3 text-[1rem]/6 text-ink transition-colors duration-300 placeholder:text-muted focus:outline-2 focus:outline-ink;
 }
 
 /* Chip: pill toggle or small link (filters, categories, form choices).

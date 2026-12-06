@@ -64,7 +64,7 @@ const foundGroups = computed(() =>
 				v-model="search"
 				type="search"
 				:placeholder="$t('chat.search')"
-				class="field rounded-pill! pl-12"
+				class="field pl-12"
 			/>
 		</label>
 

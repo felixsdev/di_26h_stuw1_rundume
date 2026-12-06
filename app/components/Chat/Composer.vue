@@ -55,7 +55,7 @@ const onSend = async () => {
 				:maxlength="CHAT_MESSAGE_MAX"
 				:placeholder="$t('chat.writeMessage')"
 				enterkeyhint="send"
-				class="field max-h-40 min-h-12 flex-1 resize-none rounded-[1.5rem]! px-5"
+				class="field max-h-40 min-h-12 flex-1 resize-none px-5"
 				@keydown.enter.exact="onEnter"
 			/>
 			<button

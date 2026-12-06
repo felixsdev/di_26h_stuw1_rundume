@@ -94,7 +94,7 @@ const id = useId();
 					type="search"
 					autocomplete="off"
 					:placeholder="$t('activity.location.search')"
-					class="field rounded-pill! pl-12"
+					class="field pl-12"
 				/>
 			</label>
 			<UiAlert v-if="searchError" type="error">{{ searchError }}</UiAlert>

@@ -34,7 +34,7 @@ const { users, pending, error, ready, term } = useUserSearch(search);
 				:placeholder="$t('friends.searchLabel')"
 				autocomplete="off"
 				autocapitalize="off"
-				class="field rounded-pill! pl-12"
+				class="field pl-12"
 			/>
 		</label>
 

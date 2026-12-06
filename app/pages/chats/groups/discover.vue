@@ -34,7 +34,7 @@ const found = computed(() => {
 				v-model="search"
 				type="search"
 				:placeholder="$t('group.search')"
-				class="field rounded-pill! pl-12"
+				class="field pl-12"
 			/>
 		</label>
 
