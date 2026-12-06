@@ -37,25 +37,14 @@ export default defineEventHandler(async (event): Promise<GroupSummary[]> => {
 			photo: photoUrl(photo_path),
 			memberCount: count?.count ?? 0,
 			createdAt: created_at,
-			lastMessage: message
-				? {
-						body: message.body,
-						username: message.profiles.username,
-						createdAt: message.created_at,
-					}
-				: null,
+			lastMessage: toLastMessage(message),
 		}),
 	);
 
-	groups.sort((a, b) => {
-		if (a.lastMessage && b.lastMessage)
-			return (
-				Date.parse(b.lastMessage.createdAt) -
-				Date.parse(a.lastMessage.createdAt)
-			);
-		if (a.lastMessage || b.lastMessage) return a.lastMessage ? -1 : 1;
-		return Date.parse(b.createdAt) - Date.parse(a.createdAt);
-	});
+	// Groups without messages: newest first
+	groups.sort(
+		byLastMessage((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)),
+	);
 
 	return groups.map(({ createdAt, ...group }) => group);
 });

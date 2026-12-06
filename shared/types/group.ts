@@ -2,7 +2,7 @@
 
 import type { ActivitySummary } from "#shared/types/activity";
 import type { CategorySummary } from "#shared/types/category";
-import type { ChatMessage } from "#shared/types/chat";
+import type { ChatMessage, LastMessage } from "#shared/types/chat";
 import type { UserSummary } from "#shared/types/profile";
 
 // Fields of the group form: the body of POST /api/groups and
@@ -39,7 +39,7 @@ export type GroupSummary = Pick<
 > & {
 	id: string;
 	memberCount: number;
-	lastMessage: Pick<ChatMessage, "body" | "username" | "createdAt"> | null;
+	lastMessage: LastMessage | null;
 };
 export type GroupDiscoverItem = Pick<
 	GroupBase,

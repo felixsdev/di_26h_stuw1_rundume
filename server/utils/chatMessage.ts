@@ -5,6 +5,7 @@
 //   .select(CHAT_MESSAGE_COLUMNS) … rows.map(toChatMessage)
 //   await broadcast(chatTopic(activity.id), message);
 //   const me = await ownUsername(user.sub);
+//   lastMessage: toLastMessage(message), … chats.sort(byLastMessage(fallback))
 
 export const CHAT_MESSAGE_COLUMNS =
 	"id, body, created_at, profiles(username, photo_path)" as const;
@@ -31,6 +32,37 @@ export const ownUsername = async (userId: string) => {
 	if (error) throw dbError(error);
 	return data.username;
 };
+
+// A chat's latest message for the lists, from the row embedded with
+// "…_messages(body, created_at, profiles(username))" (null without one)
+export const toLastMessage = (
+	row:
+		| { body: string; created_at: string; profiles: { username: string } }
+		| undefined,
+): LastMessage | null =>
+	row
+		? {
+				body: row.body,
+				username: row.profiles.username,
+				createdAt: row.created_at,
+			}
+		: null;
+
+// Sorts chat lists: latest message first, those without a message after
+// them, in the order of fallback
+export const byLastMessage =
+	<T extends { lastMessage: LastMessage | null }>(
+		fallback: (a: T, b: T) => number,
+	) =>
+	(a: T, b: T) => {
+		if (a.lastMessage && b.lastMessage)
+			return (
+				Date.parse(b.lastMessage.createdAt) -
+				Date.parse(a.lastMessage.createdAt)
+			);
+		if (a.lastMessage || b.lastMessage) return a.lastMessage ? -1 : 1;
+		return fallback(a, b);
+	};
 
 // Sends a new message on a private Realtime topic, over REST without
 // subscribing. Who may listen is checked by the policy on realtime.messages

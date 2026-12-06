@@ -44,25 +44,12 @@ export default defineEventHandler(async (event): Promise<ChatSummary[]> => {
 					(row) => row.status === "accepted",
 				).length,
 				expiresAt: chatExpiresAt({ starts_at, ends_at }),
-				lastMessage: message
-					? {
-							body: message.body,
-							username: message.profiles.username,
-							createdAt: message.created_at,
-						}
-					: null,
+				lastMessage: toLastMessage(message),
 			}),
 		);
 
-	chats.sort((a, b) => {
-		if (a.lastMessage && b.lastMessage)
-			return (
-				Date.parse(b.lastMessage.createdAt) -
-				Date.parse(a.lastMessage.createdAt)
-			);
-		if (a.lastMessage || b.lastMessage) return a.lastMessage ? -1 : 1;
-		return Date.parse(a.startsAt) - Date.parse(b.startsAt);
-	});
-
-	return chats;
+	// Chats without messages: soonest first
+	return chats.sort(
+		byLastMessage((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt)),
+	);
 });

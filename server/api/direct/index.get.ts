@@ -37,11 +37,8 @@ export default defineEventHandler(
 			const other = chat.user_a === user.sub ? chat.b : chat.a;
 			chats.push({
 				partner: toUserSummary(other),
-				lastMessage: {
-					body: message.body,
-					username: message.profiles.username,
-					createdAt: message.created_at,
-				},
+				// Never null: chats without a message were skipped above
+				lastMessage: toLastMessage(message)!,
 			});
 		}
 

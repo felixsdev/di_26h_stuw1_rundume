@@ -14,6 +14,9 @@ export type ChatMessage = {
 	photo: string | null;
 };
 
+// The latest message of a chat, for the lists (Chats, Groups, Direct)
+export type LastMessage = Pick<ChatMessage, "body" | "username" | "createdAt">;
+
 // id: for the Realtime topic (chatTopic)
 type ChatActivity = Pick<
 	Tables<"activities">,
@@ -29,7 +32,7 @@ export type ChatSummary = ChatActivity & {
 	startsAt: string;
 	// Accepted participants (the creator included)
 	participantCount: number;
-	lastMessage: Pick<ChatMessage, "body" | "username" | "createdAt"> | null;
+	lastMessage: LastMessage | null;
 };
 
 // A chat with its latest messages, oldest first: GET /api/chats/:slug
@@ -53,7 +56,7 @@ export type ChatDetail = {
 // person (from the viewer's side)
 export type DirectChatSummary = {
 	partner: UserSummary;
-	lastMessage: Pick<ChatMessage, "body" | "username" | "createdAt">;
+	lastMessage: LastMessage;
 };
 
 // A direct chat with its latest messages, oldest first: GET /api/direct/:username.
