@@ -163,6 +163,11 @@ export default defineNuxtConfig({
 	},
 	vite: {
 		plugins: [tailwindcss()],
+		// In kB. Two chunks are known to pass Vite's 500: mapbox-gl (about
+		// 1.9 MB, loaded only when a map mounts, MapView) and the entry (about
+		// 570 kB, mostly supabase-js auth and Realtime from @nuxtjs/supabase).
+		// Anything bigger still warns
+		build: { chunkSizeWarningLimit: 2000 },
 	},
 	// Cloudflare Workers (wrangler.jsonc, docs/DEPLOYMENT.md). No deployConfig:
 	// that would discard the variables set in the dashboard
