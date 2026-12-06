@@ -583,7 +583,9 @@
 	"discover": {
 		"moodTitle": "Worauf hast du Lust?",
 		"activityCount": "{n} Aktivität | {n} Aktivitäten",
-		"closeMatch": "{name} (ähnlich)"
+		"closeMatch": "{name} (ähnlich)",
+		"loading": "Aktivitäten werden geladen...",
+		"empty": "Hier gibt es keine Aktivitäten. Versuch andere Filter."
 	},
 	"login": {
 		"signingIn": "Anmeldung läuft...",

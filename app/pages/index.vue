@@ -37,6 +37,13 @@ const visibleCount = computed(() => {
 	return t("discover.activityCount", count);
 });
 
+// Note over the map: loading, or nothing left after the filters
+const status = computed(() => {
+	if (!points.value) return t("discover.loading");
+	if (!visiblePoints.value.length) return t("discover.empty");
+	return "";
+});
+
 // Each pin shows the activity's photo or icon. Close matches are faded and passed
 // first, so the exact ones lie on top
 const markers = computed<MapMarker[]>(() =>
@@ -96,11 +103,22 @@ watch(filterOpen, (open) => {
 
 		<!-- relative: stacks above the fixed map -->
 		<div class="relative space-y-4">
-			<!-- Filters instead of a title. transparent: the map shows through -->
+			<!-- Filters instead of a title, so the page heading is for screen
+			     readers only. transparent: the map shows through -->
+			<h1 class="sr-only">{{ $t("nav.discover") }}</h1>
 			<NavHeader filters transparent />
 			<UiAlert v-if="error" type="error">
 				{{ apiErrorMessage(error) }}
 			</UiAlert>
+			<!-- While the pins load, and when the filters leave none: a small
+			     note over the map (taps go through to it) -->
+			<p
+				v-else-if="status"
+				role="status"
+				class="pointer-events-none mx-auto w-fit rounded-pill bg-paper px-4 py-2 text-sm font-bold text-ink shadow-float motion-safe:animate-fade-in"
+			>
+				{{ status }}
+			</p>
 		</div>
 
 		<UiSheet

@@ -583,7 +583,9 @@
 	"discover": {
 		"moodTitle": "What are you in the mood for?",
 		"activityCount": "{n} activity | {n} activities",
-		"closeMatch": "{name} (close match)"
+		"closeMatch": "{name} (close match)",
+		"loading": "Loading activities...",
+		"empty": "No activities here. Try other filters."
 	},
 	"login": {
 		"signingIn": "Signing in...",
