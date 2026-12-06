@@ -8,16 +8,8 @@
 
 export default defineEventHandler(async (event) => {
 	const { user, group } = await requireGroupMember(event);
-	// The router only matches this route with a username
-	const username = getRouterParam(event, "username", { decode: true })!;
-
-	const { data: profile, error: profileError } = await supabase
-		.from("profiles")
-		.select("id")
-		.eq("username", username)
-		.maybeSingle();
-	if (profileError) throw dbError(profileError);
-	if (!profile) throw await apiError(event, 404, "errors.userNotFound");
+	const profile = await requireProfileByUsername(event);
+	const { username } = profile;
 
 	const isSelf = profile.id === user.sub;
 	const isOwner = group.owner_id === user.sub;

@@ -3,17 +3,6 @@
 
 export default defineEventHandler(async (event): Promise<UserSummary[]> => {
 	await requireUser(event);
-	// Decoded, like /api/users/:username
-	const username = getRouterParam(event, "username", { decode: true })!;
-
-	const { data: profile, error } = await supabase
-		.from("profiles")
-		.select("id")
-		.eq("username", username)
-		.maybeSingle();
-
-	if (error) throw dbError(error);
-	if (!profile) throw await apiError(event, 404, "errors.userNotFound");
-
+	const profile = await requireProfileByUsername(event);
 	return loadFriends(profile.id);
 });
