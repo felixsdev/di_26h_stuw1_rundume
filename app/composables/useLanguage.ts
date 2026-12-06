@@ -23,10 +23,11 @@ export const useLanguage = () => {
 		),
 	);
 
-	// Switches the app (and the cookie), and saves it on the account
+	// Saves it on the account, then switches the app (and the cookie). Saved
+	// first, so a failed save leaves both on the old language
 	const setLanguage = async (code: Language) => {
-		await $i18n.setLocale(code);
 		if (user.value) await updateProfile({ language: code });
+		await $i18n.setLocale(code);
 	};
 
 	// After login or signup: the account's language wins over this device's.
