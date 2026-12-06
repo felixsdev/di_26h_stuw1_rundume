@@ -84,18 +84,20 @@ const onMissingIcon = (index: number) => {
 				:required
 				@invalid="onMissingIcon(index)"
 			/>
-			<UiInput
-				v-model="likes[index]!"
-				:label="$t('profile.likes.word', { n: index + 1 })"
-				:placeholder="examples[index]"
-				type="text"
-				:minlength="LIKE_MIN"
-				:maxlength="LIKE_MAX"
-				:pattern="`${LIKE_CHARACTERS}+`"
-				:title="$t('profile.likes.wordTitle')"
-				:required
-				class="min-w-0 flex-1"
-			/>
+			<!-- The wrapper stretches: UiInput hands its class to the <input> -->
+			<div class="min-w-0 flex-1">
+				<UiInput
+					v-model="likes[index]!"
+					:label="$t('profile.likes.word', { n: index + 1 })"
+					:placeholder="examples[index]"
+					type="text"
+					:minlength="LIKE_MIN"
+					:maxlength="LIKE_MAX"
+					:pattern="`${LIKE_CHARACTERS}+`"
+					:title="$t('profile.likes.wordTitle')"
+					:required
+				/>
+			</div>
 		</div>
 
 		<UiDialog
