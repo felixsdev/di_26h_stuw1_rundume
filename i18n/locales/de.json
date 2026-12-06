@@ -575,7 +575,9 @@
 		"linkExpired": "Dieser Link ist abgelaufen, fordere einen neuen an."
 	},
 	"discover": {
-		"moodTitle": "Worauf hast du Lust?"
+		"moodTitle": "Worauf hast du Lust?",
+		"activityCount": "{n} Aktivität | {n} Aktivitäten",
+		"closeMatch": "{name} (ähnlich)"
 	},
 	"login": {
 		"signingIn": "Anmeldung läuft...",

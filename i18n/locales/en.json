@@ -575,7 +575,9 @@
 		"linkExpired": "This link has expired, request a new one."
 	},
 	"discover": {
-		"moodTitle": "What are you in the mood for?"
+		"moodTitle": "What are you in the mood for?",
+		"activityCount": "{n} activity | {n} activities",
+		"closeMatch": "{name} (close match)"
 	},
 	"login": {
 		"signingIn": "Signing in...",

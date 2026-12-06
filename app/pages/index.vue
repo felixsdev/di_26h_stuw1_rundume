@@ -34,7 +34,7 @@ const visiblePoints = computed(() =>
 // "1 activity", "3 activities": all within the chosen distance, close ones too
 const visibleCount = computed(() => {
 	const count = visiblePoints.value.length;
-	return `${count} ${count === 1 ? "activity" : "activities"}`;
+	return t("discover.activityCount", count);
 });
 
 // Each pin shows the activity's photo or icon. Close matches are faded and passed
@@ -46,7 +46,9 @@ const markers = computed<MapMarker[]>(() =>
 			id: point.id,
 			lng: point.lng,
 			lat: point.lat,
-			label: point.close ? `${point.name} (close match)` : point.name,
+			label: point.close
+				? t("discover.closeMatch", { name: point.name })
+				: point.name,
 			photo: point.photo,
 			icon: point.icon,
 			faded: point.close,
