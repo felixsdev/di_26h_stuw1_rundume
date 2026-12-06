@@ -21,9 +21,9 @@ export type ActivityInput = {
 	starts_at: string;
 	// null = no end time
 	ends_at: string | null;
-	// Where it happens, picked on the map. Both null = no location
-	lat: number | null;
-	lng: number | null;
+	// Where it happens, picked on the map. Required (the API refuses null)
+	lat: number;
+	lng: number;
 	// Cover icon (activityIcons.ts) on its pastel color. null = the cover is a photo,
 	// which goes up separately once the activity is saved
 	icon: string | null;

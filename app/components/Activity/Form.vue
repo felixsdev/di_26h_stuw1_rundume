@@ -13,8 +13,11 @@
 // members or everyone sees it and can join. All of it can change when
 // editing; making it members-only warns that who isn't in the group is
 // removed (the API does that)
+// initial (edit): lat and lng may be null, an older activity can have no
+// location yet. It must get one before saving
 const props = defineProps<{
-	initial?: ActivityInput;
+	initial?: Omit<ActivityInput, "lat" | "lng"> &
+		Pick<FilterableActivity, "lat" | "lng">;
 	group?: { slug: string; name: string } | null;
 	initialPhoto?: string | null;
 	submitLabel: string;
@@ -211,7 +214,9 @@ const onSubmit = async () => {
 			: t("activity.form.errors.time");
 		return;
 	}
-	if (!location.value) {
+	// Kept as a constant: the check doesn't narrow the ref inside run()
+	const point = location.value;
+	if (!point) {
 		error.value = t("activity.form.errors.location");
 		return;
 	}
@@ -238,8 +243,8 @@ const onSubmit = async () => {
 				requires_approval: joinMode.value === "request",
 				starts_at: startsAt.value,
 				ends_at: hasEnd.value ? endsAt.value : null,
-				lat: location.value?.lat ?? null,
-				lng: location.value?.lng ?? null,
+				lat: point.lat,
+				lng: point.lng,
 				categoryIds: categoryIds.value,
 				icon: cover.value === "icon" ? icon.value : null,
 				groupSlug: isGroup ? (chosenGroup.value?.slug ?? null) : null,
