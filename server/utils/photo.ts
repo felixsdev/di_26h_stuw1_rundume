@@ -62,8 +62,16 @@ const r2 = () => {
 	return { client, objectUrl };
 };
 
-// The `photo` field of a multipart request (FormData), checked
+// Room for the multipart boundaries and part headers around the file
+const FORM_OVERHEAD_BYTES = 64 * 1024;
+
+// The `photo` field of a multipart request (FormData), checked.
+// A too big request is refused by its Content-Length before it is read, so
+// it never has to fit in memory
 export const readPhoto = async (event: H3Event): Promise<Photo> => {
+	const length = Number(getRequestHeader(event, "content-length"));
+	if (length > MAX_BYTES + FORM_OVERHEAD_BYTES)
+		throw await apiError(event, 413, "errors.photoTooBig");
 	const parts = await readMultipartFormData(event);
 	const part = parts?.find((p) => p.name === "photo");
 	if (!part?.data.length)
