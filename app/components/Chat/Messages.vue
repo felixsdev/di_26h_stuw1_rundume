@@ -5,7 +5,7 @@
 // time between the messages ("You joined the event"), activity chats only.
 // Scrolls the page to the newest message when the chat opens, when one comes
 // in while you are at the bottom anyway, and when you sent one.
-// Leaves room at the bottom for the fixed <ChatComposer>.
+// The fixed <ChatComposer> after it leaves room for itself (its spacer).
 // now: taken on the server (useState), so the times match
 // Dates in the app's language
 const { formatDayHeading, formatChatTime } = useDates();
@@ -114,8 +114,7 @@ onMounted(() => {
 </script>
 
 <template>
-	<!-- Room at the bottom, so the composer never covers the last message -->
-	<div class="pb-28">
+	<div>
 		<!-- New messages rise in softly (not the ones there when the chat opens) -->
 		<TransitionGroup
 			tag="ol"

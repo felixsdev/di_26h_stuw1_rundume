@@ -5,7 +5,8 @@
 // fixed: stays on screen on a paper bar at the bottom edge, in place of the
 // bottom nav (activity pages, profiles: the page uses the focus layout while
 // it shows). Its shadow is clipped to the top edge.
-// A spacer keeps the end of the page from hiding behind it.
+// A spacer as tall as the bar keeps the end of the page from hiding behind
+// it, also when the bar grows (an alert, the request message).
 // sticky: for pages without the bottom nav (onboarding, focus layout). In
 // the page flow at the bottom (mt-auto), but stays at the screen's bottom
 // edge while a long step scrolls, on the page color (cream) with the bottom
@@ -16,6 +17,10 @@
 defineProps<{ fixed?: boolean; sticky?: boolean }>();
 // Classes go to the bar itself, not the spacer
 defineOptions({ inheritAttrs: false });
+
+// The fixed bar's height for its spacer (h-18 until measured: one button)
+const bar = useTemplateRef("bar");
+const barHeight = useElementHeight(bar);
 
 // false on the server, so the first paint has none. ResizeObserver: the page
 // grows or shrinks without a scroll (a step changes, an alert shows)
@@ -40,8 +45,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-	<div v-if="fixed" class="h-18">
+	<div
+		v-if="fixed"
+		class="h-18"
+		:style="barHeight ? { height: `${barHeight}px` } : undefined"
+	>
 		<div
+			ref="bar"
 			class="fixed inset-x-0 bottom-0 z-20 space-y-2 bg-paper px-4 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))] transition-shadow duration-300 [clip-path:inset(-1rem_0_0_0)] motion-reduce:transition-none"
 			:class="moreBelow && 'shadow-bar'"
 			v-bind="$attrs"
