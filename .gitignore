@@ -27,6 +27,7 @@ logs
 supabase/.temp/
 .vscode
 CLAUDE.local.md
+docs/AUDITS.md
 
 # Cloudflare Wrangler (local state, preview secrets)
 .wrangler
