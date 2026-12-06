@@ -2,7 +2,8 @@
 // member row (null = not a member). The secret key skips RLS, so every group
 // route runs one of these before it reads or writes.
 // - requireGroup: anyone logged in, 404 if there is no such group
-// - requireGroupMember: also 403 for non-members
+// - requireGroupMember: also 403 for non-members (404 for a private group
+//   without an open invite)
 // - requireGroupOwner: also 403 for anyone but the owner
 // The photo key stays on the server unless a route sends its URL
 // Usage:
@@ -42,6 +43,12 @@ export const requireGroup = async (event: H3Event) => {
 export const requireGroupMember = async (event: H3Event) => {
 	const found = await requireGroup(event);
 	if (!found.member) {
+		// Like GET /api/groups/:slug: a private group doesn't exist for anyone
+		// without an invite, so its slug can't be probed
+		const { group, user } = found;
+		if (!group.is_public && !(await findOpenInvite(group.id, user.sub))) {
+			throw await apiError(event, 404, "errors.groupNotFound");
+		}
 		throw await apiError(event, 403, "errors.onlyMembers");
 	}
 	return { ...found, member: found.member };
