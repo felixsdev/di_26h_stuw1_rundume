@@ -20,12 +20,8 @@ export default defineEventHandler(async (event) => {
 		`activities/${activity.id}`,
 		photo,
 		activity.photo_path,
+		{ icon: null },
 	);
-	const { error } = await supabase
-		.from("activities")
-		.update({ icon: null })
-		.eq("id", activity.id);
-	if (error) throw dbError(error);
 
 	return { photo: url };
 });

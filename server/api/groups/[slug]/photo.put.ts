@@ -16,12 +16,8 @@ export default defineEventHandler(async (event) => {
 		`groups/${group.id}`,
 		photo,
 		group.photo_path,
+		{ icon: null },
 	);
-	const { error } = await supabase
-		.from("groups")
-		.update({ icon: null })
-		.eq("id", group.id);
-	if (error) throw dbError(error);
 
 	return { photo: url };
 });
