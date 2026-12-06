@@ -37,6 +37,11 @@ const TYPES = {
 } as const;
 type PhotoType = keyof typeof TYPES;
 
+// Own keys only: `in` would also accept names every object has (toString,
+// __proto__), and their missing `matches` would throw a 500
+const isPhotoType = (type: string | undefined): type is PhotoType =>
+	!!type && Object.hasOwn(TYPES, type);
+
 export type Photo = { data: Uint8Array; type: PhotoType };
 
 // Created on first use, so the config is read at request time
@@ -78,8 +83,8 @@ export const readPhoto = async (event: H3Event): Promise<Photo> => {
 		throw await apiError(event, 400, "errors.choosePhoto");
 	if (part.data.length > MAX_BYTES)
 		throw await apiError(event, 400, "errors.photoTooBig");
-	const type = part.type as PhotoType;
-	if (!(type in TYPES) || !TYPES[type].matches(part.data)) {
+	const type = part.type;
+	if (!isPhotoType(type) || !TYPES[type].matches(part.data)) {
 		throw await apiError(event, 400, "errors.photoType");
 	}
 	return { data: part.data, type };
