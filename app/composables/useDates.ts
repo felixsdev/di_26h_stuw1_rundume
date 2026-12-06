@@ -32,6 +32,9 @@ export const useDates = () => {
 		) => formatActivityWhen(startsAt, endsAt, nowIso, locale()),
 		formatChatTime: (iso: string, nowIso: string) =>
 			formatChatTime(iso, nowIso, locale()),
+		formatMonthYear: (year: number, month: number) =>
+			formatMonthYear(year, month, locale()),
+		monthNames: () => monthNames(locale()),
 		groupByDay: <T extends { starts_at: string }>(
 			activities: T[],
 			nowIso: string,

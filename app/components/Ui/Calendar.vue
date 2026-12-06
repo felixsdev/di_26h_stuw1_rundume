@@ -7,7 +7,7 @@
 // Emits "pick" after a tap on a day, so a popup can close.
 // Usage: <UiCalendar v-model="day" :min="today" @pick="open = false" />
 // Dates in the app's language
-const { formatDayKey } = useDates();
+const { formatDayKey, formatMonthYear } = useDates();
 const props = defineProps<{
 	min?: string;
 	max?: string;
@@ -47,15 +47,10 @@ const showKey = (key: string) => {
 showKey(startKey());
 watch(model, (key) => key && showKey(key));
 
-// "December 2026" / "Dezember 2026" (UTC: only the date matters, no time
-// zone), in the app's language
-const { t, localeProperties } = useI18n();
+// "December 2026" / "Dezember 2026", in the app's language
+const { t } = useI18n();
 const monthName = computed(() =>
-	new Intl.DateTimeFormat(localeProperties.value.language, {
-		month: "long",
-		year: "numeric",
-		timeZone: "UTC",
-	}).format(Date.UTC(view.value.year, view.value.month, 1)),
+	formatMonthYear(view.value.year, view.value.month),
 );
 
 // Two letters each, Monday first

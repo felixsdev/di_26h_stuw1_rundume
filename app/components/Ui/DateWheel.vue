@@ -8,16 +8,9 @@ const model = defineModel<string>({ required: true });
 
 const pad = (n: number) => String(n).padStart(2, "0");
 // Short month names in the app's language ("Dez." / "Dec")
-const { t, localeProperties } = useI18n();
-const months = computed(() => {
-	const format = new Intl.DateTimeFormat(localeProperties.value.language, {
-		month: "short",
-		timeZone: "UTC",
-	});
-	return Array.from({ length: 12 }, (_, i) =>
-		format.format(Date.UTC(2000, i, 1)),
-	);
-});
+const { t } = useI18n();
+const { monthNames } = useDates();
+const months = computed(() => monthNames());
 const firstYear = computed(() => Number(props.min.slice(0, 4)));
 const years = computed(() =>
 	Array.from(

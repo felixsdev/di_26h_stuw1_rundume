@@ -190,6 +190,31 @@ export const filterDays = (
 export const formatDayKey = (key: string, withYear = false, locale = ENGLISH) =>
 	dateWords(`${key}T12:00:00Z`, withYear, locale);
 
+// A month with its year, for the calendar header: "December 2026",
+// "Dezember 2026". month: 0-11
+export const formatMonthYear = (
+	year: number,
+	month: number,
+	locale = ENGLISH,
+) =>
+	new Intl.DateTimeFormat(locale.tag, {
+		month: "long",
+		year: "numeric",
+		timeZone: "UTC",
+	}).format(Date.UTC(year, month, 1));
+
+// The 12 short month names, January first, for the date wheel: "Jan",
+// "Feb", … / "Jan.", "Feb.", …
+export const monthNames = (locale = ENGLISH) => {
+	const format = new Intl.DateTimeFormat(locale.tag, {
+		month: "short",
+		timeZone: "UTC",
+	});
+	return Array.from({ length: 12 }, (_, i) =>
+		format.format(Date.UTC(2000, i, 1)),
+	);
+};
+
 // Heading of a day in a list: "Today", "Tomorrow" or "Fri 21 Nov" (with the
 // year when it isn't this year). Pass a nowIso taken on the server (useState), so
 // the server and the browser agree on what "today" is
