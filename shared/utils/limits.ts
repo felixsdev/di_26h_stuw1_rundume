@@ -49,13 +49,8 @@ export const MOOD_MIN = 1;
 export const MOOD_MAX = 3;
 // Starting value of each mood on the new activity form
 export const MOOD_DEFAULT = 2;
-// Every level of a mood scale: [1, 2, 3]
-export const MOOD_STEPS = Array.from(
-	{ length: MOOD_MAX - MOOD_MIN + 1 },
-	(_, i) => MOOD_MIN + i,
-);
 // The moods of an activity, in the order they are shown everywhere. levels:
-// one own icon per level (MOOD_STEPS, app/assets/icons/moods/), growing with
+// one own icon per level (MOOD_MIN to MOOD_MAX, app/assets/icons/moods/), growing with
 // it; icon is the mood's own (the mood filter at 0, any level).
 // label: a translation key (i18n/locales/)
 export const MOODS: {
