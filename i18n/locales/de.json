@@ -449,7 +449,8 @@
 			"yourOwnLike": "Eigene Vorliebe",
 			"wordLabel": "Wort",
 			"wordPlaceholder": "z. B. Kaffee",
-			"title": "Vorlieben"
+			"title": "Vorlieben",
+			"wordsYouLike": "{count} Wörter, die du magst"
 		},
 		"username": "Benutzername",
 		"usernameTitle": "Nur Buchstaben, Zahlen und _ . -",
@@ -488,7 +489,9 @@
 		"instagramPlaceholder": "instagram.com/deinname",
 		"facebook": "Facebook-Link",
 		"facebookPlaceholder": "facebook.com/deinname",
-		"save": "Profil speichern"
+		"save": "Profil speichern",
+		"age": "{n} Jahre",
+		"locationPlaceholder": "z. B. Luzern"
 	},
 	"likes": {
 		"hiking": "Wandern",

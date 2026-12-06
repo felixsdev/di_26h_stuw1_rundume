@@ -79,7 +79,9 @@ const socials = computed(() =>
 						v-if="profile.age !== null || profile.location"
 						class="flex flex-wrap gap-2"
 					>
-						<UiTag v-if="profile.age !== null">{{ profile.age }} years</UiTag>
+						<UiTag v-if="profile.age !== null">{{
+							$t("profile.age", { n: profile.age })
+						}}</UiTag>
 						<UiTag v-if="profile.location">
 							<Icon name="nav:map-pin" class="size-3.5" aria-hidden="true" />
 							{{ profile.location }}

@@ -211,8 +211,7 @@ const NuxtLink = resolveComponent("NuxtLink");
 							/>
 						</span>
 						<span class="min-w-0 flex-1 text-base font-bold text-ink">
-							{{ group.members.length }}
-							{{ group.members.length === 1 ? "member" : "members" }}
+							{{ $t("group.memberCount", group.members.length) }}
 						</span>
 						<Icon
 							name="nav:chevron-right"

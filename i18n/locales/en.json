@@ -449,7 +449,8 @@
 			"yourOwnLike": "Your own like",
 			"wordLabel": "Word",
 			"wordPlaceholder": "e.g. coffee",
-			"title": "Likes"
+			"title": "Likes",
+			"wordsYouLike": "{count} words you like"
 		},
 		"username": "Username",
 		"usernameTitle": "Letters, numbers and _ . - only",
@@ -488,7 +489,9 @@
 		"instagramPlaceholder": "instagram.com/yourname",
 		"facebook": "Facebook link",
 		"facebookPlaceholder": "facebook.com/yourname",
-		"save": "Save profile"
+		"save": "Save profile",
+		"age": "{n} years",
+		"locationPlaceholder": "e.g. Luzern"
 	},
 	"likes": {
 		"hiking": "Hiking",

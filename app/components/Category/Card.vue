@@ -20,7 +20,7 @@ defineProps<{
 			{{ name }}
 		</h2>
 		<p class="text-sm font-medium text-muted">
-			{{ upcoming }} {{ upcoming === 1 ? "activity" : "activities" }}
+			{{ $t("discover.activityCount", upcoming) }}
 		</p>
 	</NuxtLink>
 </template>

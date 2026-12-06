@@ -67,7 +67,7 @@ const save = () =>
 					<UiInput
 						v-model="fields.location"
 						:label="$t('profile.location')"
-						placeholder="Luzern, CH"
+						:placeholder="$t('profile.locationPlaceholder')"
 						type="text"
 						:minlength="LOCATION_MIN"
 						:maxlength="LOCATION_MAX"
