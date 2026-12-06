@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// White card with the category icon on its colored blob, a title and the
+// Paper card with the category icon on its colored blob, a title and the
 // number of upcoming activities. Categories are navigation, not content.
 // Tilt and offset come from the page (class on the component)
 defineProps<{

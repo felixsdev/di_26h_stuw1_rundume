@@ -2,7 +2,7 @@
 // The messages of a chat (activity or direct), oldest first, grouped by day
 // and by sender; own ones on the right (ink), the others on the left (paper,
 // with avatar and name, only the avatar links to the profile). note: a pill at its
-// time between the messages ("You joined the event"), activity chats only.
+// time between the messages ("You joined the activity"), activity chats only.
 // Scrolls the page to the newest message when the chat opens, when one comes
 // in while you are at the bottom anyway, and when you sent one.
 // The fixed <ChatComposer> after it leaves room for itself (its spacer).
