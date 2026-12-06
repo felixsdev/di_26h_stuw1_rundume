@@ -27,11 +27,22 @@ const NEXT: Partial<Record<EmailOtpType, string>> = {
 	email_change: "/confirm?confirmed=true&type=email_change",
 };
 
+// The link types sent here (email: an old signup link). A repeated parameter
+// arrives as an array, so only a single string counts
+const LINK_TYPES: readonly EmailOtpType[] = [
+	"recovery",
+	"email_change",
+	"email",
+];
+const isLinkType = (value: unknown): value is EmailOtpType =>
+	typeof value === "string" &&
+	(LINK_TYPES as readonly string[]).includes(value);
+
 export default defineEventHandler(async (event) => {
-	const { token_hash, type } = getQuery(event) as {
-		token_hash?: string;
-		type?: EmailOtpType;
-	};
+	const query = getQuery(event);
+	const token_hash =
+		typeof query.token_hash === "string" ? query.token_hash : undefined;
+	const type = isLinkType(query.type) ? query.type : undefined;
 
 	if (token_hash && type) {
 		const supabase = await serverSupabaseClient(event);
