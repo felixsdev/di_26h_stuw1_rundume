@@ -12,11 +12,13 @@
 //   radius (km, with center): draws that circle around the center. The map
 //                                 starts at street level as usual and frames
 //                                 the circle only when center or radius change
+// Mapbox GL JS (about 1.9 MB) is imported on mount, not up front, so the
+// page around the map renders without waiting for it.
 // Main build, not mapbox-gl/esm (used in the Mapbox npm guide): with
 // fingerprinting protection (private mode) the ESM build never loads its
 // Lite module and crashes on every frame (setupElevationDraw, v3.35)
 import type { Feature, FeatureCollection } from "geojson";
-import mapboxgl from "mapbox-gl";
+import type mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
 const props = withDefaults(
@@ -45,6 +47,9 @@ const camera = defineModel<MapCamera | null>("camera");
 const PIN_COLOR = "#2b2420";
 
 const container = useTemplateRef("container");
+// The library, once loaded (onMounted). Set before map, so whatever runs
+// with a map can use it
+let mapbox: typeof mapboxgl | null = null;
 let map: mapboxgl.Map | null = null;
 let markers: mapboxgl.Marker[] = [];
 let pickedMarker: mapboxgl.Marker | null = null;
@@ -132,11 +137,11 @@ const highlight = () => {
 };
 
 const drawMarkers = () => {
-	if (!map) return;
+	if (!map || !mapbox) return;
 	for (const marker of markers) marker.remove();
 	markers = props.markers.map((marker) =>
 		// anchor bottom: the tip sits on the spot (Mapbox docs: Marker anchor)
-		new mapboxgl.Marker({ element: pinElement(marker), anchor: "bottom" })
+		new mapbox!.Marker({ element: pinElement(marker), anchor: "bottom" })
 			.setLngLat([marker.lng, marker.lat])
 			.addTo(map!),
 	);
@@ -146,13 +151,13 @@ const drawMarkers = () => {
 
 // Moves the single picker pin to the current point, or removes it
 const drawPoint = () => {
-	if (!map) return;
+	if (!map || !mapbox) return;
 	if (!point.value) {
 		pickedMarker?.remove();
 		pickedMarker = null;
 		return;
 	}
-	pickedMarker ??= new mapboxgl.Marker({ color: PIN_COLOR });
+	pickedMarker ??= new mapbox.Marker({ color: PIN_COLOR });
 	pickedMarker.setLngLat([point.value.lng, point.value.lat]).addTo(map);
 };
 
@@ -199,9 +204,11 @@ onMounted(async () => {
 	// .client components render their template only after mounting, so wait
 	// one tick for the container (Nuxt docs, components: .client components)
 	await nextTick();
-	// Left the page in the meantime: no map to create
+	// Cached by the browser after the first map
+	mapbox ??= (await import("mapbox-gl")).default;
+	// Left the page in the meantime (also while it loaded): no map to create
 	if (unmounted || !container.value) return;
-	map = new mapboxgl.Map({
+	map = new mapbox.Map({
 		accessToken,
 		// Place names on the map in the app's language
 		language: locale.value,
