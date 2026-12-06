@@ -22,7 +22,10 @@ export default defineEventHandler(async (event) => {
 
 	const open = await openGroupActivities(group.id, profile.id);
 	if (open.length) {
-		const names = open.map((name) => `“${name}”`).join(", ");
+		const t = await serverT(event);
+		const names = open
+			.map((name) => t("common.quoted", { text: name }))
+			.join(", ");
 		throw isSelf
 			? await apiError(event, 409, "group.leaveBlockedText", { names })
 			: await apiError(event, 409, "group.removeBlockedText", {

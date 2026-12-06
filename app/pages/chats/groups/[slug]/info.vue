@@ -56,7 +56,9 @@ const leaveBlocked = computed(
 	() => confirm.value?.kind === "leave" && keepingActivities.value.length > 0,
 );
 const leaveText = computed(() => {
-	const names = keepingActivities.value.map((a) => `“${a.name}”`);
+	const names = keepingActivities.value.map((a) =>
+		t("common.quoted", { text: a.name }),
+	);
 	if (names.length) {
 		return t("group.leaveBlockedText", { names: names.join(", ") });
 	}

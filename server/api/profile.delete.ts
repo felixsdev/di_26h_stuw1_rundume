@@ -16,7 +16,10 @@ export default defineEventHandler(async (event) => {
 		.order("name");
 	if (ownedError) throw dbError(ownedError);
 	if (owned.length) {
-		const names = owned.map((group) => `“${group.name}”`).join(", ");
+		const t = await serverT(event);
+		const names = owned
+			.map((group) => t("common.quoted", { text: group.name }))
+			.join(", ");
 		throw await apiError(
 			event,
 			409,

@@ -26,7 +26,8 @@
 		"yesDelete": "Yes, delete",
 		"delete": "Delete",
 		"edit": "Edit",
-		"ok": "OK"
+		"ok": "OK",
+		"quoted": "“{text}”"
 	},
 	"nav": {
 		"discover": "Discover",
