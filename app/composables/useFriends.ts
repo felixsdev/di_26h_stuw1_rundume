@@ -25,8 +25,8 @@ export const useFriends = async (
 };
 
 // "users-", not "user-": a profile's key is `user-${username}`, and someone
-// may be called "search"
-const USER_SEARCH_KEY = "users-search";
+// may be called "search". Also refreshed after a block (useBlocks.ts)
+export const USER_SEARCH_KEY = "users-search";
 
 // Users whose username contains the search (UserResult[]), each with the
 // friendship. Searches once typing pauses (term) and only with at least

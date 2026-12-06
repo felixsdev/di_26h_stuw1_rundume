@@ -128,7 +128,7 @@ const onDeleteAccount = () =>
 					icon="nav:user-blocked"
 					blob="dot:lilac"
 					color="text-lilac"
-					soon
+					to="/settings/blocked"
 				>
 					{{ $t("settings.blocked") }}
 				</UiSettingsRow>
