@@ -1,8 +1,9 @@
 // Finds places with the Mapbox Geocoding API, the same token as the map.
 // Towns and villages in Switzerland (location filter, FilterChips), with
 // `{ addresses: true }` also streets and addresses (activity location,
-// ActivityLocationField). English names. No POIs: v6 doesn't have them. Results are only shown, never stored (Mapbox terms:
-// temporary results). Errors are thrown.
+// ActivityLocationField). Names in the app's language. No POIs: v6 doesn't
+// have them. Results are only shown, never stored (Mapbox terms: temporary
+// results). Errors are thrown.
 // Docs: https://docs.mapbox.com/api/search/geocoding/
 //
 // Usage:
@@ -84,10 +85,12 @@ export const usePlaceSearch = ({ addresses = false } = {}) => {
 // Usage: const { place } = usePlaceAt(() => props.point);
 export const usePlaceAt = (point: MaybeRefOrGetter<MapPoint | null>) => {
 	const { placeAt } = usePlaceSearch({ addresses: true });
+	// The language is in the key, so a switch looks the names up again
+	const { locale } = useNuxtApp().$i18n;
 	const { data: place } = useAsyncData(
 		() => {
 			const at = toValue(point);
-			return at ? `place-${at.lng},${at.lat}` : "place-none";
+			return at ? `place-${locale.value}-${at.lng},${at.lat}` : "place-none";
 		},
 		() => {
 			const at = toValue(point);
