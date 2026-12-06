@@ -38,15 +38,7 @@ const when = computed(() => {
 // The address of the meeting point, the same lookup as ActivityLocationField
 // so it reads like when the activity was created (Mapbox, only in the
 // browser). Not found or failed: the row just says "Pinned on the map"
-const { nameOf } = usePlaceSearch({ addresses: true });
-const { data: place } = useAsyncData(
-	() => `chat-place-${slug()}`,
-	async () => {
-		const point = chat.value?.activity.point;
-		return point ? await nameOf(point).catch(() => null) : null;
-	},
-	{ server: false, lazy: true, watch: [() => chat.value?.activity.point] },
-);
+const { place } = usePlaceAt(() => chat.value?.activity.point ?? null);
 
 // The info button opens the chat popup
 const menuOpen = ref(false);
@@ -149,7 +141,7 @@ const deleted = computed(() => {
 						v-if="chat.activity.point"
 						icon="nav:map-pin"
 						:title="$t('activity.meetingPoint')"
-						:detail="place ?? $t('activity.location.pinned')"
+						:detail="place?.name ?? $t('activity.location.pinned')"
 					>
 						<button
 							type="button"

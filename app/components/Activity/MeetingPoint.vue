@@ -8,12 +8,7 @@
 // Usage: <ActivityMeetingPoint :point="{ lng, lat }" />
 const props = defineProps<{ point: MapPoint }>();
 
-const { placeAt } = usePlaceSearch({ addresses: true });
-const { data: place } = useAsyncData(
-	() => `meeting-point-${props.point.lng},${props.point.lat}`,
-	() => placeAt(props.point).catch(() => null),
-	{ server: false, lazy: true },
-);
+const { place } = usePlaceAt(() => props.point);
 
 // Static image: streets style, ink pin, 2:1 at double resolution (max 1280)
 // Docs: https://docs.mapbox.com/api/maps/static-images/

@@ -13,12 +13,7 @@ const props = defineProps<{ activity: ActivityMapPoint }>();
 const { user } = useAuth();
 const { join } = useParticipationActions();
 
-const { placeAt } = usePlaceSearch({ addresses: true });
-const { data: place } = useAsyncData(
-	() => `place-${props.activity.lng},${props.activity.lat}`,
-	() => placeAt(props.activity).catch(() => null),
-	{ server: false, lazy: true },
-);
+const { place } = usePlaceAt(() => props.activity);
 
 // Join right away from the card. A request goes without a message (that is
 // only on the activity page). Then the map data reloads, so the status tag

@@ -12,6 +12,7 @@
 //   const place = await placeAt({ lng, lat }); // { name, detail }, or null
 //   const { search } = usePlaceSearch({ addresses: true });
 //   const { query, results, searchError } = usePlaceQuery(); // a search field
+//   const { place } = usePlaceAt(() => props.point); // { name, detail } | null
 
 const GEOCODING = "https://api.mapbox.com/search/geocode/v6";
 
@@ -73,6 +74,28 @@ export const usePlaceSearch = ({ addresses = false } = {}) => {
 		(await placeAt(point))?.name ?? null;
 
 	return { search, nameOf, placeAt };
+};
+
+// The place at a point (name and the line below it), looked up once in the
+// browser, null until then, without a point, or when there is none or the
+// lookup failed. Shared by every component showing the same point.
+// Pass a getter, so a new point looks up again (the key follows it).
+// Used by ActivityMeetingPoint, ActivityPreview and the activity chat
+// Usage: const { place } = usePlaceAt(() => props.point);
+export const usePlaceAt = (point: MaybeRefOrGetter<MapPoint | null>) => {
+	const { placeAt } = usePlaceSearch({ addresses: true });
+	const { data: place } = useAsyncData(
+		() => {
+			const at = toValue(point);
+			return at ? `place-${at.lng},${at.lat}` : "place-none";
+		},
+		() => {
+			const at = toValue(point);
+			return at ? placeAt(at).catch(() => null) : Promise.resolve(null);
+		},
+		{ server: false, lazy: true },
+	);
+	return { place };
 };
 
 // Results for a search field: searches 300 ms after the last key, from 2
