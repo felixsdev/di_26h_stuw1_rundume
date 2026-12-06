@@ -86,9 +86,8 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 		organizer:
 			user && owner
 				? {
-						username: owner.profiles.username,
+						...toUserSummary(owner.profiles),
 						location: owner.profiles.location,
-						photo: photoUrl(owner.profiles.photo_path),
 					}
 				: null,
 		// The creator (first) and who joined. Open and declined requests aren't
