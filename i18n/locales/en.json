@@ -673,7 +673,7 @@
 		"join_declined": "Your request to join {activity} was declined",
 		"message": "Message",
 		"messageOptional": "Message (optional)",
-		"declineRequest": "Decline request",
+		"declineRequest": "Yes, decline",
 		"decline": "Decline"
 	},
 	"errors": {

@@ -673,7 +673,7 @@
 		"join_declined": "Deine Anfrage für {activity} wurde abgelehnt",
 		"message": "Nachricht",
 		"messageOptional": "Nachricht (optional)",
-		"declineRequest": "Anfrage ablehnen",
+		"declineRequest": "Ja, ablehnen",
 		"decline": "Ablehnen"
 	},
 	"errors": {
