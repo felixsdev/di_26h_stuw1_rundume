@@ -7,13 +7,20 @@
 
 const badRequest = (message: string) => createError({ status: 400, message });
 
-// Trimmed text, or null when empty. Anything but a string or null is a 400.
+// Cleaned text, or null when empty. Anything but a string or null is a 400.
 // name: the field, a translation key (errors.fields.*)
-const optionalText = (raw: unknown, name: string, t: Translate) => {
+// clean: drops control and invisible characters like right-to-left
+// overrides (validateActivity.ts), one line unless the field allows more
+const optionalText = (
+	raw: unknown,
+	name: string,
+	t: Translate,
+	clean: (value: unknown) => string = cleanLineText,
+) => {
 	if (raw === null) return null;
 	if (typeof raw !== "string")
 		throw badRequest(t("errors.mustBeText", { field: t(name) }));
-	return raw.normalize("NFC").trim() || null;
+	return clean(raw.normalize("NFC")) || null;
 };
 
 // One icon per like, each an activity icon (activityIcons.ts), the same icon
@@ -33,7 +40,7 @@ export const validateLikeIcons = (raw: unknown, t: Translate) => {
 };
 
 export const validateBio = (raw: unknown, t: Translate) => {
-	const bio = optionalText(raw, "errors.fields.bio", t);
+	const bio = optionalText(raw, "errors.fields.bio", t, cleanMultilineText);
 	if (bio === null) return null;
 	if (bio.length > BIO_MAX)
 		throw badRequest(t("errors.bioMax", { max: BIO_MAX }));
