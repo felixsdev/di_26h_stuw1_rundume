@@ -127,36 +127,27 @@ const foundGroups = computed(() =>
 			</template>
 
 			<template v-else>
-				<div class="flex gap-2">
-					<UiButton variant="primary" class="flex-1" to="/chats/groups/new">
-						<Icon name="nav:create" class="size-5" aria-hidden="true" />
-						{{ $t("chat.newGroup") }}
-					</UiButton>
-					<UiButton
-						variant="secondary"
-						class="flex-1"
-						to="/chats/groups/discover"
-					>
-						<Icon name="nav:discover" class="size-5" aria-hidden="true" />
-						{{ $t("chat.discoverGroups") }}
-					</UiButton>
-				</div>
-
 				<UiAlert v-if="groupsError" type="error">
 					{{ apiErrorMessage(groupsError) }}
 				</UiAlert>
 				<template v-else-if="foundGroups">
-					<p
-						v-if="groups?.length !== 0 && foundGroups.length === 0"
-						class="text-base text-muted"
-					>
+					<p v-if="groups?.length === 0" class="text-base text-muted">
+						{{ $t("chat.emptyGroups") }}
+					</p>
+					<p v-else-if="foundGroups.length === 0" class="text-base text-muted">
 						{{ $t("chat.noGroupsMatch", { term: search.trim() }) }}
 					</p>
-					<ul v-else-if="foundGroups.length > 0" class="space-y-2">
+					<ul v-else class="space-y-2">
 						<li v-for="group in foundGroups" :key="group.slug">
 							<ChatGroupCard :group="group" :now="now" />
 						</li>
 					</ul>
+					<!-- The tab's one action, after the list; Discover is the
+					     nudge card below -->
+					<UiButton variant="primary" class="w-full" to="/chats/groups/new">
+						<Icon name="nav:create" class="size-5" aria-hidden="true" />
+						{{ $t("chat.newGroup") }}
+					</UiButton>
 					<UiNudgeCard
 						v-if="!search.trim()"
 						to="/chats/groups/discover"

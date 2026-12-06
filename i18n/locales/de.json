@@ -285,13 +285,13 @@
 		"nudgeDirectText": "Finde jemanden per Benutzername und sag hallo",
 		"newDirect": "Neuer Chat",
 		"newGroup": "Neue Gruppe",
-		"discoverGroups": "Entdecken",
 		"nudgeGroups": "Finde deine Leute",
 		"nudgeGroupsText": "Entdecke Gruppen mit deinen Interessen",
 		"noGroupsMatch": "Keine Gruppen passen zu «{term}».",
 		"showProfile": "Profil zeigen",
 		"sayHiTo": "Noch keine Nachrichten. Sag hallo zu {username}!",
-		"ttlDetail": "{hours} h nach dem Ende der Aktivität, mit allen Nachrichten."
+		"ttlDetail": "{hours} h nach dem Ende der Aktivität, mit allen Nachrichten.",
+		"emptyGroups": "Erstell eine Gruppe oder finde eine öffentliche, um mit Leuten mit den gleichen Interessen zu chatten."
 	},
 	"filter": {
 		"location": "Ort",
@@ -469,7 +469,8 @@
 			"removeConfirm": "{username} aus deinen Freunden entfernen?",
 			"takeBackConfirm": "Deine Freundschaftsanfrage an {username} zurückziehen?",
 			"yesRemove": "Ja, entfernen",
-			"yesTakeBack": "Ja, zurückziehen"
+			"yesTakeBack": "Ja, zurückziehen",
+			"accepting": "Wird angenommen..."
 		},
 		"block": {
 			"block": "{username} blockieren",
@@ -477,7 +478,8 @@
 			"title": "{username} blockieren?",
 			"confirm": "{username} kann dir keine Nachrichten mehr schreiben, keine Freundschaftsanfragen schicken und dich nicht in Gruppen einladen, und ihr findet euch nicht mehr in der Suche oder in euren Chats. Eure Freundschaft und offene Anfragen enden. {username} erfährt nichts davon.",
 			"yesBlock": "Ja, blockieren",
-			"isBlocked": "Du hast {username} blockiert."
+			"isBlocked": "Du hast {username} blockiert.",
+			"unblocking": "Wird entsperrt..."
 		},
 		"socials": "Socials",
 		"friends": "Freunde",

@@ -64,7 +64,11 @@ const onUnblock = async (username: string) => {
 						:disabled="busy === person.username"
 						@click="onUnblock(person.username)"
 					>
-						{{ $t("profile.block.unblock") }}
+						{{
+							busy === person.username
+								? $t("profile.block.unblocking")
+								: $t("profile.block.unblock")
+						}}
 					</UiButton>
 				</li>
 			</ul>

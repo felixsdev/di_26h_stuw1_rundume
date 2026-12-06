@@ -363,6 +363,6 @@ const NuxtLink = resolveComponent("NuxtLink");
 				</div>
 			</UiDialog>
 		</template>
-		<UiSkeleton v-else class="mt-4" />
+		<UiSkeleton v-else variant="hero" class="-mt-17" />
 	</div>
 </template>

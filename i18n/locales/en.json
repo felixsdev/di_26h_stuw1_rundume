@@ -285,13 +285,13 @@
 		"nudgeDirectText": "Find anyone by username and say hi",
 		"newDirect": "New chat",
 		"newGroup": "New group",
-		"discoverGroups": "Discover",
 		"nudgeGroups": "Find your people",
 		"nudgeGroupsText": "Discover groups that share your interests",
 		"noGroupsMatch": "No groups match “{term}”.",
 		"showProfile": "Show profile",
 		"sayHiTo": "No messages yet. Say hi to {username}!",
-		"ttlDetail": "{hours} h after the activity ends, with all messages."
+		"ttlDetail": "{hours} h after the activity ends, with all messages.",
+		"emptyGroups": "Create a group or find a public one to chat with people who share your interests."
 	},
 	"filter": {
 		"location": "Location",
@@ -469,7 +469,8 @@
 			"removeConfirm": "Remove {username} from your friends?",
 			"takeBackConfirm": "Take back your friend request to {username}?",
 			"yesRemove": "Yes, remove",
-			"yesTakeBack": "Yes, take back"
+			"yesTakeBack": "Yes, take back",
+			"accepting": "Accepting..."
 		},
 		"block": {
 			"block": "Block {username}",
@@ -477,7 +478,8 @@
 			"title": "Block {username}?",
 			"confirm": "{username} can't message you, ask to be friends or invite you to groups anymore, and you won't find each other in the search or your chats. Your friendship and open requests end. {username} isn't told.",
 			"yesBlock": "Yes, block",
-			"isBlocked": "You blocked {username}."
+			"isBlocked": "You blocked {username}.",
+			"unblocking": "Unblocking..."
 		},
 		"socials": "Socials",
 		"friends": "Friends",

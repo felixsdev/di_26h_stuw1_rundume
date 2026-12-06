@@ -114,7 +114,11 @@ const onInvite = async (username: string) => {
 						:disabled="busy === person.username"
 						@click="onInvite(person.username)"
 					>
-						{{ $t("group.invite") }}
+						{{
+							busy === person.username
+								? $t("common.sending")
+								: $t("group.invite")
+						}}
 					</UiButton>
 					<UiTag
 						v-else
