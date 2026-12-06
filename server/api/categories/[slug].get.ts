@@ -41,7 +41,7 @@ export default defineEventHandler(async (event): Promise<Category> => {
 	const summaries = await withParticipation(upcoming, user?.sub ?? null);
 	return {
 		...category,
-		// Same order as upcoming. Categories unwrapped like above, by name
+		// Same order as upcoming. Categories unwrapped like above
 		activities: summaries.map((summary, index) => ({
 			...summary,
 			// For the header filter's distance
@@ -49,7 +49,7 @@ export default defineEventHandler(async (event): Promise<Category> => {
 			lng: upcoming[index]!.lng,
 			categories: upcoming[index]!.activities_has_categories.map(
 				(row) => row.categories,
-			).sort((a, b) => a.name.localeCompare(b.name)),
+			),
 		})),
 	};
 });

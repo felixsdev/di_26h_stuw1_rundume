@@ -8,6 +8,7 @@
 // No bottom nav (focus layout): the composer sits at the bottom instead
 // Category names in the app's language
 const categoryName = useCategoryName();
+const sortCategories = useSortCategories();
 definePageMeta({ middleware: "auth", layout: "focus" });
 
 const route = useRoute();
@@ -113,7 +114,11 @@ const owner = computed(() =>
 				<ActivityInfoRow
 					v-if="group.categories.length"
 					icon="nav:categories"
-					:title="group.categories.map((c) => categoryName(c)).join(', ')"
+					:title="
+						sortCategories(group.categories)
+							.map((c) => categoryName(c))
+							.join(', ')
+					"
 					:detail="$t('group.category', group.categories.length)"
 				/>
 			</div>

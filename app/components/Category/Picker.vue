@@ -15,11 +15,14 @@ const props = withDefaults(
 );
 const categoryIds = defineModel<string[]>({ required: true });
 
-const { categories, error } = await useCategories();
+const { categories: loaded, error } = await useCategories();
+// Alphabetical in the app's language
+const sortCategories = useSortCategories();
+const categories = computed(() => sortCategories(loaded.value ?? []));
 
 const open = ref(false);
 const selected = computed(() =>
-	(categories.value ?? []).filter((c) => categoryIds.value.includes(c.id)),
+	categories.value.filter((c) => categoryIds.value.includes(c.id)),
 );
 
 // At the most: the other tiles in the popup are disabled (unless max is 1)

@@ -24,7 +24,7 @@ const loadMembers = async (group: { id: string; owner_id: string }) => {
 		);
 };
 
-// The group's categories, by name
+// The group's categories (the app sorts them by their translated name)
 const loadCategories = async (groupId: string) => {
 	// The join table wraps each category: [{ categories: {...} }]
 	const { data, error } = await supabase
@@ -33,9 +33,7 @@ const loadCategories = async (groupId: string) => {
 		.eq("group_id", groupId);
 	if (error) throw dbError(error);
 	// Each join row points to exactly one category (many-to-one)
-	return data
-		.map((row) => row.categories)
-		.sort((a, b) => a.name.localeCompare(b.name));
+	return data.map((row) => row.categories);
 };
 
 export default defineEventHandler(async (event): Promise<GroupView> => {

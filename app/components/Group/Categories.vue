@@ -5,7 +5,10 @@
 // without categories
 // Category names in the app's language
 const categoryName = useCategoryName();
-defineProps<{ categories: CategorySummary[] }>();
+const props = defineProps<{ categories: CategorySummary[] }>();
+// Alphabetical in the app's language
+const sortCategories = useSortCategories();
+const sorted = computed(() => sortCategories(props.categories));
 </script>
 
 <template>
@@ -16,7 +19,7 @@ defineProps<{ categories: CategorySummary[] }>();
 		<ul
 			class="-mx-4 -my-1 flex scrollbar-none items-center gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
 		>
-			<li v-for="category in categories" :key="category.id" class="shrink-0">
+			<li v-for="category in sorted" :key="category.id" class="shrink-0">
 				<CategoryTile
 					:slug="category.slug"
 					:icon="category.icon"

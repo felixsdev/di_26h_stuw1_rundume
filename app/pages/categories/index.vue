@@ -2,12 +2,13 @@
 // Tilted cards in two staggered columns
 // Category names in the app's language
 const categoryName = useCategoryName();
+const sortCategories = useSortCategories();
 const { categories, error } = await useCategories();
 // Per category the number of upcoming activities (no header filters on this
-// page). Most first; ties stay alphabetical (the API sorts by name).
-// Sorted here, so the activity form keeps its alphabetical list
+// page). Most first; ties alphabetical in the app's language (sort is
+// stable, so the name order from sortCategories stays within a count)
 const sorted = computed(() =>
-	(categories.value ?? [])
+	sortCategories(categories.value ?? [])
 		.map((category) => ({
 			...category,
 			count: category.activities.length,

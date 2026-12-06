@@ -1,7 +1,8 @@
-// GET /api/categories → all categories, each with its activities that haven't
-// started yet (upcoming): only their start and location, so /categories can
-// count the ones matching the header filters. Members-only activities only
-// count for their group's members
+// GET /api/categories → all categories (the app sorts them by their
+// translated name), each with its activities that haven't started yet
+// (upcoming): only their start and location, so /categories can count the
+// ones matching the header filters. Members-only activities only count for
+// their group's members
 
 export default defineEventHandler(
 	async (event): Promise<CategoryWithActivities[]> => {
@@ -12,8 +13,7 @@ export default defineEventHandler(
 				.from("categories")
 				.select(
 					"id, name, slug, icon, activities_has_categories(activities(starts_at, lat, lng, group_id, members_only))",
-				)
-				.order("name"),
+				),
 		]);
 
 		if (error) throw dbError(error);
