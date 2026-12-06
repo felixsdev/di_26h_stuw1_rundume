@@ -576,7 +576,9 @@
 		"resetIntro": "Enter your email and we will send you a link to set a new password.",
 		"sendResetLink": "Send reset link",
 		"updatedSignIn": "Your password has been updated. Sign in with your new password.",
-		"linkExpired": "This link has expired, request a new one."
+		"linkExpired": "This link has expired, request a new one.",
+		"ruleMet": "Done:",
+		"ruleNotMet": "Not yet:"
 	},
 	"discover": {
 		"moodTitle": "What are you in the mood for?",

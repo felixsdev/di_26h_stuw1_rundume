@@ -576,7 +576,9 @@
 		"resetIntro": "Gib deine E-Mail ein und wir schicken dir einen Link, um ein neues Passwort festzulegen.",
 		"sendResetLink": "Link zum Zurücksetzen senden",
 		"updatedSignIn": "Dein Passwort wurde geändert. Melde dich mit dem neuen Passwort an.",
-		"linkExpired": "Dieser Link ist abgelaufen, fordere einen neuen an."
+		"linkExpired": "Dieser Link ist abgelaufen, fordere einen neuen an.",
+		"ruleMet": "Erfüllt:",
+		"ruleNotMet": "Noch nicht:"
 	},
 	"discover": {
 		"moodTitle": "Worauf hast du Lust?",
