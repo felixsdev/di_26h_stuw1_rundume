@@ -59,7 +59,7 @@ const skip = () => {
 		/>
 		<UiActionBar sticky class="mt-auto">
 			<UiAlert v-if="error" type="error">{{ error }}</UiAlert>
-			<UiButton variant="soft" class="w-full" :disabled="pending" @click="skip">
+			<UiButton class="w-full" :disabled="pending" @click="skip">
 				{{ $t("onboarding.profile.skip") }}
 			</UiButton>
 			<UiButton

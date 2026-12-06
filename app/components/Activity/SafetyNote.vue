@@ -6,7 +6,7 @@
 <template>
 	<NuxtLink
 		to="/safety"
-		class="group flex press-card items-center gap-4 rounded-card bg-sand p-4 focus-visible:outline-2 focus-visible:outline-ink"
+		class="group flex press-card items-center gap-4 rounded-card bg-paper p-4 focus-visible:outline-2 focus-visible:outline-ink"
 	>
 		<Icon
 			name="nav:shield"

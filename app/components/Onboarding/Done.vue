@@ -42,7 +42,7 @@ const finish = () => navigateTo(takeReturn(), { replace: true });
 				class="flex min-h-14 items-center gap-4 py-2 text-base font-bold"
 			>
 				<span
-					class="grid size-8 shrink-0 place-items-center rounded-pill bg-green-100 text-green-700"
+					class="grid size-8 shrink-0 place-items-center rounded-pill bg-mint text-ink"
 					aria-hidden="true"
 				>
 					<Icon name="nav:check" class="size-5" />

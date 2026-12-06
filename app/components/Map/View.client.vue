@@ -63,7 +63,8 @@ const ICONS = import.meta.glob<string>("../../assets/icons/activities/*.svg", {
 // Built from DOM nodes: the label never becomes HTML, only our own SVG files do.
 // The selected one grows and turns ink (.pin-selected on the button), with a
 // mouse a hovered one grows a little (hover-grow look). A faded
-// one is half see-through and lies behind the solid ones (stack below).
+// one is smaller and gray (no see-through, styleguide Look) and lies behind
+// the solid ones (stack below).
 // Mapbox moves the button with `transform`, so the button itself gets no
 // transform or transition (it would animate its position and jump): the
 // inner span scales instead, from the tip
@@ -76,7 +77,7 @@ const pinElement = (marker: MapMarker) => {
 
 	// A faded pin turns solid while selected
 	const body = document.createElement("span");
-	body.className = `flex origin-bottom flex-col items-center transition-[scale,opacity] duration-200 group-[:hover:not(.pin-selected)]:scale-105 group-[:active:not(.pin-selected)]:scale-95 group-[.pin-selected]:scale-115 group-[.pin-selected]:opacity-100 motion-reduce:transition-none ${marker.faded ? "opacity-50" : ""}`;
+	body.className = `flex origin-bottom flex-col items-center transition-[scale,filter] duration-200 group-[:hover:not(.pin-selected)]:scale-105 group-[:active:not(.pin-selected)]:scale-95 group-[.pin-selected]:scale-115 group-[.pin-selected]:grayscale-0 motion-reduce:transition-none ${marker.faded ? "scale-90 grayscale" : ""}`;
 
 	const head = document.createElement("span");
 	head.className = `grid size-11 place-items-center overflow-hidden rounded-pill border-2 border-paper text-ink shadow-float group-[.pin-selected]:border-ink ${!marker.photo && marker.icon ? iconBlob(marker.icon).background : "bg-gray"}`;

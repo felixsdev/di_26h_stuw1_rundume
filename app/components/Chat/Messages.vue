@@ -174,8 +174,8 @@ onMounted(() => {
 							class="rounded-card px-4 py-2 text-base break-words whitespace-pre-line"
 							:class="
 								row.mine
-									? 'rounded-br-[0.25rem] bg-ink text-cream'
-									: 'rounded-bl-[0.25rem] bg-paper text-ink'
+									? 'rounded-br-tail bg-ink text-cream'
+									: 'rounded-bl-tail bg-paper text-ink'
 							"
 						>
 							{{ row.message.body }}

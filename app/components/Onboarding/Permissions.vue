@@ -50,7 +50,7 @@ const allowLocation = async () => {
 				</span>
 				<span
 					v-if="permission === 'granted'"
-					class="grid size-8 shrink-0 place-items-center rounded-pill bg-green-100 text-green-700 motion-safe:animate-pop-in"
+					class="grid size-8 shrink-0 place-items-center rounded-pill bg-mint text-ink motion-safe:animate-pop-in"
 				>
 					<Icon name="nav:check" class="size-5" aria-hidden="true" />
 					<span class="sr-only">{{

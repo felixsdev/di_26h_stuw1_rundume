@@ -371,7 +371,7 @@ const iconStyle = computed(() => {
 									? 'text-cream'
 									: shown
 										? 'text-ink'
-										: 'text-muted/50'
+										: 'text-muted'
 							"
 						/>
 					</span>
