@@ -130,17 +130,27 @@ const membersPreview = computed(() =>
 		</ul>
 	</UiDialog>
 
-	<!-- Join on the bar at the bottom, like on an activity -->
+	<!-- Join (and Share) on the bar at the bottom, like on an activity -->
 	<UiActionBar fixed>
 		<UiAlert v-if="error" type="error">{{ error }}</UiAlert>
-		<UiButton
-			variant="primary"
-			class="w-full"
-			:disabled="pending"
-			@click="onJoin"
-		>
-			<Icon name="nav:users" class="size-5" aria-hidden="true" />
-			{{ pending ? $t("activity.joining") : $t("group.joinGroup") }}
-		</UiButton>
+		<div class="flex gap-2">
+			<UiButton
+				variant="primary"
+				class="flex-1"
+				:disabled="pending"
+				@click="onJoin"
+			>
+				<Icon name="nav:users" class="size-5" aria-hidden="true" />
+				{{ pending ? $t("activity.joining") : $t("group.joinGroup") }}
+			</UiButton>
+			<!-- Share last, icon only, public groups only (like the info page) -->
+			<UiShareButton
+				v-if="group.isPublic"
+				icon
+				kind="group"
+				:title="group.name"
+				:path="`/chats/groups/${group.slug}`"
+			/>
+		</div>
 	</UiActionBar>
 </template>
