@@ -23,7 +23,7 @@ Every text uses one of these: `type-title` (header titles, `<UiHero>`), `type-se
 ## Words
 
 - "activity" never "event"; "Sign in" / "Sign out" never "log in". Optional fields say "(optional)". Messages are sentences with a period; errors always in `<UiAlert type="error">`
-- German: informal "du", "ss" never "ß", no Swiss-only words; "Anmelden" / "Abmelden", "Aktivität"
+- German: informal "du", Swiss usage ("ss" never "ß", «quotes», words like "tiefer"); "Anmelden" / "Abmelden", "Aktivität"
 
 ## Layout
 

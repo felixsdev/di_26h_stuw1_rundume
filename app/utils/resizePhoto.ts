@@ -1,7 +1,7 @@
 // Shrinks a picked photo before it's uploaded: longest side at most
 // MAX_SIDE, turned upright (phone photos store their rotation separately),
-// saved as WebP. Keeps uploads small (Vercel's body limit, data on phones),
-// the server checks again (server/utils/photo.ts).
+// saved as WebP. Keeps uploads small (the Workers request size limit, data
+// on phones), the server checks again (server/utils/photo.ts).
 // Throws if the browser can't read the file (e.g. HEIC in some browsers)
 // Docs: https://developer.mozilla.org/docs/Web/API/Window/createImageBitmap
 //       https://developer.mozilla.org/docs/Web/API/HTMLCanvasElement/toBlob
