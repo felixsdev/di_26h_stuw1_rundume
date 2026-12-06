@@ -38,11 +38,8 @@ const onCreate = async (values: ActivityInput, photo: PhotoChange) => {
 			replace: true,
 		});
 	}
-	// The group's page lists it (refreshed, it was loaded before)
-	if (group.value) {
-		await refreshNuxtData(`group-${group.value.slug}`);
-		return navigateTo(backTo, { replace: true });
-	}
+	// Back to the group's page, which lists it (createActivity refreshed it)
+	if (group.value) return navigateTo(backTo, { replace: true });
 	return navigateTo("/calendar");
 };
 </script>

@@ -89,9 +89,17 @@ export const activityCalendarUrl = (slug: string) =>
 const activityUrl = (slug: string): string => `/api/activities/${slug}`;
 
 export const useActivityActions = () => {
-	// Returns { slug } of the new activity
-	const createActivity = (values: ActivityInput) =>
-		$fetch("/api/activities", { method: "POST", body: values });
+	// Returns { slug } of the new activity. A group's page lists it, so a
+	// loaded group shows it right away
+	const createActivity = async (values: ActivityInput) => {
+		const created = await $fetch("/api/activities", {
+			method: "POST",
+			body: values,
+		});
+		if (values.groupSlug)
+			await refreshNuxtData(dataKeys.group(values.groupSlug).key);
+		return created;
+	};
 
 	// Refreshes the loaded activity, so the detail page shows the changes
 	const updateActivity = async (slug: string, values: ActivityInput) => {
