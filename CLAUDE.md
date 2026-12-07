@@ -1,6 +1,6 @@
 # Rundume
 
-Mobile-first meetup app (Nuxt 4, Supabase, Tailwind 4) in German (Switzerland) and English. Runs on Cloudflare Workers: [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Mobile-first meetup app (Nuxt 4, Supabase, Tailwind 4) in German (Switzerland) and English. Runs on Cloudflare Workers: [DEPLOYMENT.md](docs/DEPLOYMENT.md). Search engines: [SEO.md](docs/SEO.md).
 
 ## Gotchas
 
