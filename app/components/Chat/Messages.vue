@@ -6,6 +6,7 @@
 // Scrolls the page to the newest message when the chat opens, when one comes
 // in while you are at the bottom anyway, and when you sent one.
 // The fixed <ChatComposer> after it leaves room for itself (its spacer).
+// While scrolling the rows trail a little and spring back (useSpringyScroll).
 // now: taken on the server (useState), so the times match
 // Dates in the app's language
 const { formatDayHeading, formatChatTime } = useDates();
@@ -105,6 +106,11 @@ watch(
 	},
 	{ flush: "pre" },
 );
+const root = useTemplateRef("root");
+useSpringyScroll(() =>
+	root.value?.querySelectorAll<HTMLElement>(":scope > ol > li"),
+);
+
 onMounted(() => {
 	scrollToEnd();
 	const onScroll = () => (wasAtBottom = atBottom());
@@ -114,7 +120,7 @@ onMounted(() => {
 </script>
 
 <template>
-	<div>
+	<div ref="root">
 		<!-- New messages rise in softly (not the ones there when the chat opens) -->
 		<TransitionGroup
 			tag="ol"
