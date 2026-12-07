@@ -33,8 +33,8 @@ export const GROUP_DISCOVER_LIMIT = 100;
 // the browser alike (activityTime.ts)
 export const ACTIVITY_TIMEZONE = "Europe/Zurich";
 
-// Location filter (FilterChips): the radius slider's range in km, and where
-// it starts (the same spot the map starts at)
+// Location filter (FilterChips): the radius slider's range in km, and the
+// place it picks when moved from Anywhere (the same spot the map starts at)
 export const FILTER_RADIUS_MIN = 1;
 export const FILTER_RADIUS_MAX = 50;
 export const FILTER_DEFAULT_RADIUS = 10;

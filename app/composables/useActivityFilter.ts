@@ -8,8 +8,9 @@
 //   const shown = computed(() => activities.value.filter(matches));
 
 export const useActivityFilter = () => {
+	// Starts at Anywhere, any date
 	const filter = useState<ActivityFilter>("activity-filter", () => ({
-		place: FILTER_DEFAULT_PLACE,
+		place: null,
 		radius: FILTER_DEFAULT_RADIUS,
 		when: null,
 		day: null,
