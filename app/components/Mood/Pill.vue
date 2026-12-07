@@ -78,19 +78,6 @@ let drag: Drag | null = null;
 const rubber = (x: number) =>
 	(1 - 1 / ((x * 0.55) / MAX_STRETCH + 1)) * MAX_STRETCH;
 
-const spring = (
-	x: number,
-	speed: number,
-	to: number,
-	stiffness: number,
-	damping: number,
-	dt: number,
-): [number, number] => {
-	const friction = 2 * Math.sqrt(stiffness) * damping;
-	speed += (-stiffness * (x - to) - friction * speed) * dt;
-	return [x + speed * dt, speed];
-};
-
 const frame = (now: number) => {
 	const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
 	lastTime = now;
