@@ -22,14 +22,16 @@ const contentId = useId();
 const drag = ref<number | null>(null);
 
 // Pull further than this (px) and it's a drag, not a tap. A finger wobbles a
-// few px during a tap, so not too small
+// few px during a tap, so not too small. The sheet follows from the first px
+// anyway, so nothing jumps when the drag starts
 const DRAG_THRESHOLD = 10;
 // Release faster than this (px/ms) and the sheet follows the flick direction
 const FLICK_SPEED = 0.3;
 // Slow drag: past this share of the way, the sheet switches open/closed
 const SWITCH_AT = 0.25;
 
-let start: { y: number; offset: number; max: number } | null = null;
+let start: { y: number; offset: number; max: number; moved: boolean } | null =
+	null;
 let last = { y: 0, time: 0, speed: 0 };
 // A drag ends with a click on the handle, which must not toggle again
 let skipClick = false;
@@ -42,7 +44,7 @@ const onPointerDown = (event: PointerEvent) => {
 	skipClick = false;
 	// Closed, the sheet sits this far down: all of it but the peek
 	const max = sheet.value.offsetHeight - peek.value.offsetHeight;
-	start = { y: event.clientY, offset: open.value ? 0 : max, max };
+	start = { y: event.clientY, offset: open.value ? 0 : max, max, moved: false };
 	last = { y: event.clientY, time: event.timeStamp, speed: 0 };
 	// Keeps the moves coming when the finger leaves the handle
 	handle.value.setPointerCapture(event.pointerId);
@@ -51,7 +53,7 @@ const onPointerDown = (event: PointerEvent) => {
 const onPointerMove = (event: PointerEvent) => {
 	if (!start) return;
 	const dy = event.clientY - start.y;
-	if (drag.value === null && Math.abs(dy) < DRAG_THRESHOLD) return;
+	if (Math.abs(dy) >= DRAG_THRESHOLD) start.moved = true;
 	drag.value = Math.min(Math.max(start.offset + dy, 0), start.max);
 	const time = event.timeStamp - last.time;
 	if (time > 0)
@@ -63,7 +65,7 @@ const onPointerMove = (event: PointerEvent) => {
 };
 
 const onPointerUp = () => {
-	if (start && drag.value !== null) {
+	if (start?.moved && drag.value !== null) {
 		// Flick: follow its direction. Slow: switch once pulled SWITCH_AT of
 		// the way, else go back
 		const moved = Math.abs(drag.value - start.offset) / start.max;
@@ -125,7 +127,7 @@ const transform = computed(() => {
 		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col bg-cream text-ink drop-shadow-sheet"
 		:class="
 			drag === null &&
-			'transition-transform duration-300 motion-reduce:transition-none'
+			'transition-transform duration-350 ease-glide motion-reduce:transition-none'
 		"
 		:style="{ transform }"
 		@keydown.esc="open = false"

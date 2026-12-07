@@ -135,6 +135,9 @@
 	/* Press in, and the spring back (overshoots a little) */
 	--ease-press: cubic-bezier(0.2, 0, 0, 1);
 	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	/* Fast start, long soft stop, no overshoot: for big things where an
+	   overshoot would show a gap (UiSheet) */
+	--ease-glide: cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 @utility hover-grow {
 	@apply transition-[color,background-color,scale] not-disabled:hover:scale-105 motion-reduce:transition-none not-disabled:pressed:scale-95;

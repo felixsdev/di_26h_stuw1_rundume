@@ -87,7 +87,7 @@ const isActive = (tab: { to: string; section?: string }) =>
 						<!-- The blob pops in behind the active tab's icon -->
 						<Icon
 							:name="tab.blob"
-							class="absolute inset-0 size-full transition-transform duration-300 ease-out motion-reduce:transition-none"
+							class="absolute inset-0 size-full transition-transform duration-450 ease-spring motion-reduce:transition-none"
 							:class="[tab.color, isActive(tab) ? 'scale-100' : 'scale-0']"
 						/>
 						<Icon :name="tab.icon" class="relative size-6" />
