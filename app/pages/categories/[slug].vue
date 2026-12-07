@@ -1,12 +1,12 @@
 <script setup lang="ts">
-// Title with the category icon on its left, below it the location pill, a row
-// of date chips and a list of paper activity cards
+// Title with the category icon on its left, below it the location and date
+// pills (like Discover's header) and a list of paper activity cards
 // Category names in the app's language
 const categoryName = useCategoryName();
 
 const route = useRoute();
 // Location and date filters, shared with Discover
-const { filter, matches, pickWhen, now } = useActivityFilter();
+const { filter, matches, now } = useActivityFilter();
 
 // Pass a getter, so the data is refetched when the slug changes.
 // [slug] matches a single route segment, so it is always a string
@@ -61,29 +61,10 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 		</UiAlert>
 
 		<template v-else-if="category">
-			<!-- Location pill and date chips (same state as the date panel on
+			<!-- Location and date pills with their panels (same state as on
 			     Discover) -->
-			<div class="space-y-3">
-				<FilterChips no-date />
-				<!-- Scrolls sideways, edge to edge (-mx-4 undoes the page padding) -->
-				<ul
-					class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
-				>
-					<li
-						v-for="preset in DATE_PRESETS"
-						:key="preset.label"
-						class="shrink-0"
-					>
-						<button
-							type="button"
-							:aria-pressed="filter.when === preset.value"
-							class="chip hover-grow"
-							@click="pickWhen(preset.value)"
-						>
-							{{ $t(preset.label) }}
-						</button>
-					</li>
-				</ul>
+			<div class="flex">
+				<FilterChips />
 			</div>
 
 			<!-- The results, pt-4 sets them apart from the filters. The empty

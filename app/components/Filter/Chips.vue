@@ -1,14 +1,11 @@
 <script setup lang="ts">
 // Location and date filters: in NavHeader (filters prop) on Discover, below
-// the title on the category pages. Two paper pills, location ("Luzern · 10 km") and
+// the header on the category pages. Two paper pills, location ("Luzern · 10 km") and
 // date ("Today"). Each opens a cream panel below the header. The state is
 // shared, see useActivityFilter.
 // Panels use the native popover API: a tap outside or Esc closes them, and
 // only one is open at a time.
 // Docs: https://developer.mozilla.org/en-US/docs/Web/API/Popover_API
-
-// noDate: only the location pill (category pages show date chips instead)
-const { noDate = false } = defineProps<{ noDate?: boolean }>();
 
 const {
 	filter,
@@ -92,16 +89,12 @@ const pills = computed(() => [
 		label: placeLabel.value,
 		name: t("filter.location"),
 	},
-	...(noDate
-		? []
-		: [
-				{
-					key: "date",
-					icon: "nav:calendar",
-					label: dateLabel.value,
-					name: t("filter.date"),
-				},
-			]),
+	{
+		key: "date",
+		icon: "nav:calendar",
+		label: dateLabel.value,
+		name: t("filter.date"),
+	},
 ]);
 
 // Icons only when the pills with text don't fit the row. An invisible copy
@@ -275,7 +268,7 @@ const panel =
 	</div>
 
 	<!-- Date panel -->
-	<div v-if="!noDate" :id="`${id}-date`" ref="datePanel" popover :class="panel">
+	<div :id="`${id}-date`" ref="datePanel" popover :class="panel">
 		<div class="space-y-4">
 			<div class="flex flex-wrap gap-2">
 				<button
