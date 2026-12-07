@@ -78,10 +78,10 @@
 	--font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* One look everywhere: cream page, ink text. No rubber-band bounce past the page edges */
+/* One look everywhere: cream page, ink text (also behind overscroll) */
 @layer base {
 	html {
-		@apply overscroll-none bg-cream font-sans text-ink;
+		@apply bg-cream font-sans text-ink;
 		/* No gray tap flash on mobile: the press shrink is the feedback */
 		-webkit-tap-highlight-color: transparent;
 		/* No double-tap zoom (pinch: app/plugins/no-zoom.client.ts) */
