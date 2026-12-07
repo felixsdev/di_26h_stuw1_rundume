@@ -88,14 +88,14 @@ watch(filterOpen, (open) => {
 		<!-- No space-y-4 on the root (styleguide exception): it would give the map a
 		     bottom margin, which shrinks the fixed box and leaves a gap above the nav.
 		     The content below has its own stack -->
-		<!-- The map fills the whole screen (desktop: right of the nav rail), behind the header, the nav and
+		<!-- The map fills the whole screen, behind the header, the nav and
 		     the filter sheet. It flies to the location filter's place. The sand shows until the map has loaded. The Mapbox
 		     logo and attribution (bottom corners) move up above the nav and the
 		     sheet's peek, so the nav (z-10) and sheet (z-5) don't cover them.
 		     ! (important): Mapbox's CSS is unlayered and would beat Tailwind's
 		     utilities layer, leaving them at bottom: 0 -->
 		<div
-			class="fixed inset-0 bg-sand lg:left-(--side-width) [&_.mapboxgl-ctrl-bottom-left]:bottom-[calc(var(--nav-height)+var(--sheet-peek))]! [&_.mapboxgl-ctrl-bottom-right]:bottom-[calc(var(--nav-height)+var(--sheet-peek))]!"
+			class="fixed inset-0 bg-sand [&_.mapboxgl-ctrl-bottom-left]:bottom-[calc(var(--nav-height)+var(--sheet-peek))]! [&_.mapboxgl-ctrl-bottom-right]:bottom-[calc(var(--nav-height)+var(--sheet-peek))]!"
 		>
 			<MapView
 				v-model:selected="selectedId"
@@ -146,12 +146,9 @@ watch(filterOpen, (open) => {
 		>
 			<div
 				v-if="selected"
-				class="fixed inset-x-0 bottom-(--nav-height) z-10 px-4 pb-4 lg:left-(--side-width)"
+				class="fixed inset-x-0 bottom-(--nav-height) z-10 px-4 pb-4"
 			>
-				<!-- Desktop: in the page's column, right of the nav rail -->
-				<div class="page-column">
-					<ActivityPreview :activity="selected" />
-				</div>
+				<ActivityPreview :activity="selected" />
 			</div>
 		</Transition>
 	</div>

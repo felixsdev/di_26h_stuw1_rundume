@@ -63,11 +63,9 @@ onDeactivated(() => window.removeEventListener("scroll", onScroll));
 		"
 	>
 		<!-- Taps go through the header (empty spots of the row) to the page
-		     underneath. Only the buttons and filters in the row catch them.
-		     Desktop: starts right of the nav rail, the row in the page's
-		     column (page-column) -->
+		     underneath. Only the buttons and filters in the row catch them -->
 		<header
-			class="pointer-events-none fixed inset-x-0 top-0 z-10 px-4 pt-6 pb-3 lg:left-(--side-width)"
+			class="pointer-events-none fixed inset-x-0 top-0 z-10 px-4 pt-6 pb-3"
 		>
 			<!-- The page color (--page-bg, main.css); when transparent
 			     it fades in only past the hero. The small shadow below
@@ -85,7 +83,7 @@ onDeactivated(() => window.removeEventListener("scroll", onScroll));
 			     round shapes; the filter popovers live in the top layer, so it
 			     doesn't touch them -->
 			<div
-				class="page-column flex h-11 items-center gap-4 transition-[filter] duration-300 ease-out *:pointer-events-auto motion-reduce:transition-none"
+				class="flex h-11 items-center gap-4 transition-[filter] duration-300 ease-out *:pointer-events-auto motion-reduce:transition-none"
 				:class="!solid && 'drop-shadow-float'"
 			>
 				<NavBackButton v-if="back" :to="back" class="shrink-0" />

@@ -120,10 +120,8 @@ const pill =
 	"flex h-11 max-w-56 shrink-0 cursor-pointer items-center gap-2 rounded-pill bg-paper px-4 text-sm font-bold text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink";
 const iconPill =
 	"flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-paper text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink";
-// Desktop: as wide as the page's column, right of the nav rail (left and
-// right set, so mx-auto centers it)
 const panel =
-	"fixed inset-x-4 top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-ink shadow-float backdrop:bg-transparent lg:left-[calc(var(--side-width)+--spacing(4))] lg:mx-auto lg:max-w-(--column)";
+	"fixed inset-x-4 top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-ink shadow-float backdrop:bg-transparent";
 </script>
 
 <template>

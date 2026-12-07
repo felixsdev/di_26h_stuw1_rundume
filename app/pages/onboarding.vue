@@ -11,8 +11,7 @@
 // Each step saves when continuing, so an error shows where it belongs.
 // Saving the username ends the onboarding (the middleware lets go), so
 // everything after it is optional ("Skip onboarding" on the profile step)
-// rail: false, no nav rail on desktop either (focus.vue)
-definePageMeta({ layout: "focus", rail: false });
+definePageMeta({ layout: "focus" });
 
 const { t } = useI18n();
 useHead({

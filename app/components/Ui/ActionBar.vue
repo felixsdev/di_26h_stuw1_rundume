@@ -54,14 +54,11 @@ onBeforeUnmount(() => {
 	>
 		<div
 			ref="bar"
-			class="fixed inset-x-0 bottom-0 z-20 bg-paper px-4 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))] transition-shadow duration-300 [clip-path:inset(-1rem_0_0_0)] motion-reduce:transition-none lg:left-(--side-width)"
+			class="fixed inset-x-0 bottom-0 z-20 space-y-2 bg-paper px-4 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))] transition-shadow duration-300 [clip-path:inset(-1rem_0_0_0)] motion-reduce:transition-none"
 			:class="moreBelow && 'shadow-bar'"
 			v-bind="$attrs"
 		>
-			<!-- Desktop: in the page's column, the bar right of the nav rail -->
-			<div class="page-column space-y-2">
-				<slot />
-			</div>
+			<slot />
 		</div>
 	</div>
 	<div

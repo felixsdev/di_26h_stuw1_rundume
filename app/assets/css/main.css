@@ -113,26 +113,6 @@
 	--sheet-peek: 2rem;
 	/* Page color, the header's background once scrolled (NavHeader) */
 	--page-bg: var(--color-cream);
-	/* Desktop (lg): width of the nav rail on the left, set by the layout root
-	   while it shows the rail (0 otherwise), and the width of the page column
-	   (page-column) */
-	--side-width: 0px;
-	--column: 40rem;
-	/* Desktop: the nav is a rail on the left, nothing at the bottom, so
-	   everything placed above the nav (sheet, map preview) sits at the bottom */
-	@variant lg {
-		--nav-height: 0px;
-	}
-}
-
-/* Desktop (lg): the page and the inside of every fixed bar (header, action
-   bar, composer, toast) in one centered column. The fixed bar itself starts
-   right of the rail (lg:left-(--side-width)). box-content: --column is the
-   width of the content, the element's own padding (main's px-4) comes on top,
-   so it lines up with a bar's row inside the bar's px-4. Below lg it does
-   nothing */
-@utility page-column {
-	@apply lg:mx-auto lg:box-content lg:max-w-(--column);
 }
 
 /* Hover and press for the whole app: hover grows a little, a press shrinks
@@ -180,47 +160,6 @@
 /* Small label above a field or control */
 @utility type-label {
 	@apply text-sm text-muted;
-}
-
-/* The category grid (Categories page and its skeleton): staggered columns,
-   every other column 32 px lower, more columns as the screen gets wider so
-   a card stays about 160–240 px (its icon fills it). 2 on phones, 3 from
-   480 px, 4 from md, 3 again from lg (the desktop column, page-column).
-   The page adds pb-8 for the lower column's last card.
-   :nth-child(n) resets the narrower rule (same specificity, comes later) */
-@utility staggered-grid {
-	@apply grid gap-4;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	& > :nth-child(even) {
-		translate: 0 --spacing(8);
-	}
-	@media (width >= 30rem) {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		& > :nth-child(n) {
-			translate: none;
-		}
-		& > :nth-child(3n + 2) {
-			translate: 0 --spacing(8);
-		}
-	}
-	@media (width >= 48rem) {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-		& > :nth-child(n) {
-			translate: none;
-		}
-		& > :nth-child(even) {
-			translate: 0 --spacing(8);
-		}
-	}
-	@media (width >= 64rem) {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		& > :nth-child(n) {
-			translate: none;
-		}
-		& > :nth-child(3n + 2) {
-			translate: 0 --spacing(8);
-		}
-	}
 }
 
 /* Rows that scroll sideways (chip rows) without showing a scrollbar */
