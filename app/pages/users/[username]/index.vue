@@ -22,10 +22,13 @@ useHead({
 	<div>
 		<!-- No space-y: its gap under the header row would add to the hero's
 		     negative margin -->
-		<!-- Back (to the map without in-app history, like /profile). Chat, friend button and
-		     Share sit in ProfileView's action bar. No bell or profile button: they
-		     belong to the main pages -->
-		<NavHeader back="/" transparent :profile="false" />
+		<!-- Back (to the map without in-app history, like /profile), the ⋯ menu
+		     (Report, Block) on the right. Chat, friend button and Share sit in
+		     ProfileView's action bar. No bell or profile button: they belong to
+		     the main pages -->
+		<NavHeader back="/" transparent :profile="false">
+			<ProfileMenu v-if="profile && !profile.isMe" :profile="profile" />
+		</NavHeader>
 		<UiAlert v-if="error" type="error" class="mt-4">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>

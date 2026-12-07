@@ -5,8 +5,9 @@
 // avatars and the count, links to the list), the next three activities they
 // joined and a bar at the bottom (in place of the nav): own profile Edit
 // profile and Share, other profiles Chat, the friend button and Share (icon
-// only, so three fit). Settings sit in the header (/profile). Other profiles
-// end with a Block row; once blocked, the bar only has Unblock and Share
+// only, so three fit). Settings sit in the header (/profile), Report and
+// Block in the header's ⋯ menu (ProfileMenu, other profiles). Once blocked,
+// the bar only has Unblock and Share
 const props = defineProps<{ profile: PublicProfile }>();
 
 const friendsUrl = computed(() => `${userUrl(props.profile.username)}/friends`);
@@ -40,17 +41,10 @@ const onFriend = () => {
 	removeOpen.value = true;
 };
 
-// Block (other profiles): the row at the end asks first in a popup. While
-// blocked, the action bar has Unblock instead of Chat and the friend button
-const { block, unblock } = useBlockActions();
+// Blocking happens in ProfileMenu (header). While blocked, the action bar
+// has Unblock instead of Chat and the friend button
+const { unblock } = useBlockActions();
 const { run: runBlock, pending: blockBusy, error: blockError } = useAction();
-const blockOpen = ref(false);
-
-const onBlock = () =>
-	runBlock(async () => {
-		await block(props.profile.username);
-		blockOpen.value = false;
-	});
 const onUnblock = () => runBlock(() => unblock(props.profile.username));
 
 const socials = computed(() =>
@@ -183,26 +177,11 @@ const socials = computed(() =>
 			</ul>
 		</section>
 
-		<!-- Quiet, at the end: a settings row, not an action in the bar -->
-		<ul
-			v-if="!profile.isMe && !profile.blocked"
-			class="rounded-card bg-paper px-4"
-		>
-			<UiSettingsRow
-				icon="nav:user-blocked"
-				blob="dot:lilac"
-				color="text-lilac"
-				@click="blockOpen = true"
-			>
-				{{ $t("profile.block.block", { username: profile.username }) }}
-			</UiSettingsRow>
-		</ul>
-
 		<UiActionBar fixed>
 			<UiAlert v-if="friendError" type="error" class="mb-2">
 				{{ friendError }}
 			</UiAlert>
-			<UiAlert v-if="blockError && !blockOpen" type="error" class="mb-2">
+			<UiAlert v-if="blockError" type="error" class="mb-2">
 				{{ blockError }}
 			</UiAlert>
 			<p v-if="profile.blocked" class="mb-2 text-sm text-muted">
@@ -304,34 +283,6 @@ const socials = computed(() =>
 								? $t("profile.friend.yesRemove")
 								: $t("profile.friend.yesTakeBack")
 						}}
-					</UiButton>
-				</div>
-			</div>
-		</UiDialog>
-
-		<UiDialog
-			v-model:open="blockOpen"
-			:title="$t('profile.block.title', { username: profile.username })"
-		>
-			<div class="space-y-4">
-				<p class="text-base">
-					{{ $t("profile.block.confirm", { username: profile.username }) }}
-				</p>
-				<UiAlert v-if="blockError" type="error">{{ blockError }}</UiAlert>
-				<div class="grid grid-cols-2 gap-2">
-					<UiButton
-						variant="secondary"
-						:disabled="blockBusy"
-						@click="blockOpen = false"
-					>
-						{{ $t("common.cancel") }}
-					</UiButton>
-					<UiButton
-						variant="danger-solid"
-						:disabled="blockBusy"
-						@click="onBlock"
-					>
-						{{ $t("profile.block.yesBlock") }}
 					</UiButton>
 				</div>
 			</div>

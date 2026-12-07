@@ -472,6 +472,10 @@
 			"yesTakeBack": "Yes, take back",
 			"accepting": "Accepting..."
 		},
+		"menu": {
+			"title": "More options"
+		},
+		"report": "Report {username}",
 		"block": {
 			"block": "Block {username}",
 			"unblock": "Unblock",

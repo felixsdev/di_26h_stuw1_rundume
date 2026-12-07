@@ -472,6 +472,10 @@
 			"yesTakeBack": "Ja, zurückziehen",
 			"accepting": "Wird angenommen..."
 		},
+		"menu": {
+			"title": "Weitere Optionen"
+		},
+		"report": "{username} melden",
 		"block": {
 			"block": "{username} blockieren",
 			"unblock": "Blockierung aufheben",
