@@ -48,6 +48,14 @@ const route = useRoute();
 const isActive = (tab: { to: string; section?: string }) =>
 	route.path === tab.to ||
 	(!!tab.section && route.path.startsWith(tab.section));
+
+// Tapping the tab you're on scrolls it back to the top (like native apps).
+// Smooth, unless reduced motion is on
+const scrollToTop = (tab: { to: string }) => {
+	if (route.path !== tab.to) return;
+	const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+	window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+};
 </script>
 
 <template>
@@ -80,6 +88,7 @@ const isActive = (tab: { to: string; section?: string }) =>
 					:to="tab.to"
 					class="group flex h-full flex-col items-center justify-center text-xs focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
 					:class="isActive(tab) ? 'font-bold text-ink' : 'text-muted'"
+					@click="scrollToTop(tab)"
 				>
 					<span
 						class="relative grid size-10 child-grow place-items-center group-active:scale-95 group-active:duration-100"
