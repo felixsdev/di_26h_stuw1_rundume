@@ -10,11 +10,11 @@
 // Docs: https://supabase.com/docs/guides/realtime/authorization
 //
 // Usage:
-//   const { chats, error } = await useChats();
+//   const { chats, error } = await useChats({ live: () => tab.value === "activities" });
 //   const { chat, error, send } = await useChat(() => route.params.slug);
-//   const { chats, error } = await useDirectChats();
+//   const { chats, error } = await useDirectChats({ live: () => … });
 //   const { chat, error, send } = await useDirectChat(() => route.params.username);
-//   const { groups, error } = await useGroupChats();
+//   const { groups, error } = await useGroupChats({ live: () => … });
 //   const { chat, error, send } = await useGroupChat(() => route.params.slug);
 
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
@@ -136,10 +136,11 @@ const listenToList = <
 	list: Ref<T[] | undefined>,
 	topicOf: (id: string) => string,
 	refresh: () => unknown,
+	live: () => boolean,
 ) => {
 	const seen = new Set<string>();
 	listenToTopics(
-		() => list.value?.map(({ id }) => topicOf(id)) ?? [],
+		() => (live() ? (list.value?.map(({ id }) => topicOf(id)) ?? []) : []),
 		(topic) => ({
 			onMessage: (payload) => {
 				const current = list.value;
@@ -158,18 +159,41 @@ const listenToList = <
 			},
 		}),
 	);
+	// The joins after it count as first ones again (no refresh each)
+	whenLiveAgain(live, () => {
+		seen.clear();
+		refresh();
+	});
 };
+
+// A list that didn't listen for a while (its tab was hidden) missed what came
+// meanwhile: load it again once it listens again. Call it before any await,
+// like listenToTopics
+const whenLiveAgain = (live: () => boolean, refresh: () => unknown) => {
+	if (!import.meta.client) return;
+	watch(live, (now, before) => {
+		if (now && before === false) refresh();
+	});
+};
+
+// Lists that keep a channel per entry (useChats, useGroupChats) or the
+// user's direct topic: only while live() is true, e.g. while their tab is
+// the one shown, so a page with tabs doesn't open channels for hidden ones
+type ListOptions = LoadOptions & { live?: () => boolean };
 
 // The chats of the logged-in user, latest message first. A new message moves
 // its chat to the top with that message
-export const useChats = async ({ lazy = true }: LoadOptions = {}) => {
+export const useChats = async ({
+	lazy = true,
+	live = () => true,
+}: ListOptions = {}) => {
 	const request = useFetch(dataKeys.chats.url, {
 		key: dataKeys.chats.key,
 		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
 	const { data: chats, refresh } = request;
-	listenToList(chats, chatTopic, refresh);
+	listenToList(chats, chatTopic, refresh, live);
 
 	await request;
 	return { chats, error: request.error };
@@ -216,7 +240,10 @@ const ownDirectTopic = () => {
 
 // The direct chats of the logged-in user, latest message first. A new
 // message moves its chat to the top (or adds it, the first one from someone)
-export const useDirectChats = async ({ lazy = true }: LoadOptions = {}) => {
+export const useDirectChats = async ({
+	lazy = true,
+	live = () => true,
+}: ListOptions = {}) => {
 	const request = useFetch(dataKeys.directChats.url, {
 		key: dataKeys.directChats.key,
 		lazy,
@@ -226,23 +253,31 @@ export const useDirectChats = async ({ lazy = true }: LoadOptions = {}) => {
 
 	// SUBSCRIBED again means the connection was lost: load what was missed
 	let seen = false;
-	listenToTopics(ownDirectTopic(), () => ({
-		onMessage: (payload) => {
-			const list = chats.value;
-			if (!list) return;
-			const { partner, message } = payload as DirectBroadcast;
-			const { body, username, createdAt } = message;
-			// Replaced, not changed in place: useFetch data is shallow
-			chats.value = [
-				{ partner, lastMessage: { body, username, createdAt } },
-				...list.filter((chat) => chat.partner.username !== partner.username),
-			];
-		},
-		onSubscribed: () => {
-			if (seen) refresh();
-			seen = true;
-		},
-	}));
+	const topics = ownDirectTopic();
+	listenToTopics(
+		() => (live() ? topics() : []),
+		() => ({
+			onMessage: (payload) => {
+				const list = chats.value;
+				if (!list) return;
+				const { partner, message } = payload as DirectBroadcast;
+				const { body, username, createdAt } = message;
+				// Replaced, not changed in place: useFetch data is shallow
+				chats.value = [
+					{ partner, lastMessage: { body, username, createdAt } },
+					...list.filter((chat) => chat.partner.username !== partner.username),
+				];
+			},
+			onSubscribed: () => {
+				if (seen) refresh();
+				seen = true;
+			},
+		}),
+	);
+	whenLiveAgain(live, () => {
+		seen = false;
+		refresh();
+	});
 
 	await request;
 	return { chats, error: request.error };
@@ -287,14 +322,17 @@ export const useDirectChat = async (username: MaybeRefOrGetter<string>) => {
 
 // The groups of the logged-in user, latest message first. A new message
 // moves its group to the top with that message
-export const useGroupChats = async ({ lazy = true }: LoadOptions = {}) => {
+export const useGroupChats = async ({
+	lazy = true,
+	live = () => true,
+}: ListOptions = {}) => {
 	const request = useFetch(dataKeys.groupChats.url, {
 		key: dataKeys.groupChats.key,
 		lazy,
 		getCachedData: staleWhileRevalidate,
 	});
 	const { data: groups, refresh } = request;
-	listenToList(groups, groupTopic, refresh);
+	listenToList(groups, groupTopic, refresh, live);
 
 	await request;
 	return { groups, error: request.error };

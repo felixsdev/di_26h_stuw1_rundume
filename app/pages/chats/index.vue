@@ -12,15 +12,23 @@ useHead({
 	title: () => t("nav.chats"),
 });
 
-const { chats, error } = await useChats();
-const { chats: directChats, error: directError } = await useDirectChats();
-const { groups, error: groupsError } = await useGroupChats();
+// Kept in the URL, so coming back to Chats opens the same tab
+const tab = useTab(["activities", "groups", "direct"]);
+
+// All three load, but only the tab shown listens for new messages (each
+// chat is its own Realtime channel); a tab opened again reloads its list
+const { chats, error } = await useChats({
+	live: () => tab.value === "activities",
+});
+const { chats: directChats, error: directError } = await useDirectChats({
+	live: () => tab.value === "direct",
+});
+const { groups, error: groupsError } = await useGroupChats({
+	live: () => tab.value === "groups",
+});
 
 // Taken on the server and reused in the browser, so the times match
 const now = useNow("chats");
-
-// Kept in the URL, so coming back to Chats opens the same tab
-const tab = useTab(["activities", "groups", "direct"]);
 const tabs = computed(() => [
 	{ value: "activities" as const, label: t("chat.tabs.activities") },
 	{ value: "groups" as const, label: t("chat.tabs.groups") },
