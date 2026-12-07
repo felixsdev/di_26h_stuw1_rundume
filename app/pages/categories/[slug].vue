@@ -6,7 +6,7 @@ const categoryName = useCategoryName();
 
 const route = useRoute();
 // Location and date filters, shared with Discover
-const { filter, matches, now } = useActivityFilter();
+const { filter, matches, now, clearFilter } = useActivityFilter();
 
 // Pass a getter, so the data is refetched when the slug changes.
 // [slug] matches a single route segment, so it is always a string
@@ -44,6 +44,11 @@ const shown = computed(() =>
 );
 const hiddenCount = computed(() => matching.value.length - shown.value.length);
 
+// Upcoming ones the filters hide: /categories counts them too, so say so
+const outsideFilter = computed(
+	() => (category.value?.activities.length ?? 0) - matching.value.length,
+);
+
 // A new filter (or category) starts collapsed again
 watch([filter, () => route.params.slug], () => (showAll.value = false));
 </script>
@@ -77,22 +82,17 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 				<FilterChips />
 			</div>
 
-			<!-- The results, pt-4 sets them apart from the filters. The empty
-			     text is read out when a filter changes it -->
+			<!-- The results, pt-4 sets them apart from the filters -->
 			<div class="space-y-3 pt-4">
-				<p
-					v-if="matching.length === 0"
-					class="text-base text-muted"
-					aria-live="polite"
-				>
-					{{
-						category.activities.length
-							? $t("categories.noMatch")
-							: $t("categories.noUpcoming")
-					}}
+				<p v-if="category.activities.length === 0" class="text-base text-muted">
+					{{ $t("categories.noUpcoming") }}
 				</p>
 				<!-- Soonest first (the API's order), by day -->
-				<ActivityDayList v-else :activities="shown" :now="now">
+				<ActivityDayList
+					v-if="matching.length > 0"
+					:activities="shown"
+					:now="now"
+				>
 					<UiButton
 						v-if="hiddenCount > 0"
 						class="w-full"
@@ -102,6 +102,16 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 						<Icon name="nav:chevron-down" class="size-5" />
 					</UiButton>
 				</ActivityDayList>
+				<!-- The ones the filters hide, read out when a filter changes
+				     the count -->
+				<div v-if="outsideFilter > 0" class="space-y-3">
+					<p class="text-base text-muted" aria-live="polite">
+						{{ $t("categories.outsideFilter", outsideFilter) }}
+					</p>
+					<UiButton class="w-full" @click="clearFilter">
+						{{ $t("categories.showAll") }}
+					</UiButton>
+				</div>
 			</div>
 
 			<UiNudgeCard

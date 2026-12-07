@@ -627,7 +627,8 @@
 	},
 	"categories": {
 		"empty": "Noch keine Kategorien.",
-		"noMatch": "Hier passt nichts zu deinen Filtern.",
+		"outsideFilter": "{n} Aktivität ausserhalb deiner Filter | {n} Aktivitäten ausserhalb deiner Filter",
+		"showAll": "Alle zeigen",
 		"noUpcoming": "Keine kommenden Aktivitäten in dieser Kategorie.",
 		"showMore": "{count} weitere zeigen",
 		"nudgeTitle": "Nichts Passendes dabei?",

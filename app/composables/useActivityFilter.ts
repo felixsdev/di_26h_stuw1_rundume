@@ -59,6 +59,11 @@ export const useActivityFilter = () => {
 		filter.value = { ...filter.value, when, day: null };
 	};
 
+	// Anywhere, any date (the radius stays for the next place)
+	const clearFilter = () => {
+		filter.value = { ...filter.value, place: null, when: null, day: null };
+	};
+
 	return {
 		filter,
 		now,
@@ -66,6 +71,7 @@ export const useActivityFilter = () => {
 		placeLabel,
 		dateLabel,
 		pickWhen,
+		clearFilter,
 	};
 };
 
