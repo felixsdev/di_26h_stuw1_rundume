@@ -38,9 +38,10 @@ export const loadNotifications = async (
 		Date.now() - NOTIFICATIONS_DAYS * 24 * 60 * 60 * 1000,
 	).toISOString();
 
+	// Each list at most NOTIFICATIONS_LIMIT, newest first (the same limits
+	// as notification_count, Supabase project, the bell's count)
 	const [
 		seen,
-		dismissed,
 		friendRequests,
 		friendAnswers,
 		joinRequests,
@@ -54,16 +55,14 @@ export const loadNotifications = async (
 			.eq("id", userId)
 			.single(),
 		supabase
-			.from("notification_dismissals")
-			.select("key")
-			.eq("user_id", userId),
-		supabase
 			.from("friendships")
 			.select(
 				`id, created_at, requester:profiles!friendships_requester_id_fkey(${PROFILE})`,
 			)
 			.eq("addressee_id", userId)
-			.eq("status", "pending"),
+			.eq("status", "pending")
+			.order("created_at", { ascending: false })
+			.limit(NOTIFICATIONS_LIMIT),
 		supabase
 			.from("friendships")
 			.select(
@@ -82,7 +81,9 @@ export const loadNotifications = async (
 			)
 			.eq("status", "pending")
 			.eq("activities.user_id", userId)
-			.gt("activities.starts_at", now),
+			.gt("activities.starts_at", now)
+			.order("created_at", { ascending: false })
+			.limit(NOTIFICATIONS_LIMIT),
 		supabase
 			.from("activity_participants")
 			.select(
@@ -99,7 +100,9 @@ export const loadNotifications = async (
 				`id, created_at, inviter:profiles!group_invites_inviter_id_fkey(${PROFILE}), groups(${GROUP})`,
 			)
 			.eq("invitee_id", userId)
-			.eq("status", "pending"),
+			.eq("status", "pending")
+			.order("created_at", { ascending: false })
+			.limit(NOTIFICATIONS_LIMIT),
 		supabase
 			.from("group_invites")
 			.select(
@@ -114,7 +117,6 @@ export const loadNotifications = async (
 
 	for (const result of [
 		seen,
-		dismissed,
 		friendRequests,
 		friendAnswers,
 		joinRequests,
@@ -212,7 +214,20 @@ export const loadNotifications = async (
 		),
 	];
 
-	const hidden = new Set(dismissed.data!.map((row) => row.key));
+	// Removed ones. A notification is removed after it appeared, so only
+	// removals since the oldest one here can match (the table keeps every
+	// key ever removed)
+	if (!items.length) return [];
+	const oldest = new Date(
+		Math.min(...items.map((it) => Date.parse(it.at))),
+	).toISOString();
+	const { data: dismissed, error } = await supabase
+		.from("notification_dismissals")
+		.select("key")
+		.eq("user_id", userId)
+		.gte("created_at", oldest);
+	if (error) throw dbError(error);
+	const hidden = new Set(dismissed.map((row) => row.key));
 	return items
 		.filter((it) => !hidden.has(it.key))
 		.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
