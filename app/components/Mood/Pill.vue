@@ -6,7 +6,7 @@
 // - Tap: jumps to the tapped level (the pill is split into equal bands).
 // - Pressed it grows a little, past the ends it stretches like rubber and
 //   springs back. Let go with a flick and it lands where the swing points.
-// - Every new level: the icon hops and the phone ticks (haptics).
+// - Every new level: the icon hops and the phone ticks (haptic.ts).
 // - Keyboard and screen readers: a hidden range input.
 // - prefers-reduced-motion: no press, no hop, no overshoot.
 // readonly: the same pill, shown only.
@@ -73,32 +73,6 @@ type Drag = {
 	speed: number;
 };
 let drag: Drag | null = null;
-
-// Haptics. Android: navigator.vibrate. iOS Safari 17.4+: toggling a hidden
-// switch checkbox ticks the Taptic Engine (ticks while dragging may not always
-// arrive, the one on release does)
-let switchLabel: HTMLLabelElement | null = null;
-const haptic = () => {
-	try {
-		if (typeof navigator.vibrate === "function") {
-			navigator.vibrate(8);
-			return;
-		}
-		if (!switchLabel) {
-			switchLabel = document.createElement("label");
-			const input = document.createElement("input");
-			input.type = "checkbox";
-			input.setAttribute("switch", "");
-			switchLabel.appendChild(input);
-			switchLabel.style.display = "none";
-			switchLabel.setAttribute("aria-hidden", "true");
-			document.body.appendChild(switchLabel);
-		}
-		switchLabel.click();
-	} catch {
-		// Haptics are a bonus, never needed
-	}
-};
 
 // Soft stretch that never passes MAX_STRETCH
 const rubber = (x: number) =>
@@ -289,7 +263,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
 	if (frameId) cancelAnimationFrame(frameId);
-	switchLabel?.remove();
 });
 
 // Stretching makes the pill longer and a bit thinner, from the other end
