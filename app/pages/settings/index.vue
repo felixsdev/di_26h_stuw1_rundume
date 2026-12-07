@@ -58,6 +58,44 @@ const onDeleteAccount = () =>
 <template>
 	<div class="space-y-4">
 		<NavHeader back="/profile" :title="$t('settings.title')" :profile="false" />
+
+		<!-- Dialogs right under the header: closed, they still count as children,
+		     and after the content the stack's last gap would add to the 24 px at
+		     the end of the page -->
+		<UiDialog v-model:open="languageOpen" :title="$t('settings.language')">
+			<div class="space-y-4">
+				<div class="rounded-card bg-paper px-4">
+					<UiRadioList
+						v-model="chosenLanguage"
+						:label="$t('settings.language')"
+						:options="languageOptions"
+					/>
+				</div>
+				<UiAlert v-if="languageError" type="error">{{ languageError }}</UiAlert>
+			</div>
+		</UiDialog>
+
+		<UiDialog v-model:open="deleteOpen" :title="$t('settings.deleteAccount')">
+			<div class="space-y-4">
+				<p class="text-base">
+					{{ $t("settings.deleteConfirm") }}
+				</p>
+				<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>
+				<div class="grid grid-cols-2 gap-2">
+					<UiButton :disabled="deleting" @click="deleteOpen = false">
+						{{ $t("common.cancel") }}
+					</UiButton>
+					<UiButton
+						variant="danger-solid"
+						:disabled="deleting"
+						@click="onDeleteAccount"
+					>
+						{{ deleting ? $t("common.deleting") : $t("common.yesDelete") }}
+					</UiButton>
+				</div>
+			</div>
+		</UiDialog>
+
 		<div class="space-y-8">
 			<UiSettingsGroup :title="$t('settings.general')">
 				<UiSettingsRow
@@ -161,39 +199,5 @@ const onDeleteAccount = () =>
 				</UiSettingsRow>
 			</UiSettingsGroup>
 		</div>
-
-		<UiDialog v-model:open="languageOpen" :title="$t('settings.language')">
-			<div class="space-y-4">
-				<div class="rounded-card bg-paper px-4">
-					<UiRadioList
-						v-model="chosenLanguage"
-						:label="$t('settings.language')"
-						:options="languageOptions"
-					/>
-				</div>
-				<UiAlert v-if="languageError" type="error">{{ languageError }}</UiAlert>
-			</div>
-		</UiDialog>
-
-		<UiDialog v-model:open="deleteOpen" :title="$t('settings.deleteAccount')">
-			<div class="space-y-4">
-				<p class="text-base">
-					{{ $t("settings.deleteConfirm") }}
-				</p>
-				<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>
-				<div class="grid grid-cols-2 gap-2">
-					<UiButton :disabled="deleting" @click="deleteOpen = false">
-						{{ $t("common.cancel") }}
-					</UiButton>
-					<UiButton
-						variant="danger-solid"
-						:disabled="deleting"
-						@click="onDeleteAccount"
-					>
-						{{ deleting ? $t("common.deleting") : $t("common.yesDelete") }}
-					</UiButton>
-				</div>
-			</div>
-		</UiDialog>
 	</div>
 </template>

@@ -67,30 +67,10 @@ const onDelete = () =>
 			:title="$t('group.editTitle')"
 			:profile="false"
 		/>
-		<UiAlert v-if="photoFailed" type="warning">
-			{{ $t("group.photoFailed") }}
-		</UiAlert>
 
-		<UiAlert v-if="loadError" type="error">
-			{{ apiErrorMessage(loadError) }}
-		</UiAlert>
-		<UiAlert v-else-if="!owned" type="error">
-			{{ $t("group.onlyOwnerEdit") }}
-		</UiAlert>
-
-		<GroupForm
-			v-else
-			:initial="initial"
-			:initial-photo="owned.photo"
-			:submit-label="$t('activity.saveChanges')"
-			:loading-label="$t('common.saving')"
-			:save="save"
-		>
-			<UiButton class="w-full" @click="deleteOpen = true">
-				{{ $t("group.delete") }}
-			</UiButton>
-		</GroupForm>
-
+		<!-- Dialogs right under the header: closed, they still count as children,
+		     and after the content the stack's last gap would add to the 24 px at
+		     the end of the page -->
 		<UiDialog v-model:open="deleteOpen" :title="$t('group.delete')">
 			<div class="space-y-4">
 				<p v-if="hasActivities" class="text-base">
@@ -121,5 +101,29 @@ const onDelete = () =>
 				</div>
 			</div>
 		</UiDialog>
+
+		<UiAlert v-if="photoFailed" type="warning">
+			{{ $t("group.photoFailed") }}
+		</UiAlert>
+
+		<UiAlert v-if="loadError" type="error">
+			{{ apiErrorMessage(loadError) }}
+		</UiAlert>
+		<UiAlert v-else-if="!owned" type="error">
+			{{ $t("group.onlyOwnerEdit") }}
+		</UiAlert>
+
+		<GroupForm
+			v-else
+			:initial="initial"
+			:initial-photo="owned.photo"
+			:submit-label="$t('activity.saveChanges')"
+			:loading-label="$t('common.saving')"
+			:save="save"
+		>
+			<UiButton class="w-full" @click="deleteOpen = true">
+				{{ $t("group.delete") }}
+			</UiButton>
+		</GroupForm>
 	</div>
 </template>

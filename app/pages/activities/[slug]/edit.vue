@@ -74,6 +74,31 @@ const onDelete = () =>
 			:title="$t('activity.editTitle')"
 			:profile="false"
 		/>
+
+		<!-- Dialogs right under the header: closed, they still count as children,
+		     and after the content the stack's last gap would add to the 24 px at
+		     the end of the page -->
+		<UiDialog v-model:open="deleteOpen" :title="$t('activity.delete')">
+			<div class="space-y-4">
+				<p class="text-base">
+					{{ $t("activity.deleteConfirm") }}
+				</p>
+				<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>
+				<div class="grid grid-cols-2 gap-2">
+					<UiButton :disabled="deleting" @click="deleteOpen = false">
+						{{ $t("common.cancel") }}
+					</UiButton>
+					<UiButton
+						variant="danger-solid"
+						:disabled="deleting"
+						@click="onDelete"
+					>
+						{{ deleting ? $t("common.deleting") : $t("common.yesDelete") }}
+					</UiButton>
+				</div>
+			</div>
+		</UiDialog>
+
 		<UiAlert v-if="photoFailed" type="warning">
 			{{ $t("activity.photoFailed") }}
 		</UiAlert>
@@ -111,26 +136,5 @@ const onDelete = () =>
 				$t("activity.delete")
 			}}</UiButton>
 		</ActivityForm>
-
-		<UiDialog v-model:open="deleteOpen" :title="$t('activity.delete')">
-			<div class="space-y-4">
-				<p class="text-base">
-					{{ $t("activity.deleteConfirm") }}
-				</p>
-				<UiAlert v-if="deleteError" type="error">{{ deleteError }}</UiAlert>
-				<div class="grid grid-cols-2 gap-2">
-					<UiButton :disabled="deleting" @click="deleteOpen = false">
-						{{ $t("common.cancel") }}
-					</UiButton>
-					<UiButton
-						variant="danger-solid"
-						:disabled="deleting"
-						@click="onDelete"
-					>
-						{{ deleting ? $t("common.deleting") : $t("common.yesDelete") }}
-					</UiButton>
-				</div>
-			</div>
-		</UiDialog>
 	</div>
 </template>
