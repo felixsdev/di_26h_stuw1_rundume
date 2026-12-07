@@ -3,9 +3,24 @@
 // how a saved message reaches who has the chat open (broadcast)
 // Usage:
 //   .select(CHAT_MESSAGE_COLUMNS) … rows.map(toChatMessage)
+//   const after = messagesAfter(event);
 //   await broadcast(chatTopic(activity.id), message);
 //   const me = await ownUsername(user.sub);
 //   lastMessage: toLastMessage(message), … chats.sort(byLastMessage(fallback))
+
+import type { H3Event } from "h3";
+
+// ?after=<createdAt of the newest message the page has>, for catching up
+// after (re)subscribing: only messages newer than that, oldest first. The
+// string goes to the query as sent (it keeps the database's microseconds);
+// anything that isn't a date counts as none (the latest messages)
+// Usage: const after = messagesAfter(event);
+export const messagesAfter = (event: H3Event) => {
+	const after = getQuery(event).after;
+	return typeof after === "string" && !Number.isNaN(Date.parse(after))
+		? after
+		: null;
+};
 
 export const CHAT_MESSAGE_COLUMNS =
 	"id, body, created_at, profiles(username, photo_path, thumb_path)" as const;

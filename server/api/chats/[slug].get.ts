@@ -5,14 +5,20 @@
 export default defineEventHandler(async (event): Promise<ChatDetail> => {
 	const { user, activity, joinedAt } = await requireChatMember(event);
 
+	// ?after: only newer messages, oldest first (catching up, useChat).
+	// Else the latest, newest first for the limit
+	const after = messagesAfter(event);
+	const query = supabase
+		.from("chat_messages")
+		.select(CHAT_MESSAGE_COLUMNS)
+		.eq("activity_id", activity.id);
+
 	// Independent of each other, so both run at the same time
 	const [messages, me] = await Promise.all([
-		supabase
-			.from("chat_messages")
-			.select(CHAT_MESSAGE_COLUMNS)
-			.eq("activity_id", activity.id)
-			.order("created_at", { ascending: false })
-			.limit(CHAT_MESSAGES_LIMIT),
+		(after
+			? query.gt("created_at", after).order("created_at", { ascending: true })
+			: query.order("created_at", { ascending: false })
+		).limit(CHAT_MESSAGES_LIMIT),
 		ownUsername(user.sub),
 	]);
 	if (messages.error) throw dbError(messages.error);
@@ -28,7 +34,9 @@ export default defineEventHandler(async (event): Promise<ChatDetail> => {
 		me,
 		joinedAt,
 		isOwner: user_id === user.sub,
-		// Loaded newest first (for the limit), shown oldest first
-		messages: messages.data.reverse().map(toChatMessage),
+		// Shown oldest first (the latest were loaded newest first)
+		messages: (after ? messages.data : messages.data.reverse()).map(
+			toChatMessage,
+		),
 	};
 });

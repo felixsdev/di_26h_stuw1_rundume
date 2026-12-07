@@ -126,6 +126,29 @@ const appendMessage = <T extends { messages: ChatMessage[] }>(
 	chat.value = { ...current, messages: [...current.messages, message] };
 };
 
+// Once listening (also the first time, and again after a lost connection):
+// loads only what came after the newest message shown (?after=), so nothing
+// between loading and listening is missed. Without messages yet the whole
+// chat loads again (it's small then). Failures only show in the console:
+// the chat still updates live, and fully on the next load
+const catchUp = async <T extends { messages: ChatMessage[] }>(
+	chat: Ref<T | undefined>,
+	url: string,
+	refresh: () => unknown,
+) => {
+	const newest = chat.value?.messages.at(-1);
+	if (!chat.value) return;
+	if (!newest) return refresh();
+	try {
+		const { messages } = await $fetch<{ messages: ChatMessage[] }>(url, {
+			query: { after: newest.createdAt },
+		});
+		for (const message of messages) appendMessage(chat, message);
+	} catch (error) {
+		console.error(error);
+	}
+};
+
 // Keeps a list of chats (activities or groups, by id) live: a new message
 // moves its entry to the top with that message. Entries listened to before:
 // SUBSCRIBED again means the connection was lost, so the list loads what was
@@ -213,8 +236,9 @@ export const useChat = async (slug: MaybeRefOrGetter<string>) => {
 		() => (chat.value ? [chatTopic(chat.value.activity.id)] : []),
 		() => ({
 			onMessage: (payload) => appendMessage(chat, payload as ChatMessage),
-			// Also the first time: loads what came between loading and listening
-			onSubscribed: () => refresh(),
+			// Also the first time: what came between loading and listening
+			onSubscribed: () =>
+				catchUp(chat, dataKeys.chat(toValue(slug)).url, refresh),
 		}),
 	);
 
@@ -302,8 +326,8 @@ export const useDirectChat = async (username: MaybeRefOrGetter<string>) => {
 			if (partner.username === chat.value?.partner.username)
 				appendMessage(chat, message);
 		},
-		// Also the first time: loads what came between loading and listening
-		onSubscribed: () => refresh(),
+		// Also the first time: what came between loading and listening
+		onSubscribed: () => catchUp(chat, path(), refresh),
 	}));
 
 	await request;
@@ -354,8 +378,8 @@ export const useGroupChat = async (slug: MaybeRefOrGetter<string>) => {
 		() => (chat.value ? [groupTopic(chat.value.groupId)] : []),
 		() => ({
 			onMessage: (payload) => appendMessage(chat, payload as ChatMessage),
-			// Also the first time: loads what came between loading and listening
-			onSubscribed: () => refresh(),
+			// Also the first time: what came between loading and listening
+			onSubscribed: () => catchUp(chat, path(), refresh),
 		}),
 	);
 
