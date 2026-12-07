@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// Stays alive while another tab is open (useTabPage)
+definePageMeta({ keepalive: true, scrollToTop: false });
+useTabPage([dataKeys.categories.key]);
+
 // Tilted cards in two staggered columns
 // Category names in the app's language
 const categoryName = useCategoryName();

@@ -4,8 +4,10 @@
 // groups they're in; New group and Discover groups lead to their own pages)
 // and Direct (one per person, started from their profile). Latest message
 // first. The search filters the chats by name and last message.
-// ?tab=groups / ?tab=direct opens that tab
-definePageMeta({ middleware: "auth" });
+// ?tab=groups / ?tab=direct opens that tab. Stays alive while another tab
+// of the bottom nav is open (useTabPage)
+definePageMeta({ middleware: "auth", keepalive: true, scrollToTop: false });
+const { active } = useTabPage();
 
 const { t } = useI18n();
 useHead({
@@ -16,15 +18,16 @@ useHead({
 const tab = useTab(["activities", "groups", "direct"]);
 
 // All three load, but only the tab shown listens for new messages (each
-// chat is its own Realtime channel); a tab opened again reloads its list
+// chat is its own Realtime channel), and none while the page is hidden; a
+// tab shown again reloads its list
 const { chats, error } = await useChats({
-	live: () => tab.value === "activities",
+	live: () => active.value && tab.value === "activities",
 });
 const { chats: directChats, error: directError } = await useDirectChats({
-	live: () => tab.value === "direct",
+	live: () => active.value && tab.value === "direct",
 });
 const { groups, error: groupsError } = await useGroupChats({
-	live: () => tab.value === "groups",
+	live: () => active.value && tab.value === "groups",
 });
 
 // Taken on the server and reused in the browser, so the times match

@@ -1,6 +1,8 @@
 <script setup lang="ts">
-// Only for logged-in users, see app/middleware/auth.ts
-definePageMeta({ middleware: "auth" });
+// Only for logged-in users, see app/middleware/auth.ts. Stays alive while
+// another tab is open (useTabPage)
+definePageMeta({ middleware: "auth", keepalive: true, scrollToTop: false });
+useTabPage([dataKeys.calendar.key]);
 
 const { t } = useI18n();
 useHead({

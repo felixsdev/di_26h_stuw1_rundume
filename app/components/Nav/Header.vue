@@ -43,6 +43,13 @@ onMounted(() => {
 	window.addEventListener("scroll", onScroll, { passive: true });
 });
 onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
+// A tab page kept alive (useTabPage): no listening while it's hidden, and
+// the shadow follows its own scroll again once it's back
+onActivated(() => {
+	onScroll();
+	window.addEventListener("scroll", onScroll, { passive: true });
+});
+onDeactivated(() => window.removeEventListener("scroll", onScroll));
 </script>
 
 <template>

@@ -1,4 +1,8 @@
 <script setup lang="ts">
+// Stays alive while another tab is open (useTabPage)
+definePageMeta({ keepalive: true, scrollToTop: false });
+useTabPage([dataKeys.activityMap.key]);
+
 const { t } = useI18n();
 useHead({
 	title: () => t("nav.discover"),
