@@ -4,8 +4,10 @@ definePageMeta({ keepalive: true, scrollToTop: false });
 useTabPage([dataKeys.activityMap.key]);
 
 const { t } = useI18n();
+// What it's found by in search (docs/SEO.md); the bottom nav still says
+// "Entdecken". The description is the app's default (app.vue)
 useHead({
-	title: () => t("nav.discover"),
+	title: () => t("seo.homeTitle"),
 });
 
 const { points, error } = await useActivityMap();
@@ -109,7 +111,7 @@ watch(filterOpen, (open) => {
 		<div class="relative space-y-4">
 			<!-- Filters instead of a title, so the page heading is for screen
 			     readers only. transparent: the map shows through -->
-			<h1 class="sr-only">{{ $t("nav.discover") }}</h1>
+			<h1 class="sr-only">{{ $t("seo.homeTitle") }}</h1>
 			<NavHeader filters transparent />
 			<UiAlert v-if="error" type="error">
 				{{ apiErrorMessage(error) }}
