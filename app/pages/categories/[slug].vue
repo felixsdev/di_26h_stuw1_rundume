@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Title with the category icon on its left, the big icon below it, then the
-// location pill, a row of date chips and a list of paper activity cards
+// Title with the category icon on its left, below it the location pill, a row
+// of date chips and a list of paper activity cards
 // Category names in the app's language
 const categoryName = useCategoryName();
 
@@ -61,15 +61,6 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 		</UiAlert>
 
 		<template v-else-if="category">
-			<!-- The category icon again, big, on the right -->
-			<div class="flex justify-end">
-				<CategoryIcon
-					:slug="category.slug"
-					:icon="category.icon"
-					class="size-36 shrink-0 rotate-3"
-				/>
-			</div>
-
 			<!-- Location pill and date chips (same state as the date panel on
 			     Discover) -->
 			<div class="space-y-3">
