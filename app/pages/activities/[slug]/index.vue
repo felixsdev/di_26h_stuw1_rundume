@@ -368,7 +368,11 @@ const onLeave = () => {
 					<div class="rounded-card bg-paper px-4 py-2">
 						<ActivityInfoRow icon="nav:calendar" :title="dateLine">
 							<UiTag v-if="activity.isOver" type="dark">{{
-								$t("activity.started")
+								$t(
+									activity.isFinished
+										? "activity.finished"
+										: "activity.started",
+								)
 							}}</UiTag>
 							<!-- A plain link to the .ics file: the browser hands it to the
 							     device's calendar app (not a route, so no NuxtLink) -->
@@ -586,7 +590,11 @@ const onLeave = () => {
 								aria-hidden="true"
 							/>
 							<template v-if="activity.isOver">{{
-								$t("activity.started")
+								$t(
+									activity.isFinished
+										? "activity.finished"
+										: "activity.started",
+								)
 							}}</template>
 							<template v-else-if="activity.full">{{
 								$t("activity.spots.full")

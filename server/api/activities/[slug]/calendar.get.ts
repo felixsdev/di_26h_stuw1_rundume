@@ -4,9 +4,6 @@
 // may see it is checked there (404 otherwise)
 // Docs: https://nuxt.com/docs/4.x/directory-structure/server
 
-// Without an end time the event is one hour long
-const DEFAULT_LENGTH_MS = 60 * 60 * 1000;
-
 export default defineEventHandler(async (event) => {
 	// The router only matches this route with a slug
 	const slug = getRouterParam(event, "slug")!;
@@ -16,9 +13,8 @@ export default defineEventHandler(async (event) => {
 
 	const url = new URL(`/activities/${activity.slug}`, getRequestURL(event));
 	const starts = new Date(activity.starts_at);
-	const ends = activity.ends_at
-		? new Date(activity.ends_at)
-		: new Date(starts.getTime() + DEFAULT_LENGTH_MS);
+	// Without an end time the event is one hour long
+	const ends = activityEnd(activity.starts_at, activity.ends_at);
 
 	setResponseHeader(event, "Content-Type", "text/calendar; charset=utf-8");
 	setResponseHeader(

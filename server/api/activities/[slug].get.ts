@@ -49,6 +49,8 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 	} = data;
 	const isOwner = !!user && user.sub === user_id;
 	const isOver = Date.parse(activity.starts_at) <= Date.now();
+	const isFinished =
+		activityEnd(activity.starts_at, activity.ends_at).getTime() <= Date.now();
 
 	// Logged out (also search engines): a started activity is gone, so who
 	// went there doesn't stay public
@@ -69,6 +71,7 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 		photo: photoUrl(photo_path),
 		isOwner,
 		isOver,
+		isFinished,
 		// Only when the viewer can open the group: they're in it, or it's public
 		group:
 			groups && group_id && (groups.is_public || memberOf.has(group_id))

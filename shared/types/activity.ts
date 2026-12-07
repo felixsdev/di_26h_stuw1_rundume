@@ -113,6 +113,8 @@ export type ActivityDetail = Pick<
 	// It has started: nobody can join, the owner can't change it anymore.
 	// Decided on the server, so the server-rendered page and the browser agree
 	isOver: boolean;
+	// It has ended (ends_at, else an hour after the start: activityEnd)
+	isFinished: boolean;
 	// True if the logged-in user created it (the owner id itself is not sent)
 	isOwner: boolean;
 	categories: CategorySummary[];

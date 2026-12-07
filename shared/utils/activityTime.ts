@@ -229,3 +229,13 @@ export const formatDayHeading = (
 	if (day === addDays(today, 1)) return locale.tomorrow;
 	return dateWords(iso, day.slice(0, 4) !== today.slice(0, 4), locale);
 };
+
+// Without an end time an activity counts as one hour long (calendar export,
+// "Finished" tag)
+const DEFAULT_LENGTH_MS = 60 * 60 * 1000;
+
+// When it ends: ends_at, else an hour after the start
+export const activityEnd = (startsAt: string, endsAt: string | null) =>
+	new Date(
+		endsAt ? Date.parse(endsAt) : Date.parse(startsAt) + DEFAULT_LENGTH_MS,
+	);
