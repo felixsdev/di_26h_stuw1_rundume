@@ -5,7 +5,7 @@
 // tap swaps it (file picker or icon popup), the × in the corner removes it. A picked photo is shrunk right away
 // (utils/resizePhoto.ts); the form uploads it on submit.
 // cover: which one is shown and saved (null = none chosen yet).
-// photo: PhotoChange (undefined = keep the saved one, Blob = new).
+// photo: PhotoChange (undefined = keep the saved one, else new).
 // current: URL of the saved photo (null = none)
 // Usage: <ActivityCoverField v-model:cover="cover" v-model:photo="photo" v-model:icon="icon" :current="initialPhoto" />
 const props = withDefaults(defineProps<{ current?: string | null }>(), {

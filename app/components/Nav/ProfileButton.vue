@@ -31,7 +31,7 @@ const hidden = computed(() =>
 		<UiAvatar
 			v-if="profile?.username"
 			:name="profile.username"
-			:photo="profile.photo"
+			:photo="profile.thumb"
 			class="size-11 text-base ring-2 ring-ink"
 		/>
 		<!-- Before onboarding there is no username yet -->

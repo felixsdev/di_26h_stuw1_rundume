@@ -31,8 +31,7 @@ const { t } = useI18n();
 const onSubmit = async () => {
 	// A new photo picked, or the saved one kept
 	const hasPhoto =
-		photo.value instanceof Blob ||
-		(photo.value === undefined && !!props.initialPhoto);
+		!!photo.value || (photo.value === undefined && !!props.initialPhoto);
 	if (
 		(cover.value === "photo" && !hasPhoto) ||
 		(cover.value === "icon" && !icon.value) ||

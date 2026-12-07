@@ -1,3 +1,4 @@
 // What a photo field (UiPhotoInput) changed, for saving: undefined = nothing,
-// null = remove the photo, a Blob = the new photo (already resized)
-export type PhotoChange = Blob | null | undefined;
+// null = remove the photo, else the new photo and its thumbnail (already
+// resized, app/utils/resizePhoto.ts)
+export type PhotoChange = { photo: Blob; thumb: Blob } | null | undefined;

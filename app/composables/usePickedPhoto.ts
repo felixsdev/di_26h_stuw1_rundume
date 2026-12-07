@@ -18,7 +18,7 @@ export const usePickedPhoto = (photo: Ref<PhotoChange>) => {
 		photo,
 		(change) => {
 			release();
-			pickedUrl.value = change ? URL.createObjectURL(change) : null;
+			pickedUrl.value = change ? URL.createObjectURL(change.photo) : null;
 		},
 		{ immediate: true },
 	);

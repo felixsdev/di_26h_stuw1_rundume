@@ -94,7 +94,9 @@ export const useProfileActions = () => {
 	// Only the fields given are changed. Refreshes the loaded profile, so the
 	// profile page shows the new values. Public profiles seen before are
 	// dropped (one may be the user's own), so they load fresh next time
-	const updateProfile = async (changes: Partial<Omit<Profile, "photo">>) => {
+	const updateProfile = async (
+		changes: Partial<Omit<Profile, "photo" | "thumb">>,
+	) => {
 		await $fetch("/api/profile", { method: "PATCH", body: changes });
 		if (changes.username) onboardedUser.value = user.value?.sub ?? null;
 		await refreshProfiles();

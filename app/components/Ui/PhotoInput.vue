@@ -4,7 +4,7 @@
 // on its corner removes it. A picked photo is shrunk right away
 // (usePickedPhoto); the page uploads it on submit. The activity cover has
 // its own field (ActivityCoverField).
-// v-model is a PhotoChange: undefined = unchanged, null = remove, Blob = new.
+// v-model is a PhotoChange: undefined = unchanged, null = remove, else new.
 // current: URL of the saved photo (null = none)
 // Usage: <UiPhotoInput v-model="photo" :current="profile.photo" />
 const props = withDefaults(defineProps<{ current?: string | null }>(), {
