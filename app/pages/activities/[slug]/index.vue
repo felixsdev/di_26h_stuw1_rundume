@@ -5,7 +5,7 @@
 // the page has no bottom nav (focus layout).
 // Join requests are answered on /notifications (the bell)
 // Dates in the app's language
-const { formatActivityWhen } = useDates();
+const { formatActivityWhen, formatActivityTime } = useDates();
 
 const route = useRoute();
 
@@ -28,6 +28,66 @@ const { t } = useI18n();
 useHead({
 	title: () => activity.value?.name,
 });
+
+// For search results and link previews (docs/SEO.md). Logged out, the page
+// shows no people (activities/[slug].get.ts), so neither do these.
+// The date as words, not "Tomorrow": search results and previews are kept for
+// a while. Cut to about what a search result shows
+const url = useRequestURL();
+const summary = computed(() => {
+	const a = activity.value;
+	if (!a) return undefined;
+	const text = [formatActivityTime(a.starts_at, a.ends_at), a.description]
+		.filter(Boolean)
+		.join(" · ");
+	return text.length > 155 ? `${text.slice(0, 154).trimEnd()}…` : text;
+});
+useSeoMeta({
+	description: () => summary.value,
+	ogTitle: () => activity.value?.name,
+	ogDescription: () => summary.value,
+	ogImage: () => activity.value?.photo ?? undefined,
+	twitterCard: () =>
+		activity.value?.photo ? "summary_large_image" : "summary",
+});
+// Event data for search engines, only while it can still be joined.
+// Escaped "<": the description must not end the script tag
+// Docs: https://developers.google.com/search/docs/appearance/structured-data/event
+const eventData = computed(() => {
+	const a = activity.value;
+	if (!a || a.isOver) return null;
+	return JSON.stringify({
+		"@context": "https://schema.org",
+		"@type": "Event",
+		name: a.name,
+		description: a.description || undefined,
+		startDate: a.starts_at,
+		endDate: a.ends_at ?? undefined,
+		image: a.photo ?? undefined,
+		url: `${url.origin}/activities/${slug()}`,
+		eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+		eventStatus: "https://schema.org/EventScheduled",
+		location:
+			a.lat == null || a.lng == null
+				? undefined
+				: {
+						"@type": "Place",
+						geo: {
+							"@type": "GeoCoordinates",
+							latitude: a.lat,
+							longitude: a.lng,
+						},
+					},
+	}).replaceAll("<", "\\u003c");
+});
+useHead(
+	computed(() => ({
+		link: [{ rel: "canonical", href: `${url.origin}/activities/${slug()}` }],
+		script: eventData.value
+			? [{ type: "application/ld+json", innerHTML: eventData.value }]
+			: [],
+	})),
+);
 
 // Delete asks in a popup first
 const deleteOpen = ref(false);
