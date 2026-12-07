@@ -35,6 +35,7 @@ Every text uses one of these: `type-title` (header titles, `<UiHero>`), `type-se
 - Destructive or irreversible actions (delete, leave, withdraw or take back a request, remove friend) ask first in a `<UiDialog>`: Cancel `secondary`, "Yes, …" `danger-solid`
 - Pages open before their data: `<UiSkeleton>` in the same shapes, `animate-fade-in` for the content that replaces it. Edit forms wait for their values instead (`lazy: false`): they fill their fields once, at the start
 - Every list says something when empty, and every page shows a loading and an error state
+- Mobile is the design; desktop (`lg`) only adds `lg:` classes. There the bottom nav is a rail on the left (also in the focus layout, except pages with `definePageMeta({ rail: false })`: onboarding), and the page sits in one centered column (`page-column`). Every fixed bar starts right of the rail (`lg:left-(--side-width)`) and puts its content in a `page-column` wrapper; overlays without a wrapper (sheet, filter panels) center with `lg:mx-auto` and a `max-w` (main.css)
 
 ## Components
 
