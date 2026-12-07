@@ -54,7 +54,7 @@ const isActive = (tab: { to: string; section?: string }) =>
 	<!-- Takes --nav-height (main.css) at the bottom, so full-screen pages can stop
 	     right above it -->
 	<nav
-		class="fixed inset-x-0 bottom-0 z-10 h-(--nav-height) bg-paper shadow-bar"
+		class="fixed inset-x-0 bottom-0 z-10 h-(--nav-height) bg-paper shadow-bar [view-transition-name:nav-bottom]"
 	>
 		<ul class="grid h-full grid-cols-5">
 			<li v-for="tab in tabs" :key="tab.to">

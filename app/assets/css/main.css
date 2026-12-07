@@ -255,8 +255,62 @@
 	}
 }
 
-/* Page change (app.pageTransition in nuxt.config): a quick crossfade, opacity
-   only, so the pages' fixed headers keep their place */
+/* Page change with View Transitions (experimental.viewTransition in
+   nuxt.config): the old page is a snapshot, so fixed headers don't move.
+   data-nav (app/plugins/navigation-direction.client.ts) picks the motion:
+   tab a quick crossfade, forward slides in from the right, back from the
+   left, a few px each. The header, the bottom nav and the fixed action bar
+   have their own names (page-header, nav-bottom, action-bar): they stay in
+   place and only crossfade. Short: the page takes no taps meanwhile */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 150ms;
+}
+html[data-nav="forward"]::view-transition-old(root) {
+	animation: 140ms ease-in both page-out-left;
+}
+html[data-nav="forward"]::view-transition-new(root) {
+	animation: 220ms var(--ease-glide) both page-in-right;
+}
+html[data-nav="back"]::view-transition-old(root) {
+	animation: 140ms ease-in both page-out-right;
+}
+html[data-nav="back"]::view-transition-new(root) {
+	animation: 220ms var(--ease-glide) both page-in-left;
+}
+::view-transition-group(page-header),
+::view-transition-group(nav-bottom),
+::view-transition-group(action-bar) {
+	animation-duration: 150ms;
+}
+@keyframes page-out-left {
+	to {
+		opacity: 0;
+		translate: -1.5rem 0;
+	}
+}
+@keyframes page-out-right {
+	to {
+		opacity: 0;
+		translate: 1.5rem 0;
+	}
+}
+@keyframes page-in-right {
+	from {
+		opacity: 0;
+		translate: 1.5rem 0;
+	}
+}
+@keyframes page-in-left {
+	from {
+		opacity: 0;
+		translate: -1.5rem 0;
+	}
+}
+
+/* Page change in browsers without View Transitions (app.pageTransition in
+   nuxt.config): a quick crossfade, opacity only, so the pages' fixed headers
+   keep their place */
 .page-leave-active {
 	transition: opacity 60ms ease-in;
 }

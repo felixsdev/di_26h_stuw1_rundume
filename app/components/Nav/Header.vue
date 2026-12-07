@@ -58,7 +58,7 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
 		<!-- Taps go through the header (empty spots of the row) to the page
 		     underneath. Only the buttons and filters in the row catch them -->
 		<header
-			class="pointer-events-none fixed inset-x-0 top-0 z-10 px-4 pt-6 pb-3"
+			class="pointer-events-none fixed inset-x-0 top-0 z-10 px-4 pt-6 pb-3 [view-transition-name:page-header]"
 		>
 			<!-- The page color (--page-bg, main.css); when transparent
 			     it fades in only past the hero. The small shadow below
