@@ -13,6 +13,8 @@ useHead({
 const { points, error } = await useActivityMap();
 // Header filters (location, date), shared with the category pages
 const { filter, matches } = useActivityFilter();
+// The user's own position as a dot, once they've allowed location
+const myPosition = useMyPosition();
 
 // Mood filter in the sheet below the map. 0 = any level of that mood
 const moodFilter = ref<MoodFilter>({
@@ -95,7 +97,7 @@ watch(filterOpen, (open) => {
 		     ! (important): Mapbox's CSS is unlayered and would beat Tailwind's
 		     utilities layer, leaving them at bottom: 0 -->
 		<div
-			class="fixed inset-y-0 inset-x-(--app-inset) bg-sand [&_.mapboxgl-ctrl-bottom-left]:bottom-[calc(var(--nav-height)+var(--sheet-peek))]! [&_.mapboxgl-ctrl-bottom-right]:bottom-[calc(var(--nav-height)+var(--sheet-peek))]!"
+			class="fixed inset-x-(--app-inset) inset-y-0 bg-sand [&_.mapboxgl-ctrl-bottom-left]:bottom-[calc(var(--nav-height)+var(--sheet-peek))]! [&_.mapboxgl-ctrl-bottom-right]:bottom-[calc(var(--nav-height)+var(--sheet-peek))]!"
 		>
 			<MapView
 				v-model:selected="selectedId"
@@ -103,6 +105,7 @@ watch(filterOpen, (open) => {
 				:markers="markers"
 				:center="filter.place ?? undefined"
 				:radius="filter.radius"
+				:you="myPosition"
 				class="h-full"
 			/>
 		</div>

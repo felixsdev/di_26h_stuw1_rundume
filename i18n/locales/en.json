@@ -601,7 +601,8 @@
 		"activityCount": "{n} activity | {n} activities",
 		"closeMatch": "{name} (close match)",
 		"loading": "Loading activities...",
-		"empty": "No activities here. Try other filters."
+		"empty": "No activities here. Try other filters.",
+		"youAreHere": "You are here"
 	},
 	"login": {
 		"signingIn": "Signing in...",

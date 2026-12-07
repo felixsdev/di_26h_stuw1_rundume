@@ -12,6 +12,7 @@
 //   radius (km, with center): draws that circle around the center. The map
 //                                 starts at street level as usual and frames
 //                                 the circle only when center or radius change
+//   you: the user's own position (useMyPosition), a dot under the pins
 // Mapbox GL JS (about 1.9 MB) is imported on mount, not up front, so the
 // page around the map renders without waiting for it.
 // Main build, not mapbox-gl/esm (used in the Mapbox npm guide): with
@@ -22,12 +23,17 @@ import type mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 
 const props = withDefaults(
-	defineProps<{ markers?: MapMarker[]; center?: MapPoint; radius?: number }>(),
+	defineProps<{
+		markers?: MapMarker[];
+		center?: MapPoint;
+		radius?: number;
+		you?: MapPoint | null;
+	}>(),
 	{ markers: () => [] },
 );
 
 // Where the map starts without a point: [lng, lat] of Lucerne, street level
-const { locale } = useI18n();
+const { locale, t } = useI18n();
 const CENTER: [number, number] = [8.3093, 47.0502];
 const ZOOM = 16;
 
@@ -54,6 +60,7 @@ let map: mapboxgl.Map | null = null;
 // The activity pins by id, with the data each was drawn from
 let markers = new Map<string, { marker: mapboxgl.Marker; data: MapMarker }>();
 let pickedMarker: mapboxgl.Marker | null = null;
+let youMarker: mapboxgl.Marker | null = null;
 let resizeObserver: ResizeObserver | null = null;
 
 // The activity icons as SVG text (Vite docs: glob import), each loaded on first
@@ -186,6 +193,27 @@ const drawPoint = () => {
 	pickedMarker.setLngLat([point.value.lng, point.value.lat]).addTo(map);
 };
 
+// The user's position: an ink dot in a paper ring, like the pins' ring, small
+// so it never hides a pin. Not a button: tapping it does nothing. It stays
+// behind the pins (no z-index, theirs are set in stack)
+const drawYou = () => {
+	if (!map || !mapbox) return;
+	if (!props.you) {
+		youMarker?.remove();
+		youMarker = null;
+		return;
+	}
+	if (!youMarker) {
+		const dot = document.createElement("span");
+		dot.className =
+			"block size-4 rounded-pill border-3 border-paper bg-ink shadow-float";
+		dot.setAttribute("role", "img");
+		dot.setAttribute("aria-label", t("discover.youAreHere"));
+		youMarker = new mapbox.Marker({ element: dot });
+	}
+	youMarker.setLngLat([props.you.lng, props.you.lat]).addTo(map);
+};
+
 // Radius circle: a GeoJSON polygon around the center, null = none (no center
 // or radius). Its bounds, [west, south, east, north], frame the view on it
 const circle = computed(() => {
@@ -309,6 +337,7 @@ onMounted(async () => {
 	});
 	drawMarkers();
 	drawPoint();
+	drawYou();
 
 	// Mapbox only follows window resizes (trackResize). A map in a popup
 	// starts at 0 px while the popup is closed, so follow the container too
@@ -333,6 +362,7 @@ const onDialogTransitionEnd = (event: TransitionEvent) => {
 // The parent passes a new list whenever its pins change (a computed)
 watch(() => props.markers, drawMarkers);
 watch(point, drawPoint, { deep: true });
+watch(() => props.you, drawYou);
 watch(selected, highlight);
 // New center or radius: with a circle, redraw it and frame it (Mapbox docs:
 // map.fitBounds()), else fly there at the same zoom (map.flyTo())

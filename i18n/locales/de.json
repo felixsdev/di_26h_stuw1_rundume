@@ -601,7 +601,8 @@
 		"activityCount": "{n} Aktivität | {n} Aktivitäten",
 		"closeMatch": "{name} (ähnlich)",
 		"loading": "Aktivitäten werden geladen...",
-		"empty": "Hier gibt es keine Aktivitäten. Versuch andere Filter."
+		"empty": "Hier gibt es keine Aktivitäten. Versuch andere Filter.",
+		"youAreHere": "Du bist hier"
 	},
 	"login": {
 		"signingIn": "Anmeldung läuft...",
