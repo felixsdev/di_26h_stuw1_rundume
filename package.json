@@ -21,7 +21,7 @@
 		"@nuxtjs/supabase": "^2.1.0",
 		"@supabase/supabase-js": "^2.120.0",
 		"aws4fetch": "^1.0.20",
-		"mapbox-gl": "^3.35.1",
+		"mapbox-gl": "^3.36.1",
 		"nuxt": "^4.7.1",
 		"vue": "^3.5.47",
 		"vue-router": "^5.6.1"
