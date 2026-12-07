@@ -2,7 +2,8 @@
 // Short note after an action ("You're in!"): an ink card with a check that
 // rises in and hides itself after a few seconds. The page places it with
 // classes on the root (fixed, e.g. above the action bar).
-// The root stays rendered as a live region, so screen readers announce it
+// The root stays rendered as a live region, so screen readers announce it.
+// The phone ticks when it opens (haptic.ts)
 const props = withDefaults(
 	defineProps<{ title: string; text?: string; duration?: number }>(),
 	{ duration: 4000 },
@@ -13,7 +14,9 @@ const open = defineModel<boolean>("open", { default: false });
 let timer: ReturnType<typeof setTimeout> | undefined;
 watch(open, (value) => {
 	clearTimeout(timer);
-	if (value) timer = setTimeout(() => (open.value = false), props.duration);
+	if (!value) return;
+	haptic();
+	timer = setTimeout(() => (open.value = false), props.duration);
 });
 onBeforeUnmount(() => clearTimeout(timer));
 </script>

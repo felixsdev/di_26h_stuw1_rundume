@@ -7,9 +7,13 @@
 
 // One hidden switch for the whole app, made on the first tick
 let switchLabel: HTMLLabelElement | null = null;
+// Clicking the switch fires click events, which may tick again
+// (press.client.ts): no tick inside a tick
+let ticking = false;
 
 export const haptic = () => {
-	if (import.meta.server) return;
+	if (import.meta.server || ticking) return;
+	ticking = true;
 	try {
 		if (typeof navigator.vibrate === "function") {
 			navigator.vibrate(8);
@@ -28,5 +32,7 @@ export const haptic = () => {
 		switchLabel.click();
 	} catch {
 		// Haptics are a bonus, never needed
+	} finally {
+		ticking = false;
 	}
 };

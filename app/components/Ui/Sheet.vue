@@ -2,7 +2,8 @@
 // Bottom sheet that slides up from behind the bottom nav. Closed, only its
 // handle peeks out above the nav (--sheet-peek in main.css). Drag the handle
 // up or down, flick it, or tap it (Enter/Space too) to open and close.
-// Open, a tap outside it or Escape closes it too.
+// Open, a tap outside it or Escape closes it too. Every open and close
+// ticks (haptic.ts).
 //
 //   <UiSheet v-model:open="open" title="Filter">…</UiSheet>
 //
@@ -85,6 +86,8 @@ const onClick = () => {
 	}
 	open.value = !open.value;
 };
+
+watch(open, () => haptic());
 
 // Open, a tap anywhere outside the sheet (map, header, nav) closes it.
 // Capture phase, so it still fires when the map handles the event itself

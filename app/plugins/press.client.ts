@@ -5,6 +5,9 @@
 // at least MIN_PRESS ms, then the element springs back.
 // A finger that starts scrolling (pointercancel, or moved past MOVE_LIMIT)
 // lets go right away, so scrolling a list doesn't flash presses.
+// Also ticks (haptic.ts) when a toggle is clicked: chips (aria-pressed),
+// tabs, radios, checkboxes and anything with data-haptic (bottom nav,
+// UiStepper). Only real clicks.
 // Docs: https://nuxt.com/docs/4.x/guide/directory-structure/app/plugins
 
 // The elements that show a press: the utilities, and a group whose visible
@@ -12,6 +15,8 @@
 const PRESSABLE =
 	".hover-grow, .hover-grow-card, .press, .press-card, .group:has(.child-grow)";
 const MIN_PRESS = 120;
+const TOGGLE =
+	"[aria-pressed], [role='tab'], [role='radio'], [role='switch'], input[type='radio'], input[type='checkbox'], [data-haptic]";
 const MOVE_LIMIT = 10;
 
 export default defineNuxtPlugin(() => {
@@ -87,4 +92,14 @@ export default defineNuxtPlugin(() => {
 	);
 	document.addEventListener("pointerup", () => end(true), options);
 	document.addEventListener("pointercancel", () => end(false), options);
+
+	document.addEventListener(
+		"click",
+		(event) => {
+			if (!event.isTrusted) return;
+			const toggle = (event.target as Element | null)?.closest?.(TOGGLE);
+			if (toggle && !toggle.matches(":disabled")) haptic();
+		},
+		options,
+	);
 });

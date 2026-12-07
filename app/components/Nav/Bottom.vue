@@ -62,6 +62,7 @@ const isActive = (tab: { to: string; section?: string }) =>
 				<NuxtLink
 					v-if="tab.create"
 					:to="tab.to"
+					data-haptic
 					:aria-label="$t(tab.label)"
 					class="group flex h-full items-center justify-center focus-visible:outline-none"
 				>
@@ -78,6 +79,7 @@ const isActive = (tab: { to: string; section?: string }) =>
 				<NuxtLink
 					v-else
 					:to="tab.to"
+					data-haptic
 					class="group flex h-full flex-col items-center justify-center text-xs focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
 					:class="isActive(tab) ? 'font-bold text-ink' : 'text-muted'"
 				>
