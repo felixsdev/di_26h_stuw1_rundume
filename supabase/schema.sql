@@ -108,6 +108,7 @@ CREATE TABLE IF NOT EXISTS "public"."activities" (
     "icon" "text",
     "group_id" "uuid",
     "members_only" boolean DEFAULT false NOT NULL,
+    "thumb_path" "text",
     CONSTRAINT "activities_ends_after_start" CHECK ((("ends_at" IS NULL) OR ("ends_at" > "starts_at"))),
     CONSTRAINT "activities_location_check" CHECK (((("lat" IS NULL) AND ("lng" IS NULL)) OR ((("lat" >= ('-90'::integer)::double precision) AND ("lat" <= (90)::double precision)) AND (("lng" >= ('-180'::integer)::double precision) AND ("lng" <= (180)::double precision)) AND ("lat" IS NOT NULL) AND ("lng" IS NOT NULL)))),
     CONSTRAINT "activities_max_participants_check" CHECK ((("max_participants" >= 2) AND ("max_participants" <= 999))),
@@ -221,6 +222,62 @@ $$;
 
 
 ALTER FUNCTION "public"."join_activity"("p_activity_id" "uuid", "p_user_id" "uuid", "p_message" "text") OWNER TO "postgres";
+
+
+CREATE OR REPLACE FUNCTION "public"."notification_count"("p_user_id" "uuid", "p_since" timestamp with time zone, "p_limit" integer) RETURNS integer
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  with seen as (
+    select notifications_seen_at as at from public.profiles where id = p_user_id
+  ),
+  items as (
+    (select 'friend_request:' || f.id as key, f.created_at as at
+       from public.friendships f
+      where f.addressee_id = p_user_id and f.status = 'pending'
+      order by f.created_at desc limit p_limit)
+    union all
+    (select 'join_request:' || p.id, p.created_at
+       from public.activity_participants p
+       join public.activities a on a.id = p.activity_id
+      where p.status = 'pending' and a.user_id = p_user_id and a.starts_at > now()
+      order by p.created_at desc limit p_limit)
+    union all
+    (select 'friend_accepted:' || f.id, f.answered_at
+       from public.friendships f
+      where f.requester_id = p_user_id and f.status = 'accepted'
+        and f.answered_at >= p_since
+      order by f.answered_at desc limit p_limit)
+    union all
+    (select case p.status when 'declined' then 'join_declined:' else 'join_accepted:' end || p.id,
+            p.answered_at
+       from public.activity_participants p
+      where p.user_id = p_user_id and p.status in ('accepted', 'declined')
+        and p.answered_at >= p_since
+      order by p.answered_at desc limit p_limit)
+    union all
+    (select 'group_invite:' || i.id, i.created_at
+       from public.group_invites i
+      where i.invitee_id = p_user_id and i.status = 'pending'
+      order by i.created_at desc limit p_limit)
+    union all
+    (select 'group_invite_accepted:' || i.id, i.answered_at
+       from public.group_invites i
+      where i.inviter_id = p_user_id and i.status = 'accepted'
+        and i.answered_at >= p_since
+      order by i.answered_at desc limit p_limit)
+  )
+  select count(*)::integer
+    from items, seen
+   where items.at > seen.at
+     and not exists (
+       select 1 from public.notification_dismissals d
+        where d.user_id = p_user_id and d.key = items.key
+     );
+$$;
+
+
+ALTER FUNCTION "public"."notification_count"("p_user_id" "uuid", "p_since" timestamp with time zone, "p_limit" integer) OWNER TO "postgres";
 
 
 CREATE OR REPLACE FUNCTION "public"."prevent_join_after_start"() RETURNS "trigger"
@@ -499,7 +556,8 @@ CREATE TABLE IF NOT EXISTS "public"."groups" (
     "invite_code" "text" DEFAULT "encode"("extensions"."gen_random_bytes"(12), 'hex'::"text") NOT NULL,
     "owner_id" "uuid" NOT NULL,
     "created_at" timestamp with time zone DEFAULT "now"() NOT NULL,
-    "icon" "text"
+    "icon" "text",
+    "thumb_path" "text"
 );
 
 
@@ -541,6 +599,7 @@ CREATE TABLE IF NOT EXISTS "public"."profiles" (
     "photo_path" "text",
     "notifications_seen_at" timestamp with time zone DEFAULT "now"() NOT NULL,
     "language" "text",
+    "thumb_path" "text",
     CONSTRAINT "profiles_bio_length" CHECK ((("char_length"("bio") >= 1) AND ("char_length"("bio") <= 140))),
     CONSTRAINT "profiles_birth_date_range" CHECK (("birth_date" >= '1900-01-01'::"date")),
     CONSTRAINT "profiles_facebook_url_format" CHECK ((("facebook_url" ~ '^https://(www\.|m\.)?facebook\.com/'::"text") AND ("char_length"("facebook_url") <= 200))),
@@ -712,11 +771,19 @@ CREATE INDEX "chat_messages_activity_created_idx" ON "public"."chat_messages" US
 
 
 
+CREATE INDEX "chat_messages_user_id_idx" ON "public"."chat_messages" USING "btree" ("user_id");
+
+
+
 CREATE INDEX "direct_chats_user_b_idx" ON "public"."direct_chats" USING "btree" ("user_b");
 
 
 
 CREATE INDEX "direct_messages_chat_created_idx" ON "public"."direct_messages" USING "btree" ("chat_id", "created_at");
+
+
+
+CREATE INDEX "direct_messages_user_id_idx" ON "public"."direct_messages" USING "btree" ("user_id");
 
 
 
@@ -748,11 +815,27 @@ CREATE INDEX "group_messages_group_created_idx" ON "public"."group_messages" USI
 
 
 
+CREATE INDEX "group_messages_user_id_idx" ON "public"."group_messages" USING "btree" ("user_id");
+
+
+
 CREATE INDEX "groups_has_categories_category_idx" ON "public"."groups_has_categories" USING "btree" ("category_id");
 
 
 
+CREATE INDEX "groups_owner_id_idx" ON "public"."groups" USING "btree" ("owner_id");
+
+
+
+CREATE INDEX "profiles_username_idx" ON "public"."profiles" USING "btree" ("username");
+
+
+
 CREATE UNIQUE INDEX "profiles_username_lower_key" ON "public"."profiles" USING "btree" ("lower"("username"));
+
+
+
+CREATE INDEX "profiles_username_trgm_idx" ON "public"."profiles" USING "gin" ("username" "extensions"."gin_trgm_ops");
 
 
 
@@ -987,6 +1070,11 @@ GRANT ALL ON FUNCTION "public"."join_activity"("p_activity_id" "uuid", "p_user_i
 
 
 
+REVOKE ALL ON FUNCTION "public"."notification_count"("p_user_id" "uuid", "p_since" timestamp with time zone, "p_limit" integer) FROM PUBLIC;
+GRANT ALL ON FUNCTION "public"."notification_count"("p_user_id" "uuid", "p_since" timestamp with time zone, "p_limit" integer) TO "service_role";
+
+
+
 REVOKE ALL ON FUNCTION "public"."prevent_join_after_start"() FROM PUBLIC;
 
 
@@ -1009,7 +1097,7 @@ GRANT ALL ON TABLE "public"."activity_participants" TO "service_role";
 
 
 
-GRANT REFERENCES,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."blocks" TO "service_role";
+GRANT SELECT,INSERT,REFERENCES,DELETE,TRIGGER,TRUNCATE,MAINTAIN ON TABLE "public"."blocks" TO "service_role";
 
 
 
