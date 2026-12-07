@@ -38,7 +38,6 @@ const buttonClass =
 		</span>
 		<button
 			type="button"
-			data-haptic
 			:class="buttonClass"
 			class="bg-cream text-ink disabled:bg-sand"
 			:disabled="model === null"
@@ -71,7 +70,6 @@ const buttonClass =
 		</output>
 		<button
 			type="button"
-			data-haptic
 			:class="buttonClass"
 			class="bg-ink text-cream disabled:bg-sand"
 			:disabled="model !== null && model >= max"

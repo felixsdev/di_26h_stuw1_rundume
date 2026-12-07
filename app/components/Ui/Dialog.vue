@@ -35,7 +35,7 @@ const onClick = (event: MouseEvent) => {
 	<!-- @close: Escape and close() both end here, so the model follows -->
 	<dialog
 		ref="dialog"
-		class="m-auto w-[calc(100%-2rem)] max-w-xl scale-95 bg-transparent p-0 text-ink opacity-0 transition-[opacity,scale,display,overlay] transition-discrete duration-200 ease-out backdrop:bg-ink/40 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 open:scale-100 open:opacity-100 open:duration-300 open:ease-spring open:backdrop:opacity-100 motion-reduce:transition-none motion-reduce:backdrop:transition-none starting:open:scale-95 starting:open:opacity-0 starting:open:backdrop:opacity-0"
+		class="m-auto w-[calc(100%-2rem)] max-w-xl scale-95 bg-transparent p-0 text-ink opacity-0 transition-[opacity,scale,display,overlay] transition-discrete duration-200 ease-out backdrop:bg-ink/40 backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-200 open:scale-100 open:opacity-100 open:backdrop:opacity-100 motion-reduce:transition-none motion-reduce:backdrop:transition-none starting:open:scale-95 starting:open:opacity-0 starting:open:backdrop:opacity-0"
 		:aria-labelledby="titleId"
 		@close="open = false"
 		@click="onClick"

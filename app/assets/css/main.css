@@ -116,80 +116,36 @@
 }
 
 /* Hover and press for the whole app: hover grows a little, a press shrinks
-   (quick in, springs back with a small overshoot, like the mood pills), so a
-   tap on touch is felt. Never a color change or shadow (works on every
-   background). Tailwind's hover: only fires with a mouse, so touch never gets
-   stuck grown. Disabled stays put.
+   (quick in, soft back), so a tap on touch is felt. Never a color change or
+   shadow (works on every background). Tailwind's hover: only fires with a
+   mouse, so touch never gets stuck grown. Disabled stays put.
    - hover-grow: buttons, chips, tiles
    - hover-grow-card: less, for cards and link rows (a wide card would jump)
    - press / press-card: only the press, when the element should not grow
      (tabs in their track, radio rows, a row whose chevron moves instead)
    - child-grow: on a group's visible part, when the group is a bigger tap
      area than what you see (bottom nav: the blob grows, not the whole cell)
-   pressed: :active, or data-pressed, which app/plugins/press.client.ts sets
-   on pointerdown and keeps for at least a moment: a quick tap is shorter
-   than the shrink, :active alone would barely show. Colors are in the
-   transition so chips still fade (plain ease-out, an overshoot would tint) */
-@custom-variant pressed (&:active, &[data-pressed]);
-@theme {
-	/* Press in, and the spring back (overshoots a little) */
-	--ease-press: cubic-bezier(0.2, 0, 0, 1);
-	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-	/* Fast start, long soft stop, no overshoot: for big things where an
-	   overshoot would show a gap (UiSheet) */
-	--ease-glide: cubic-bezier(0.2, 0.9, 0.3, 1);
-}
+   iOS Safari needs a touchstart listener for :active, the prefetch plugin
+   has one on document. Colors are in the transition so chips still fade */
 @utility hover-grow {
-	@apply transition-[color,background-color,scale] not-disabled:hover:scale-105 motion-reduce:transition-none not-disabled:pressed:scale-95;
-	transition-duration: 300ms, 300ms, 450ms;
-	transition-timing-function: ease-out, ease-out, var(--ease-spring);
-	&:not(:disabled):is(:active, [data-pressed]) {
-		transition-duration: 300ms, 300ms, 100ms;
-		transition-timing-function: ease-out, ease-out, var(--ease-press);
-	}
+	@apply transition-[color,background-color,scale] duration-300 ease-out not-disabled:hover:scale-105 not-disabled:active:scale-95 not-disabled:active:duration-100 motion-reduce:transition-none;
 }
 @utility hover-grow-card {
-	@apply transition-[scale] hover:scale-102 motion-reduce:transition-none pressed:scale-98;
-	transition-duration: 450ms;
-	transition-timing-function: var(--ease-spring);
-	&:is(:active, [data-pressed]) {
-		transition-duration: 100ms;
-		transition-timing-function: var(--ease-press);
-	}
+	@apply transition-[scale] duration-300 ease-out hover:scale-102 active:scale-98 active:duration-100 motion-reduce:transition-none;
 }
 @utility press {
-	@apply transition-[color,background-color,scale] motion-reduce:transition-none not-disabled:pressed:scale-95;
-	transition-duration: 300ms, 300ms, 450ms;
-	transition-timing-function: ease-out, ease-out, var(--ease-spring);
-	&:not(:disabled):is(:active, [data-pressed]) {
-		transition-duration: 300ms, 300ms, 100ms;
-		transition-timing-function: ease-out, ease-out, var(--ease-press);
-	}
+	@apply transition-[color,background-color,scale] duration-300 ease-out not-disabled:active:scale-95 not-disabled:active:duration-100 motion-reduce:transition-none;
 }
 @utility press-card {
-	@apply transition-[scale] motion-reduce:transition-none pressed:scale-98;
-	transition-duration: 450ms;
-	transition-timing-function: var(--ease-spring);
-	&:is(:active, [data-pressed]) {
-		transition-duration: 100ms;
-		transition-timing-function: var(--ease-press);
-	}
+	@apply transition-[scale] duration-300 ease-out active:scale-98 active:duration-100 motion-reduce:transition-none;
 }
 @utility child-grow {
-	@apply transition-[scale] motion-reduce:transition-none;
-	transition-duration: 450ms;
-	transition-timing-function: var(--ease-spring);
-	/* group-hover and group-pressed by hand (@apply group-hover: here is
-	   circular in v4) */
+	@apply transition-[scale] duration-300 ease-out motion-reduce:transition-none;
+	/* group-hover by hand (@apply group-hover: here is circular in v4) */
 	@media (hover: hover) {
 		:where(.group):hover & {
 			scale: 105%;
 		}
-	}
-	:where(.group):is(:active, [data-pressed]) & {
-		scale: 95%;
-		transition-duration: 100ms;
-		transition-timing-function: var(--ease-press);
 	}
 }
 /* Type: the two heading styles, everything else is plain text sizes
@@ -255,62 +211,8 @@
 	}
 }
 
-/* Page change with View Transitions (experimental.viewTransition in
-   nuxt.config): the old page is a snapshot, so fixed headers don't move.
-   data-nav (app/plugins/navigation-direction.client.ts) picks the motion:
-   tab a quick crossfade, forward slides in from the right, back from the
-   left, a few px each. The header, the bottom nav and the fixed action bar
-   have their own names (page-header, nav-bottom, action-bar): they stay in
-   place and only crossfade. Short: the page takes no taps meanwhile */
-::view-transition-old(root),
-::view-transition-new(root) {
-	animation-duration: 150ms;
-}
-html[data-nav="forward"]::view-transition-old(root) {
-	animation: 140ms ease-in both page-out-left;
-}
-html[data-nav="forward"]::view-transition-new(root) {
-	animation: 220ms var(--ease-glide) both page-in-right;
-}
-html[data-nav="back"]::view-transition-old(root) {
-	animation: 140ms ease-in both page-out-right;
-}
-html[data-nav="back"]::view-transition-new(root) {
-	animation: 220ms var(--ease-glide) both page-in-left;
-}
-::view-transition-group(page-header),
-::view-transition-group(nav-bottom),
-::view-transition-group(action-bar) {
-	animation-duration: 150ms;
-}
-@keyframes page-out-left {
-	to {
-		opacity: 0;
-		translate: -1.5rem 0;
-	}
-}
-@keyframes page-out-right {
-	to {
-		opacity: 0;
-		translate: 1.5rem 0;
-	}
-}
-@keyframes page-in-right {
-	from {
-		opacity: 0;
-		translate: 1.5rem 0;
-	}
-}
-@keyframes page-in-left {
-	from {
-		opacity: 0;
-		translate: -1.5rem 0;
-	}
-}
-
-/* Page change in browsers without View Transitions (app.pageTransition in
-   nuxt.config): a quick crossfade, opacity only, so the pages' fixed headers
-   keep their place */
+/* Page change (app.pageTransition in nuxt.config): a quick crossfade, opacity
+   only, so the pages' fixed headers keep their place */
 .page-leave-active {
 	transition: opacity 60ms ease-in;
 }

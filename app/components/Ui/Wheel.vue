@@ -1,8 +1,7 @@
 <script setup lang="ts">
 // Picker wheel like on iOS: columns of rows that scroll and snap. The row in
 // the middle band is the value (one index per column); it's saved once the
-// scrolling stops. A tap on a row scrolls it into the band. Every row that
-// passes the band ticks (haptic.ts), like a real wheel.
+// scrolling stops. A tap on a row scrolls it into the band.
 // Used by <UiTimeWheel> (hour, minute) and <UiDateWheel> (day, month, year).
 // widths: the columns' grid widths, e.g. "1fr 2fr 1.4fr" (default equal)
 // Docs: https://developer.mozilla.org/en-US/docs/Web/CSS/scroll-snap-type
@@ -52,11 +51,10 @@ const onScroll = (column: number) => {
 	const list = lists.value[column];
 	if (!list) return;
 	const max = props.columns[column]!.values.length - 1;
-	const index = Math.min(Math.max(Math.round(list.scrollTop / ROW), 0), max);
-	if (index !== live.value[column]) {
-		live.value[column] = index;
-		haptic();
-	}
+	live.value[column] = Math.min(
+		Math.max(Math.round(list.scrollTop / ROW), 0),
+		max,
+	);
 	// No scrollend in every Safari yet: save after a short pause instead
 	clearTimeout(timer);
 	timer = setTimeout(save, 150);

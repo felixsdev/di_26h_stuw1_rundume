@@ -54,7 +54,7 @@ const isActive = (tab: { to: string; section?: string }) =>
 	<!-- Takes --nav-height (main.css) at the bottom, so full-screen pages can stop
 	     right above it -->
 	<nav
-		class="fixed inset-x-0 bottom-0 z-10 h-(--nav-height) bg-paper shadow-bar [view-transition-name:nav-bottom]"
+		class="fixed inset-x-0 bottom-0 z-10 h-(--nav-height) bg-paper shadow-bar"
 	>
 		<ul class="grid h-full grid-cols-5">
 			<li v-for="tab in tabs" :key="tab.to">
@@ -62,12 +62,11 @@ const isActive = (tab: { to: string; section?: string }) =>
 				<NuxtLink
 					v-if="tab.create"
 					:to="tab.to"
-					data-haptic
 					:aria-label="$t(tab.label)"
 					class="group flex h-full items-center justify-center focus-visible:outline-none"
 				>
 					<span
-						class="relative grid size-14 child-grow place-items-center rounded-pill text-cream group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-ink"
+						class="relative grid size-14 child-grow place-items-center rounded-pill text-cream group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-ink group-active:scale-95 group-active:duration-100"
 					>
 						<Icon
 							:name="tab.blob"
@@ -79,15 +78,16 @@ const isActive = (tab: { to: string; section?: string }) =>
 				<NuxtLink
 					v-else
 					:to="tab.to"
-					data-haptic
 					class="group flex h-full flex-col items-center justify-center text-xs focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
 					:class="isActive(tab) ? 'font-bold text-ink' : 'text-muted'"
 				>
-					<span class="relative grid size-10 child-grow place-items-center">
+					<span
+						class="relative grid size-10 child-grow place-items-center group-active:scale-95 group-active:duration-100"
+					>
 						<!-- The blob pops in behind the active tab's icon -->
 						<Icon
 							:name="tab.blob"
-							class="absolute inset-0 size-full transition-transform duration-450 ease-spring motion-reduce:transition-none"
+							class="absolute inset-0 size-full transition-transform duration-300 ease-out motion-reduce:transition-none"
 							:class="[tab.color, isActive(tab) ? 'scale-100' : 'scale-0']"
 						/>
 						<Icon :name="tab.icon" class="relative size-6" />

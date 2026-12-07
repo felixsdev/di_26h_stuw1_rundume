@@ -136,8 +136,7 @@ export default defineNuxtConfig({
 			viewport:
 				"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no",
 		},
-		// Quick crossfade between pages (CSS: .page-* in main.css), only in
-		// browsers without View Transitions (experimental.viewTransition below)
+		// Quick crossfade between pages (CSS: .page-* in main.css)
 		pageTransition: { name: "page", mode: "out-in" },
 	},
 	icon: {
@@ -162,11 +161,6 @@ export default defineNuxtConfig({
 			{ prefix: "nav", dir: "./app/assets/icons/nav" },
 		],
 	},
-	// Page changes slide by direction with the View Transitions API (Nuxt
-	// skips them with prefers-reduced-motion and after iOS swipe-back).
-	// Direction: app/plugins/navigation-direction.client.ts, CSS in main.css
-	// Docs: https://nuxt.com/docs/4.x/getting-started/transitions#view-transitions-api-experimental
-	experimental: { viewTransition: true },
 	vite: {
 		plugins: [tailwindcss()],
 		// In kB. Two chunks are known to pass Vite's 500: mapbox-gl (about
