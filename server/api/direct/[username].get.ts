@@ -3,7 +3,7 @@
 // New messages then come in live over Realtime (useDirectChat)
 
 export default defineEventHandler(async (event): Promise<DirectChatDetail> => {
-	const { user, partner, chatId } = await requireDirectPartner(event);
+	const { me, partner, chatId } = await requireDirectPartner(event);
 
 	// ?after: only newer messages, oldest first (catching up, useChat).
 	// Else the latest, newest first for the limit
@@ -22,11 +22,7 @@ export default defineEventHandler(async (event): Promise<DirectChatDetail> => {
 		).limit(CHAT_MESSAGES_LIMIT);
 	};
 
-	// Independent of each other, so both run at the same time
-	const [messages, me] = await Promise.all([
-		chatId ? query(chatId) : { data: [], error: null },
-		ownUsername(user.sub),
-	]);
+	const messages = chatId ? await query(chatId) : { data: [], error: null };
 	if (messages.error) throw dbError(messages.error);
 
 	return {

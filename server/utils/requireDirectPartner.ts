@@ -3,15 +3,16 @@
 // logged in can message anyone, just not themselves.
 // Throws 401, 404 (no such user) or 400 (own username).
 // The ids and the photo key never leave the server, photo is its URL
-// Usage: const { user, partner, pair, chatId } = await requireDirectPartner(event);
+// Usage: const { user, me, partner, pair, chatId } = await requireDirectPartner(event);
 
 import type { H3Event } from "h3";
 
 export const requireDirectPartner = async (event: H3Event) => {
-	const { user, other: partner } = await requireOtherUser(
-		event,
-		"errors.messageYourself",
-	);
+	const {
+		user,
+		me,
+		other: partner,
+	} = await requireOtherUser(event, "errors.messageYourself");
 
 	// A pair is stored once, the smaller id first (check in the Supabase
 	// project). Postgres compares uuids like their lowercase text
@@ -30,6 +31,7 @@ export const requireDirectPartner = async (event: H3Event) => {
 
 	return {
 		user,
+		me,
 		partner: { id: partner.id, ...toUserSummary(partner) },
 		pair,
 		chatId: chat?.id ?? null,

@@ -5,7 +5,6 @@
 //   .select(CHAT_MESSAGE_COLUMNS) … rows.map(toChatMessage)
 //   const after = messagesAfter(event);
 //   await broadcast(chatTopic(activity.id), message);
-//   const me = await ownUsername(user.sub);
 //   lastMessage: toLastMessage(message), … chats.sort(byLastMessage(fallback))
 
 import type { H3Event } from "h3";
@@ -40,17 +39,6 @@ export const toChatMessage = (row: {
 	createdAt: row.created_at,
 	...toUserSummary(row.profiles),
 });
-
-// The logged-in user's username, so a chat can tell own messages apart
-export const ownUsername = async (userId: string) => {
-	const { data, error } = await supabase
-		.from("profiles")
-		.select("username")
-		.eq("id", userId)
-		.single();
-	if (error) throw dbError(error);
-	return data.username;
-};
 
 // A chat's latest message for the lists, from the row embedded with
 // "…_messages(body, created_at, profiles(username))" (null without one)

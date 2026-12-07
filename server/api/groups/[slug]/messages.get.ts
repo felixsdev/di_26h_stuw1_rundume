@@ -13,19 +13,16 @@ export default defineEventHandler(async (event): Promise<GroupChatDetail> => {
 		.select(CHAT_MESSAGE_COLUMNS)
 		.eq("group_id", group.id);
 
-	// Independent of each other, so both run at the same time
-	const [messages, me] = await Promise.all([
-		(after
+	const messages = await (
+		after
 			? query.gt("created_at", after).order("created_at", { ascending: true })
 			: query.order("created_at", { ascending: false })
-		).limit(CHAT_MESSAGES_LIMIT),
-		ownUsername(user.sub),
-	]);
+	).limit(CHAT_MESSAGES_LIMIT);
 	if (messages.error) throw dbError(messages.error);
 
 	return {
 		groupId: group.id,
-		me,
+		me: member.profiles.username,
 		joinedAt: member.created_at,
 		isOwner: group.owner_id === user.sub,
 		// Shown oldest first (the latest were loaded newest first)

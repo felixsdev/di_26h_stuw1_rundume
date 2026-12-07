@@ -3,7 +3,7 @@
 // New messages then come in live over Realtime (useChat)
 
 export default defineEventHandler(async (event): Promise<ChatDetail> => {
-	const { user, activity, joinedAt } = await requireChatMember(event);
+	const { user, me, activity, joinedAt } = await requireChatMember(event);
 
 	// ?after: only newer messages, oldest first (catching up, useChat).
 	// Else the latest, newest first for the limit
@@ -13,14 +13,11 @@ export default defineEventHandler(async (event): Promise<ChatDetail> => {
 		.select(CHAT_MESSAGE_COLUMNS)
 		.eq("activity_id", activity.id);
 
-	// Independent of each other, so both run at the same time
-	const [messages, me] = await Promise.all([
-		(after
+	const messages = await (
+		after
 			? query.gt("created_at", after).order("created_at", { ascending: true })
 			: query.order("created_at", { ascending: false })
-		).limit(CHAT_MESSAGES_LIMIT),
-		ownUsername(user.sub),
-	]);
+	).limit(CHAT_MESSAGES_LIMIT);
 	if (messages.error) throw dbError(messages.error);
 
 	const { starts_at, ends_at, lat, lng, user_id, ...rest } = activity;

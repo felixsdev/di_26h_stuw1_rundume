@@ -3,7 +3,7 @@
 // the creator has one too) are in a chat. Throws 401, 404 (no such activity,
 // or the chat is deleted: chatExpiresAt) or 403 (not going).
 // The photo key never leaves the server, photo is its URL
-// Usage: const { user, activity, joinedAt } = await requireChatMember(event);
+// Usage: const { user, me, activity, joinedAt } = await requireChatMember(event);
 
 import type { H3Event } from "h3";
 
@@ -12,11 +12,12 @@ export const requireChatMember = async (event: H3Event) => {
 	// The router only matches these routes with a slug
 	const slug = getRouterParam(event, "slug")!;
 
-	// Only the user's own participant row comes along (filter on the embed)
+	// Only the user's own participant row comes along (filter on the embed),
+	// with their username (me: to tell own messages apart)
 	const { data, error } = await supabase
 		.from("activities")
 		.select(
-			"id, slug, name, icon, photo_path, thumb_path, starts_at, ends_at, lat, lng, user_id, activity_participants(status, created_at)",
+			"id, slug, name, icon, photo_path, thumb_path, starts_at, ends_at, lat, lng, user_id, activity_participants(status, created_at, profiles(username))",
 		)
 		.eq("slug", slug)
 		.eq("activity_participants.user_id", user.sub)
@@ -36,6 +37,7 @@ export const requireChatMember = async (event: H3Event) => {
 
 	return {
 		user,
+		me: own.profiles.username,
 		// When the user joined (the creator: when they created it)
 		joinedAt: own.created_at,
 		activity: {

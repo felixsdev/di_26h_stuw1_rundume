@@ -18,11 +18,12 @@ export const requireGroup = async (event: H3Event) => {
 	// The router only matches these routes with a slug
 	const slug = getRouterParam(event, "slug")!;
 
-	// Only the user's own member row comes along (filter on the embed)
+	// Only the user's own member row comes along (filter on the embed), with
+	// their username (member.profiles.username: own chat messages)
 	const { data, error } = await supabase
 		.from("groups")
 		.select(
-			"id, slug, name, description, photo_path, thumb_path, icon, is_public, owner_id, created_at, group_members(created_at)",
+			"id, slug, name, description, photo_path, thumb_path, icon, is_public, owner_id, created_at, group_members(created_at, profiles(username))",
 		)
 		.eq("slug", slug)
 		.eq("group_members.user_id", user.sub)
