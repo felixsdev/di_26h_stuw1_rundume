@@ -20,6 +20,16 @@ throwIfNotFound(error);
 useHead({
 	title: () => category.value && categoryName(category.value),
 });
+// For search results and link previews (docs/SEO.md)
+const { t } = useI18n();
+const description = () =>
+	category.value &&
+	t("seo.categoryDescription", { name: categoryName(category.value) });
+useSeoMeta({
+	description,
+	ogTitle: () => category.value && categoryName(category.value),
+	ogDescription: description,
+});
 
 // Upcoming activities that pass the filters
 const matching = computed(() =>
