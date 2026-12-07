@@ -27,7 +27,7 @@
 		"vue-router": "^5.6.1"
 	},
 	"devDependencies": {
-		"@nuxt/devtools": "^4.2.0",
+		"@nuxt/devtools": "^4.3.0",
 		"@tailwindcss/vite": "^4.3.5",
 		"@types/geojson": "^7946.0.16",
 		"prettier": "^3.10.1",
