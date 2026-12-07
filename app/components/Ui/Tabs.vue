@@ -43,7 +43,7 @@ const onKey = (event: KeyboardEvent) => {
 			<!-- Ink pill: one tab wide (minus the p-1 padding), moved one tab
 			     width (100% of itself) per step -->
 			<span
-				class="absolute inset-y-1 left-1 rounded-pill bg-ink transition-[translate] duration-450 ease-spring motion-reduce:transition-none"
+				class="absolute inset-y-1 left-1 rounded-pill bg-ink transition-[translate] duration-300 ease-out motion-reduce:transition-none"
 				:style="{
 					width: `calc((100% - 0.5rem) / ${tabs.length})`,
 					translate: `${active * 100}% 0`,
