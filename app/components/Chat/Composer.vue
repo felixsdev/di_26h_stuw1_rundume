@@ -3,7 +3,8 @@
 // bottom nav), above the phone's home indicator. Grows with the text, Enter
 // sends, Shift+Enter adds a line. send: saves the message, throws on errors
 // (shown above the field, the text stays). A spacer as tall as the
-// composer keeps the newest message above it, also while it grows
+// composer keeps the newest message above it, also while it grows. Placed
+// with ChatMessages in one block, last in the page (no space-y gap above it)
 const props = defineProps<{ send: (body: string) => Promise<void> }>();
 
 const draft = ref("");

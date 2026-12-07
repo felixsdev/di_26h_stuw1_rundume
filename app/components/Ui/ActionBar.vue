@@ -6,7 +6,9 @@
 // bottom nav (activity pages, profiles: the page uses the focus layout while
 // it shows). Its shadow is clipped to the top edge.
 // A spacer as tall as the bar keeps the end of the page from hiding behind
-// it, also when the bar grows (an alert, the request message).
+// it, also when the bar grows (an alert, the request message). Put it last,
+// outside any space-y stack: the spacer would take the stack's gaps, and the
+// page would end with more than the layout's 24 px above the bar.
 // sticky: for pages without the bottom nav (onboarding, focus layout). In
 // the page flow at the bottom (mt-auto), but stays at the screen's bottom
 // edge while a long step scrolls, on the page color (cream) with the bottom
