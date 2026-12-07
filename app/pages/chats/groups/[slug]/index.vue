@@ -76,14 +76,9 @@ const owner = computed(() =>
 			</button>
 		</NavHeader>
 
-		<!-- 404 shows the error page -->
-		<UiAlert v-if="error" type="error">{{ apiErrorMessage(error) }}</UiAlert>
-		<GroupChat v-else-if="group?.isMember" :slug="group.slug" />
-		<GroupJoin v-else-if="group" :group="group" />
-		<UiSkeleton v-else />
-
 		<!-- Who can be in the chat, who is, the categories: one paper card like
-		     the activity chat's popup -->
+		     the activity chat's popup. Above the chat, so GroupChat stays last and
+		     no space-y gap adds to the 24 px above its composer -->
 		<UiDialog
 			v-if="group?.isMember"
 			v-model:open="infoOpen"
@@ -123,5 +118,11 @@ const owner = computed(() =>
 				/>
 			</div>
 		</UiDialog>
+
+		<!-- 404 shows the error page -->
+		<UiAlert v-if="error" type="error">{{ apiErrorMessage(error) }}</UiAlert>
+		<GroupChat v-else-if="group?.isMember" :slug="group.slug" />
+		<GroupJoin v-else-if="group" :group="group" />
+		<UiSkeleton v-else />
 	</div>
 </template>

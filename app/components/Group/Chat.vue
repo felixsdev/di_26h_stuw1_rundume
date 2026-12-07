@@ -13,7 +13,9 @@ const now = useNow("group-chat");
 
 <template>
 	<UiAlert v-if="error" type="error">{{ apiErrorMessage(error) }}</UiAlert>
-	<template v-else-if="chat">
+	<!-- One block, not a fragment: in the page's stack no space-y gap goes
+	     between messages and composer (the page keeps it last, see there) -->
+	<div v-else-if="chat">
 		<ChatMessages
 			:messages="chat.messages"
 			:me="chat.me"
@@ -24,6 +26,6 @@ const now = useNow("group-chat");
 			}"
 		/>
 		<ChatComposer :send="send" />
-	</template>
+	</div>
 	<UiSkeleton v-else />
 </template>

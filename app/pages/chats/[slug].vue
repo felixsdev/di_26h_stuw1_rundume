@@ -110,18 +110,6 @@ const deleted = computed(() => {
 		</template>
 
 		<template v-else-if="chat">
-			<ChatMessages
-				:messages="chat.messages"
-				:me="chat.me"
-				:now="now"
-				:note="{
-					at: chat.joinedAt,
-					text: chat.isOwner
-						? $t('chat.createdActivity')
-						: $t('chat.joinedActivity'),
-				}"
-			/>
-
 			<!-- When the chat is deleted, who can be in it and where to meet
 			     (when is in the header), in one paper card like the activity
 			     page's info rows -->
@@ -161,7 +149,22 @@ const deleted = computed(() => {
 				:point="chat.activity.point"
 			/>
 
-			<ChatComposer :send="send" />
+			<!-- Messages and composer in one block, last in the stack: no space-y gap
+			     adds to the 24 px above the composer -->
+			<div>
+				<ChatMessages
+					:messages="chat.messages"
+					:me="chat.me"
+					:now="now"
+					:note="{
+						at: chat.joinedAt,
+						text: chat.isOwner
+							? $t('chat.createdActivity')
+							: $t('chat.joinedActivity'),
+					}"
+				/>
+				<ChatComposer :send="send" />
+			</div>
 		</template>
 		<UiSkeleton v-else />
 	</div>

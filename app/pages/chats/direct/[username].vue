@@ -49,13 +49,17 @@ const now = useNow("direct");
 		<UiAlert v-if="error" type="error">{{ apiErrorMessage(error) }}</UiAlert>
 
 		<template v-else-if="chat">
-			<ChatMessages
-				:messages="chat.messages"
-				:me="chat.me"
-				:now="now"
-				:empty="$t('chat.sayHiTo', { username: chat.partner.username })"
-			/>
-			<ChatComposer :send="send" />
+			<!-- Messages and composer in one block, last in the stack: no space-y gap
+			     adds to the 24 px above the composer -->
+			<div>
+				<ChatMessages
+					:messages="chat.messages"
+					:me="chat.me"
+					:now="now"
+					:empty="$t('chat.sayHiTo', { username: chat.partner.username })"
+				/>
+				<ChatComposer :send="send" />
+			</div>
 		</template>
 		<UiSkeleton v-else />
 	</div>
