@@ -59,33 +59,36 @@ const onSend = async () => {
 	>
 		<form
 			ref="bar"
-			class="fixed inset-x-0 bottom-0 z-10 space-y-2 bg-cream px-4 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))]"
+			class="fixed inset-x-0 bottom-0 z-10 bg-cream px-4 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))] lg:left-(--side-width)"
 			@submit.prevent="onSend"
 		>
-			<UiAlert v-if="sendError" type="error">{{ sendError }}</UiAlert>
-			<div class="flex items-end gap-2">
-				<label for="chat-message" class="sr-only">{{
-					$t("chat.message")
-				}}</label>
-				<textarea
-					id="chat-message"
-					ref="field"
-					v-model="draft"
-					rows="1"
-					:maxlength="CHAT_MESSAGE_MAX"
-					:placeholder="$t('chat.writeMessage')"
-					enterkeyhint="send"
-					class="field max-h-40 min-h-12 flex-1 resize-none px-5"
-					@keydown.enter.exact="onEnter"
-				/>
-				<button
-					type="submit"
-					:aria-label="$t('chat.send')"
-					:disabled="!draft.trim() || sending"
-					class="inline-flex size-12 shrink-0 hover-grow cursor-pointer items-center justify-center rounded-pill bg-ink text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:bg-sand disabled:text-muted"
-				>
-					<Icon name="nav:send" class="size-5" />
-				</button>
+			<!-- Desktop: in the page's column, right of the nav rail -->
+			<div class="page-column space-y-2">
+				<UiAlert v-if="sendError" type="error">{{ sendError }}</UiAlert>
+				<div class="flex items-end gap-2">
+					<label for="chat-message" class="sr-only">{{
+						$t("chat.message")
+					}}</label>
+					<textarea
+						id="chat-message"
+						ref="field"
+						v-model="draft"
+						rows="1"
+						:maxlength="CHAT_MESSAGE_MAX"
+						:placeholder="$t('chat.writeMessage')"
+						enterkeyhint="send"
+						class="field max-h-40 min-h-12 flex-1 resize-none px-5"
+						@keydown.enter.exact="onEnter"
+					/>
+					<button
+						type="submit"
+						:aria-label="$t('chat.send')"
+						:disabled="!draft.trim() || sending"
+						class="inline-flex size-12 shrink-0 hover-grow cursor-pointer items-center justify-center rounded-pill bg-ink text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-default disabled:bg-sand disabled:text-muted"
+					>
+						<Icon name="nav:send" class="size-5" />
+					</button>
+				</div>
 			</div>
 		</form>
 	</div>

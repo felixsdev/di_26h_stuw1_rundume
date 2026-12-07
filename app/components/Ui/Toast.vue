@@ -19,27 +19,33 @@ onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
-	<div role="status" class="pointer-events-none fixed inset-x-0 z-20 px-4">
-		<Transition
-			enter-active-class="transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none"
-			leave-active-class="transition-[opacity,translate] duration-200 ease-in motion-reduce:transition-none"
-			enter-from-class="translate-y-2 opacity-0"
-			leave-to-class="translate-y-2 opacity-0"
-		>
-			<div
-				v-if="open"
-				class="flex items-center gap-3 rounded-card bg-ink p-3 pr-4 text-cream"
+	<div
+		role="status"
+		class="pointer-events-none fixed inset-x-0 z-20 px-4 lg:left-(--side-width)"
+	>
+		<!-- Desktop: in the page's column, right of the nav rail -->
+		<div class="page-column">
+			<Transition
+				enter-active-class="transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none"
+				leave-active-class="transition-[opacity,translate] duration-200 ease-in motion-reduce:transition-none"
+				enter-from-class="translate-y-2 opacity-0"
+				leave-to-class="translate-y-2 opacity-0"
 			>
-				<span
-					class="grid size-10 shrink-0 place-items-center rounded-pill bg-cream text-ink"
+				<div
+					v-if="open"
+					class="flex items-center gap-3 rounded-card bg-ink p-3 pr-4 text-cream"
 				>
-					<Icon name="nav:check" class="size-5" aria-hidden="true" />
-				</span>
-				<span>
-					<span class="block text-base font-bold">{{ title }}</span>
-					<span v-if="text" class="block text-sm">{{ text }}</span>
-				</span>
-			</div>
-		</Transition>
+					<span
+						class="grid size-10 shrink-0 place-items-center rounded-pill bg-cream text-ink"
+					>
+						<Icon name="nav:check" class="size-5" aria-hidden="true" />
+					</span>
+					<span>
+						<span class="block text-base font-bold">{{ title }}</span>
+						<span v-if="text" class="block text-sm">{{ text }}</span>
+					</span>
+				</div>
+			</Transition>
+		</div>
 	</div>
 </template>

@@ -116,10 +116,12 @@ const transform = computed(() => {
 
 <template>
 	<!-- z-5: above the map and the page, below the bottom nav (z-10) it slides
-	     out from. Taller content scrolls inside -->
+	     out from. Taller content scrolls inside.
+	     Desktop: as wide as the page's column (with its px-4), centered right
+	     of the nav rail (left and right set, so mx-auto centers it) -->
 	<section
 		ref="sheet"
-		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col bg-cream text-ink drop-shadow-sheet"
+		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col bg-cream text-ink drop-shadow-sheet lg:left-(--side-width) lg:mx-auto lg:max-w-[calc(var(--column)+2rem)]"
 		:class="
 			drag === null &&
 			'transition-transform duration-300 motion-reduce:transition-none'
