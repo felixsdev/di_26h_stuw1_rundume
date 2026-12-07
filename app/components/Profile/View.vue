@@ -59,123 +59,129 @@ const socials = computed(() =>
 </script>
 
 <template>
-	<div class="space-y-8 motion-safe:animate-fade-in">
-		<div class="space-y-4">
-			<!-- The page pulls the hero up with a negative margin on this
-			     component (see the pages) -->
-			<UiHero
-				:title="profile.username"
-				:photo="profile.photo"
-				:avatar="profile.username"
-			>
-				<template #aside>
-					<p
-						v-if="profile.age !== null || profile.location"
-						class="flex flex-wrap gap-2"
-					>
-						<UiTag v-if="profile.age !== null">{{
-							$t("profile.age", { n: profile.age })
-						}}</UiTag>
-						<UiTag v-if="profile.location">
-							<Icon name="nav:map-pin" class="size-3.5" aria-hidden="true" />
-							{{ profile.location }}
-						</UiTag>
-					</p>
-				</template>
-			</UiHero>
-
-			<p
-				v-if="profile.bio"
-				class="text-intro font-medium wrap-break-word text-ink"
-			>
-				{{ profile.bio }}
-			</p>
-		</div>
-
-		<!-- Chips with icon and name, so they read as links (not likes) -->
-		<section v-if="socials.length" class="space-y-3">
-			<h2 class="type-section">{{ $t("profile.socials") }}</h2>
-			<div class="flex flex-wrap gap-2">
-				<a
-					v-for="social in socials"
-					:key="social.label"
-					:href="social.href"
-					target="_blank"
-					rel="noopener noreferrer"
-					class="chip hover-grow pl-3"
+	<div class="motion-safe:animate-fade-in">
+		<!-- The sections in their own stack: the action bar's spacer and the
+		     dialogs outside it, so no space-y gap adds to the 24 px above the bar -->
+		<div class="space-y-8">
+			<div class="space-y-4">
+				<!-- The page pulls the hero up with a negative margin on this
+				     component (see the pages) -->
+				<UiHero
+					:title="profile.username"
+					:photo="profile.photo"
+					:avatar="profile.username"
 				>
-					<Icon :name="social.icon" class="size-5" aria-hidden="true" />
-					{{ social.label }}
-				</a>
-			</div>
-		</section>
-
-		<section v-if="profile.likes.length" class="space-y-3">
-			<h2 class="type-section">{{ $t("profile.likes.title") }}</h2>
-			<ul class="flex flex-wrap gap-2">
-				<!-- The blob sits 6 px from the edge, like above and below -->
-				<li
-					v-for="(like, index) in profile.likes"
-					:key="like"
-					class="chip cursor-default"
-					:class="profile.like_icons[index] && 'pl-1.5'"
-				>
-					<ProfileLikeIcon
-						v-if="profile.like_icons[index]"
-						:icon="profile.like_icons[index]"
-						class="size-8"
-					/>
-					{{ like }}
-				</li>
-			</ul>
-		</section>
-
-		<section class="space-y-3">
-			<h2 class="type-section">{{ $t("profile.friends") }}</h2>
-			<!-- Own profile without friends: straight to the search -->
-			<NuxtLink
-				:to="profile.isMe && !profile.friendCount ? '/friends/add' : friendsUrl"
-				class="group flex press-card items-center gap-4 rounded-card bg-paper p-4 focus-visible:outline-2 focus-visible:outline-ink"
-			>
-				<span v-if="profile.friends.length" class="flex -space-x-2">
-					<UiAvatar
-						v-for="friend in profile.friends"
-						:key="friend.username"
-						:name="friend.username"
-						:photo="friend.photo"
-						class="size-10 border-2 border-paper text-base"
-					/>
-				</span>
-				<span class="min-w-0 flex-1 text-base font-bold text-ink">
-					<template v-if="profile.friendCount">
-						{{ $t("profile.friendCount", profile.friendCount) }}
+					<template #aside>
+						<p
+							v-if="profile.age !== null || profile.location"
+							class="flex flex-wrap gap-2"
+						>
+							<UiTag v-if="profile.age !== null">{{
+								$t("profile.age", { n: profile.age })
+							}}</UiTag>
+							<UiTag v-if="profile.location">
+								<Icon name="nav:map-pin" class="size-3.5" aria-hidden="true" />
+								{{ profile.location }}
+							</UiTag>
+						</p>
 					</template>
-					<template v-else-if="profile.isMe">{{
-						$t("profile.findFriends")
-					}}</template>
-					<template v-else>{{ $t("profile.noFriends") }}</template>
-				</span>
-				<Icon
-					name="nav:chevron-right"
-					class="size-5 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
-					aria-hidden="true"
-				/>
-			</NuxtLink>
-		</section>
+				</UiHero>
 
-		<section class="space-y-3">
-			<h2 class="type-section">
-				{{ $t("profile.nextActivities") }}
-			</h2>
-			<p v-if="!profile.activities.length" class="text-base text-muted">
-				{{ $t("profile.noActivities") }}
-			</p>
-			<ul v-else class="space-y-2">
-				<li v-for="activity in profile.activities" :key="activity.id">
-					<ActivityCard :activity="activity" />
-				</li>
-			</ul>
-		</section>
+				<p
+					v-if="profile.bio"
+					class="text-intro font-medium wrap-break-word text-ink"
+				>
+					{{ profile.bio }}
+				</p>
+			</div>
+
+			<!-- Chips with icon and name, so they read as links (not likes) -->
+			<section v-if="socials.length" class="space-y-3">
+				<h2 class="type-section">{{ $t("profile.socials") }}</h2>
+				<div class="flex flex-wrap gap-2">
+					<a
+						v-for="social in socials"
+						:key="social.label"
+						:href="social.href"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="chip hover-grow pl-3"
+					>
+						<Icon :name="social.icon" class="size-5" aria-hidden="true" />
+						{{ social.label }}
+					</a>
+				</div>
+			</section>
+
+			<section v-if="profile.likes.length" class="space-y-3">
+				<h2 class="type-section">{{ $t("profile.likes.title") }}</h2>
+				<ul class="flex flex-wrap gap-2">
+					<!-- The blob sits 6 px from the edge, like above and below -->
+					<li
+						v-for="(like, index) in profile.likes"
+						:key="like"
+						class="chip cursor-default"
+						:class="profile.like_icons[index] && 'pl-1.5'"
+					>
+						<ProfileLikeIcon
+							v-if="profile.like_icons[index]"
+							:icon="profile.like_icons[index]"
+							class="size-8"
+						/>
+						{{ like }}
+					</li>
+				</ul>
+			</section>
+
+			<section class="space-y-3">
+				<h2 class="type-section">{{ $t("profile.friends") }}</h2>
+				<!-- Own profile without friends: straight to the search -->
+				<NuxtLink
+					:to="
+						profile.isMe && !profile.friendCount ? '/friends/add' : friendsUrl
+					"
+					class="group flex press-card items-center gap-4 rounded-card bg-paper p-4 focus-visible:outline-2 focus-visible:outline-ink"
+				>
+					<span v-if="profile.friends.length" class="flex -space-x-2">
+						<UiAvatar
+							v-for="friend in profile.friends"
+							:key="friend.username"
+							:name="friend.username"
+							:photo="friend.photo"
+							class="size-10 border-2 border-paper text-base"
+						/>
+					</span>
+					<span class="min-w-0 flex-1 text-base font-bold text-ink">
+						<template v-if="profile.friendCount">
+							{{ $t("profile.friendCount", profile.friendCount) }}
+						</template>
+						<template v-else-if="profile.isMe">{{
+							$t("profile.findFriends")
+						}}</template>
+						<template v-else>{{ $t("profile.noFriends") }}</template>
+					</span>
+					<Icon
+						name="nav:chevron-right"
+						class="size-5 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
+						aria-hidden="true"
+					/>
+				</NuxtLink>
+			</section>
+
+			<section class="space-y-3">
+				<h2 class="type-section">
+					{{ $t("profile.nextActivities") }}
+				</h2>
+				<p v-if="!profile.activities.length" class="text-base text-muted">
+					{{ $t("profile.noActivities") }}
+				</p>
+				<ul v-else class="space-y-2">
+					<li v-for="activity in profile.activities" :key="activity.id">
+						<ActivityCard :activity="activity" />
+					</li>
+				</ul>
+			</section>
+		</div>
 
 		<UiActionBar fixed>
 			<UiAlert v-if="friendError" type="error" class="mb-2">
