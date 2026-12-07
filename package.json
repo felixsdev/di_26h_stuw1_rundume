@@ -1,5 +1,5 @@
 {
-	"name": "meetup-v3",
+	"name": "rundume",
 	"type": "module",
 	"private": true,
 	"packageManager": "npm@11.20.0",
