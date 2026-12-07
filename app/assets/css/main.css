@@ -113,6 +113,26 @@
 	--sheet-peek: 2rem;
 	/* Page color, the header's background once scrolled (NavHeader) */
 	--page-bg: var(--color-cream);
+	/* Desktop (lg): width of the nav rail on the left, set by the layout root
+	   while it shows the rail (0 otherwise), and the width of the page column
+	   (page-column) */
+	--side-width: 0px;
+	--column: 40rem;
+	/* Desktop: the nav is a rail on the left, nothing at the bottom, so
+	   everything placed above the nav (sheet, map preview) sits at the bottom */
+	@variant lg {
+		--nav-height: 0px;
+	}
+}
+
+/* Desktop (lg): the page and the inside of every fixed bar (header, action
+   bar, composer, toast) in one centered column. The fixed bar itself starts
+   right of the rail (lg:left-(--side-width)). box-content: --column is the
+   width of the content, the element's own padding (main's px-4) comes on top,
+   so it lines up with a bar's row inside the bar's px-4. Below lg it does
+   nothing */
+@utility page-column {
+	@apply lg:mx-auto lg:box-content lg:max-w-(--column);
 }
 
 /* Hover and press for the whole app: hover grows a little, a press shrinks
