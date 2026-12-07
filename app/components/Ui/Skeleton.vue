@@ -30,11 +30,11 @@ withDefaults(defineProps<{ variant?: "list" | "hero" | "grid" }>(), {
 		</template>
 
 		<!-- Like the category grid: right column lower -->
-		<ul v-else class="grid grid-cols-2 gap-4 pb-8">
+		<ul v-else class="grid grid-cols-2 gap-4 pb-8 lg:grid-cols-3">
 			<li
 				v-for="n in 6"
 				:key="n"
-				class="h-40 rounded-card bg-paper even:translate-y-8"
+				class="h-40 rounded-card bg-paper even:translate-y-8 lg:even:translate-y-0 lg:[&:nth-child(3n+2)]:translate-y-8"
 			/>
 		</ul>
 	</div>
