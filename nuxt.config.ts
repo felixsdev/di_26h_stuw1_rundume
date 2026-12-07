@@ -136,8 +136,6 @@ export default defineNuxtConfig({
 			viewport:
 				"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no",
 		},
-		// Quick crossfade between pages (CSS: .page-* in main.css)
-		pageTransition: { name: "page", mode: "out-in" },
 	},
 	icon: {
 		fallbackToApi: false,

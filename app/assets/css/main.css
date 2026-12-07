@@ -210,22 +210,3 @@
 		}
 	}
 }
-
-/* Page change (app.pageTransition in nuxt.config): a quick crossfade, opacity
-   only, so the pages' fixed headers keep their place */
-.page-leave-active {
-	transition: opacity 60ms ease-in;
-}
-.page-enter-active {
-	transition: opacity 120ms ease-out;
-}
-.page-enter-from,
-.page-leave-to {
-	opacity: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-	.page-enter-active,
-	.page-leave-active {
-		transition: none;
-	}
-}
