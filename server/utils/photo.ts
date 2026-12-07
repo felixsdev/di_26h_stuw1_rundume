@@ -16,6 +16,7 @@
 //   photoUrl(row.photo_path) // → "https://photos…/profiles/…webp" or null
 //   thumbUrl(row)            // → "https://photos…/profiles/…-thumb.webp" or null
 
+import { createHash } from "node:crypto";
 import { AwsClient } from "aws4fetch";
 import type { H3Event } from "h3";
 
@@ -78,8 +79,9 @@ const r2 = () => {
 	]
 		.filter(Boolean)
 		.join(".");
-	const objectUrl = (key: string) => `https://${host}/${config.bucket}/${key}`;
-	return { client, objectUrl };
+	const bucketUrl = `https://${host}/${config.bucket}`;
+	const objectUrl = (key: string) => `${bucketUrl}/${key}`;
+	return { client, bucketUrl, objectUrl };
 };
 
 // Room for the multipart boundaries and part headers around the files
@@ -168,26 +170,43 @@ export const uploadPhoto = async (
 	return keys;
 };
 
-// Deletes photos, e.g. the old one after a replace. Never throws: a file left
-// behind is better than a failed request after the row has changed
+// Deletes photos, e.g. the old one after a replace. One request per 1000
+// keys (S3 DeleteObjects), so deleting an account with many photos stays
+// within the Workers subrequest limit (docs/DEPLOYMENT.md). Never throws: a
+// file left behind is better than a failed request after the row has changed
+// Docs: https://developers.cloudflare.com/r2/api/s3/api/ (DeleteObjects)
+const DELETE_BATCH = 1000;
+const xmlText = (text: string) =>
+	text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 export const removePhoto = async (...keys: (string | null | undefined)[]) => {
-	const { client, objectUrl } = r2();
-	await Promise.all(
-		keys
-			.filter((key): key is string => !!key)
-			.map(async (key) => {
-				try {
-					const response = await client.fetch(objectUrl(key), {
-						method: "DELETE",
-					});
-					if (!response.ok && response.status !== 404) {
-						console.error(`R2 delete failed: ${key} ${response.status}`);
-					}
-				} catch (error) {
-					console.error(error);
-				}
-			}),
-	);
+	const unique = [...new Set(keys.filter((key): key is string => !!key))];
+	if (!unique.length) return;
+	const { client, bucketUrl } = r2();
+	for (let start = 0; start < unique.length; start += DELETE_BATCH) {
+		const batch = unique.slice(start, start + DELETE_BATCH);
+		// Quiet: the answer only lists the keys that failed
+		const body = `<?xml version="1.0" encoding="UTF-8"?><Delete><Quiet>true</Quiet>${batch
+			.map((key) => `<Object><Key>${xmlText(key)}</Key></Object>`)
+			.join("")}</Delete>`;
+		try {
+			const response = await client.fetch(`${bucketUrl}?delete`, {
+				method: "POST",
+				body,
+				headers: {
+					"Content-Type": "application/xml",
+					// S3 requires it for DeleteObjects (node:crypto, nodejs_compat)
+					"Content-MD5": createHash("md5").update(body).digest("base64"),
+				},
+			});
+			const answer = await response.text();
+			if (!response.ok || answer.includes("<Error>")) {
+				console.error(`R2 delete failed: ${response.status} ${answer}`);
+			}
+		} catch (error) {
+			console.error(error);
+		}
+	}
 };
 
 // Public URL of a stored key (null stays null)
