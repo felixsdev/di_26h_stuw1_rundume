@@ -65,8 +65,8 @@ watch(step, () => window.scrollTo({ top: 0 }));
 	<div class="flex min-h-[calc(100dvh-3rem)] flex-col gap-4">
 		<!-- Full screen height (minus the layout's py-6), so the button sits at the
 		     bottom of every step (each step is a flex-1 column). The comment stays
-		     inside the div: a root-level comment makes a second root node, which
-		     breaks the page transition (null _leaveCb) -->
+		     inside the div: a root-level comment makes a second root node, and
+		     Nuxt pages need a single one -->
 		<OnboardingWelcome v-if="step === 'welcome'" />
 		<OnboardingRegister v-else-if="step === 'register'" />
 		<UiAlert v-else-if="loadError" type="error">
