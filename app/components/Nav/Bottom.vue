@@ -4,6 +4,8 @@
 // (app/assets/icons/nav/). The active tab is ink and bold, its icon on a
 // pastel blob (like CategoryIcon), the others muted. A tab also stays active
 // on its own sub-pages (section: the category pages under Categories).
+// Desktop (lg): the same tabs stacked in a rail along the left edge
+// (--side-width, set by the layout), the bottom bar is gone.
 // Full class names, so Tailwind finds them
 const tabs = [
 	{
@@ -60,12 +62,13 @@ const scrollToTop = (tab: { to: string }) => {
 
 <template>
 	<!-- Takes --nav-height (main.css) at the bottom, so full-screen pages can stop
-	     right above it -->
+	     right above it. Desktop: --nav-height is 0, the rail takes
+	     --side-width on the left -->
 	<nav
-		class="fixed inset-x-0 bottom-0 z-10 h-(--nav-height) bg-paper shadow-bar"
+		class="fixed inset-x-0 bottom-0 z-10 h-(--nav-height) bg-paper shadow-bar lg:top-0 lg:right-auto lg:h-auto lg:w-(--side-width) lg:shadow-none"
 	>
-		<ul class="grid h-full grid-cols-5">
-			<li v-for="tab in tabs" :key="tab.to">
+		<ul class="grid h-full grid-cols-5 lg:flex lg:flex-col lg:gap-2 lg:py-6">
+			<li v-for="tab in tabs" :key="tab.to" class="lg:h-20">
 				<!-- Create: icon only, the label goes into aria-label for screen readers -->
 				<NuxtLink
 					v-if="tab.create"
