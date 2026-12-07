@@ -1,5 +1,5 @@
 <template>
-	<div class="min-h-dvh">
+	<div class="mx-auto min-h-dvh max-w-(--app-width) bg-cream">
 		<!-- Like default.vue, but without the bottom nav: for steps that have to
 		     be finished first (/onboarding), where every link would lead back
 		     anyway -->

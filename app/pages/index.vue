@@ -95,7 +95,7 @@ watch(filterOpen, (open) => {
 		     ! (important): Mapbox's CSS is unlayered and would beat Tailwind's
 		     utilities layer, leaving them at bottom: 0 -->
 		<div
-			class="fixed inset-0 bg-sand [&_.mapboxgl-ctrl-bottom-left]:bottom-[calc(var(--nav-height)+var(--sheet-peek))]! [&_.mapboxgl-ctrl-bottom-right]:bottom-[calc(var(--nav-height)+var(--sheet-peek))]!"
+			class="fixed inset-y-0 inset-x-(--app-inset) bg-sand [&_.mapboxgl-ctrl-bottom-left]:bottom-[calc(var(--nav-height)+var(--sheet-peek))]! [&_.mapboxgl-ctrl-bottom-right]:bottom-[calc(var(--nav-height)+var(--sheet-peek))]!"
 		>
 			<MapView
 				v-model:selected="selectedId"
@@ -146,7 +146,7 @@ watch(filterOpen, (open) => {
 		>
 			<div
 				v-if="selected"
-				class="fixed inset-x-0 bottom-(--nav-height) z-10 px-4 pb-4"
+				class="fixed inset-x-(--app-inset) bottom-(--nav-height) z-10 px-4 pb-4"
 			>
 				<ActivityPreview :activity="selected" />
 			</div>

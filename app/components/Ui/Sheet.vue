@@ -119,7 +119,7 @@ const transform = computed(() => {
 	     out from. Taller content scrolls inside -->
 	<section
 		ref="sheet"
-		class="fixed inset-x-0 bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col bg-cream text-ink drop-shadow-sheet"
+		class="fixed inset-x-(--app-inset) bottom-(--nav-height) z-5 flex max-h-[80dvh] flex-col bg-cream text-ink drop-shadow-sheet"
 		:class="
 			drag === null &&
 			'transition-transform duration-300 motion-reduce:transition-none'

@@ -1,5 +1,5 @@
 <template>
-	<div class="min-h-dvh pb-(--nav-height)">
+	<div class="mx-auto min-h-dvh max-w-(--app-width) bg-cream pb-(--nav-height)">
 		<!-- Shell of every page, and of the error page (app.vue and error.vue).
 		     Page color and text color come from <html> (main.css) -->
 		<NuxtRouteAnnouncer />

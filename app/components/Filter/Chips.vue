@@ -121,7 +121,7 @@ const pill =
 const iconPill =
 	"flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-pill bg-paper text-ink hover-grow focus-visible:outline-2 focus-visible:outline-ink";
 const panel =
-	"fixed inset-x-4 top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-ink shadow-float backdrop:bg-transparent";
+	"fixed inset-x-[calc(var(--app-inset)+--spacing(4))] top-20 m-0 max-h-[70dvh] w-auto overflow-y-auto rounded-card bg-cream p-4 text-ink shadow-float backdrop:bg-transparent";
 </script>
 
 <template>

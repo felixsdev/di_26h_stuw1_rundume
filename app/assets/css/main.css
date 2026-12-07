@@ -113,6 +113,19 @@
 	--sheet-peek: 2rem;
 	/* Page color, the header's background once scrolled (NavHeader) */
 	--page-bg: var(--color-cream);
+	/* The app is never wider than a phone: on a wider screen the layouts
+	   center it in --app-width on a flat sand background (html, below).
+	   --app-inset is the room left and right of it (0 on phones); fixed bars
+	   use it instead of inset-x-0 so they line up with the app */
+	--app-width: 30rem;
+	--app-inset: max(0px, calc((100% - var(--app-width)) / 2));
+}
+
+/* Wider than the app: flat sand left and right of it */
+@media (width > 30rem) {
+	html {
+		@apply bg-sand;
+	}
 }
 
 /* Hover and press for the whole app: hover grows a little, a press shrinks
