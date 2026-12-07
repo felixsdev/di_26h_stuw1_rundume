@@ -34,6 +34,7 @@ export type Database = {
           requires_approval: boolean
           slug: string
           starts_at: string
+          thumb_path: string | null
           user_id: string
         }
         ComputedFields: never
@@ -56,6 +57,7 @@ export type Database = {
           requires_approval?: boolean
           slug: string
           starts_at: string
+          thumb_path?: string | null
           user_id: string
         }
         Update: {
@@ -77,6 +79,7 @@ export type Database = {
           requires_approval?: boolean
           slug?: string
           starts_at?: string
+          thumb_path?: string | null
           user_id?: string
         }
         Relationships: [
@@ -533,6 +536,7 @@ export type Database = {
           owner_id: string
           photo_path: string | null
           slug: string
+          thumb_path: string | null
         }
         ComputedFields: never
         Insert: {
@@ -546,6 +550,7 @@ export type Database = {
           owner_id: string
           photo_path?: string | null
           slug: string
+          thumb_path?: string | null
         }
         Update: {
           created_at?: string
@@ -558,6 +563,7 @@ export type Database = {
           owner_id?: string
           photo_path?: string | null
           slug?: string
+          thumb_path?: string | null
         }
         Relationships: [
           {
@@ -647,6 +653,7 @@ export type Database = {
           location: string | null
           notifications_seen_at: string
           photo_path: string | null
+          thumb_path: string | null
           username: string
         }
         ComputedFields: never
@@ -663,6 +670,7 @@ export type Database = {
           location?: string | null
           notifications_seen_at?: string
           photo_path?: string | null
+          thumb_path?: string | null
           username?: string
         }
         Update: {
@@ -678,6 +686,7 @@ export type Database = {
           location?: string | null
           notifications_seen_at?: string
           photo_path?: string | null
+          thumb_path?: string | null
           username?: string
         }
         Relationships: []
@@ -726,6 +735,7 @@ export type Database = {
           requires_approval: boolean
           slug: string
           starts_at: string
+          thumb_path: string | null
           user_id: string
         }
         SetofOptions: {
@@ -738,6 +748,10 @@ export type Database = {
       join_activity: {
         Args: { p_activity_id: string; p_message?: string; p_user_id: string }
         Returns: string
+      }
+      notification_count: {
+        Args: { p_limit: number; p_since: string; p_user_id: string }
+        Returns: number
       }
       set_group_categories: {
         Args: { p_category_ids: string[]; p_group_id: string }
@@ -780,6 +794,7 @@ export type Database = {
           requires_approval: boolean
           slug: string
           starts_at: string
+          thumb_path: string | null
           user_id: string
         }
         SetofOptions: {
