@@ -6,20 +6,25 @@
 
 export default defineEventHandler(
 	async (event): Promise<CategoryWithActivities[]> => {
-		// Secret key: skips RLS, so only select public columns here
+		// Secret key: skips RLS, so only select public columns here.
+		// Only activities that haven't started: !inner drops the links to
+		// the others, so past ones are never loaded (categories without any
+		// stay, with an empty list)
+		const now = new Date().toISOString();
 		const [user, { data, error }] = await Promise.all([
 			currentUser(event),
 			supabase
 				.from("categories")
 				.select(
-					"id, name, slug, icon, activities_has_categories(activities(starts_at, lat, lng, group_id, members_only))",
-				),
+					"id, name, slug, icon, activities_has_categories(activities!inner(starts_at, lat, lng, group_id, members_only))",
+				)
+				.gt("activities_has_categories.activities.starts_at", now),
 		]);
 
 		if (error) throw dbError(error);
 		const groups = await memberGroupIds(user?.sub ?? null);
 
-		// Filtered here rather than in the query, like in [slug].get.ts.
+		// Members-only ones are filtered here (they depend on the viewer).
 		// Each join row points to exactly one activity (many-to-one)
 		const visible = isUpcomingAndVisible(groups);
 		return data.map(({ activities_has_categories, ...category }) => ({

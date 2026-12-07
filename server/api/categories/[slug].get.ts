@@ -13,15 +13,19 @@ export default defineEventHandler(async (event): Promise<Category> => {
 
 	// Secret key: skips RLS, so only send public columns (withParticipation
 	// drops user_id).
-	// Independent of each other, so both run at the same time
+	// Independent of each other, so both run at the same time.
+	// Only activities that haven't started (!inner drops the links to the
+	// others), so past ones are never loaded
+	const now = new Date().toISOString();
 	const [user, { data, error }] = await Promise.all([
 		currentUser(event),
 		supabase
 			.from("categories")
 			.select(
-				"id, name, slug, icon, activities_has_categories(activities(id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, thumb_path, icon, lat, lng, group_id, members_only, activities_has_categories(categories(id, name, slug, icon))))",
+				"id, name, slug, icon, activities_has_categories(activities!inner(id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, thumb_path, icon, lat, lng, group_id, members_only, activities_has_categories(categories(id, name, slug, icon))))",
 			)
 			.eq("slug", slug)
+			.gt("activities_has_categories.activities.starts_at", now)
 			.maybeSingle(),
 	]);
 
@@ -31,8 +35,8 @@ export default defineEventHandler(async (event): Promise<Category> => {
 	// The join table wraps each activity: [{ activities: {...} }] → [{...}]
 	const { activities_has_categories, ...category } = data;
 	// Each join row points to exactly one activity (many-to-one).
-	// Filtered here rather than in the nested select, which keeps the query simple
-	// Members-only activities only for their group's members
+	// Members-only activities only for their group's members (they depend
+	// on the viewer, so filtered here)
 	const groups = await memberGroupIds(user?.sub ?? null);
 	const upcoming = activities_has_categories
 		.map((row) => row.activities)
