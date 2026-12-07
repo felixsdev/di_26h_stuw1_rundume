@@ -6,7 +6,7 @@ Cloudflare Workers (Free plan) at https://app.rundume.ch. Every push to `main` b
 
 - **10 ms CPU per request**
 - 50 subrequests per request (every Supabase or R2 call counts)
-- 64 MiB Worker size (the build is around 2.5 MB)
+- 64 MiB Worker size, uncompressed (the build is about 3.2 MiB)
 
 ## Config
 
@@ -24,4 +24,4 @@ A new variable has to be added there too, not only in `.env`.
 
 ## Supabase
 
-Email templates link to `{{ .SiteURL }}/auth/confirm?…` (`server/routes/auth/confirm.get.ts`). Site URL `https://app.rundume.ch`; redirect URLs also allow `http://localhost:3000/**`.
+Reset password and change email templates link to `{{ .SiteURL }}/auth/confirm?…`, signup sends a code (`{{ .Token }}`); details in `server/routes/auth/confirm.get.ts`. Site URL `https://app.rundume.ch`; redirect URLs also allow `http://localhost:3000/**`.
