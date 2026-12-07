@@ -12,7 +12,8 @@
 		"format": "prettier --write .",
 		"preview:cf": "nuxt build && wrangler dev",
 		"check:i18n": "node scripts/check-i18n.mjs",
-		"check": "prettier --check . && npm run check:i18n && nuxt typecheck && nuxt build && wrangler deploy --dry-run"
+		"check": "prettier --check . && npm run check:i18n && nuxt typecheck && nuxt build && wrangler deploy --dry-run",
+		"seed": "node --env-file=.env scripts/seed.mjs"
 	},
 	"dependencies": {
 		"@nuxt/fonts": "^1.2.2",
