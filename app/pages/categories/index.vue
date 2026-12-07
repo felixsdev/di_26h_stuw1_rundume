@@ -3,8 +3,8 @@
 definePageMeta({ keepalive: true, scrollToTop: false });
 useTabPage([dataKeys.categories.key]);
 
-// Tilted cards in two staggered columns (desktop: three, the middle one
-// lower, so the cards stay about as big as on a phone)
+// Tilted cards in staggered columns, more on wider screens
+// (staggered-grid, main.css)
 // Category names in the app's language
 const categoryName = useCategoryName();
 const sortCategories = useSortCategories();
@@ -41,14 +41,10 @@ const tilts = ["-rotate-1", "rotate-[0.5deg]", "rotate-1", "-rotate-[0.5deg]"];
 		<p v-else-if="categories.length === 0" class="text-base text-muted">
 			{{ $t("categories.empty") }}
 		</p>
-		<!-- Right column sits lower (desktop: the middle one); pb-8 makes
-		     room for its last card -->
-		<ul v-else class="grid grid-cols-2 gap-4 pb-8 lg:grid-cols-3">
-			<li
-				v-for="(category, index) in sorted"
-				:key="category.id"
-				class="even:translate-y-8 lg:even:translate-y-0 lg:[&:nth-child(3n+2)]:translate-y-8"
-			>
+		<!-- Every other column sits lower (staggered-grid, main.css); pb-8
+		     makes room for its last card -->
+		<ul v-else class="staggered-grid pb-8">
+			<li v-for="(category, index) in sorted" :key="category.id">
 				<CategoryCard
 					:name="categoryName(category)"
 					:slug="category.slug"

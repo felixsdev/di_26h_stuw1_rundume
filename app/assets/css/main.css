@@ -182,6 +182,47 @@
 	@apply text-sm text-muted;
 }
 
+/* The category grid (Categories page and its skeleton): staggered columns,
+   every other column 32 px lower, more columns as the screen gets wider so
+   a card stays about 160–240 px (its icon fills it). 2 on phones, 3 from
+   480 px, 4 from md, 3 again from lg (the desktop column, page-column).
+   The page adds pb-8 for the lower column's last card.
+   :nth-child(n) resets the narrower rule (same specificity, comes later) */
+@utility staggered-grid {
+	@apply grid gap-4;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	& > :nth-child(even) {
+		translate: 0 --spacing(8);
+	}
+	@media (width >= 30rem) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		& > :nth-child(n) {
+			translate: none;
+		}
+		& > :nth-child(3n + 2) {
+			translate: 0 --spacing(8);
+		}
+	}
+	@media (width >= 48rem) {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		& > :nth-child(n) {
+			translate: none;
+		}
+		& > :nth-child(even) {
+			translate: 0 --spacing(8);
+		}
+	}
+	@media (width >= 64rem) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		& > :nth-child(n) {
+			translate: none;
+		}
+		& > :nth-child(3n + 2) {
+			translate: 0 --spacing(8);
+		}
+	}
+}
+
 /* Rows that scroll sideways (chip rows) without showing a scrollbar */
 @utility scrollbar-none {
 	scrollbar-width: none;
