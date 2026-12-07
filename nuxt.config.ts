@@ -43,8 +43,8 @@ export default defineNuxtConfig({
 					].join("; "),
 				},
 			},
-			// Pages about people or only for logged-in users never go into search
-			// results. Merged with the headers above (Nitro merges matching rules).
+			// Pages about people, only for logged-in users or with nothing to rank
+			// (login) never go into search results (docs/SEO.md). Merged with the headers above (Nitro merges matching rules).
 			// A header, not robots.txt: a blocked URL can still be indexed from links
 			...Object.fromEntries(
 				[
@@ -61,6 +61,8 @@ export default defineNuxtConfig({
 					"/confirm",
 					"/email/**",
 					"/password/**",
+					"/login",
+					"/register",
 					"/activities/new",
 					"/activities/*/edit",
 				].map((path) => [
