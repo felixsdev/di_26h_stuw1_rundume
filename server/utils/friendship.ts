@@ -5,6 +5,7 @@
 // Usage:
 //   const row = await findFriendship(user.sub, other.id);
 //   const status = friendshipStatus(row, user.sub);
+//   const { count, friends } = await loadFriendsPreview(id);
 //   const { user, other, friendship } = await requireFriendTarget(event);
 //   await acceptFriendship(friendship.id, t);
 //   if (isCoolingDown(row.answered_at)) …
@@ -94,4 +95,33 @@ export const loadFriends = async (userId: string): Promise<UserSummary[]> => {
 		.map((row) => (row.requester.id === userId ? row.addressee : row.requester))
 		.map(toUserSummary)
 		.sort((a, b) => a.username.localeCompare(b.username));
+};
+
+// For a profile: how many friends the user has and the newest few
+// (PROFILE_FRIENDS_PREVIEW, latest accepted first), without loading them
+// all. The full list, by name, is loadFriends (the friends page)
+// Usage: const { count, friends } = await loadFriendsPreview(id);
+export const loadFriendsPreview = async (userId: string) => {
+	const { data, count, error } = await supabase
+		.from("friendships")
+		.select(
+			"requester:profiles!friendships_requester_id_fkey(id, username, photo_path, thumb_path), addressee:profiles!friendships_addressee_id_fkey(id, username, photo_path, thumb_path)",
+			{ count: "exact" },
+		)
+		.or(`requester_id.eq.${userId},addressee_id.eq.${userId}`)
+		.eq("status", "accepted")
+		.order("answered_at", { ascending: false, nullsFirst: false })
+		.order("created_at", { ascending: false })
+		.limit(PROFILE_FRIENDS_PREVIEW);
+
+	if (error) throw dbError(error);
+
+	return {
+		count: count ?? data.length,
+		friends: data
+			.map((row) =>
+				row.requester.id === userId ? row.addressee : row.requester,
+			)
+			.map(toUserSummary),
+	};
 };

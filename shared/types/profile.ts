@@ -40,8 +40,8 @@ export type Profile = Pick<
 // set), isMe when it's the logged-in user's own, and the next
 // PROFILE_ACTIVITIES_PREVIEW activities they joined (soonest first).
 // friendship from the viewer's side (null on the own profile), friendCount
-// and the first few friends (by name). blocked: the viewer blocked them
-// (never whether they blocked the viewer, server/utils/blocks.ts)
+// and the newest few friends (latest accepted first). blocked: the viewer
+// blocked them (never whether they blocked the viewer, server/utils/blocks.ts)
 export type PublicProfile = Omit<
 	Profile,
 	"birth_date" | "language" | "thumb"

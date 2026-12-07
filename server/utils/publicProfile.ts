@@ -67,7 +67,7 @@ export const loadPublicProfile = async (
 	// Independent of each other, so they run at the same time
 	const [rows, friends, friendship, blocked] = await Promise.all([
 		upcoming,
-		loadFriends(id),
+		loadFriendsPreview(id),
 		isMe ? null : findFriendship(viewerId, id),
 		// Only whether the viewer blocked them, never the other way round
 		isMe ? false : hasBlocked(viewerId, id),
@@ -83,9 +83,10 @@ export const loadPublicProfile = async (
 		// From the viewer's side, null on the own profile
 		friendship: isMe ? null : friendshipStatus(friendship, viewerId),
 		blocked,
-		friendCount: friends.length,
-		// The first few for the avatar row, the full list is on its own page
-		friends: friends.slice(0, PROFILE_FRIENDS_PREVIEW),
+		friendCount: friends.count,
+		// The newest few for the avatar row, the full list (by name) is on
+		// its own page
+		friends: friends.friends,
 		// Tags on the cards are from the viewer's side ("Joined", "Yours", …)
 		// Each participant row points to exactly one activity (many-to-one)
 		activities: await withParticipation(
