@@ -121,10 +121,21 @@
 	--app-inset: max(0px, calc((100% - var(--app-width)) / 2));
 }
 
-/* Wider than the app: flat sand left and right of it */
+/* Wider than the app: flat sand left and right of it, and an ink line along
+   both its edges (fixed, so it runs the screen's full height, outside the
+   app so no bar covers it) */
 @media (width > 30rem) {
 	html {
 		@apply bg-sand;
+	}
+	body::after {
+		content: "";
+		position: fixed;
+		inset-block: 0;
+		inset-inline: calc(var(--app-inset) - 2px);
+		z-index: 30;
+		border-inline: 2px solid var(--color-ink);
+		pointer-events: none;
 	}
 }
 
