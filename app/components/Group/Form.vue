@@ -65,67 +65,71 @@ const onSubmit = async () => {
 </script>
 
 <template>
-	<form class="space-y-8" @submit.prevent="onSubmit">
-		<ActivityCoverField
-			v-model:cover="cover"
-			v-model:photo="photo"
-			v-model:icon="icon"
-			:current="initialPhoto"
-		/>
-		<section class="space-y-3">
-			<h2 class="type-section">{{ $t("activity.form.details") }}</h2>
-			<UiFieldGroup>
-				<UiInput
-					v-model="name"
-					:label="$t('activity.form.name')"
-					:placeholder="$t('group.form.namePlaceholder')"
-					type="text"
-					:maxlength="GROUP_NAME_MAX"
-					:pattern="`${NO_EMOJI_CHARACTERS}*`"
-					:title="$t('activity.form.noEmoji')"
-					required
-				/>
-				<UiTextarea
-					v-model="description"
-					:label="$t('activity.form.description')"
-					:placeholder="$t('group.form.descriptionPlaceholder')"
-					rows="3"
-					:maxlength="GROUP_DESCRIPTION_MAX"
-				/>
-			</UiFieldGroup>
-		</section>
+	<form @submit.prevent="onSubmit">
+		<!-- The fields in their own stack: the action bar's spacer outside it, so
+		     no space-y gap adds to the 24 px above the bar -->
+		<div class="space-y-8">
+			<ActivityCoverField
+				v-model:cover="cover"
+				v-model:photo="photo"
+				v-model:icon="icon"
+				:current="initialPhoto"
+			/>
+			<section class="space-y-3">
+				<h2 class="type-section">{{ $t("activity.form.details") }}</h2>
+				<UiFieldGroup>
+					<UiInput
+						v-model="name"
+						:label="$t('activity.form.name')"
+						:placeholder="$t('group.form.namePlaceholder')"
+						type="text"
+						:maxlength="GROUP_NAME_MAX"
+						:pattern="`${NO_EMOJI_CHARACTERS}*`"
+						:title="$t('activity.form.noEmoji')"
+						required
+					/>
+					<UiTextarea
+						v-model="description"
+						:label="$t('activity.form.description')"
+						:placeholder="$t('group.form.descriptionPlaceholder')"
+						rows="3"
+						:maxlength="GROUP_DESCRIPTION_MAX"
+					/>
+				</UiFieldGroup>
+			</section>
 
-		<CategoryPicker
-			v-model="categoryIds"
-			:label="$t('activity.form.categories')"
-			:max="GROUP_CATEGORIES_MAX"
-		/>
+			<CategoryPicker
+				v-model="categoryIds"
+				:label="$t('activity.form.categories')"
+				:max="GROUP_CATEGORIES_MAX"
+			/>
 
-		<fieldset>
-			<legend class="sr-only">{{ $t("activity.form.whoCanJoin") }}</legend>
-			<div class="rounded-card bg-paper px-4">
-				<UiRadioList
-					v-model="isPublic"
-					:label="$t('activity.form.whoCanJoin')"
-					:options="[
-						{
-							value: false,
-							icon: 'nav:lock',
-							title: $t('common.private'),
-							description: $t('group.form.privateDescription'),
-						},
-						{
-							value: true,
-							icon: 'nav:globe',
-							title: $t('common.public'),
-							description: $t('group.form.publicDescription'),
-						},
-					]"
-				/>
-			</div>
-		</fieldset>
+			<fieldset>
+				<legend class="sr-only">{{ $t("activity.form.whoCanJoin") }}</legend>
+				<div class="rounded-card bg-paper px-4">
+					<UiRadioList
+						v-model="isPublic"
+						:label="$t('activity.form.whoCanJoin')"
+						:options="[
+							{
+								value: false,
+								icon: 'nav:lock',
+								title: $t('common.private'),
+								description: $t('group.form.privateDescription'),
+							},
+							{
+								value: true,
+								icon: 'nav:globe',
+								title: $t('common.public'),
+								description: $t('group.form.publicDescription'),
+							},
+						]"
+					/>
+				</div>
+			</fieldset>
 
-		<slot />
+			<slot />
+		</div>
 
 		<!-- On a bar at the bottom (no nav, focus layout), like ActivityForm -->
 		<UiActionBar fixed>

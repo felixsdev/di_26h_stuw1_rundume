@@ -257,204 +257,213 @@ const onSubmit = async () => {
 </script>
 
 <template>
-	<form class="space-y-8" @submit.prevent="onSubmit">
-		<ActivityCoverField
-			v-model:cover="cover"
-			v-model:photo="photo"
-			v-model:icon="icon"
-			:current="initialPhoto"
-		/>
-		<!-- Details: plain field cards 16 px apart under one heading, like Vibe -->
-		<section class="space-y-3">
-			<h2 class="type-section">{{ $t("activity.form.details") }}</h2>
-			<div class="space-y-4">
-				<UiFieldGroup>
-					<UiInput
-						v-model="name"
-						:label="$t('activity.form.name')"
-						:placeholder="$t('activity.form.namePlaceholder')"
-						type="text"
-						:maxlength="ACTIVITY_NAME_MAX"
-						:pattern="`${NO_EMOJI_CHARACTERS}*`"
-						:title="$t('activity.form.noEmoji')"
-						required
-					/>
-					<UiTextarea
-						v-model="description"
-						:label="$t('activity.form.description')"
-						:placeholder="$t('activity.form.descriptionPlaceholder')"
-						rows="3"
-						:maxlength="ACTIVITY_DESCRIPTION_MAX"
-					/>
-				</UiFieldGroup>
-				<fieldset>
-					<!-- The rows name themselves, the heading is only for screen readers -->
-					<legend class="sr-only">{{ $t("activity.form.when") }}</legend>
-					<!-- Like a calendar app: start and end, each a date and a time
-					     pill that opens its picker below the row -->
-					<UiFieldGroup>
-						<ActivityWhenField
-							v-model="startsAt"
-							v-model:active="whenOpen"
-							name="start"
-							:label="$t('activity.form.starts')"
-							:min-date="today"
-							:range-start="startsAt.slice(0, 10)"
-							:range-end="endsAt.slice(0, 10)"
-							@add="startNextHour"
-						>
-							<!-- Done: closes the start's picker (the value is saved already) -->
-							<button
-								v-if="whenOpen?.startsWith('start')"
-								type="button"
-								:aria-label="$t('common.done')"
-								class="grid size-11 shrink-0 hover-grow cursor-pointer place-items-center rounded-pill bg-ink text-cream focus-visible:outline-2 focus-visible:outline-ink"
-								@click="whenOpen = null"
-							>
-								<Icon name="nav:check" class="size-5" aria-hidden="true" />
-							</button>
-						</ActivityWhenField>
-						<ActivityWhenField
-							v-model="endsAt"
-							v-model:active="whenOpen"
-							name="end"
-							:label="
-								hasEnd
-									? $t('activity.form.ends')
-									: $t('activity.form.endsOptional')
-							"
-							:min-date="startsAt.slice(0, 10)"
-							:range-start="startsAt.slice(0, 10)"
-							:range-end="endsAt.slice(0, 10)"
-							:invalid="endBeforeStart"
-							@add="addEnd"
-						>
-							<!-- Done: closes the end's picker (the value is saved already) -->
-							<button
-								v-if="whenOpen?.startsWith('end')"
-								type="button"
-								:aria-label="$t('common.done')"
-								class="grid size-11 shrink-0 hover-grow cursor-pointer place-items-center rounded-pill bg-ink text-cream focus-visible:outline-2 focus-visible:outline-ink"
-								@click="whenOpen = null"
-							>
-								<Icon name="nav:check" class="size-5" aria-hidden="true" />
-							</button>
-							<button
-								v-if="hasEnd"
-								type="button"
-								:aria-label="$t('activity.form.removeEnd')"
-								class="-mr-3 grid size-11 shrink-0 hover-grow cursor-pointer place-items-center rounded-pill text-muted focus-visible:outline-2 focus-visible:outline-ink"
-								@click="removeEnd"
-							>
-								<Icon name="nav:close" class="size-5" />
-							</button>
-						</ActivityWhenField>
-					</UiFieldGroup>
-				</fieldset>
-				<fieldset>
-					<legend class="sr-only">{{ $t("activity.form.where") }}</legend>
-					<ActivityLocationField v-model="location" />
-				</fieldset>
-				<fieldset class="min-w-0">
-					<legend class="sr-only">
-						{{ $t("activity.form.participants") }}
-					</legend>
-					<!-- One paper card, a line between the rows (like the When card) -->
-					<div class="divide-y divide-line rounded-card bg-paper px-4">
-						<UiStepper
-							v-model="maxParticipants"
-							:label="$t('activity.form.maxParticipants')"
-							:hint="$t('activity.form.youIncluded')"
-							icon="nav:users"
-							:empty-label="$t('activity.form.noLimit')"
-							:min="PARTICIPANTS_MIN"
-							:max="PARTICIPANTS_MAX"
-						/>
-						<UiRadioList
-							v-model="joinMode"
-							:label="$t('activity.form.whoCanJoin')"
-							:options="joinOptions"
-						/>
-						<!-- Group activity: one row of the card, two small labelled parts
-						     like the Categories card: who sees it (chips), which group
-						     (chips), and on edit the warning when saving removes people -->
-						<div v-if="joinMode === 'group'" class="space-y-4 py-4">
-							<div class="space-y-2">
-								<p class="type-label">{{ $t("activity.form.whoSeesIt") }}</p>
-								<ul
-									:aria-label="$t('activity.form.whoSeesIt')"
-									class="flex flex-wrap gap-2"
-								>
-									<li v-for="option in VISIBILITY" :key="String(option.value)">
-										<button
-											type="button"
-											:aria-pressed="membersOnly === option.value"
-											class="chip hover-grow not-aria-pressed:bg-cream"
-											@click="membersOnly = option.value"
-										>
-											<Icon
-												:name="option.icon"
-												class="size-4"
-												aria-hidden="true"
-											/>
-											{{ $t(option.title) }}
-										</button>
-									</li>
-								</ul>
-							</div>
-							<div class="space-y-2">
-								<p class="type-label">{{ $t("activity.form.whichGroup") }}</p>
-								<!-- Chips like the categories, cream on the paper card. Edge to
-								     edge of the card (-mx-4) -->
-								<ul
-									:aria-label="$t('activity.form.group')"
-									class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
-								>
-									<li v-for="g in myGroups" :key="g.slug" class="shrink-0">
-										<button
-											type="button"
-											:aria-pressed="groupSlug === g.slug"
-											class="chip hover-grow not-aria-pressed:bg-cream"
-											@click="groupSlug = g.slug"
-										>
-											<GroupCover :group="g" class="size-6" />
-											{{ g.name }}
-										</button>
-									</li>
-								</ul>
-							</div>
-							<!-- Edit: who'd be removed by saving this -->
-							<UiAlert v-if="removesOutsiders" type="warning">
-								{{
-									$t("activity.form.removesOutsiders", {
-										group: chosenGroup?.name ?? $t("activity.form.theGroup"),
-									})
-								}}
-							</UiAlert>
-						</div>
-					</div>
-				</fieldset>
-			</div>
-		</section>
-		<!-- One section for what it is (categories) and how it feels (mood) -->
-		<fieldset class="min-w-0 space-y-4">
-			<legend class="mb-3 type-section">{{ $t("activity.form.vibe") }}</legend>
-			<!-- Two paper cards, each with a small label row like the fields -->
-			<CategoryPicker
-				v-model="categoryIds"
-				:label="$t('activity.form.categories')"
-				:min="ACTIVITY_CATEGORIES_MIN"
-				:max="ACTIVITY_CATEGORIES_MAX"
+	<form @submit.prevent="onSubmit">
+		<!-- The fields in their own stack: the action bar's spacer outside it, so
+		     no space-y gap adds to the 24 px above the bar -->
+		<div class="space-y-8">
+			<ActivityCoverField
+				v-model:cover="cover"
+				v-model:photo="photo"
+				v-model:icon="icon"
+				:current="initialPhoto"
 			/>
-			<fieldset class="space-y-3 rounded-card bg-paper p-4">
-				<legend class="sr-only">{{ $t("activity.form.mood") }}</legend>
-				<p class="type-label" aria-hidden="true">
-					{{ $t("activity.form.mood") }}
-				</p>
-				<MoodSliders v-model="moods" :min="MOOD_MIN" on-paper />
+			<!-- Details: plain field cards 16 px apart under one heading, like Vibe -->
+			<section class="space-y-3">
+				<h2 class="type-section">{{ $t("activity.form.details") }}</h2>
+				<div class="space-y-4">
+					<UiFieldGroup>
+						<UiInput
+							v-model="name"
+							:label="$t('activity.form.name')"
+							:placeholder="$t('activity.form.namePlaceholder')"
+							type="text"
+							:maxlength="ACTIVITY_NAME_MAX"
+							:pattern="`${NO_EMOJI_CHARACTERS}*`"
+							:title="$t('activity.form.noEmoji')"
+							required
+						/>
+						<UiTextarea
+							v-model="description"
+							:label="$t('activity.form.description')"
+							:placeholder="$t('activity.form.descriptionPlaceholder')"
+							rows="3"
+							:maxlength="ACTIVITY_DESCRIPTION_MAX"
+						/>
+					</UiFieldGroup>
+					<fieldset>
+						<!-- The rows name themselves, the heading is only for screen readers -->
+						<legend class="sr-only">{{ $t("activity.form.when") }}</legend>
+						<!-- Like a calendar app: start and end, each a date and a time
+						     pill that opens its picker below the row -->
+						<UiFieldGroup>
+							<ActivityWhenField
+								v-model="startsAt"
+								v-model:active="whenOpen"
+								name="start"
+								:label="$t('activity.form.starts')"
+								:min-date="today"
+								:range-start="startsAt.slice(0, 10)"
+								:range-end="endsAt.slice(0, 10)"
+								@add="startNextHour"
+							>
+								<!-- Done: closes the start's picker (the value is saved already) -->
+								<button
+									v-if="whenOpen?.startsWith('start')"
+									type="button"
+									:aria-label="$t('common.done')"
+									class="grid size-11 shrink-0 hover-grow cursor-pointer place-items-center rounded-pill bg-ink text-cream focus-visible:outline-2 focus-visible:outline-ink"
+									@click="whenOpen = null"
+								>
+									<Icon name="nav:check" class="size-5" aria-hidden="true" />
+								</button>
+							</ActivityWhenField>
+							<ActivityWhenField
+								v-model="endsAt"
+								v-model:active="whenOpen"
+								name="end"
+								:label="
+									hasEnd
+										? $t('activity.form.ends')
+										: $t('activity.form.endsOptional')
+								"
+								:min-date="startsAt.slice(0, 10)"
+								:range-start="startsAt.slice(0, 10)"
+								:range-end="endsAt.slice(0, 10)"
+								:invalid="endBeforeStart"
+								@add="addEnd"
+							>
+								<!-- Done: closes the end's picker (the value is saved already) -->
+								<button
+									v-if="whenOpen?.startsWith('end')"
+									type="button"
+									:aria-label="$t('common.done')"
+									class="grid size-11 shrink-0 hover-grow cursor-pointer place-items-center rounded-pill bg-ink text-cream focus-visible:outline-2 focus-visible:outline-ink"
+									@click="whenOpen = null"
+								>
+									<Icon name="nav:check" class="size-5" aria-hidden="true" />
+								</button>
+								<button
+									v-if="hasEnd"
+									type="button"
+									:aria-label="$t('activity.form.removeEnd')"
+									class="-mr-3 grid size-11 shrink-0 hover-grow cursor-pointer place-items-center rounded-pill text-muted focus-visible:outline-2 focus-visible:outline-ink"
+									@click="removeEnd"
+								>
+									<Icon name="nav:close" class="size-5" />
+								</button>
+							</ActivityWhenField>
+						</UiFieldGroup>
+					</fieldset>
+					<fieldset>
+						<legend class="sr-only">{{ $t("activity.form.where") }}</legend>
+						<ActivityLocationField v-model="location" />
+					</fieldset>
+					<fieldset class="min-w-0">
+						<legend class="sr-only">
+							{{ $t("activity.form.participants") }}
+						</legend>
+						<!-- One paper card, a line between the rows (like the When card) -->
+						<div class="divide-y divide-line rounded-card bg-paper px-4">
+							<UiStepper
+								v-model="maxParticipants"
+								:label="$t('activity.form.maxParticipants')"
+								:hint="$t('activity.form.youIncluded')"
+								icon="nav:users"
+								:empty-label="$t('activity.form.noLimit')"
+								:min="PARTICIPANTS_MIN"
+								:max="PARTICIPANTS_MAX"
+							/>
+							<UiRadioList
+								v-model="joinMode"
+								:label="$t('activity.form.whoCanJoin')"
+								:options="joinOptions"
+							/>
+							<!-- Group activity: one row of the card, two small labelled parts
+							     like the Categories card: who sees it (chips), which group
+							     (chips), and on edit the warning when saving removes people -->
+							<div v-if="joinMode === 'group'" class="space-y-4 py-4">
+								<div class="space-y-2">
+									<p class="type-label">{{ $t("activity.form.whoSeesIt") }}</p>
+									<ul
+										:aria-label="$t('activity.form.whoSeesIt')"
+										class="flex flex-wrap gap-2"
+									>
+										<li
+											v-for="option in VISIBILITY"
+											:key="String(option.value)"
+										>
+											<button
+												type="button"
+												:aria-pressed="membersOnly === option.value"
+												class="chip hover-grow not-aria-pressed:bg-cream"
+												@click="membersOnly = option.value"
+											>
+												<Icon
+													:name="option.icon"
+													class="size-4"
+													aria-hidden="true"
+												/>
+												{{ $t(option.title) }}
+											</button>
+										</li>
+									</ul>
+								</div>
+								<div class="space-y-2">
+									<p class="type-label">{{ $t("activity.form.whichGroup") }}</p>
+									<!-- Chips like the categories, cream on the paper card. Edge to
+									     edge of the card (-mx-4) -->
+									<ul
+										:aria-label="$t('activity.form.group')"
+										class="-mx-4 -my-1 flex scrollbar-none gap-2 overflow-x-auto overflow-y-hidden px-4 py-1"
+									>
+										<li v-for="g in myGroups" :key="g.slug" class="shrink-0">
+											<button
+												type="button"
+												:aria-pressed="groupSlug === g.slug"
+												class="chip hover-grow not-aria-pressed:bg-cream"
+												@click="groupSlug = g.slug"
+											>
+												<GroupCover :group="g" class="size-6" />
+												{{ g.name }}
+											</button>
+										</li>
+									</ul>
+								</div>
+								<!-- Edit: who'd be removed by saving this -->
+								<UiAlert v-if="removesOutsiders" type="warning">
+									{{
+										$t("activity.form.removesOutsiders", {
+											group: chosenGroup?.name ?? $t("activity.form.theGroup"),
+										})
+									}}
+								</UiAlert>
+							</div>
+						</div>
+					</fieldset>
+				</div>
+			</section>
+			<!-- One section for what it is (categories) and how it feels (mood) -->
+			<fieldset class="min-w-0 space-y-4">
+				<legend class="mb-3 type-section">
+					{{ $t("activity.form.vibe") }}
+				</legend>
+				<!-- Two paper cards, each with a small label row like the fields -->
+				<CategoryPicker
+					v-model="categoryIds"
+					:label="$t('activity.form.categories')"
+					:min="ACTIVITY_CATEGORIES_MIN"
+					:max="ACTIVITY_CATEGORIES_MAX"
+				/>
+				<fieldset class="space-y-3 rounded-card bg-paper p-4">
+					<legend class="sr-only">{{ $t("activity.form.mood") }}</legend>
+					<p class="type-label" aria-hidden="true">
+						{{ $t("activity.form.mood") }}
+					</p>
+					<MoodSliders v-model="moods" :min="MOOD_MIN" on-paper />
+				</fieldset>
 			</fieldset>
-		</fieldset>
-		<slot />
+			<slot />
+		</div>
 		<!-- On a bar at the bottom (no nav, focus layout), like the activity page -->
 		<UiActionBar fixed>
 			<UiAlert v-if="error" type="error">
