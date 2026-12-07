@@ -24,7 +24,7 @@ export const searchUsers = async (search: unknown, userId: string) => {
 	const blocked = await blockedIds(userId);
 	let query = supabase
 		.from("profiles")
-		.select("id, username, photo_path")
+		.select("id, username, photo_path, thumb_path")
 		.ilike("username", `%${term}%`)
 		.neq("id", userId);
 	if (blocked.size) query = query.not("id", "in", `(${[...blocked]})`);

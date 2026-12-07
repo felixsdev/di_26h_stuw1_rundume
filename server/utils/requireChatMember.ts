@@ -16,7 +16,7 @@ export const requireChatMember = async (event: H3Event) => {
 	const { data, error } = await supabase
 		.from("activities")
 		.select(
-			"id, slug, name, icon, photo_path, starts_at, ends_at, lat, lng, user_id, activity_participants(status, created_at)",
+			"id, slug, name, icon, photo_path, thumb_path, starts_at, ends_at, lat, lng, user_id, activity_participants(status, created_at)",
 		)
 		.eq("slug", slug)
 		.eq("activity_participants.user_id", user.sub)
@@ -25,7 +25,7 @@ export const requireChatMember = async (event: H3Event) => {
 	if (error) throw dbError(error);
 	if (!data) throw await apiError(event, 404, "errors.activityNotFound");
 
-	const { activity_participants, photo_path, ...activity } = data;
+	const { activity_participants, photo_path, thumb_path, ...activity } = data;
 	const own = activity_participants.find((row) => row.status === "accepted");
 	if (!own) {
 		throw await apiError(event, 403, "errors.chatOnlyGoing");
@@ -40,7 +40,7 @@ export const requireChatMember = async (event: H3Event) => {
 		joinedAt: own.created_at,
 		activity: {
 			...activity,
-			photo: photoUrl(photo_path),
+			photo: thumbUrl({ photo_path, thumb_path }),
 			expiresAt: chatExpiresAt(activity),
 		},
 	};

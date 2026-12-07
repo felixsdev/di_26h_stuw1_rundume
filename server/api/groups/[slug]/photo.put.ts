@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
 		group.id,
 		`groups/${group.id}`,
 		photo,
-		group.photo_path,
+		group,
 		{ icon: null },
 	);
 

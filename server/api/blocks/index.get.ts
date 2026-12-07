@@ -6,7 +6,7 @@ export default defineEventHandler(async (event): Promise<UserSummary[]> => {
 
 	const { data, error } = await supabase
 		.from("blocks")
-		.select("profiles!blocks_blocked_id_fkey(username, photo_path)")
+		.select("profiles!blocks_blocked_id_fkey(username, photo_path, thumb_path)")
 		.eq("blocker_id", user.sub);
 	if (error) throw dbError(error);
 

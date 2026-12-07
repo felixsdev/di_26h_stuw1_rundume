@@ -30,6 +30,9 @@ export type Profile = Pick<
 	// Public URL of the profile photo, null = none (letter avatar). Changed
 	// through /api/profile/photo, not PATCH /api/profile
 	photo: string | null;
+	// The thumbnail's URL (the photo from before thumbnails), for the small
+	// avatar in the header
+	thumb: string | null;
 };
 
 // A profile as everyone sees it (ProfileView): GET /api/users/:username and
@@ -39,7 +42,10 @@ export type Profile = Pick<
 // friendship from the viewer's side (null on the own profile), friendCount
 // and the first few friends (by name). blocked: the viewer blocked them
 // (never whether they blocked the viewer, server/utils/blocks.ts)
-export type PublicProfile = Omit<Profile, "birth_date" | "language"> & {
+export type PublicProfile = Omit<
+	Profile,
+	"birth_date" | "language" | "thumb"
+> & {
 	age: number | null;
 	isMe: boolean;
 	friendship: FriendshipStatus | null;

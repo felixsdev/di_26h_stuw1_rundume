@@ -32,10 +32,13 @@ export default defineEventHandler(async (event) => {
 	const [profile, activities] = await Promise.all([
 		supabase
 			.from("profiles")
-			.select("photo_path")
+			.select("photo_path, thumb_path")
 			.eq("id", user.sub)
 			.maybeSingle(),
-		supabase.from("activities").select("photo_path").eq("user_id", user.sub),
+		supabase
+			.from("activities")
+			.select("photo_path, thumb_path")
+			.eq("user_id", user.sub),
 	]);
 	if (profile.error) throw dbError(profile.error);
 	if (activities.error) throw dbError(activities.error);
@@ -45,7 +48,8 @@ export default defineEventHandler(async (event) => {
 
 	await removePhoto(
 		profile.data?.photo_path,
-		...activities.data.map((row) => row.photo_path),
+		profile.data?.thumb_path,
+		...activities.data.flatMap((row) => [row.photo_path, row.thumb_path]),
 	);
 	return null;
 });

@@ -29,6 +29,6 @@ export default defineEventHandler(async (event) => {
 	const { error } = await supabase.from("groups").delete().eq("id", group.id);
 	if (error) throw dbError(error);
 
-	await removePhoto(group.photo_path);
+	await removePhoto(group.photo_path, group.thumb_path);
 	return null;
 });

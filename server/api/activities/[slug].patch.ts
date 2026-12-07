@@ -38,11 +38,13 @@ export default defineEventHandler(async (event) => {
 	const { error: iconError } = await supabase
 		.from("activities")
 		.update(
-			values.icon ? { icon: values.icon, photo_path: null } : { icon: null },
+			values.icon
+				? { icon: values.icon, photo_path: null, thumb_path: null }
+				: { icon: null },
 		)
 		.eq("id", activity.id);
 	if (iconError) throw dbError(iconError);
-	if (values.icon) await removePhoto(activity.photo_path);
+	if (values.icon) await removePhoto(activity.photo_path, activity.thumb_path);
 
 	return null;
 });

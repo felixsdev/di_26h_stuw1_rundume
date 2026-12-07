@@ -11,7 +11,7 @@ export default defineEventHandler(async (event): Promise<GroupSummary[]> => {
 	const { data, error } = await supabase
 		.from("group_members")
 		.select(
-			"groups(id, slug, name, photo_path, icon, created_at, group_members(count), group_messages(body, created_at, profiles(username)))",
+			"groups(id, slug, name, photo_path, thumb_path, icon, created_at, group_members(count), group_messages(body, created_at, profiles(username)))",
 		)
 		.eq("user_id", user.sub)
 		.order("created_at", {
@@ -27,6 +27,7 @@ export default defineEventHandler(async (event): Promise<GroupSummary[]> => {
 		({
 			groups: {
 				photo_path,
+				thumb_path,
 				created_at,
 				group_members: [count],
 				group_messages: [message],
@@ -34,7 +35,7 @@ export default defineEventHandler(async (event): Promise<GroupSummary[]> => {
 			},
 		}) => ({
 			...group,
-			photo: photoUrl(photo_path),
+			photo: thumbUrl({ photo_path, thumb_path }),
 			memberCount: count?.count ?? 0,
 			createdAt: created_at,
 			lastMessage: toLastMessage(message),

@@ -83,7 +83,7 @@ export const loadFriends = async (userId: string): Promise<UserSummary[]> => {
 	const { data, error } = await supabase
 		.from("friendships")
 		.select(
-			"requester:profiles!friendships_requester_id_fkey(id, username, photo_path), addressee:profiles!friendships_addressee_id_fkey(id, username, photo_path)",
+			"requester:profiles!friendships_requester_id_fkey(id, username, photo_path, thumb_path), addressee:profiles!friendships_addressee_id_fkey(id, username, photo_path, thumb_path)",
 		)
 		.or(`requester_id.eq.${userId},addressee_id.eq.${userId}`)
 		.eq("status", "accepted");

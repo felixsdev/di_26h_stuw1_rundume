@@ -8,13 +8,14 @@
 //   const profile = await loadPublicProfile({ username }, user.sub);
 //   const person = toUserSummary(row.profiles);
 
-// Someone in a list (UserSummary): the photo key as its URL
+// Someone in a list (UserSummary): the thumbnail's URL (thumbUrl)
 export const toUserSummary = (profile: {
 	username: string;
 	photo_path: string | null;
+	thumb_path: string | null;
 }): UserSummary => ({
 	username: profile.username,
-	photo: photoUrl(profile.photo_path),
+	photo: thumbUrl(profile),
 });
 
 export const loadPublicProfile = async (
@@ -25,7 +26,7 @@ export const loadPublicProfile = async (
 	const query = supabase
 		.from("profiles")
 		.select(
-			"id, username, likes, like_icons, bio, birth_date, location, instagram_url, facebook_url, photo_path",
+			"id, username, likes, like_icons, bio, birth_date, location, instagram_url, facebook_url, photo_path, thumb_path",
 		);
 	const { data, error } = await (
 		"id" in by ? query.eq("id", by.id) : query.eq("username", by.username)
@@ -34,7 +35,7 @@ export const loadPublicProfile = async (
 	if (error) throw dbError(error);
 	if (!data) return null;
 
-	const { id, birth_date, photo_path, ...fields } = data;
+	const { id, birth_date, photo_path, thumb_path, ...fields } = data;
 	const isMe = id === viewerId;
 
 	// Independent of each other, so they run at the same time. Activities
@@ -43,7 +44,7 @@ export const loadPublicProfile = async (
 		supabase
 			.from("activity_participants")
 			.select(
-				"activities(id, name, slug, user_id, max_participants, starts_at, ends_at, icon, photo_path, group_id, members_only)",
+				"activities(id, name, slug, user_id, max_participants, starts_at, ends_at, icon, photo_path, thumb_path, group_id, members_only)",
 			)
 			.eq("user_id", id)
 			.eq("status", "accepted"),

@@ -12,7 +12,7 @@ export default defineEventHandler(async (event): Promise<ChatSummary[]> => {
 	const { data, error } = await supabase
 		.from("activity_participants")
 		.select(
-			"activities(id, slug, name, icon, photo_path, starts_at, ends_at, activity_participants(status), chat_messages(body, created_at, profiles(username)))",
+			"activities(id, slug, name, icon, photo_path, thumb_path, starts_at, ends_at, activity_participants(status), chat_messages(body, created_at, profiles(username)))",
 		)
 		.eq("user_id", user.sub)
 		.eq("status", "accepted")
@@ -31,6 +31,7 @@ export default defineEventHandler(async (event): Promise<ChatSummary[]> => {
 		.map(
 			({
 				photo_path,
+				thumb_path,
 				starts_at,
 				ends_at,
 				activity_participants,
@@ -39,7 +40,7 @@ export default defineEventHandler(async (event): Promise<ChatSummary[]> => {
 			}) => ({
 				...activity,
 				startsAt: starts_at,
-				photo: photoUrl(photo_path),
+				photo: thumbUrl({ photo_path, thumb_path }),
 				participantCount: activity_participants.filter(
 					(row) => row.status === "accepted",
 				).length,

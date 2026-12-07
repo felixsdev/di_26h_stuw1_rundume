@@ -1,21 +1,28 @@
 // The only file that knows where photos live: Cloudflare R2, through its S3
 // API, signed with aws4fetch. The bucket is public through a custom domain
 // (NUXT_PUBLIC_R2_PUBLIC_URL), so the browser loads photos from there.
-// Rows store the object key (photo_path), APIs only ever send the URL.
+// Each photo comes in two sizes, both made in the browser
+// (app/utils/resizePhoto.ts): the photo itself and a small thumbnail for
+// lists, pins and avatars. Rows store both object keys (photo_path,
+// thumb_path; thumb_path is null for photos from before thumbnails), APIs
+// only ever send URLs: details the photo (photoUrl), lists the thumbnail
+// (thumbUrl, the photo when there is none).
 // Docs: https://developers.cloudflare.com/r2/api/s3/api/
 //       https://github.com/mhart/aws4fetch
 // Usage:
-//   const file = await readPhoto(event);
-//   const key = await uploadPhoto(`profiles/${user.sub}`, file);
-//   await removePhoto(oldKey);
+//   const photo = await readPhoto(event);
+//   const keys = await uploadPhoto(`profiles/${user.sub}`, photo);
+//   await removePhoto(row.photo_path, row.thumb_path);
 //   photoUrl(row.photo_path) // → "https://photos…/profiles/…webp" or null
+//   thumbUrl(row)            // → "https://photos…/profiles/…-thumb.webp" or null
 
 import { AwsClient } from "aws4fetch";
 import type { H3Event } from "h3";
 
 // The browser shrinks photos before uploading (app/utils/resizePhoto.ts), so
-// this only stops odd requests
+// these only stop odd requests
 const MAX_BYTES = 4 * 1024 * 1024;
+const THUMB_MAX_BYTES = 512 * 1024;
 
 // R2 has no bucket-level type check, so the first bytes must match the type
 const text = (bytes: Uint8Array, start: number, end: number) =>
@@ -42,7 +49,15 @@ type PhotoType = keyof typeof TYPES;
 const isPhotoType = (type: string | undefined): type is PhotoType =>
 	!!type && Object.hasOwn(TYPES, type);
 
-export type Photo = { data: Uint8Array; type: PhotoType };
+type PhotoFile = { data: Uint8Array; type: PhotoType };
+// thumb: null when the request had none (a page loaded before thumbnails);
+// lists then show the photo itself
+export type Photo = { photo: PhotoFile; thumb: PhotoFile | null };
+// The two keys of a row, as stored
+export type PhotoKeys = {
+	photo_path: string | null;
+	thumb_path: string | null;
+};
 
 // Created on first use, so the config is read at request time
 let client: AwsClient | undefined;
@@ -67,21 +82,17 @@ const r2 = () => {
 	return { client, objectUrl };
 };
 
-// Room for the multipart boundaries and part headers around the file
+// Room for the multipart boundaries and part headers around the files
 const FORM_OVERHEAD_BYTES = 64 * 1024;
 
-// The `photo` field of a multipart request (FormData), checked.
-// A too big request is refused by its Content-Length before it is read, so
-// it never has to fit in memory
-export const readPhoto = async (event: H3Event): Promise<Photo> => {
-	const length = Number(getRequestHeader(event, "content-length"));
-	if (length > MAX_BYTES + FORM_OVERHEAD_BYTES)
-		throw await apiError(event, 413, "errors.photoTooBig");
-	const parts = await readMultipartFormData(event);
-	const part = parts?.find((p) => p.name === "photo");
-	if (!part?.data.length)
-		throw await apiError(event, 400, "errors.choosePhoto");
-	if (part.data.length > MAX_BYTES)
+// One file of the form, checked: its size and that its first bytes match
+// its type
+const checkFile = async (
+	event: H3Event,
+	part: { data: Uint8Array; type?: string },
+	maxBytes: number,
+): Promise<PhotoFile> => {
+	if (part.data.length > maxBytes)
 		throw await apiError(event, 400, "errors.photoTooBig");
 	const type = part.type;
 	if (!isPhotoType(type) || !TYPES[type].matches(part.data)) {
@@ -90,18 +101,35 @@ export const readPhoto = async (event: H3Event): Promise<Photo> => {
 	return { data: part.data, type };
 };
 
-// Stores the photo under folder with a new random name, so a replaced photo
-// never shows from a cache. Cached for a year, the file never changes
-// Returns the key to save in the row
-export const uploadPhoto = async (folder: string, photo: Photo) => {
-	const key = `${folder}/${crypto.randomUUID()}.${TYPES[photo.type].extension}`;
+// The `photo` and `thumb` fields of a multipart request (FormData), checked.
+// A too big request is refused by its Content-Length before it is read, so
+// it never has to fit in memory
+export const readPhoto = async (event: H3Event): Promise<Photo> => {
+	const length = Number(getRequestHeader(event, "content-length"));
+	if (length > MAX_BYTES + THUMB_MAX_BYTES + FORM_OVERHEAD_BYTES)
+		throw await apiError(event, 413, "errors.photoTooBig");
+	const parts = await readMultipartFormData(event);
+	const photo = parts?.find((p) => p.name === "photo");
+	if (!photo?.data.length)
+		throw await apiError(event, 400, "errors.choosePhoto");
+	const thumb = parts?.find((p) => p.name === "thumb");
+	return {
+		photo: await checkFile(event, photo, MAX_BYTES),
+		thumb: thumb?.data.length
+			? await checkFile(event, thumb, THUMB_MAX_BYTES)
+			: null,
+	};
+};
+
+// Stores one file under key. Cached for a year, the file never changes
+const putFile = async (key: string, file: PhotoFile) => {
 	const { client, objectUrl } = r2();
 	const response = await client.fetch(objectUrl(key), {
 		method: "PUT",
 		// A copy on a plain ArrayBuffer, the type fetch accepts as a body
-		body: new Uint8Array(photo.data),
+		body: new Uint8Array(file.data),
 		headers: {
-			"Content-Type": photo.type,
+			"Content-Type": file.type,
 			"Cache-Control": "public, max-age=31536000, immutable",
 		},
 	});
@@ -110,7 +138,34 @@ export const uploadPhoto = async (folder: string, photo: Photo) => {
 			`R2 upload failed: ${response.status} ${await response.text()}`,
 		);
 	}
-	return key;
+};
+
+// Stores the photo and its thumbnail under folder with a new random name, so
+// a replaced photo never shows from a cache. Both at once; if one fails, the
+// other is removed again. Returns the keys to save in the row
+export const uploadPhoto = async (
+	folder: string,
+	photo: Photo,
+): Promise<PhotoKeys> => {
+	const name = `${folder}/${crypto.randomUUID()}`;
+	const keys = {
+		photo_path: `${name}.${TYPES[photo.photo.type].extension}`,
+		thumb_path: photo.thumb
+			? `${name}-thumb.${TYPES[photo.thumb.type].extension}`
+			: null,
+	};
+	const results = await Promise.allSettled([
+		putFile(keys.photo_path, photo.photo),
+		keys.thumb_path && photo.thumb
+			? putFile(keys.thumb_path, photo.thumb)
+			: null,
+	]);
+	const failed = results.find((result) => result.status === "rejected");
+	if (failed) {
+		await removePhoto(keys.photo_path, keys.thumb_path);
+		throw failed.reason;
+	}
+	return keys;
 };
 
 // Deletes photos, e.g. the old one after a replace. Never throws: a file left
@@ -138,3 +193,8 @@ export const removePhoto = async (...keys: (string | null | undefined)[]) => {
 // Public URL of a stored key (null stays null)
 export const photoUrl = (key: string | null) =>
 	key ? `${useRuntimeConfig().public.r2PublicUrl}/${key}` : null;
+
+// Public URL of a row's thumbnail, for lists, pins and avatars. A photo from
+// before thumbnails has none: then the photo itself
+export const thumbUrl = (row: PhotoKeys) =>
+	photoUrl(row.thumb_path ?? row.photo_path);

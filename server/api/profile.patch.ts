@@ -22,7 +22,7 @@ export default defineEventHandler(async (event): Promise<Profile> => {
 		facebook_url: (raw: unknown) => validateSocialUrl(raw, "facebook_url", t),
 		language: (raw: unknown) => validateLanguage(raw, t),
 	};
-	const changes: Partial<Omit<Profile, "photo">> = {};
+	const changes: Partial<Omit<Profile, "photo" | "thumb">> = {};
 	for (const [field, validate] of Object.entries(validators)) {
 		if (body?.[field] !== undefined) {
 			Object.assign(changes, { [field]: validate(body[field]) });

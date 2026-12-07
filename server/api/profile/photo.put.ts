@@ -10,7 +10,7 @@ export default defineEventHandler(async (event) => {
 
 	const { data, error } = await supabase
 		.from("profiles")
-		.select("photo_path")
+		.select("photo_path, thumb_path")
 		.eq("id", user.sub)
 		.maybeSingle();
 	if (error) throw dbError(error);
@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
 			user.sub,
 			`profiles/${user.sub}`,
 			photo,
-			data.photo_path,
+			data,
 		),
 	};
 });

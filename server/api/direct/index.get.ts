@@ -14,7 +14,7 @@ export default defineEventHandler(
 			supabase
 				.from("direct_chats")
 				.select(
-					"user_a, user_b, a:profiles!direct_chats_user_a_fkey(username, photo_path), b:profiles!direct_chats_user_b_fkey(username, photo_path), direct_messages(body, created_at, profiles(username))",
+					"user_a, user_b, a:profiles!direct_chats_user_a_fkey(username, photo_path, thumb_path), b:profiles!direct_chats_user_b_fkey(username, photo_path, thumb_path), direct_messages(body, created_at, profiles(username))",
 				)
 				.or(`user_a.eq.${user.sub},user_b.eq.${user.sub}`)
 				.order("created_at", {

@@ -19,7 +19,7 @@ export default defineEventHandler(async (event): Promise<Category> => {
 		supabase
 			.from("categories")
 			.select(
-				"id, name, slug, icon, activities_has_categories(activities(id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, icon, lat, lng, group_id, members_only, activities_has_categories(categories(id, name, slug, icon))))",
+				"id, name, slug, icon, activities_has_categories(activities(id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, thumb_path, icon, lat, lng, group_id, members_only, activities_has_categories(categories(id, name, slug, icon))))",
 			)
 			.eq("slug", slug)
 			.maybeSingle(),

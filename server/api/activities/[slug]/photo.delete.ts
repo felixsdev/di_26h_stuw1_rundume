@@ -15,7 +15,7 @@ export default defineEventHandler(async (event) => {
 		activity.id,
 		`activities/${activity.id}`,
 		null,
-		activity.photo_path,
+		activity,
 	);
 	return null;
 });

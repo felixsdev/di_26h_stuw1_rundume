@@ -28,11 +28,11 @@ export default defineEventHandler(async (event) => {
 			icon: values.icon,
 			// With an icon the photo goes (its file after the row has changed,
 			// removePhoto never throws)
-			...(values.icon ? { photo_path: null } : {}),
+			...(values.icon ? { photo_path: null, thumb_path: null } : {}),
 		})
 		.eq("id", group.id);
 	if (error) throw groupError(error, t);
-	if (values.icon) await removePhoto(group.photo_path);
+	if (values.icon) await removePhoto(group.photo_path, group.thumb_path);
 
 	return null;
 });

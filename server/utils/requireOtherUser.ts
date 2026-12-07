@@ -3,7 +3,7 @@
 // just not themselves.
 // Throws 401, 404 (no such user) or 400 (own username, with ownKey: a
 // translation key, server/utils/translate.ts).
-// The photo key stays here; callers turn it into a URL (photoUrl)
+// The photo keys stay here; callers turn them into a URL (toUserSummary)
 // Usage:
 //   const { user, other } = await requireOtherUser(event, "errors.messageYourself");
 //   const profile = await requireProfileByUsername(event); // anyone, also oneself
@@ -20,7 +20,7 @@ export const requireProfileByUsername = async (event: H3Event) => {
 	// eq, not ilike: links use the stored name, and ilike treats "_" as a wildcard
 	const { data, error } = await supabase
 		.from("profiles")
-		.select("id, username, photo_path")
+		.select("id, username, photo_path, thumb_path")
 		.eq("username", username)
 		.maybeSingle();
 

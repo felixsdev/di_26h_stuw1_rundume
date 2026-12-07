@@ -9,7 +9,7 @@
 const loadMembers = async (group: { id: string; owner_id: string }) => {
 	const { data, error } = await supabase
 		.from("group_members")
-		.select("user_id, profiles(username, photo_path)")
+		.select("user_id, profiles(username, photo_path, thumb_path)")
 		.eq("group_id", group.id);
 	if (error) throw dbError(error);
 	return data
@@ -72,7 +72,7 @@ export default defineEventHandler(async (event): Promise<GroupView> => {
 		supabase
 			.from("activities")
 			.select(
-				"id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, icon, members_only",
+				"id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, thumb_path, icon, members_only",
 			)
 			.eq("group_id", group.id)
 			.gt("starts_at", new Date().toISOString())

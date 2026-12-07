@@ -15,6 +15,7 @@ type ActivityRow = Pick<
 	| "starts_at"
 	| "ends_at"
 	| "photo_path"
+	| "thumb_path"
 	| "icon"
 >;
 
@@ -66,6 +67,7 @@ export const withParticipation = async (
 			starts_at,
 			ends_at,
 			photo_path,
+			thumb_path,
 			icon,
 		}) => ({
 			id,
@@ -80,7 +82,7 @@ export const withParticipation = async (
 				userId && user_id === userId ? "owner" : (statuses.get(id) ?? null),
 			full:
 				max_participants !== null && (counts.get(id) ?? 0) >= max_participants,
-			photo: photoUrl(photo_path),
+			photo: thumbUrl({ photo_path, thumb_path }),
 			icon,
 		}),
 	);

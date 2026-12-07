@@ -15,6 +15,6 @@ export default defineEventHandler(async (event) => {
 
 	if (error) throw dbError(error);
 
-	await removePhoto(activity.photo_path);
+	await removePhoto(activity.photo_path, activity.thumb_path);
 	return null;
 });

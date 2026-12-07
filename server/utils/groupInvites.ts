@@ -15,7 +15,7 @@ export const findOpenInvite = async (groupId: string, userId: string) => {
 	const { data, error } = await supabase
 		.from("group_invites")
 		.select(
-			"id, inviter:profiles!group_invites_inviter_id_fkey(username, photo_path)",
+			"id, inviter:profiles!group_invites_inviter_id_fkey(username, photo_path, thumb_path)",
 		)
 		.eq("group_id", groupId)
 		.eq("invitee_id", userId)

@@ -9,19 +9,21 @@
 // Used by GET /api/notifications and GET /api/notifications/count
 // Usage: const items = await loadNotifications(user.sub);
 
-const PROFILE = "id, username, photo_path";
-const ACTIVITY = "id, slug, name, photo_path, icon, starts_at, user_id";
-const GROUP = "slug, name, photo_path, icon";
+const PROFILE = "id, username, photo_path, thumb_path";
+const ACTIVITY =
+	"id, slug, name, photo_path, thumb_path, icon, starts_at, user_id";
+const GROUP = "slug, name, photo_path, thumb_path, icon";
 
 const toActivity = (activity: {
 	slug: string;
 	name: string;
 	photo_path: string | null;
+	thumb_path: string | null;
 	icon: string | null;
 }) => ({
 	slug: activity.slug,
 	name: activity.name,
-	photo: photoUrl(activity.photo_path),
+	photo: thumbUrl(activity),
 	icon: activity.icon,
 });
 

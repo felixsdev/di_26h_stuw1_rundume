@@ -22,7 +22,7 @@ export const requireGroup = async (event: H3Event) => {
 	const { data, error } = await supabase
 		.from("groups")
 		.select(
-			"id, slug, name, description, photo_path, icon, is_public, owner_id, created_at, group_members(created_at)",
+			"id, slug, name, description, photo_path, thumb_path, icon, is_public, owner_id, created_at, group_members(created_at)",
 		)
 		.eq("slug", slug)
 		.eq("group_members.user_id", user.sub)

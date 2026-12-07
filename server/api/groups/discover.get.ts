@@ -9,7 +9,9 @@ export default defineEventHandler(
 		const [groups, own] = await Promise.all([
 			supabase
 				.from("groups")
-				.select("id, slug, name, photo_path, icon, group_members(count)")
+				.select(
+					"id, slug, name, photo_path, thumb_path, icon, group_members(count)",
+				)
 				.eq("is_public", true)
 				.order("created_at", { ascending: false })
 				.limit(GROUP_DISCOVER_LIMIT),
@@ -19,10 +21,12 @@ export default defineEventHandler(
 
 		return groups.data
 			.filter((group) => !own.has(group.id))
-			.map(({ id, photo_path, group_members: [count], ...group }) => ({
-				...group,
-				photo: photoUrl(photo_path),
-				memberCount: count?.count ?? 0,
-			}));
+			.map(
+				({ id, photo_path, thumb_path, group_members: [count], ...group }) => ({
+					...group,
+					photo: thumbUrl({ photo_path, thumb_path }),
+					memberCount: count?.count ?? 0,
+				}),
+			);
 	},
 );
