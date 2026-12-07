@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Big title with the category icon, below it the location pill and a row of
-// date chips, then a list of paper activity cards
+// Title with the category icon on its left, the big icon below it, then the
+// location pill, a row of date chips and a list of paper activity cards
 // Category names in the app's language
 const categoryName = useCategoryName();
 
@@ -40,14 +40,28 @@ watch([filter, () => route.params.slug], () => (showAll.value = false));
 
 <template>
 	<div class="space-y-4">
-		<NavHeader back="/categories" :title="category && categoryName(category)" />
+		<NavHeader back="/categories" :title="category && categoryName(category)">
+			<!-- The category icon left of the name, row height (size-11) -->
+			<template v-if="category" #title>
+				<div class="flex min-w-0 items-center gap-2">
+					<CategoryIcon
+						:slug="category.slug"
+						:icon="category.icon"
+						class="size-11 shrink-0"
+					/>
+					<h1 class="min-w-0 truncate type-title">
+						{{ categoryName(category) }}
+					</h1>
+				</div>
+			</template>
+		</NavHeader>
 
 		<UiAlert v-if="error" type="error">
 			{{ apiErrorMessage(error) }}
 		</UiAlert>
 
 		<template v-else-if="category">
-			<!-- The category icon, big, on the right (the name is in the header) -->
+			<!-- The category icon again, big, on the right -->
 			<div class="flex justify-end">
 				<CategoryIcon
 					:slug="category.slug"
