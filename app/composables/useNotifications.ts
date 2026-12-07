@@ -19,13 +19,14 @@ export const useNotifications = async ({ lazy = true }: LoadOptions = {}) => {
 	return { notifications, error };
 };
 
-// Unread notifications for the badge, 0 until loaded. Loads again with every
-// page (staleWhileRevalidate), there is no live update
+// Unread notifications for the badge, 0 until loaded. Loads again at most
+// once a minute while moving between pages (HEADER_REFRESH), and right after
+// own actions that change it; there is no live update
 export const useNotificationCount = async () => {
 	const { data } = await useFetch(dataKeys.notificationCount.url, {
 		key: dataKeys.notificationCount.key,
 		lazy: true,
-		getCachedData: staleWhileRevalidate,
+		getCachedData: revalidateAfter(HEADER_REFRESH),
 	});
 	const unread = computed(() => data.value?.unread ?? 0);
 	return { unread };

@@ -33,3 +33,31 @@ export const staleWhileRevalidate = (
 	}
 	return cached;
 };
+
+// Like staleWhileRevalidate, but refreshes in the background at most once
+// per ms. For data shown on every page that rarely changes (the header's
+// profile and bell count): the header is part of each page, so without this
+// it would load again on every page change. Own changes still refresh it
+// right away (refreshNuxtData after the action)
+// Usage: useFetch("/api/...", { key: "...", getCachedData: revalidateAfter(60_000) });
+const refreshedAt = new Map<string, number>();
+// The header's data (profile, bell count): at most once a minute
+export const HEADER_REFRESH = 60_000;
+export const revalidateAfter =
+	(ms: number) =>
+	(key: string, nuxtApp: NuxtApp, ctx: { cause: AsyncDataRefreshCause }) => {
+		if (ctx.cause === "refresh:manual" || ctx.cause === "refresh:hook") return;
+		const cached = nuxtApp.payload.data[key];
+		const now = Date.now();
+		// Nothing kept (it loads now) or from the server render: fresh
+		if (cached === undefined || nuxtApp.isHydrating) {
+			refreshedAt.set(key, now);
+			return cached;
+		}
+		const last = Math.max(refreshedAt.get(key) ?? 0, fetchedAt.get(key) ?? 0);
+		if (now - last >= ms) {
+			refreshedAt.set(key, now);
+			setTimeout(() => refreshNuxtData(key));
+		}
+		return cached;
+	};

@@ -29,7 +29,9 @@ export const useProfile = async ({
 		key: dataKeys.profile.key,
 		lazy,
 		immediate,
-		getCachedData: staleWhileRevalidate,
+		// The header's profile button uses it on every page: at most once a
+		// minute (own changes refresh it right away, refreshProfiles)
+		getCachedData: revalidateAfter(HEADER_REFRESH),
 	});
 	return { profile, error, refresh };
 };
