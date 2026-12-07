@@ -11,8 +11,12 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 
 	// Secret key: skips RLS, so only select public columns here
 	// Independent of each other, so both run at the same time
-	const [user, { data, error }] = await Promise.all([
-		currentUser(event),
+	// The viewer's groups (members-only activities) as soon as the login is
+	// known, at the same time as the main query
+	const viewer = currentUser(event);
+	const [user, memberOf, { data, error }] = await Promise.all([
+		viewer,
+		viewer.then((user) => memberGroupIds(user?.sub ?? null)),
 		supabase
 			.from("activities")
 			.select(
@@ -25,7 +29,6 @@ export default defineEventHandler(async (event): Promise<ActivityDetail> => {
 	if (error) throw dbError(error);
 	if (!data) throw await apiError(event, 404, "errors.activityNotFound");
 
-	const memberOf = await memberGroupIds(user?.sub ?? null);
 	const ownStatus = user
 		? data.activity_participants.find((row) => row.user_id === user.sub)?.status
 		: null;

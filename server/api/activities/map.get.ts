@@ -10,8 +10,12 @@ export default defineEventHandler(
 		// Secret key: skips RLS, so only send public columns (withParticipation
 		// drops user_id).
 		// Independent of each other, so both run at the same time
-		const [user, { data: rows, error }] = await Promise.all([
-			currentUser(event),
+		// The viewer's groups (members-only activities) as soon as the login is
+		// known, at the same time as the main query
+		const viewer = currentUser(event);
+		const [user, groups, { data: rows, error }] = await Promise.all([
+			viewer,
+			viewer.then((user) => memberGroupIds(user?.sub ?? null)),
 			supabase
 				.from("activities")
 				.select(
@@ -31,7 +35,6 @@ export default defineEventHandler(
 		if (error) throw dbError(error);
 
 		// Members-only activities only for their group's members
-		const groups = await memberGroupIds(user?.sub ?? null);
 		const data = rows.filter((row) => canSeeActivity(row, groups));
 
 		const summaries = await withParticipation(data, user?.sub ?? null);

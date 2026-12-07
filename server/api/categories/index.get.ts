@@ -11,8 +11,12 @@ export default defineEventHandler(
 		// the others, so past ones are never loaded (categories without any
 		// stay, with an empty list)
 		const now = new Date().toISOString();
-		const [user, { data, error }] = await Promise.all([
-			currentUser(event),
+		// The viewer's groups (members-only activities) as soon as the login is
+		// known, at the same time as the main query
+		const viewer = currentUser(event);
+		const [user, groups, { data, error }] = await Promise.all([
+			viewer,
+			viewer.then((user) => memberGroupIds(user?.sub ?? null)),
 			supabase
 				.from("categories")
 				.select(
@@ -22,7 +26,6 @@ export default defineEventHandler(
 		]);
 
 		if (error) throw dbError(error);
-		const groups = await memberGroupIds(user?.sub ?? null);
 
 		// Members-only ones are filtered here (they depend on the viewer).
 		// Each join row points to exactly one activity (many-to-one)
