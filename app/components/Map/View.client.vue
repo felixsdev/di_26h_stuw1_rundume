@@ -51,7 +51,8 @@ const container = useTemplateRef("container");
 // with a map can use it
 let mapbox: typeof mapboxgl | null = null;
 let map: mapboxgl.Map | null = null;
-let markers: mapboxgl.Marker[] = [];
+// The activity pins by id, with the data each was drawn from
+let markers = new Map<string, { marker: mapboxgl.Marker; data: MapMarker }>();
 let pickedMarker: mapboxgl.Marker | null = null;
 let resizeObserver: ResizeObserver | null = null;
 
@@ -115,36 +116,60 @@ const pinElement = (marker: MapMarker) => {
 };
 
 // Stacks the pins: lower on screen (closer to the viewer) lies in front, faded
-// ones behind all solid ones. Selecting doesn't restack. Screen y changes with
-// pitch and rotation, so this runs on every move. map.project() gives pixels in
-// the container (Mapbox docs: map.project()), MAX_VALUE behind the camera
+// ones behind all solid ones. Selecting doesn't restack. Only rotating and
+// tilting change which pin is lower on screen (panning and zooming keep the
+// order), so it runs on those and once a move ends, not on every frame.
+// map.project() gives pixels in the container (Mapbox docs: map.project()),
+// MAX_VALUE behind the camera
 const stack = () => {
 	if (!map) return;
-	markers.forEach((marker, index) => {
-		const data = props.markers[index];
-		const y = Math.min(Math.max(map!.project(marker.getLngLat()).y, 0), 9999);
-		const layer = data?.faded ? 0 : 1;
+	for (const { marker, data } of markers.values()) {
+		const y = Math.min(Math.max(map.project(marker.getLngLat()).y, 0), 9999);
+		const layer = data.faded ? 0 : 1;
 		marker.getElement().style.zIndex = String(layer * 10000 + Math.round(y));
-	});
+	}
 };
 
 // Rings the selected pin (it keeps its place in the stack)
 const highlight = () => {
-	markers.forEach((marker, index) => {
-		const on = props.markers[index]?.id === selected.value;
-		marker.getElement().classList.toggle("pin-selected", on);
-	});
+	for (const [id, { marker }] of markers) {
+		marker.getElement().classList.toggle("pin-selected", id === selected.value);
+	}
 };
 
+// Whether a pin can stay as it is drawn (its position may still move)
+const sameLook = (a: MapMarker, b: MapMarker) =>
+	a.label === b.label &&
+	a.photo === b.photo &&
+	a.icon === b.icon &&
+	!!a.faded === !!b.faded;
+
+// Updates the pins in place: only new or changed ones are built (a filter
+// change or a reload of the same pins keeps the others, and their photos)
 const drawMarkers = () => {
 	if (!map || !mapbox) return;
-	for (const marker of markers) marker.remove();
-	markers = props.markers.map((marker) =>
-		// anchor bottom: the tip sits on the spot (Mapbox docs: Marker anchor)
-		new mapbox!.Marker({ element: pinElement(marker), anchor: "bottom" })
-			.setLngLat([marker.lng, marker.lat])
-			.addTo(map!),
-	);
+	const next = new Map(props.markers.map((data) => [data.id, data]));
+	for (const [id, entry] of markers) {
+		const data = next.get(id);
+		if (data && sameLook(entry.data, data)) continue;
+		entry.marker.remove();
+		markers.delete(id);
+	}
+	for (const data of props.markers) {
+		const entry = markers.get(data.id);
+		if (entry) {
+			entry.data = data;
+			entry.marker.setLngLat([data.lng, data.lat]);
+			continue;
+		}
+		markers.set(data.id, {
+			// anchor bottom: the tip sits on the spot (Mapbox docs: Marker anchor)
+			marker: new mapbox.Marker({ element: pinElement(data), anchor: "bottom" })
+				.setLngLat([data.lng, data.lat])
+				.addTo(map),
+			data,
+		});
+	}
 	highlight();
 	stack();
 };
@@ -246,8 +271,10 @@ onMounted(async () => {
 			if (!target?.closest(".mapboxgl-marker")) selected.value = null;
 		});
 	}
-	// Fires on every frame of a drag, zoom, rotate or flyTo
-	map.on("move", stack);
+	// Restack when the screen order can change (see stack)
+	map.on("rotate", stack);
+	map.on("pitch", stack);
+	map.on("moveend", stack);
 	// Saves the camera once a move has ended (Mapbox docs: moveend), for
 	// v-model:camera
 	map.on("moveend", () => {
@@ -303,7 +330,8 @@ const onDialogTransitionEnd = (event: TransitionEvent) => {
 	if (event.target === dialog) map?.resize();
 };
 
-watch(() => props.markers, drawMarkers, { deep: true });
+// The parent passes a new list whenever its pins change (a computed)
+watch(() => props.markers, drawMarkers);
 watch(point, drawPoint, { deep: true });
 watch(selected, highlight);
 // New center or radius: with a circle, redraw it and frame it (Mapbox docs:
