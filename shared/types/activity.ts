@@ -126,6 +126,10 @@ export type ActivityDetail = Pick<
 	myStatus: ParticipationStatus;
 	// Creator, then who joined (empty when logged out)
 	participants: Participant[];
+	// Usernames of those the viewer blocked among them, so Join warns first.
+	// Empty when logged out or once they're in it themselves. Never who
+	// blocked the viewer (server/utils/blocks.ts)
+	blocked: string[];
 	// The creator, shown in "Organized by" (null when logged out, or if their
 	// row is missing)
 	organizer:

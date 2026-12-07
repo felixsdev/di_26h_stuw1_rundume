@@ -2,10 +2,12 @@
 // Members get everything: categories, members and upcoming group activities.
 // Others get the name, description, photo, categories and who is in it, to
 // join: a public group for anyone, a private one only with an open invite
-// (and who sent it). Anything else is a 404, so private groups can't be
-// found by their slug
+// (and who sent it), and whom of the members they blocked (to warn before
+// joining, server/utils/blocks.ts). Anything else is a 404, so private
+// groups can't be found by their slug
 
-// Who is in the group, owner first, then by name
+// Who is in the group, owner first, then by name. With their ids, which
+// stay on the server (toMember)
 const loadMembers = async (group: { id: string; owner_id: string }) => {
 	const { data, error } = await supabase
 		.from("group_members")
@@ -16,6 +18,7 @@ const loadMembers = async (group: { id: string; owner_id: string }) => {
 		.map((row) => ({
 			...toUserSummary(row.profiles),
 			isOwner: row.user_id === group.owner_id,
+			id: row.user_id,
 		}))
 		.sort(
 			(a, b) =>
@@ -23,6 +26,9 @@ const loadMembers = async (group: { id: string; owner_id: string }) => {
 				a.username.localeCompare(b.username),
 		);
 };
+
+// A member as the browser gets it: without the id
+const toMember = ({ id: _, ...member }: GroupMember & { id: string }) => member;
 
 // The group's categories (the app sorts them by their translated name)
 const loadCategories = async (groupId: string) => {
@@ -56,12 +62,20 @@ export default defineEventHandler(async (event): Promise<GroupView> => {
 			loadMembers(group),
 			loadCategories(group.id),
 		]);
+		// Whom of them they blocked, so Join can warn first
+		const blocked = await blockedAmong(
+			user.sub,
+			members.map((member) => member.id),
+		);
 		return {
 			...base,
 			isMember: false,
 			invitedBy: invite ? toUserSummary(invite.inviter) : null,
 			categories,
-			members,
+			members: members.map(toMember),
+			blocked: members
+				.filter((member) => blocked.has(member.id))
+				.map((member) => member.username),
 		};
 	}
 
@@ -87,7 +101,7 @@ export default defineEventHandler(async (event): Promise<GroupView> => {
 		id: group.id,
 		isOwner: group.owner_id === user.sub,
 		categories,
-		members,
+		members: members.map(toMember),
 		// Same order as the rows, so members_only is added by index
 		activities: (await withParticipation(activities.data, user.sub)).map(
 			(summary, index) => ({

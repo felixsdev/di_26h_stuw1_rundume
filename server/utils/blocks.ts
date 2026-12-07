@@ -2,13 +2,17 @@
 // policies). A block works both ways: neither can message, ask to be friends
 // or invite the other, and they don't find each other in the user search or
 // the direct chat list. Profiles stay reachable by link, so a block can be
-// undone. Activities and groups are not affected.
+// undone. Activities and groups are not affected: joining one with someone
+// the user blocked only warns them first (blocked on the activity and group
+// pages).
 // The other person never learns who blocked whom: the error is neutral
-// (errors.blocked) and profiles only say whether the viewer blocked them.
+// (errors.blocked), and profiles and that warning only say whom the viewer
+// blocked.
 // Usage:
 //   const ids = await blockedIds(user.sub);
 //   await assertNotBlocked(event, user.sub, other.id);
 //   const blocked = await hasBlocked(user.sub, other.id);
+//   const mine = await blockedAmong(user.sub, memberIds);
 
 import type { H3Event } from "h3";
 
@@ -35,6 +39,19 @@ export const hasBlocked = async (blocker: string, blocked: string) => {
 		.maybeSingle();
 	if (error) throw dbError(error);
 	return !!data;
+};
+
+// Which of these people the user blocked (one direction: never who blocked
+// them, so the warning doesn't tell)
+export const blockedAmong = async (blocker: string, ids: string[]) => {
+	if (ids.length === 0) return new Set<string>();
+	const { data, error } = await supabase
+		.from("blocks")
+		.select("blocked_id")
+		.eq("blocker_id", blocker)
+		.in("blocked_id", ids);
+	if (error) throw dbError(error);
+	return new Set(data.map((row) => row.blocked_id));
 };
 
 // Throws a 403 when either of the two blocked the other. Both ids come from

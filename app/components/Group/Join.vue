@@ -3,7 +3,8 @@
 // private one), laid out like an activity: the hero (cover, name,
 // Public/Private, who invited them, description), its categories
 // (GroupCategories), who is in it (like the info page: avatars, a tap lists
-// them, each leads to the profile), and Join on the action bar.
+// them, each leads to the profile), and Join on the action bar (asks first
+// when someone they blocked is in it).
 // Joining accepts an open invite. After joining the page shows the chat (the
 // group reloads)
 const props = defineProps<{
@@ -13,6 +14,16 @@ const props = defineProps<{
 const { joinGroup } = useGroupActions();
 const { run, pending, error } = useAction();
 const onJoin = () => run(() => joinGroup(props.group.slug));
+// When someone they blocked is in the group, a popup asks first
+const blockedOpen = ref(false);
+const startJoin = () => {
+	if (props.group.blocked.length > 0) blockedOpen.value = true;
+	else onJoin();
+};
+const onJoinAnyway = () => {
+	blockedOpen.value = false;
+	onJoin();
+};
 
 // All members in a popup, like "Who's going" on an activity
 const membersOpen = ref(false);
@@ -130,6 +141,23 @@ const membersPreview = computed(() =>
 		</ul>
 	</UiDialog>
 
+	<!-- Someone they blocked is in it: join anyway? -->
+	<UiDialog v-model:open="blockedOpen" :title="$t('activity.blockedTitle')">
+		<div class="space-y-4">
+			<p class="text-base">
+				{{ $t("group.blockedText", { names: group.blocked.join(", ") }) }}
+			</p>
+			<div class="grid grid-cols-2 gap-2">
+				<UiButton :disabled="pending" @click="blockedOpen = false">
+					{{ $t("common.cancel") }}
+				</UiButton>
+				<UiButton variant="primary" :disabled="pending" @click="onJoinAnyway">
+					{{ $t("group.joinAnyway") }}
+				</UiButton>
+			</div>
+		</div>
+	</UiDialog>
+
 	<!-- Join (and Share) on the bar at the bottom, like on an activity -->
 	<UiActionBar fixed>
 		<UiAlert v-if="error" type="error">{{ error }}</UiAlert>
@@ -138,7 +166,7 @@ const membersPreview = computed(() =>
 				variant="primary"
 				class="flex-1"
 				:disabled="pending"
-				@click="onJoin"
+				@click="startJoin"
 			>
 				<Icon name="nav:users" class="size-5" aria-hidden="true" />
 				{{ pending ? $t("activity.joining") : $t("group.joinGroup") }}

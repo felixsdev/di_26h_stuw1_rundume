@@ -198,7 +198,10 @@
 		},
 		"withdrawTitle": "Anfrage zurückziehen",
 		"withdrawConfirm": "Deine Anfrage zurückziehen? Du kannst später eine neue schicken.",
-		"yesWithdraw": "Ja, zurückziehen"
+		"yesWithdraw": "Ja, zurückziehen",
+		"blockedTitle": "Jemand, den du blockiert hast",
+		"blockedText": "Bei dieser Aktivität macht jemand mit, den du blockiert hast: {names}. Ihr würdet euch dort und im Chat begegnen.",
+		"joinAnyway": "Trotzdem mitmachen"
 	},
 	"icons": {
 		"animals": "Tiere",
@@ -372,7 +375,9 @@
 		"onlyMembersInvite": "Nur Mitglieder können Leute einladen.",
 		"member": "Mitglied",
 		"invited": "Eingeladen",
-		"fallbackTitle": "Gruppe"
+		"fallbackTitle": "Gruppe",
+		"blockedText": "In dieser Gruppe ist jemand, den du blockiert hast: {names}. Ihr würdet euch im Chat und bei ihren Aktivitäten begegnen.",
+		"joinAnyway": "Trotzdem beitreten"
 	},
 	"onboarding": {
 		"done": {

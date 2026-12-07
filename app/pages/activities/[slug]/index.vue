@@ -223,10 +223,11 @@ const withCount = (a: ActivityDetail, count: number): ActivityDetail => ({
 });
 const joined = (a: ActivityDetail): ActivityDetail =>
 	a.requires_approval
-		? { ...a, myStatus: "pending" }
+		? { ...a, myStatus: "pending", blocked: [] }
 		: {
 				...withCount(a, a.participantCount + 1),
 				myStatus: "accepted",
+				blocked: [],
 				participants: [
 					...a.participants,
 					{
@@ -254,6 +255,20 @@ const onJoin = async () => {
 	if (!(await run(() => join(slug(), message), joined))) return;
 	requestMessage.value = "";
 	if (!needsRequest) joinedToast.value = true;
+};
+// Join (or Request to join): when someone the viewer blocked is going, a
+// popup asks first (anyway: true once they confirmed it)
+const blockedOpen = ref(false);
+const startJoin = (anyway = false) => {
+	const a = activity.value;
+	if (!a) return;
+	if (!anyway && a.blocked.length > 0) {
+		blockedOpen.value = true;
+		return;
+	}
+	blockedOpen.value = false;
+	if (a.requires_approval) panel.value = "request";
+	else onJoin();
 };
 // Withdrawing a request asks first, like leaving
 const withdrawOpen = ref(false);
@@ -571,9 +586,7 @@ const onLeave = () => {
 							variant="primary"
 							class="flex-1"
 							:disabled="busy || activity.isOver || activity.full"
-							@click="
-								activity.requires_approval ? (panel = 'request') : onJoin()
-							"
+							@click="startJoin()"
 						>
 							<!-- Started: clock, Full: people, Request: send, Join: + -->
 							<Icon
@@ -634,7 +647,38 @@ const onLeave = () => {
 					class="bottom-[calc(env(safe-area-inset-bottom)+(--spacing(20)))]"
 				/>
 
-				<!-- Leave, withdraw and delete ask in a popup first -->
+				<!-- Join with someone blocked, leave, withdraw and delete ask in a
+				     popup first -->
+				<UiDialog
+					v-model:open="blockedOpen"
+					:title="$t('activity.blockedTitle')"
+				>
+					<div class="space-y-4">
+						<p class="text-base">
+							{{
+								$t("activity.blockedText", {
+									names: activity.blocked.join(", "),
+								})
+							}}
+						</p>
+						<div class="grid grid-cols-2 gap-2">
+							<UiButton :disabled="busy" @click="blockedOpen = false">
+								{{ $t("common.cancel") }}
+							</UiButton>
+							<UiButton
+								variant="primary"
+								:disabled="busy"
+								@click="startJoin(true)"
+							>
+								{{
+									activity.requires_approval
+										? $t("common.continue")
+										: $t("activity.joinAnyway")
+								}}
+							</UiButton>
+						</div>
+					</div>
+				</UiDialog>
 				<UiDialog v-model:open="leaveOpen" :title="$t('activity.leaveTitle')">
 					<div class="space-y-4">
 						<p class="text-base">

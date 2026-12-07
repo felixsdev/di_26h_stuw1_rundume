@@ -198,7 +198,10 @@
 		},
 		"withdrawTitle": "Withdraw request",
 		"withdrawConfirm": "Withdraw your request to join? You can send a new one later.",
-		"yesWithdraw": "Yes, withdraw"
+		"yesWithdraw": "Yes, withdraw",
+		"blockedTitle": "Someone you blocked",
+		"blockedText": "Someone you blocked is going to this activity: {names}. You'd meet there and in its chat.",
+		"joinAnyway": "Join anyway"
 	},
 	"icons": {
 		"animals": "animals",
@@ -372,7 +375,9 @@
 		"onlyMembersInvite": "Only members can invite people.",
 		"member": "Member",
 		"invited": "Invited",
-		"fallbackTitle": "Group"
+		"fallbackTitle": "Group",
+		"blockedText": "Someone you blocked is in this group: {names}. You'd meet in its chat and its activities.",
+		"joinAnyway": "Join anyway"
 	},
 	"onboarding": {
 		"done": {

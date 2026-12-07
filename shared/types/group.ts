@@ -63,6 +63,9 @@ export type GroupView =
 			categories: CategorySummary[];
 			// Owner first, then by name
 			members: GroupMember[];
+			// Usernames of the members they blocked, so Join warns first.
+			// Never who blocked them (server/utils/blocks.ts)
+			blocked: string[];
 	  })
 	| (GroupBase & {
 			isMember: true;
