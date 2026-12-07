@@ -16,7 +16,10 @@ const ROUTES: [RegExp, (param: string) => Request[]][] = [
 	[/^\/$/, () => [dataKeys.activityMap]],
 	[/^\/categories$/, () => [dataKeys.categories]],
 	[/^\/calendar$/, () => [dataKeys.calendar]],
-	[/^\/chats$/, () => [dataKeys.chats, dataKeys.directChats]],
+	[
+		/^\/chats$/,
+		() => [dataKeys.chats, dataKeys.groupChats, dataKeys.directChats],
+	],
 	[/^\/categories\/([^/]+)$/, (slug) => [dataKeys.category(slug)]],
 	[/^\/chats\/direct\/([^/]+)$/, (name) => [dataKeys.directChat(name)]],
 	// Not /chats/direct and /chats/groups (pages of their own)
