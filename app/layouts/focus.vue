@@ -4,6 +4,8 @@
 		     be finished first (/onboarding), where every link would lead back
 		     anyway -->
 		<NuxtRouteAnnouncer />
+		<!-- Wide screens: the name on the sand, top left -->
+		<NavLogo />
 		<main class="px-4 py-6">
 			<slot />
 		</main>
