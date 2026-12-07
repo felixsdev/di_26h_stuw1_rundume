@@ -66,7 +66,7 @@ const isActive = (tab: { to: string; section?: string }) =>
 					class="group flex h-full items-center justify-center focus-visible:outline-none"
 				>
 					<span
-						class="relative grid size-14 child-grow place-items-center rounded-pill text-cream group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-ink group-active:scale-95 group-active:duration-100"
+						class="relative grid size-14 child-grow place-items-center rounded-pill text-cream group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-ink"
 					>
 						<Icon
 							:name="tab.blob"
@@ -81,9 +81,7 @@ const isActive = (tab: { to: string; section?: string }) =>
 					class="group flex h-full flex-col items-center justify-center text-xs focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink"
 					:class="isActive(tab) ? 'font-bold text-ink' : 'text-muted'"
 				>
-					<span
-						class="relative grid size-10 child-grow place-items-center group-active:scale-95 group-active:duration-100"
-					>
+					<span class="relative grid size-10 child-grow place-items-center">
 						<!-- The blob pops in behind the active tab's icon -->
 						<Icon
 							:name="tab.blob"
