@@ -72,9 +72,10 @@ export default defineEventHandler(async (event): Promise<GroupView> => {
 		supabase
 			.from("activities")
 			.select(
-				"id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, thumb_path, icon, members_only",
+				"id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, thumb_path, icon, members_only, activity_participants(count)",
 			)
 			.eq("group_id", group.id)
+			.eq("activity_participants.status", "accepted")
 			.gt("starts_at", new Date().toISOString())
 			.order("starts_at"),
 	]);

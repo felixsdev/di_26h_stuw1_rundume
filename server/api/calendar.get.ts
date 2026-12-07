@@ -21,10 +21,11 @@ export default defineEventHandler(async (event): Promise<ActivitySummary[]> => {
 	let request = supabase
 		.from("activity_participants")
 		.select(
-			"activities!inner(id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, thumb_path, icon)",
+			"activities!inner(id, name, slug, user_id, max_participants, starts_at, ends_at, photo_path, thumb_path, icon, activity_participants(count))",
 		)
 		.eq("user_id", user.sub)
-		.in("status", ["accepted", "pending"]);
+		.in("status", ["accepted", "pending"])
+		.eq("activities.activity_participants.status", "accepted");
 	// Started = starts_at <= now, like isOver. Next pages: strictly before
 	// the cursor. Two activities with the very same start on either side of
 	// a page break would lose one; starts are to the minute and the list is

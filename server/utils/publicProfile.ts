@@ -47,10 +47,11 @@ export const loadPublicProfile = async (
 		const query = supabase
 			.from("activity_participants")
 			.select(
-				"activities!inner(id, name, slug, user_id, max_participants, starts_at, ends_at, icon, photo_path, thumb_path, group_id, members_only)",
+				"activities!inner(id, name, slug, user_id, max_participants, starts_at, ends_at, icon, photo_path, thumb_path, group_id, members_only, activity_participants(count))",
 			)
 			.eq("user_id", id)
 			.eq("status", "accepted")
+			.eq("activities.activity_participants.status", "accepted")
 			.gt("activities.starts_at", new Date().toISOString());
 		return (
 			groups.size

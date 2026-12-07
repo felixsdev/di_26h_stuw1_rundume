@@ -3,6 +3,8 @@
 // whether every spot is taken (full), whether it has started (isOver) and the
 // URL of its photo (icon: the cover without one). The owner id and the photo key are only read here, it never reaches the browser.
 // Same order as rows, so callers can add their own fields by index
+// The rows bring how many joined (activity_participants(count), accepted
+// only, see ActivityRow), so that is no extra query
 // Usage: return withParticipation(rows, user?.sub ?? null);
 
 type ActivityRow = Pick<
@@ -17,7 +19,11 @@ type ActivityRow = Pick<
 	| "photo_path"
 	| "thumb_path"
 	| "icon"
->;
+> & {
+	// How many joined: select "activity_participants(count)" with
+	// .eq("<path to it>.activity_participants.status", "accepted")
+	activity_participants: { count: number }[];
+};
 
 export const withParticipation = async (
 	rows: ActivityRow[],
@@ -26,29 +32,20 @@ export const withParticipation = async (
 	if (rows.length === 0) return [];
 	const ids = rows.map((row) => row.id);
 
-	// Independent of each other, so both run at the same time.
-	// Logged out: there is no own row, so that query is skipped
-	const [accepted, own] = await Promise.all([
-		supabase
-			.from("activity_participants")
-			.select("activity_id")
-			.in("activity_id", ids)
-			.eq("status", "accepted"),
-		userId
-			? supabase
-					.from("activity_participants")
-					.select("activity_id, status")
-					.in("activity_id", ids)
-					.eq("user_id", userId)
-			: { data: [], error: null },
-	]);
-	if (accepted.error) throw dbError(accepted.error);
+	// The counts come with the rows. Logged out: there is no own row, so
+	// that query is skipped
+	const own = userId
+		? await supabase
+				.from("activity_participants")
+				.select("activity_id, status")
+				.in("activity_id", ids)
+				.eq("user_id", userId)
+		: { data: [], error: null };
 	if (own.error) throw dbError(own.error);
 
-	const counts = new Map<string, number>();
-	for (const { activity_id } of accepted.data) {
-		counts.set(activity_id, (counts.get(activity_id) ?? 0) + 1);
-	}
+	const counts = new Map(
+		rows.map((row) => [row.id, row.activity_participants[0]?.count ?? 0]),
+	);
 	const statuses = new Map(
 		own.data.map((row) => [
 			row.activity_id,

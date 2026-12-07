@@ -15,8 +15,9 @@ export default defineEventHandler(
 			supabase
 				.from("activities")
 				.select(
-					"id, name, slug, description, requires_approval, user_id, max_participants, starts_at, ends_at, photo_path, thumb_path, icon, lat, lng, mood_energy, mood_social, mood_adventure, group_id, members_only",
+					"id, name, slug, description, requires_approval, user_id, max_participants, starts_at, ends_at, photo_path, thumb_path, icon, lat, lng, mood_energy, mood_social, mood_adventure, group_id, members_only, activity_participants(count)",
 				)
+				.eq("activity_participants.status", "accepted")
 				.not("lat", "is", null)
 				.not("lng", "is", null)
 				// Started activities can't be joined anymore, so they stay off the map
