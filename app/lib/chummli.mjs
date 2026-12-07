@@ -197,7 +197,8 @@ export function mount(el, options) {
 		dpr = 1,
 		raf = 0,
 		t0 = null,
-		stopped = false;
+		stopped = false,
+		wait = 0; // Timer while a pose stands still (no frames needed)
 
 	// Zustand für die gesteuerte Variante (auto: false)
 	const index = (j) =>
@@ -231,6 +232,14 @@ export function mount(el, options) {
 		H = el.clientHeight;
 		cv.width = blur.width = Math.max(1, Math.round(W * dpr));
 		cv.height = blur.height = Math.max(1, Math.round(H * dpr));
+		wake(); // A new size clears the canvas: draw again now
+	}
+	// Draws the next frame now, also while waiting out a still pose
+	function wake() {
+		if (!wait || stopped) return;
+		clearTimeout(wait);
+		wait = 0;
+		raf = requestAnimationFrame(frame);
 	}
 	const ro = window.ResizeObserver ? new ResizeObserver(resize) : null;
 	if (ro) ro.observe(el);
@@ -457,7 +466,19 @@ export function mount(el, options) {
 				dy: brille.dy,
 			});
 		}
-		raf = requestAnimationFrame(frame);
+		// Still (auto, a limbs pose without idle movement): nothing changes until
+		// the pose ends, so no frames until then (saves battery)
+		const still =
+			opts.auto && inHold && P.type === "limbs" && !(opts.idle && !reduce);
+		if (still) {
+			wait = setTimeout(
+				() => {
+					wait = 0;
+					if (!stopped) raf = requestAnimationFrame(frame);
+				},
+				Math.max(0, P.hold - th),
+			);
+		} else raf = requestAnimationFrame(frame);
 	}
 
 	// nur die Bilder laden, die diese Animation braucht
@@ -496,6 +517,7 @@ export function mount(el, options) {
 			// nochmal abspielen (d: 1 vorwärts, -1 rückwärts)
 			if (opts.auto) {
 				t0 = null;
+				wake();
 				return;
 			}
 			target = want();
@@ -509,6 +531,7 @@ export function mount(el, options) {
 			if (stopped) return;
 			stopped = true;
 			cancelAnimationFrame(raf);
+			clearTimeout(wait);
 			if (ro) ro.disconnect();
 			else window.removeEventListener("resize", resize);
 			cv.remove();
