@@ -38,33 +38,41 @@ export const loadPublicProfile = async (
 	const { id, birth_date, photo_path, thumb_path, ...fields } = data;
 	const isMe = id === viewerId;
 
-	// Independent of each other, so they run at the same time. Activities
-	// they joined (or created: the creator is a participant too)
-	const [rows, friends, friendship, groups, blocked] = await Promise.all([
-		supabase
+	// The next few they joined (or created: the creator is a participant
+	// too) that haven't started, soonest first, without members-only ones of
+	// groups the viewer isn't in (like isUpcomingAndVisible). All filtered in
+	// the query, so past ones are never loaded; needs the viewer's groups
+	// first. Group ids are uuids from the database, safe in the filter
+	const upcoming = memberGroupIds(viewerId).then((groups) => {
+		const query = supabase
 			.from("activity_participants")
 			.select(
-				"activities(id, name, slug, user_id, max_participants, starts_at, ends_at, icon, photo_path, thumb_path, group_id, members_only)",
+				"activities!inner(id, name, slug, user_id, max_participants, starts_at, ends_at, icon, photo_path, thumb_path, group_id, members_only)",
 			)
 			.eq("user_id", id)
-			.eq("status", "accepted"),
+			.eq("status", "accepted")
+			.gt("activities.starts_at", new Date().toISOString());
+		return (
+			groups.size
+				? query.or(`members_only.eq.false,group_id.in.(${[...groups]})`, {
+						referencedTable: "activities",
+					})
+				: query.eq("activities.members_only", false)
+		)
+			.order("activities(starts_at)", { ascending: true })
+			.limit(PROFILE_ACTIVITIES_PREVIEW);
+	});
+
+	// Independent of each other, so they run at the same time
+	const [rows, friends, friendship, blocked] = await Promise.all([
+		upcoming,
 		loadFriends(id),
 		isMe ? null : findFriendship(viewerId, id),
-		memberGroupIds(viewerId),
 		// Only whether the viewer blocked them, never the other way round
 		isMe ? false : hasBlocked(viewerId, id),
 	]);
 
 	if (rows.error) throw dbError(rows.error);
-
-	// The next few that haven't started, soonest first, without members-only
-	// ones of groups the viewer isn't in. Each participant row points to
-	// exactly one activity (many-to-one)
-	const upcoming = rows.data
-		.map((row) => row.activities)
-		.filter(isUpcomingAndVisible(groups))
-		.sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))
-		.slice(0, PROFILE_ACTIVITIES_PREVIEW);
 
 	return {
 		...fields,
@@ -78,6 +86,10 @@ export const loadPublicProfile = async (
 		// The first few for the avatar row, the full list is on its own page
 		friends: friends.slice(0, PROFILE_FRIENDS_PREVIEW),
 		// Tags on the cards are from the viewer's side ("Joined", "Yours", …)
-		activities: await withParticipation(upcoming, viewerId),
+		// Each participant row points to exactly one activity (many-to-one)
+		activities: await withParticipation(
+			rows.data.map((row) => row.activities),
+			viewerId,
+		),
 	};
 };
