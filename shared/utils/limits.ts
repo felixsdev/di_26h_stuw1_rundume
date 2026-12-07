@@ -164,6 +164,9 @@ export const PROFILE_FRIENDS_PREVIEW = 6;
 // Upcoming activities shown on a profile ("Next activities")
 export const PROFILE_ACTIVITIES_PREVIEW = 3;
 
+// Past activities in the calendar per page ("Show more" loads the next)
+export const CALENDAR_PAGE = 20;
+
 // Answers to own requests (accepted, declined) stay in the notifications this
 // long, at most NOTIFICATIONS_LIMIT of them
 export const NOTIFICATIONS_DAYS = 30;

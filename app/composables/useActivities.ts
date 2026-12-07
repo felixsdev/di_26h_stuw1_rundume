@@ -14,6 +14,7 @@
 //
 // Usage:
 //   const { activities, error } = await useCalendar();
+//   const { activities, error, load, loadMore, hasMore, loadingMore } = usePastCalendar();
 //   const { points, error } = await useActivityMap();
 //   const { activity, error, refresh } = await useActivity(() => route.params.slug);
 //   const { activity, error } = await useActivity(slug, { lazy: false });
@@ -24,8 +25,8 @@
 // without lazy). Docs: https://nuxt.com/docs/4.x/api/composables/use-fetch
 export type LoadOptions = { lazy?: boolean };
 
-// Returns the activities the logged-in user created, joined or asked to join,
-// soonest first
+// Returns the upcoming activities the logged-in user created, joined or asked
+// to join, soonest first
 export const useCalendar = async ({ lazy = true }: LoadOptions = {}) => {
 	const { data: activities, error } = await useFetch(dataKeys.calendar.url, {
 		key: dataKeys.calendar.key,
@@ -33,6 +34,62 @@ export const useCalendar = async ({ lazy = true }: LoadOptions = {}) => {
 		getCachedData: staleWhileRevalidate,
 	});
 	return { activities, error };
+};
+
+// The ones that have started, latest first, CALENDAR_PAGE at a time (the
+// calendar's Past tab). Nothing loads until load() (the tab opens);
+// loadMore() appends the next page, hasMore is false once the last came.
+// Errors of loadMore are thrown; use apiErrorMessage() to display them
+export const usePastCalendar = () => {
+	const {
+		data: activities,
+		error,
+		execute,
+	} = useFetch(dataKeys.calendarPast.url, {
+		key: dataKeys.calendarPast.key,
+		query: { past: "1" },
+		lazy: true,
+		immediate: false,
+		getCachedData: staleWhileRevalidate,
+	});
+
+	// The last page came back short (or empty)
+	const exhausted = ref(false);
+	const loadingMore = ref(false);
+	const hasMore = computed(
+		() =>
+			!exhausted.value &&
+			!!activities.value?.length &&
+			activities.value.length % CALENDAR_PAGE === 0,
+	);
+	// A reload brings only the first page again
+	watch(activities, (list) => {
+		if ((list?.length ?? 0) <= CALENDAR_PAGE) exhausted.value = false;
+	});
+
+	// Once: kept data shows right away (staleWhileRevalidate)
+	const load = () => {
+		if (activities.value === undefined) return execute();
+	};
+
+	const loadMore = async () => {
+		const list = activities.value;
+		const last = list?.at(-1);
+		if (!list || !last || loadingMore.value) return;
+		loadingMore.value = true;
+		try {
+			const more = await $fetch(dataKeys.calendarPast.url, {
+				query: { past: "1", before: last.starts_at },
+			});
+			if (more.length < CALENDAR_PAGE) exhausted.value = true;
+			// Replaced, not pushed: useFetch data is shallow
+			if (more.length) activities.value = [...list, ...more];
+		} finally {
+			loadingMore.value = false;
+		}
+	};
+
+	return { activities, error, load, loadMore, hasMore, loadingMore };
 };
 
 // Upcoming activities with a location, as pins for the Discover map
@@ -133,7 +190,8 @@ export const useParticipationActions = () => {
 	// Both change the calendar, which usually isn't open then (e.g. joining
 	// from the map), so refreshNuxtData wouldn't reach it and its kept
 	// (maybe just preloaded) data would show. Dropped, so it loads fresh
-	const forgetCalendar = () => clearNuxtData(dataKeys.calendar.key);
+	const forgetCalendar = () =>
+		clearNuxtData([dataKeys.calendar.key, dataKeys.calendarPast.key]);
 
 	// Joins right away, or sends a request when the owner accepts each one.
 	// The optional message only goes with a request

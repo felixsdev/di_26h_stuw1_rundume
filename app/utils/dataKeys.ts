@@ -21,6 +21,8 @@
 export const dataKeys = {
 	activityMap: { key: "activity-map", url: "/api/activities/map" },
 	calendar: { key: "calendar", url: "/api/calendar" },
+	// The calendar's Past tab: the same URL with ?past=1 (usePastCalendar)
+	calendarPast: { key: "calendar-past", url: "/api/calendar" },
 	activity: (slug: string) => ({
 		key: `activity-${slug}`,
 		url: `/api/activities/${slug}` as const,
