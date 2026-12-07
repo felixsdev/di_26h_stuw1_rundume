@@ -800,5 +800,11 @@
 		"email_address_invalid": "This email address can't be used, try another one.",
 		"over_email_send_rate_limit": "Too many emails sent, please wait a few minutes and try again.",
 		"over_request_rate_limit": "Too many attempts, please wait a few minutes and try again."
+	},
+	"seo": {
+		"siteName": "Rundume",
+		"description": "Find activities near you and meet people who are up for the same thing.",
+		"homeTitle": "Discover activities near you",
+		"categoryDescription": "{name} near you: find an activity and join in."
 	}
 }
