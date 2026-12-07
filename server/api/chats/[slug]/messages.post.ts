@@ -21,7 +21,9 @@ export default defineEventHandler(async (event): Promise<ChatMessage> => {
 	if (error) throw dbError(error);
 	const message = toChatMessage(data);
 
-	await broadcast(chatTopic(activity.id), message);
+	// After the response (Workers keep running for it): the sender has the
+	// message from the response already, the others a moment later
+	event.waitUntil(broadcast(chatTopic(activity.id), message));
 
 	setResponseStatus(event, 201);
 	return message;

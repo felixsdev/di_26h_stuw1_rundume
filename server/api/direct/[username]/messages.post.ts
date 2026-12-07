@@ -37,17 +37,20 @@ export default defineEventHandler(async (event): Promise<ChatMessage> => {
 	if (error) throw dbError(error);
 	const message = toChatMessage(data);
 
-	// Each with the other person as partner
-	await Promise.all([
-		broadcast(directTopic(partner.id), {
-			partner: { username: message.username, photo: message.photo },
-			message,
-		} satisfies DirectBroadcast),
-		broadcast(directTopic(user.sub), {
-			partner: { username: partner.username, photo: partner.photo },
-			message,
-		} satisfies DirectBroadcast),
-	]);
+	// Each with the other person as partner. After the response (Workers
+	// keep running for it): the sender has the message from the response
+	event.waitUntil(
+		Promise.all([
+			broadcast(directTopic(partner.id), {
+				partner: { username: message.username, photo: message.photo },
+				message,
+			} satisfies DirectBroadcast),
+			broadcast(directTopic(user.sub), {
+				partner: { username: partner.username, photo: partner.photo },
+				message,
+			} satisfies DirectBroadcast),
+		]),
+	);
 
 	setResponseStatus(event, 201);
 	return message;
