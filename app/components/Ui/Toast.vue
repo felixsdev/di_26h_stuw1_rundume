@@ -19,7 +19,10 @@ onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
-	<div role="status" class="pointer-events-none fixed inset-x-(--app-inset) z-20 px-4">
+	<div
+		role="status"
+		class="pointer-events-none fixed inset-x-(--app-inset) z-20 px-4"
+	>
 		<Transition
 			enter-active-class="transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none"
 			leave-active-class="transition-[opacity,translate] duration-200 ease-in motion-reduce:transition-none"
