@@ -84,8 +84,6 @@
 		@apply bg-cream font-sans text-ink;
 		/* No gray tap flash on mobile: the press shrink is the feedback */
 		-webkit-tap-highlight-color: transparent;
-		/* No double-tap zoom (pinch: app/plugins/no-zoom.client.ts) */
-		touch-action: manipulation;
 	}
 	/* iOS Safari zooms into any field under 16 px on focus: form controls are
 	   at least 16 px (also the invisible ones: code input, date and time) */

@@ -19,7 +19,7 @@ Every text uses one of these: `type-title` (header titles, `<UiHero>`), `type-se
 ## Sizes
 
 - Touch targets at least 44 px (`size-11`, buttons `min-h-12`, inline text links `min-h-11`); inputs at least 16 px text (iOS zoom)
-- Zoom is off on purpose (app feel, `nuxt.config.ts` and `app/plugins/no-zoom.client.ts`), so text stays at least 12 px and contrast at least 4.5 : 1
+- Text at least 12 px, contrast at least 4.5 : 1
 - Spacing in 4 px steps (a like chip's icon sits `pl-1.5`, 6 px like above and below). Page roots `space-y-4` (hero pages and Discover leave it out, it would break the pulled-up hero or the full-screen map; onboarding is a `flex-col gap-4` so its bar can sit at the bottom), sections `space-y-8`, days in a list `space-y-6`, heading to its content `space-y-3`
 
 ## Words
