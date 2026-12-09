@@ -10,12 +10,12 @@ const props = defineProps<{ point: MapPoint }>();
 
 const { place } = usePlaceAt(() => props.point);
 
-// Static image: streets style, ink pin, 2:1 at double resolution (max 1280)
+// Static image: our Mapbox Studio style (same as MapView), ink pin, 2:1 at double resolution (max 1280)
 // Docs: https://docs.mapbox.com/api/maps/static-images/
 const token = useRuntimeConfig().public.mapboxToken;
 const mapUrl = computed(() => {
 	const { lng, lat } = props.point;
-	return `https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/pin-l+2b2420(${lng},${lat})/${lng},${lat},15/600x300@2x?access_token=${token}`;
+	return `https://api.mapbox.com/styles/v1/felixsteiner/cmxg6c87s006j01s4cnf6gj3f/static/pin-l+2b2420(${lng},${lat})/${lng},${lat},15/600x300@2x?access_token=${token}`;
 });
 
 // Popup to pick the maps app for directions to the pin

@@ -263,6 +263,9 @@ onMounted(async () => {
 	if (unmounted || !container.value) return;
 	map = new mapbox.Map({
 		accessToken,
+		// Our style in Mapbox Studio: Mapbox Standard (3D buildings, trees)
+		// in the palette of main.css. Same style as ActivityMeetingPoint
+		style: "mapbox://styles/felixsteiner/cmxg6c87s006j01s4cnf6gj3f",
 		// Place names on the map in the app's language
 		language: locale.value,
 		container: container.value,
