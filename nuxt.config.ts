@@ -35,7 +35,7 @@ export default defineNuxtConfig({
 						`img-src 'self' data: blob: https://api.mapbox.com ${process.env.NUXT_PUBLIC_R2_PUBLIC_URL ?? ""}`.trim(),
 						"worker-src blob:",
 						// wss: Supabase Realtime (chats, app/composables/useChat.ts)
-						"connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.mapbox.com https://events.mapbox.com",
+						"connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.mapbox.com https://*.tiles.mapbox.com https://events.mapbox.com",
 						"object-src 'none'",
 						"base-uri 'self'",
 						"form-action 'self'",
