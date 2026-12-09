@@ -142,11 +142,11 @@
 }
 @media (width > 30rem) and (height >= 36rem) and (hover: hover) and (pointer: fine) {
 	:root {
-		/* An iPhone Pro Max: 440 × 956 px at most, smaller on small windows */
-		--app-width: min(27.5rem, 100% - 3.5rem);
+		/* An iPhone Pro: 402 × 874 px at most, smaller on small windows */
+		--app-width: min(25.125rem, 100% - 3.5rem);
 		--phone-bezel: 0.75rem;
 		--phone-status: 3.25rem;
-		--phone-top: max(2.25rem, calc((100dvh - 59.75rem) / 2));
+		--phone-top: max(2.25rem, calc((100dvh - 54.625rem) / 2));
 		--app-top: calc(var(--phone-top) + var(--phone-status));
 		--app-bottom: var(--phone-top);
 	}

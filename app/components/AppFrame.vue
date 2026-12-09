@@ -6,7 +6,8 @@
 //   sand shadow hides the page above and below the screen
 // - a cover over everything but the screen (clip-path with a hole), so a
 //   click on the sand never reaches the hidden page
-// - the status bar (time, Dynamic Island, signal and battery) above the
+// - the status bar (the device's time, Dynamic Island, signal and a full
+//   battery) above the
 //   app's top, and the home indicator over its bottom edge
 // - top left on the sand, from 864 px: the name (links home) and a note
 //   that the site is made for phones
@@ -18,6 +19,26 @@ const cover = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
 	calc(100% - var(--app-inset)) calc(100% - var(--app-bottom)),
 	var(--app-inset) calc(100% - var(--app-bottom)),
 	var(--app-inset) var(--app-top))`;
+
+// The device's time in its own format, without AM/PM like an iPhone. Only in
+// the browser (empty on the server), updated at the start of every minute
+const time = ref("");
+let timer: ReturnType<typeof setTimeout> | undefined;
+const tick = () => {
+	const now = new Date();
+	time.value = new Intl.DateTimeFormat(undefined, {
+		hour: "numeric",
+		minute: "2-digit",
+	})
+		.formatToParts(now)
+		.filter((part) => part.type !== "dayPeriod")
+		.map((part) => part.value)
+		.join("")
+		.trim();
+	timer = setTimeout(tick, 60_000 - (now.getTime() % 60_000));
+};
+onMounted(tick);
+onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
@@ -49,7 +70,7 @@ const cover = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
 			class="pointer-events-none fixed inset-x-(--app-inset) top-(--phone-top) z-40 flex h-(--phone-status) items-center justify-between bg-(--page-bg) px-9 text-ink"
 			aria-hidden="true"
 		>
-			<span class="w-12 text-base font-bold">9:41</span>
+			<span class="w-12 text-base font-bold">{{ time }}</span>
 			<span
 				class="absolute top-3 left-1/2 h-8 w-28 -translate-x-1/2 rounded-pill bg-ink"
 			/>
@@ -69,7 +90,7 @@ const cover = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
 						rx="3.5"
 						class="fill-none stroke-muted"
 					/>
-					<rect x="2" y="2" width="15" height="8" rx="2" class="fill-current" />
+					<rect x="2" y="2" width="19" height="8" rx="2" class="fill-current" />
 					<rect
 						x="24"
 						y="4"
