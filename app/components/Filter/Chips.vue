@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Location and date filters: in NavHeader (filters prop) on Discover, below
-// the header on the category pages. Two paper pills, location ("Luzern · 10 km") and
+// the header on the category pages. Two paper pills, location ("Luzern, 10 km") and
 // date ("Today"). Each opens a cream panel below the header. The state is
 // shared, see useActivityFilter.
 // Panels use the native popover API: a tap outside or Esc closes them, and

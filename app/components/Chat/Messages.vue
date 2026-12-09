@@ -130,7 +130,7 @@ onMounted(() => {
 
 				<p v-if="row.kind === 'note'" class="flex justify-center py-2">
 					<span class="rounded-pill bg-sand px-3 py-1 text-sm text-muted">
-						{{ note?.text }} · {{ formatChatTime(row.at, now) }}
+						{{ note?.text }}, {{ formatChatTime(row.at, now) }}
 					</span>
 				</p>
 

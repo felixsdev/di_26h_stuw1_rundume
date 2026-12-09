@@ -38,12 +38,12 @@ export const useActivityFilter = () => {
 		return distanceKm(place, { lat, lng }) <= radius;
 	};
 
-	// Labels of the two pills: "Luzern · 10 km", "Today" (in the app's language)
+	// Labels of the two pills: "Luzern, 10 km", "Today" (in the app's language)
 	const { t } = useNuxtApp().$i18n;
 	const { formatDayKey } = useDates();
 	const placeLabel = computed(() =>
 		filter.value.place
-			? `${filter.value.place.name} · ${filter.value.radius} km`
+			? `${filter.value.place.name}, ${filter.value.radius} km`
 			: t("filter.anywhere"),
 	);
 	const dateLabel = computed(() => {

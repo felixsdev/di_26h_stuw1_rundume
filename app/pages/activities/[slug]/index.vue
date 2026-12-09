@@ -39,7 +39,7 @@ const summary = computed(() => {
 	if (!a) return undefined;
 	const text = [formatActivityTime(a.starts_at, a.ends_at), a.description]
 		.filter(Boolean)
-		.join(" · ");
+		.join(". ");
 	return text.length > 155 ? `${text.slice(0, 154).trimEnd()}…` : text;
 });
 useSeoMeta({
