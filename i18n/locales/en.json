@@ -431,9 +431,9 @@
 			"creating": "Creating..."
 		},
 		"welcome": {
-			"title": "Do stuff with friends you haven't met yet.",
-			"haveAccount": "I already have an account",
-			"start": "Get started"
+			"title": "Better together.",
+			"haveAccount": "I've been here before",
+			"start": "Start together"
 		},
 		"title": "Welcome"
 	},
