@@ -40,7 +40,7 @@
 		"notificationsNew": "Mitteilungen, {count} neu",
 		"stepOf": "Schritt {step} von {total}",
 		"stepShort": "{step} von {total}",
-		"mobileOnly": "Diese Website ist fürs Handy gemacht"
+		"mobileOnly": "Diese Website ist fürs Smartphone gemacht."
 	},
 	"ui": {
 		"previousMonth": "Vorheriger Monat",
