@@ -40,7 +40,7 @@
 		"notificationsNew": "Notifications, {count} new",
 		"stepOf": "Step {step} of {total}",
 		"stepShort": "{step} of {total}",
-		"mobileOnly": "This website is made for mobile use",
+		"mobileOnly": "This website is made for mobile use.",
 		"aboutRundume": "More about rundume"
 	},
 	"ui": {
