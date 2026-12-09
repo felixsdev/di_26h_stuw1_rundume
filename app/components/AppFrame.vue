@@ -10,10 +10,10 @@
 //   Dynamic Island in the middle, signal and a full battery on the right, all
 //   centered top to bottom (the island in the row, not absolute), and the
 //   home indicator over its bottom edge
-// - top left on the sand, from 864 px: the logo (AppLogo, links home), a
-//   note that the site is made for phones and a link to the landing page
-//   (rundume.ch), as wide as the room left of the phone allows (18rem at
-//   most, 2rem from the phone)
+// - top left on the sand, from 864 px: the logo (AppLogo, links home) and
+//   a paper card with a note that the site is made for phones and a link
+//   row to the landing page (rundume.ch), as wide as the room left of the
+//   phone allows (18rem at most, 2rem from the phone)
 // All decoration, hidden from screen readers except the logo, note and link.
 // z-50: above the app's bars and the splash (z-40)
 const cover = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
@@ -100,7 +100,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 			aria-hidden="true"
 		/>
 		<div
-			class="fixed top-6 left-8 z-50 hidden max-w-[min(18rem,var(--app-inset)-var(--phone-bezel)-4rem)] space-y-2 min-[54rem]:block"
+			class="fixed top-6 left-8 z-50 hidden w-[min(18rem,var(--app-inset)-var(--phone-bezel)-4rem)] space-y-4 min-[54rem]:block"
 		>
 			<NuxtLink
 				to="/"
@@ -108,13 +108,23 @@ onBeforeUnmount(() => clearTimeout(timer));
 			>
 				<AppLogo />
 			</NuxtLink>
-			<p class="text-base text-muted">{{ $t("nav.mobileOnly") }}</p>
-			<a
-				href="https://rundume.ch"
-				class="inline-flex min-h-11 items-center text-base font-bold text-ink underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-			>
-				{{ $t("nav.aboutRundume") }}
-			</a>
+			<div class="divide-y divide-line rounded-card bg-paper px-4">
+				<div class="py-4">
+					<p class="text-base font-bold">{{ $t("nav.mobileOnly") }}</p>
+					<p class="text-sm text-muted">{{ $t("nav.mobileHint") }}</p>
+				</div>
+				<a
+					href="https://rundume.ch"
+					class="group flex min-h-12 items-center justify-between gap-4 py-3 text-base font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+				>
+					{{ $t("nav.aboutRundume") }}
+					<Icon
+						name="nav:chevron-right"
+						class="size-5 shrink-0 text-muted transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
+						aria-hidden="true"
+					/>
+				</a>
+			</div>
 		</div>
 	</div>
 </template>

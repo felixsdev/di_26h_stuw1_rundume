@@ -41,6 +41,7 @@
 		"stepOf": "Schritt {step} von {total}",
 		"stepShort": "{step} von {total}",
 		"mobileOnly": "Diese Website ist fürs Smartphone gemacht.",
+		"mobileHint": "Öffne sie auf dem Smartphone und finde Aktivitäten und Leute in deiner Nähe.",
 		"aboutRundume": "Mehr über rundume"
 	},
 	"ui": {
