@@ -5,8 +5,8 @@
 // space. With reduced motion it fades between the poses instead of spinning.
 // With `intro` (AppSplash) he only spins once into that pose and stays there,
 // then emits introEnd.
-// The colors are in the images: body dark beige (#bea889; a pale beige
-// one vanished on the cream page), lines ink
+// The colors are in the images: body pink (--color-pink, like the landing
+// page; also in the favicon and public/icons/), lines ink
 import type { Chummli, ChummliPose } from "~/lib/chummli.mjs";
 
 const props = defineProps<{ intro?: ChummliPose }>();
