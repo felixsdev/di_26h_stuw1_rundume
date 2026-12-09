@@ -3,8 +3,8 @@
 // poses on a loop (canvas, app/lib/chummli.mjs, images in public/chummli/). Browser
 // only (.client): the library draws on a canvas. Square, as wide as its
 // space. With reduced motion it fades between the poses instead of spinning.
-// The colors are in the images: body sky blue (a beige one vanished on the
-// cream page), lines ink
+// The colors are in the images: body brown (#6e5440, --color-brown; a beige
+// one vanished on the cream page), lines ink
 import type { Chummli } from "~/lib/chummli.mjs";
 
 const el = useTemplateRef<HTMLDivElement>("el");
