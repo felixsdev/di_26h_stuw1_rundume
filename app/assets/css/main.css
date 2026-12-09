@@ -101,8 +101,9 @@
 
 /* Height of the bottom nav (NavBottom), and how much of a closed bottom sheet (UiSheet)
    peeks out above it.
-   Safe areas: the viewport has no viewport-fit=cover (nuxt.config), so the
-   browser keeps the page out of the notch and home indicator and every
+   Safe areas: the viewport is Nuxt's default, without viewport-fit=cover, so
+   the browser (and the app added to the home screen, under its own status
+   bar, nuxt.config) keeps the page out of the notch and home indicator and every
    env(safe-area-inset-*) is 0. The env() fallbacks (UiActionBar,
    ChatComposer) only matter if that changes; then NavBottom, NavHeader,
    UiSheet and the filter panels need insets too */

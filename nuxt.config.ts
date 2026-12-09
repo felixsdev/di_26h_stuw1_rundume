@@ -130,6 +130,27 @@ export default defineNuxtConfig({
 		types: "~~/shared/types/database.types.ts",
 		redirect: false,
 	},
+	// Add to home screen: opens without browser bars (display "standalone" in
+	// public/manifest.webmanifest). Icons in public/icons/: Chummli on cream,
+	// opaque (iOS fills transparency black). Phones keep their own status bar
+	// above the app (no viewport-fit=cover, see main.css), cream like the page.
+	// No service worker: not needed to install
+	// Docs: https://nuxt.com/docs/4.x/api/nuxt-config#head
+	// https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest
+	app: {
+		head: {
+			link: [
+				{ rel: "manifest", href: "/manifest.webmanifest" },
+				{ rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
+			],
+			meta: [
+				{ name: "theme-color", content: "#f4edde" },
+				{ name: "mobile-web-app-capable", content: "yes" },
+				{ name: "apple-mobile-web-app-title", content: "Rundume" },
+				{ name: "apple-mobile-web-app-status-bar-style", content: "default" },
+			],
+		},
+	},
 	css: ["~/assets/css/main.css"],
 	icon: {
 		fallbackToApi: false,
