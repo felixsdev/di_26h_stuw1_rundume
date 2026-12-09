@@ -71,8 +71,8 @@ const ICONS = import.meta.glob<string>("../../assets/icons/activities/*.svg", {
 });
 
 // Pin: the activity's cover like ActivityCover (photo, or icon on its pastel
-// color: utils/iconBlob.ts, or gray) in a paper ring, 44 px for the touch
-// target, with a tip pointing at the spot (anchor bottom).
+// color: utils/iconBlob.ts, or gray) in a paper ring, 56 px so the photo or
+// icon reads at a glance, with a tip pointing at the spot (anchor bottom).
 // Built from DOM nodes: the label never becomes HTML, only our own SVG files do.
 // The selected one grows and turns ink (.pin-selected on the button), with a
 // mouse a hovered one grows a little (hover-grow look). A faded
@@ -93,7 +93,7 @@ const pinElement = (marker: MapMarker) => {
 	body.className = `flex origin-bottom flex-col items-center transition-[scale,filter] duration-200 group-[:hover:not(.pin-selected)]:scale-105 group-[:active:not(.pin-selected)]:scale-95 group-[.pin-selected]:scale-115 group-[.pin-selected]:grayscale-0 motion-reduce:transition-none ${marker.faded ? "scale-90 grayscale" : ""}`;
 
 	const head = document.createElement("span");
-	head.className = `grid size-11 place-items-center overflow-hidden rounded-pill border-2 border-paper text-ink shadow-float group-[.pin-selected]:border-ink ${!marker.photo && marker.icon ? iconBlob(marker.icon).background : "bg-gray"}`;
+	head.className = `grid size-14 place-items-center overflow-hidden rounded-pill border-3 border-paper text-ink shadow-float group-[.pin-selected]:border-ink ${!marker.photo && marker.icon ? iconBlob(marker.icon).background : "bg-gray"}`;
 	if (marker.photo) {
 		const photo = document.createElement("img");
 		photo.src = marker.photo;
@@ -112,7 +112,7 @@ const pinElement = (marker: MapMarker) => {
 	// Triangle from borders, in the ring's color
 	const tip = document.createElement("span");
 	tip.className =
-		"-mt-px size-0 border-x-7 border-t-9 border-x-transparent border-t-paper group-[.pin-selected]:border-t-ink";
+		"-mt-px size-0 border-x-9 border-t-11 border-x-transparent border-t-paper group-[.pin-selected]:border-t-ink";
 
 	body.append(head, tip);
 	pin.append(body);
