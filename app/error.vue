@@ -14,7 +14,7 @@ const title = computed(() =>
 
 // The title in the tab, following the error. <html lang> as in app.vue,
 // which this page replaces
-const head = useLocaleHead();
+const head = useLocaleHead({ seo: false });
 useHead({ title, htmlAttrs: { lang: () => head.value.htmlAttrs.lang } });
 
 // Clear the error state and leave the error page
