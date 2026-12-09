@@ -126,25 +126,27 @@
 	--screen-height: calc(100dvh - var(--app-top) - var(--app-bottom));
 }
 
-/* Wider than a phone: the app sits in an iPhone (AppFrame) on flat sand.
-   The app's screen is inset from the top (the status bar above it) and the
-   bottom, so fixed bars line up with it (--app-top, --app-bottom). The page
-   still scrolls the window, AppFrame hides what's above and below the screen.
-   Too short for a phone (a phone on its side): the app as a plain column on
-   the sand. The phone: variant (AppFrame) uses the same query, keep them alike */
-@custom-variant phone (@media (width > 30rem) and (height >= 36rem));
+/* A computer (mouse or trackpad, wider than a phone): the app sits in an
+   iPhone (AppFrame) on flat sand. The app's screen is inset from the top (the
+   status bar above it) and the bottom, so fixed bars line up with it
+   (--app-top, --app-bottom). The page still scrolls the window, AppFrame
+   hides what's above and below the screen.
+   Touch screens wider than the app (tablets, open foldables, a phone on its
+   side) and windows too short for a phone: the app as a plain column on the
+   sand. The phone: variant (AppFrame) uses the same query, keep them alike */
+@custom-variant phone (@media (width > 30rem) and (height >= 36rem) and (hover: hover) and (pointer: fine));
 @media (width > 30rem) {
 	html {
 		@apply bg-sand;
 	}
 }
-@media (width > 30rem) and (height >= 36rem) {
+@media (width > 30rem) and (height >= 36rem) and (hover: hover) and (pointer: fine) {
 	:root {
-		/* An iPhone Pro Max: 430 × 932 px at most, smaller on small windows */
-		--app-width: min(26.875rem, 100% - 3.5rem);
+		/* An iPhone Pro Max: 440 × 956 px at most, smaller on small windows */
+		--app-width: min(27.5rem, 100% - 3.5rem);
 		--phone-bezel: 0.75rem;
 		--phone-status: 3.25rem;
-		--phone-top: max(2.25rem, calc((100dvh - 58.25rem) / 2));
+		--phone-top: max(2.25rem, calc((100dvh - 59.75rem) / 2));
 		--app-top: calc(var(--phone-top) + var(--phone-status));
 		--app-bottom: var(--phone-top);
 	}
