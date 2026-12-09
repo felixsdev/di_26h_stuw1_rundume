@@ -6,8 +6,9 @@
 //   sand shadow hides the page above and below the screen
 // - a cover over everything but the screen (clip-path with a hole), so a
 //   click on the sand never reaches the hidden page
-// - the status bar (the device's time, Dynamic Island, signal and a full
-//   battery) above the app's top, and the home indicator over its bottom edge
+// - the status bar above the app's top: the Dynamic Island in the middle,
+//   the device's time and signal with a full battery each centered beside it,
+//   all on one line, and the home indicator over its bottom edge
 // - top left on the sand, from 864 px: the logo (AppLogo, links home) and a note
 //   that the site is made for phones, as wide as the room left of the phone
 //   allows (18rem at most, 2rem from the phone)
@@ -59,14 +60,12 @@ onBeforeUnmount(() => clearTimeout(timer));
 			/>
 		</div>
 		<div
-			class="pointer-events-none fixed inset-x-(--app-inset) top-(--phone-top) z-40 flex h-(--phone-status) items-center justify-between bg-(--page-bg) px-9 text-ink"
+			class="pointer-events-none fixed inset-x-(--app-inset) top-(--phone-top) z-40 grid h-(--phone-status) grid-cols-[1fr_auto_1fr] items-center bg-(--page-bg) px-4 text-ink"
 			aria-hidden="true"
 		>
-			<span class="w-12 text-base font-bold">{{ time }}</span>
-			<span
-				class="absolute top-3 left-1/2 h-8 w-28 -translate-x-1/2 rounded-pill bg-ink"
-			/>
-			<span class="flex w-12 items-center justify-end gap-1.5">
+			<span class="text-center text-base font-bold">{{ time }}</span>
+			<span class="h-8 w-28 rounded-pill bg-ink" />
+			<span class="flex items-center justify-center gap-1.5">
 				<svg viewBox="0 0 17 11" class="h-2.75 fill-current">
 					<rect x="0" y="7" width="3" height="4" rx="1" />
 					<rect x="4.5" y="5" width="3" height="6" rx="1" />
