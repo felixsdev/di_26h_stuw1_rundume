@@ -41,7 +41,7 @@ const onClick = (event: MouseEvent) => {
 		@click="onClick"
 	>
 		<div
-			class="max-h-[80dvh] space-y-4 overflow-y-auto rounded-card bg-cream p-4"
+			class="max-h-[calc(var(--screen-height)*0.8)] space-y-4 overflow-y-auto rounded-card bg-cream p-4"
 		>
 			<div class="flex items-center justify-between gap-4">
 				<h2 :id="titleId" class="type-section">

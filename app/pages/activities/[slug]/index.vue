@@ -644,7 +644,7 @@ const onLeave = () => {
 					v-model:open="joinedToast"
 					:title="$t('activity.joinedToast')"
 					:text="$t('activity.joinedToastText')"
-					class="bottom-[calc(env(safe-area-inset-bottom)+(--spacing(20)))]"
+					class="bottom-[calc(var(--app-bottom)+env(safe-area-inset-bottom)+(--spacing(20)))]"
 				/>
 
 				<!-- Join with someone blocked, leave, withdraw and delete ask in a

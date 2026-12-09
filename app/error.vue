@@ -29,7 +29,7 @@ const leave = (to: string) => clearError({ redirect: to });
 		<!-- Full screen height (minus the layout's py-6 and the bottom nav),
 		     so the button sits at the bottom, right above the nav -->
 		<div
-			class="flex min-h-[calc(100dvh-3rem-var(--nav-height))] flex-col gap-4"
+			class="flex min-h-[calc(var(--screen-height)-3rem-var(--nav-height))] flex-col gap-4"
 		>
 			<!-- Page missing: Chummli, like the welcome screen (the box keeps
 			     its size while the client-only canvas loads). Other errors: a

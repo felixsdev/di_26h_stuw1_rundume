@@ -62,7 +62,7 @@ watch(step, () => window.scrollTo({ top: 0 }));
 </script>
 
 <template>
-	<div class="flex min-h-[calc(100dvh-3rem)] flex-col gap-4">
+	<div class="flex min-h-[calc(var(--screen-height)-3rem)] flex-col gap-4">
 		<!-- Full screen height (minus the layout's py-6), so the button sits at the
 		     bottom of every step (each step is a flex-1 column). The comment stays
 		     inside the div: a root-level comment makes a second root node, and

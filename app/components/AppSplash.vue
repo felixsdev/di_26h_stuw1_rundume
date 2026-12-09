@@ -35,7 +35,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 	>
 		<div
 			v-if="shown"
-			class="splash fixed inset-0 z-40 flex animate-splash-out items-center justify-center bg-cream"
+			class="splash fixed inset-x-(--app-inset) top-(--app-top) bottom-(--app-bottom) z-40 flex animate-splash-out items-center justify-center bg-cream"
 			aria-hidden="true"
 		>
 			<div class="aspect-square w-full max-w-[min(16rem,40dvh)]">

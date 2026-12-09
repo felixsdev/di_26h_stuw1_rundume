@@ -54,7 +54,7 @@ onBeforeUnmount(() => {
 	>
 		<div
 			ref="bar"
-			class="fixed inset-x-(--app-inset) bottom-0 z-20 space-y-2 bg-paper px-4 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))] transition-shadow duration-300 [clip-path:inset(-1rem_0_0_0)] motion-reduce:transition-none"
+			class="fixed inset-x-(--app-inset) bottom-(--app-bottom) z-20 space-y-2 bg-paper px-4 pt-3 pb-[max(--spacing(3),env(safe-area-inset-bottom))] transition-shadow duration-300 [clip-path:inset(-1rem_0_0_0)] motion-reduce:transition-none"
 			:class="moreBelow && 'shadow-bar'"
 			v-bind="$attrs"
 		>
@@ -66,7 +66,7 @@ onBeforeUnmount(() => {
 		class="space-y-2 pt-4"
 		:class="[
 			sticky &&
-				'sticky bottom-0 z-10 -mx-4 -mb-6 bg-cream px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] transition-shadow duration-300 [clip-path:inset(-1rem_0_0_0)] motion-reduce:transition-none',
+				'sticky bottom-(--app-bottom) z-10 -mx-4 -mb-6 bg-cream px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] transition-shadow duration-300 [clip-path:inset(-1rem_0_0_0)] motion-reduce:transition-none',
 			sticky && moreBelow && 'shadow-bar',
 		]"
 		v-bind="$attrs"

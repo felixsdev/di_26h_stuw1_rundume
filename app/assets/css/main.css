@@ -113,28 +113,40 @@
 	/* Page color, the header's background once scrolled (NavHeader) */
 	--page-bg: var(--color-cream);
 	/* The app is never wider than a phone: on a wider screen the layouts
-	   center it in --app-width on a flat sand background (html, below).
+	   center it in --app-width, in a phone on the sand (below).
 	   --app-inset is the room left and right of it (0 on phones); fixed bars
 	   use it instead of inset-x-0 so they line up with the app */
 	--app-width: 30rem;
 	--app-inset: max(0px, calc((100% - var(--app-width)) / 2));
+	/* The room above and below the app (0 except in the phone mockup, below):
+	   fixed and sticky bars use top-(--app-top) and bottom-(--app-bottom)
+	   instead of 0, and --screen-height instead of 100dvh */
+	--app-top: 0px;
+	--app-bottom: 0px;
+	--screen-height: calc(100dvh - var(--app-top) - var(--app-bottom));
 }
 
-/* Wider than the app: flat sand left and right of it, and an ink line along
-   both its edges (fixed, so it runs the screen's full height, outside the
-   app so no bar covers it) */
+/* Wider than a phone: the app sits in an iPhone (AppFrame) on flat sand.
+   The app's screen is inset from the top (the status bar above it) and the
+   bottom, so fixed bars line up with it (--app-top, --app-bottom). The page
+   still scrolls the window, AppFrame hides what's above and below the screen.
+   Too short for a phone (a phone on its side): the app as a plain column on
+   the sand. The phone: variant (AppFrame) uses the same query, keep them alike */
+@custom-variant phone (@media (width > 30rem) and (height >= 36rem));
 @media (width > 30rem) {
 	html {
 		@apply bg-sand;
 	}
-	body::after {
-		content: "";
-		position: fixed;
-		inset-block: 0;
-		inset-inline: calc(var(--app-inset) - 2px);
-		z-index: 30;
-		border-inline: 2px solid var(--color-ink);
-		pointer-events: none;
+}
+@media (width > 30rem) and (height >= 36rem) {
+	:root {
+		/* An iPhone Pro Max: 430 × 932 px at most, smaller on small windows */
+		--app-width: min(26.875rem, 100% - 3.5rem);
+		--phone-bezel: 0.75rem;
+		--phone-status: 3.25rem;
+		--phone-top: max(2.25rem, calc((100dvh - 58.25rem) / 2));
+		--app-top: calc(var(--phone-top) + var(--phone-status));
+		--app-bottom: var(--phone-top);
 	}
 }
 
