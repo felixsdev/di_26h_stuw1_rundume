@@ -283,13 +283,17 @@ export function mount(el, options) {
 			drawPart(ctx, st, "body", { angle: theta, dx: off.dx, dy: off.dy });
 			return;
 		}
+		// Trailing copies first, the leading one last and opaque on top: the
+		// body never turns see-through (that flashed on the cream page), and
+		// the trails fade in with the speed instead of popping in
 		const N = span > 25 ? 4 : 3;
+		const trail = 0.5 * clamp((span - 1.5) / 10);
 		bctx.setTransform(1, 0, 0, 1, 0, 0);
 		bctx.clearRect(0, 0, blur.width, blur.height);
-		for (let i = 0; i < N; i++) {
+		for (let i = N - 1; i >= 0; i--) {
 			drawPart(bctx, st, "body", {
 				angle: theta - Math.sign(omega) * span * (i / (N - 1)),
-				alpha: i === 0 ? 0.8 : 0.5,
+				alpha: i === 0 ? 1 : trail,
 			});
 		}
 		ctx.drawImage(blur, 0, 0);
