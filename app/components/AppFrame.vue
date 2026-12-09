@@ -8,7 +8,7 @@
 //   click on the sand never reaches the hidden page
 // - the status bar (the device's time, Dynamic Island, signal and a full
 //   battery) above the app's top, and the home indicator over its bottom edge
-// - top left on the sand, from 864 px: the name (links home) and a note
+// - top left on the sand, from 864 px: the logo (AppLogo, links home) and a note
 //   that the site is made for phones, as wide as the room left of the phone
 //   allows (18rem at most, 2rem from the phone)
 // All decoration, hidden from screen readers except the name and the note.
@@ -103,9 +103,9 @@ onBeforeUnmount(() => clearTimeout(timer));
 		>
 			<NuxtLink
 				to="/"
-				class="block w-fit hover-grow rounded-small type-title lowercase focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+				class="block w-fit hover-grow rounded-small type-title focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
 			>
-				{{ $t("seo.siteName") }}
+				<AppLogo />
 			</NuxtLink>
 			<p class="text-base text-muted">{{ $t("nav.mobileOnly") }}</p>
 		</div>
