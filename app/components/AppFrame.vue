@@ -8,11 +8,13 @@
 //   click on the sand never reaches the hidden page
 // - the status bar above the app's top: the device's time on the left, the
 //   Dynamic Island in the middle, signal and a full battery on the right, all
-//   centered top to bottom (the island in the row, not absolute), and the home indicator over its bottom edge
-// - top left on the sand, from 864 px: the logo (AppLogo, links home) and a note
-//   that the site is made for phones, as wide as the room left of the phone
-//   allows (18rem at most, 2rem from the phone)
-// All decoration, hidden from screen readers except the name and the note.
+//   centered top to bottom (the island in the row, not absolute), and the
+//   home indicator over its bottom edge
+// - top left on the sand, from 864 px: the logo (AppLogo, links home), a
+//   note that the site is made for phones and a link to the landing page
+//   (rundume.ch), as wide as the room left of the phone allows (18rem at
+//   most, 2rem from the phone)
+// All decoration, hidden from screen readers except the logo, note and link.
 // z-50: above the app's bars and the splash (z-40)
 const cover = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
 	var(--app-inset) var(--app-top),
@@ -107,6 +109,12 @@ onBeforeUnmount(() => clearTimeout(timer));
 				<AppLogo />
 			</NuxtLink>
 			<p class="text-base text-muted">{{ $t("nav.mobileOnly") }}</p>
+			<a
+				href="https://rundume.ch"
+				class="inline-flex min-h-11 items-center text-base font-bold text-ink underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+			>
+				{{ $t("nav.aboutRundume") }}
+			</a>
 		</div>
 	</div>
 </template>

@@ -40,7 +40,8 @@
 		"notificationsNew": "Mitteilungen, {count} neu",
 		"stepOf": "Schritt {step} von {total}",
 		"stepShort": "{step} von {total}",
-		"mobileOnly": "Diese Website ist fürs Smartphone gemacht."
+		"mobileOnly": "Diese Website ist fürs Smartphone gemacht.",
+		"aboutRundume": "Mehr über Rundume"
 	},
 	"ui": {
 		"previousMonth": "Vorheriger Monat",
