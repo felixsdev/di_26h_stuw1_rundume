@@ -7,10 +7,10 @@
 // - a cover over everything but the screen (clip-path with a hole), so a
 //   click on the sand never reaches the hidden page
 // - the status bar (the device's time, Dynamic Island, signal and a full
-//   battery) above the
-//   app's top, and the home indicator over its bottom edge
+//   battery) above the app's top, and the home indicator over its bottom edge
 // - top left on the sand, from 864 px: the name (links home) and a note
-//   that the site is made for phones
+//   that the site is made for phones, as wide as the room left of the phone
+//   allows (18rem at most, 2rem from the phone)
 // All decoration, hidden from screen readers except the name and the note.
 // z-50: above the app's bars and the splash (z-40)
 const cover = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
@@ -99,7 +99,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 			aria-hidden="true"
 		/>
 		<div
-			class="fixed top-6 left-8 z-50 hidden max-w-36 space-y-2 min-[54rem]:block"
+			class="fixed top-6 left-8 z-50 hidden max-w-[min(18rem,var(--app-inset)-var(--phone-bezel)-4rem)] space-y-2 min-[54rem]:block"
 		>
 			<NuxtLink
 				to="/"
