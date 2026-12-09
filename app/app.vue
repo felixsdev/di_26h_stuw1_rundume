@@ -5,7 +5,7 @@
 // Docs: https://i18n.nuxtjs.org/docs/guide/seo
 const head = useLocaleHead({ seo: false });
 const { t } = useI18n();
-// Every page title ends with the app's name ("Yoga am See – Rundume"), a page
+// Every page title ends with the app's name ("Yoga am See – rundume"), a page
 // without one shows just the name. Description and site name are the defaults
 // for search results and link previews; pages may set their own (docs/SEO.md)
 useHead({

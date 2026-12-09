@@ -41,7 +41,7 @@
 		"stepOf": "Step {step} of {total}",
 		"stepShort": "{step} of {total}",
 		"mobileOnly": "This website is made for mobile use",
-		"aboutRundume": "More about Rundume"
+		"aboutRundume": "More about rundume"
 	},
 	"ui": {
 		"previousMonth": "Previous month",
@@ -812,7 +812,7 @@
 		"over_request_rate_limit": "Too many attempts, please wait a few minutes and try again."
 	},
 	"seo": {
-		"siteName": "Rundume",
+		"siteName": "rundume",
 		"description": "Find activities near you and meet people who are up for the same thing.",
 		"homeTitle": "Discover activities near you",
 		"categoryDescription": "{name} near you: find an activity and join in."

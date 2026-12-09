@@ -1,7 +1,7 @@
 {
 	"id": "/",
-	"name": "Rundume",
-	"short_name": "Rundume",
+	"name": "rundume",
+	"short_name": "rundume",
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",
