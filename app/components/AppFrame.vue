@@ -20,21 +20,13 @@ const cover = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0,
 	var(--app-inset) calc(100% - var(--app-bottom)),
 	var(--app-inset) var(--app-top))`;
 
-// The device's time in its own format, without AM/PM like an iPhone. Only in
+// The device's time, always 24 h (14:05, 9:41). Only in
 // the browser (empty on the server), updated at the start of every minute
 const time = ref("");
 let timer: ReturnType<typeof setTimeout> | undefined;
 const tick = () => {
 	const now = new Date();
-	time.value = new Intl.DateTimeFormat(undefined, {
-		hour: "numeric",
-		minute: "2-digit",
-	})
-		.formatToParts(now)
-		.filter((part) => part.type !== "dayPeriod")
-		.map((part) => part.value)
-		.join("")
-		.trim();
+	time.value = `${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}`;
 	timer = setTimeout(tick, 60_000 - (now.getTime() % 60_000));
 };
 onMounted(tick);
