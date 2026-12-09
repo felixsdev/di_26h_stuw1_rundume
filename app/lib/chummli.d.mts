@@ -11,6 +11,8 @@ export interface ChummliOptions {
 	start?: ChummliPose | number;
 	/** true = dreht sich beim Start erst in die Pose hinein (nur bei auto: false) */
 	intro?: boolean;
+	/** Wird aufgerufen, sobald die Intro-Drehung in der Pose ankommt */
+	onIntroEnd?: () => void;
 	/** false (Standard) = Posen stehen still; true = bewegen sich leicht */
 	idle?: boolean;
 	/** Wie gross Chummli im Feld ist (0.5 = füllt es) */

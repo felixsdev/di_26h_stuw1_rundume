@@ -7,6 +7,7 @@
                false = gesteuert mit goTo/next/prev (z. B. Onboarding)
      start     erste Pose (Name oder Nummer in der Liste)
      intro     true  = dreht sich beim Start erst in die Pose hinein (nur bei auto: false)
+     onIntroEnd  wird aufgerufen, sobald die Intro-Drehung in der Pose ankommt
      idle      false = Posen stehen still (Standard); true = bewegen sich leicht
      fit       wie gross Chummli im Feld ist (0.5 = füllt es)
      basePath  wo die Bilder liegen (Standard "/chummli/")
@@ -345,6 +346,7 @@ export function mount(el, options) {
 				replay = false;
 			}
 			if (phase === "spin" && now - spinStart >= SPIN) {
+				if (spinFrom < 0 && opts.onIntroEnd) opts.onIntroEnd();
 				cur = spinTo;
 				phase = "hold";
 				holdStart = now;
