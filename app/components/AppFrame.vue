@@ -1,16 +1,16 @@
 <script setup lang="ts">
 // Wider than a phone (phone: variant, main.css): the app inside an iPhone on
-// the sand. In the layouts, so also on the error page. Drawn over the page,
+// cream. In the layouts, so also on the error page. Drawn over the page,
 // which still scrolls the window underneath:
 // - the frame: an ink bezel with rounded corners and side buttons; its huge
-//   sand shadow hides the page above and below the screen
+//   cream shadow hides the page above and below the screen
 // - a cover over everything but the screen (clip-path with a hole), so a
-//   click on the sand never reaches the hidden page
+//   click on the cream never reaches the hidden page
 // - the status bar above the app's top: the device's time on the left, the
 //   Dynamic Island in the middle, signal and a full battery on the right, all
 //   centered top to bottom (the island in the row, not absolute), and the
 //   home indicator over its bottom edge
-// - top left on the sand, from 864 px: the logo (AppLogo, links home) and
+// - top left on the cream, from 864 px: the logo (AppLogo, links home) and
 //   a paper card with a note that the site is made for phones and a link
 //   row to the landing page (rundume.ch), as wide as the room left of the
 //   phone allows (18rem at most, 2rem from the phone)
@@ -44,7 +44,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 			aria-hidden="true"
 		/>
 		<div
-			class="pointer-events-none fixed inset-x-[calc(var(--app-inset)-var(--phone-bezel))] top-[calc(var(--phone-top)-var(--phone-bezel))] bottom-[calc(var(--phone-top)-var(--phone-bezel))] z-50 rounded-[3.5rem] border-(length:--phone-bezel) border-ink shadow-[0_4px_12px_rgb(0_0_0/0.12),0_0_0_100vmax_var(--color-sand)]"
+			class="pointer-events-none fixed inset-x-[calc(var(--app-inset)-var(--phone-bezel))] top-[calc(var(--phone-top)-var(--phone-bezel))] bottom-[calc(var(--phone-top)-var(--phone-bezel))] z-50 rounded-[3.5rem] border-(length:--phone-bezel) border-ink shadow-[0_4px_12px_rgb(0_0_0/0.12),0_0_0_100vmax_var(--color-cream)]"
 			aria-hidden="true"
 		>
 			<!-- Side buttons: action and volume on the left, power on the right -->

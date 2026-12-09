@@ -113,7 +113,7 @@
 	/* Page color, the header's background once scrolled (NavHeader) */
 	--page-bg: var(--color-cream);
 	/* The app is never wider than a phone: on a wider screen the layouts
-	   center it in --app-width, in a phone on the sand (below).
+	   center it in --app-width, in a phone on cream or a column on sand (below).
 	   --app-inset is the room left and right of it (0 on phones); fixed bars
 	   use it instead of inset-x-0 so they line up with the app */
 	--app-width: 30rem;
@@ -127,7 +127,7 @@
 }
 
 /* A computer (mouse or trackpad, wider than a phone): the app sits in an
-   iPhone (AppFrame) on flat sand. The app's screen is inset from the top (the
+   iPhone (AppFrame) on flat cream. The app's screen is inset from the top (the
    status bar above it) and the bottom, so fixed bars line up with it
    (--app-top, --app-bottom). The page still scrolls the window, AppFrame
    hides what's above and below the screen.
@@ -141,6 +141,9 @@
 	}
 }
 @media (width > 30rem) and (height >= 36rem) and (hover: hover) and (pointer: fine) {
+	html {
+		@apply bg-cream;
+	}
 	:root {
 		/* An iPhone Pro: 402 × 874 px at most, smaller on small windows */
 		--app-width: min(25.125rem, 100% - 3.5rem);
