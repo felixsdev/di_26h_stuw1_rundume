@@ -29,7 +29,9 @@ onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
+	<!-- type: end with the fade, not the no-JS fallback animation (6 s) -->
 	<Transition
+		type="transition"
 		leave-active-class="transition-opacity duration-300"
 		leave-to-class="opacity-0"
 	>
