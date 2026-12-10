@@ -108,7 +108,7 @@
    ChatComposer) only matter if that changes; then NavBottom, NavHeader,
    UiSheet and the filter panels need insets too */
 :root {
-	--nav-height: 4.5rem;
+	--nav-height: 5.25rem;
 	--sheet-peek: 2rem;
 	/* Page color, the header's background once scrolled (NavHeader) */
 	--page-bg: var(--color-cream);

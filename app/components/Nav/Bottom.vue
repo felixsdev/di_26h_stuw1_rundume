@@ -60,9 +60,10 @@ const scrollToTop = (tab: { to: string }) => {
 
 <template>
 	<!-- Takes --nav-height (main.css) at the bottom, so full-screen pages can stop
-	     right above it -->
+	     right above it. pb-3: room above the home indicator, px-3: the outer tabs
+	     off the rounded corners -->
 	<nav
-		class="fixed inset-x-(--app-inset) bottom-(--app-bottom) z-10 h-(--nav-height) bg-paper shadow-bar"
+		class="fixed inset-x-(--app-inset) bottom-(--app-bottom) z-10 h-(--nav-height) bg-paper px-3 pb-3 shadow-bar"
 	>
 		<ul class="grid h-full grid-cols-5">
 			<li v-for="tab in tabs" :key="tab.to">
