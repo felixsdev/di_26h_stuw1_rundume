@@ -7,7 +7,7 @@
 | Steiner Felix    | Technik |
 | Schilter Mathias | Design  |
 
-**Modul:** _TODO Modulname_ · Digital Ideation · Herbstsemester 2026
+**Modul:** STUW1 / Digital Ideation / Herbstsemester 2026
 
 ## Kurzbeschrieb
 
