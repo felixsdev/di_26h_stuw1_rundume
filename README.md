@@ -151,8 +151,6 @@ Drei Personas zeigen die wichtigsten Wege durch die App:
 	<img src="docs/praesentation/bilder/kategorien-final.png" alt="Kategorien in der finalen App" width="160" />
 </p>
 
-Alle Bilder in diesem Abschnitt stammen aus der [Präsentation](docs/praesentation/).
-
 ## 2. Technische Architektur
 
 ### Überblick
