@@ -13,6 +13,7 @@ rundume ist eine mobile Web-App für spontane Treffen: Finde Aktivitäten in dei
 | App          | https://app.rundume.ch                                                                                                              |
 | Landingpage  | https://rundume.ch, eigenes Repo: [di_26h_stuw1_rundume-landingpage](https://github.com/felixsdev/di_26h_stuw1_rundume-landingpage) |
 | Präsentation | [docs/praesentation/](docs/praesentation/)                                                                                          |
+| Screencast   | [docs/screenshots/screencast.mp4](docs/screenshots/screencast.mp4) (2:12 min)                                                       |
 
 <p>
 	<img src="docs/screenshots/hochformat-1.png" alt="Hochformat: Map mit Aktivitäten in Luzern" width="180" />
