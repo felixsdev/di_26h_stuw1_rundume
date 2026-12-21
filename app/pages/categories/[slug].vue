@@ -20,7 +20,7 @@ throwIfNotFound(error);
 useHead({
 	title: () => category.value && categoryName(category.value),
 });
-// For search results and link previews (docs/SEO.md)
+// For search results and link previews (CLAUDE/SEO.md)
 const { t } = useI18n();
 const description = () =>
 	category.value &&

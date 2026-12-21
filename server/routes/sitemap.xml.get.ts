@@ -1,4 +1,4 @@
-// GET /sitemap.xml → the pages search engines may index (docs/SEO.md):
+// GET /sitemap.xml → the pages search engines may index (CLAUDE/SEO.md):
 // Discover, the categories, and the activities a logged-out visitor can open
 // (upcoming, not members-only, as in activities/[slug].get.ts). Here and not
 // in server/api/: robots.txt points to this URL and keeps crawlers out of /api/.

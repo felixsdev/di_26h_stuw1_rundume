@@ -1,6 +1,6 @@
 // Cloudflare Workers (app.rundume.ch), deployed by Workers Builds on every
 // push to main: npm run build, then npx wrangler deploy. Steps and dashboard
-// settings: docs/DEPLOYMENT.md
+// settings: CLAUDE/DEPLOYMENT.md
 // Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
 {
 	"$schema": "node_modules/wrangler/config-schema.json",

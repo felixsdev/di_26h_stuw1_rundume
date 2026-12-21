@@ -1,6 +1,6 @@
 # Rundume
 
-Mobile-first meetup app (Nuxt 4, Supabase, Tailwind 4) in German (Switzerland) and English. Runs on Cloudflare Workers: [DEPLOYMENT.md](docs/DEPLOYMENT.md). Search engines: [SEO.md](docs/SEO.md).
+Mobile-first meetup app (Nuxt 4, Supabase, Tailwind 4) in German (Switzerland) and English. Runs on Cloudflare Workers: [DEPLOYMENT.md](CLAUDE/DEPLOYMENT.md). Search engines: [SEO.md](CLAUDE/SEO.md).
 
 ## Gotchas
 
@@ -10,11 +10,11 @@ Mobile-first meetup app (Nuxt 4, Supabase, Tailwind 4) in German (Switzerland) a
 - Auth: the Supabase module's redirect is off. Protected pages need `definePageMeta({ middleware: "auth" })`.
 - Photos: Cloudflare R2, only through `server/utils/photo.ts`. The browser uploads two sizes (`app/utils/resizePhoto.ts`): the photo and a 320 px thumbnail. Rows store the keys in `photo_path` and `thumb_path` (null for older photos), APIs send one URL as `photo`: the thumbnail in lists (`thumbUrl`), the full photo on detail pages (`photoUrl`).
 - Text: no hard-coded UI text or API message. Every text is a key in `i18n/locales/` (`en.json` is the base). Both languages use the same URLs. Pages use `$t` / `useI18n()`, dates `useDates()`, category names `useCategoryName()`; server routes `serverT(event)` / `apiError()` (`server/utils/translate.ts`). One exception: `dbError()`'s generic 500 text stays English, the app shows its own translated text for any 5xx. The language choice lives in the `lang` cookie and `profiles.language` (`app/composables/useLanguage.ts`).
-- UI: Tailwind's default colors, text sizes and radii are off, ours are in `app/assets/css/main.css`. Follow [STYLEGUIDE.md](docs/STYLEGUIDE.md).
+- UI: Tailwind's default colors, text sizes and radii are off, ours are in `app/assets/css/main.css`. Follow [STYLEGUIDE.md](CLAUDE/STYLEGUIDE.md).
 
 ## Workflow
 
-- Check the official docs ([DOCS.md](docs/DOCS.md)) for any API, config option or convention you're not sure of: these versions are newer than your training data.
+- Check the official docs ([DOCS.md](CLAUDE/DOCS.md)) for any API, config option or convention you're not sure of: these versions are newer than your training data.
 - Leave README.md as it is.
-- Work on `main`. Commit freely, but push only when asked: a push to `main` goes live ([DEPLOYMENT.md](docs/DEPLOYMENT.md)). A branch only when asked, for trying risky changes on a preview URL.
+- Work on `main`. Commit freely, but push only when asked: a push to `main` goes live ([DEPLOYMENT.md](CLAUDE/DEPLOYMENT.md)). A branch only when asked, for trying risky changes on a preview URL.
 - Commits: `type(scope): description`, imperative, lowercase, no period, ≤50 chars, title only, one change per commit. Types: `feat` `fix` `refactor` `perf` `style` `docs` `chore` `build` `db` `revert`. UI and CSS changes are `feat`, `style` is formatting only, `perf` is speed only (no change in behaviour), `db` for RLS and types (no scope). Scopes: `auth` `db` `ui` `api` `config` `deps`; leave the scope out when none fits (`docs: …`, `chore: …`).

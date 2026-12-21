@@ -36,7 +36,7 @@ export default defineNuxtConfig({
 					].join("; "),
 				},
 			},
-			// Kept out of search (docs/SEO.md). A header, not robots.txt: a blocked
+			// Kept out of search (CLAUDE/SEO.md). A header, not robots.txt: a blocked
 			// URL can still be indexed from links
 			...Object.fromEntries(
 				[

@@ -4,7 +4,7 @@ definePageMeta({ keepalive: true, scrollToTop: false });
 useTabPage([dataKeys.activityMap.key]);
 
 const { t } = useI18n();
-// What it's found by in search (docs/SEO.md); the bottom nav still says
+// What it's found by in search (CLAUDE/SEO.md); the bottom nav still says
 // "Entdecken". The description is the app's default (app.vue)
 useHead({
 	title: () => t("seo.homeTitle"),

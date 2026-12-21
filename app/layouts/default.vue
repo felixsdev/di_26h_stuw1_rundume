@@ -8,7 +8,7 @@
 		<!-- Wider than a phone: the phone around the app -->
 		<AppFrame />
 		<!-- Page padding lives here; a page's root is a space-y-4 stack, except
-		     hero pages and Discover (STYLEGUIDE.md) -->
+		     hero pages and Discover (CLAUDE/STYLEGUIDE.md) -->
 		<main class="px-4 py-6">
 			<slot />
 		</main>

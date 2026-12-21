@@ -172,7 +172,7 @@ export const uploadPhoto = async (
 
 // Deletes photos, e.g. the old one after a replace. One request per 1000
 // keys (S3 DeleteObjects), so deleting an account with many photos stays
-// within the Workers subrequest limit (docs/DEPLOYMENT.md). Never throws: a
+// within the Workers subrequest limit (CLAUDE/DEPLOYMENT.md). Never throws: a
 // file left behind is better than a failed request after the row has changed
 // Docs: https://developers.cloudflare.com/r2/api/s3/api/ (DeleteObjects)
 const DELETE_BATCH = 1000;

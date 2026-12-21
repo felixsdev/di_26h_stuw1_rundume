@@ -29,7 +29,7 @@ useHead({
 	title: () => activity.value?.name,
 });
 
-// For search results and link previews (docs/SEO.md). Logged out, the page
+// For search results and link previews (CLAUDE/SEO.md). Logged out, the page
 // shows no people (activities/[slug].get.ts), so neither do these.
 // The date as words, not "Tomorrow": search results and previews are kept for
 // a while. Cut to about what a search result shows
