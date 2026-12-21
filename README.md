@@ -59,6 +59,11 @@ Apps mit ähnlichem Prinzip werden genutzt, der Bedarf ist also da. Unsere Lück
 
 Spontan und mit fremden Leuten: Damit die Hürde sinkt, braucht es ein vertrauenswürdiges Design und Sicherheitsfeatures. Ideen dafür waren ein Sicherheitslink und eine ID-Verifikation (siehe [Ausblick](#ausblick)).
 
+<p>
+	<img src="docs/praesentation/bilder/onboarding.png" alt="Onboarding: «Zäme isch's schöner.» mit dem Maskottchen Chummli" width="180" />
+	<img src="docs/praesentation/bilder/sicherheitslink.png" alt="Skizze Sicherheitslink: ausgewählte Kontakte sehen, wo man ist und was man macht" width="180" />
+</p>
+
 ### Szenarien
 
 Drei Personas zeigen die wichtigsten Wege durch die App:
@@ -75,12 +80,26 @@ Drei Personas zeigen die wichtigsten Wege durch die App:
 - **Sagt, was die App macht:** «Was lauft rundume?» fragt man, wenn man wissen will, was in der Nähe los ist. Genau das zeigt die App.
 - **Kurz und einfach:** Kurze, leicht aussprechbare Namen werden besser erinnert und positiver bewertet.
 
+<p>
+	<img src="docs/praesentation/bilder/namensfindung.png" alt="Namensfindung: Sammlung von Namensideen wie ufzmal.ch, joinr und träff" width="560" />
+</p>
+
 ### Gestaltung
 
 - **Stimmung:** Die App soll Spontanität vermitteln, in drei Stimmungen: gesellig, aktiv, abenteuerlich. Dieselben drei Achsen (Energie, Sozial, Abenteuer) stecken im Mood-Filter, mit dem man Aktivitäten nach Stimmung findet.
 - **Schrift:** Bricolage Grotesque für Titel, Satoshi für Fliesstext.
 - **Illustrationen:** Von Hand gezeichnet, dazu das Maskottchen Chummli.
 - **Branding:** Logo und Farben gelten für die App und die Landingpage [rundume.ch](https://rundume.ch).
+
+<p>
+	<img src="docs/praesentation/bilder/chummli-1.png" alt="Maskottchen Chummli jongliert" width="140" />
+	<img src="docs/praesentation/bilder/chummli-2.png" alt="Maskottchen Chummli auf dem Velo" width="180" />
+	<img src="docs/praesentation/bilder/chummli-3.png" alt="Maskottchen Chummli liegt am Boden" width="180" />
+	<img src="docs/praesentation/bilder/mood-filter.png" alt="Mood-Filter mit den drei Achsen Energie, Sozial und Abenteuer" width="140" />
+</p>
+<p>
+	<img src="docs/praesentation/bilder/landingpage.png" alt="Landingpage rundume.ch mit Logo: «Zämme isches schöner.»" width="560" />
+</p>
 
 ### Vom Wireframe zur App
 
@@ -90,7 +109,48 @@ Drei Personas zeigen die wichtigsten Wege durch die App:
 4. **User Tests** zu offenen Konzeptfragen, zum Beispiel ob die App mit der Map oder mit den Kategorien beginnt.
 5. **Finale App:** Das Design wurde Schritt für Schritt umgesetzt. Farben, Fonts und Abstände sind im [Styleguide](CLAUDE/STYLEGUIDE.md) festgehalten.
 
-Brainstorming, Wireframes, Experimente und Logo sind in der [Präsentation](docs/praesentation/) abgebildet.
+**Brainstorming:** Funktionen und Kategorien
+
+<p>
+	<img src="docs/praesentation/bilder/brainstorming-funktionen.png" alt="Brainstorming: Post-its zu Funktionen wie Radius, Filter, Profil und Chat" width="360" />
+	<img src="docs/praesentation/bilder/brainstorming-kategorien.png" alt="Brainstorming: Post-its mit den Kategorien" width="360" />
+</p>
+
+**Wireframes:** Liste, Aktivität erstellen, Gruppen, Filter
+
+<p>
+	<img src="docs/praesentation/bilder/wireframe-liste.png" alt="Wireframe: Liste der Aktivitäten" width="160" />
+	<img src="docs/praesentation/bilder/wireframe-erstellen.png" alt="Wireframe: Aktivität erstellen" width="160" />
+	<img src="docs/praesentation/bilder/wireframe-gruppen.png" alt="Wireframe: Gruppen" width="160" />
+	<img src="docs/praesentation/bilder/wireframe-filter.png" alt="Wireframe: Filter nach Kategorien" width="160" />
+</p>
+
+**Experimente:** Farben und Skizzenstil
+
+<p>
+	<img src="docs/praesentation/bilder/experiment-farben.png" alt="Experiment: Kategorien als bunte Farbflächen" width="160" />
+	<img src="docs/praesentation/bilder/experiment-skizze-1.png" alt="Experiment: Kategorien als Skizzen" width="160" />
+	<img src="docs/praesentation/bilder/experiment-skizze-2.png" alt="Experiment: gezeichnete Häuser als Hintergrund" width="160" />
+</p>
+
+**Wireframe zur finalen App:** die Map mit Mood-Filter
+
+<p>
+	<img src="docs/praesentation/bilder/wireframe-gruppen.png" alt="Wireframe: Gruppen" width="160" />
+	<img src="docs/praesentation/bilder/zwischenstand-map.png" alt="Zwischenstand: Map mit Mood-Filter" width="160" />
+	<img src="docs/praesentation/bilder/finale-map.png" alt="Finale App: Map" width="160" />
+</p>
+
+**Kategorien:** Varianten bis zur finalen Seite
+
+<p>
+	<img src="docs/praesentation/bilder/kategorien-1.png" alt="Kategorien, Variante 1: grosse farbige Karten" width="160" />
+	<img src="docs/praesentation/bilder/kategorien-2.png" alt="Kategorien, Variante 2: farbige Flächen mit Illustrationen" width="160" />
+	<img src="docs/praesentation/bilder/kategorien-3.png" alt="Kategorien, Variante 3: Raster auf blauem Hintergrund" width="160" />
+	<img src="docs/praesentation/bilder/kategorien-final.png" alt="Kategorien in der finalen App" width="160" />
+</p>
+
+Alle Bilder in diesem Abschnitt stammen aus der [Präsentation](docs/praesentation/).
 
 ## 2. Technische Architektur
 
