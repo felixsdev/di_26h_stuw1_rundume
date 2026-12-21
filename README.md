@@ -1,11 +1,6 @@
 # rundume
 
-**Gruppe:** Felix Steiner, Mathias Schilter
-
-| Name             | Rolle   |
-| ---------------- | ------- |
-| Steiner Felix    | Technik |
-| Schilter Mathias | Design  |
+**Gruppe:** Felix Steiner (Technik), Mathias Schilter (Design)
 
 **Modul:** STUW1 / Digital Ideation / Herbstsemester 2026
 
