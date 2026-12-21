@@ -272,6 +272,18 @@ Die App läuft auf Cloudflare Workers (Free Plan, 10 ms Rechenzeit pro Aufruf). 
 
 Die Landingpage [rundume.ch](https://rundume.ch) hat ein eigenes Repo: [di_26h_stuw1_rundume-landingpage](https://github.com/felixsdev/di_26h_stuw1_rundume-landingpage). Sie ist eine statische Nuxt-Site (`nuxt generate`) ohne Datenbank, Login und Keys, läuft ebenfalls auf Cloudflare Workers und übernimmt Farben, Fonts und Icons aus dieser App. Weil sie getrennt ist, kann sie sich ändern, ohne dass die App neu gebaut wird.
 
+### Warum kein statischer Build?
+
+Die App geben wir nicht als statischen Build (`nuxt generate`) ab, weil sie ohne Server nicht läuft. Ein statischer Build enthält nur HTML, CSS und JavaScript, aber keine Server Routes:
+
+- **Keine Daten:** Alle Daten kommen über die 57 API Routes in `server/api/`, und nur der Server kommt an die Datenbank (siehe [Datenfluss](#datenfluss-alles-über-die-eigene-api)). Ohne Server endet jeder Aufruf von `/api/…` mit einem Fehler: keine Aktivitäten, keine Map-Punkte, keine Profile.
+- **Kein Login, kein Chat, keine Fotos:** Login-Cookie, Bestätigungslink aus der E-Mail, Foto-Upload nach R2 und das Senden von Chat-Nachrichten brauchen Secret Keys. Die dürfen nur auf dem Server liegen und nie in Dateien, die der Browser lädt.
+- **Kein echtes Bild der App:** Eine statische Version ginge nur mit erfundenen Beispieldaten und nachgebauten Funktionen. Das wäre eine zweite App, die nicht zeigt, was wir gebaut haben.
+
+Statisch ist dafür die Landingpage [rundume.ch](https://rundume.ch), denn sie braucht keine Daten.
+
+Die App bleibt sowieso online, auch nach der Abgabe: https://app.rundume.ch. Dort lässt sie sich vollständig testen, auf dem Handy oder auf dem Desktop. Den ganzen Code enthält dieses Repo, und der [Screencast](docs/screenshots/screencast.mp4) und die Screenshots zeigen die App zusätzlich.
+
 ### Timeline
 
 | Datum (2026) | Meilenstein                                                                         |
