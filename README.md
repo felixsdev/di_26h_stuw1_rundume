@@ -1,6 +1,6 @@
 # rundume
 
-**Gruppe:** Felix Steiner (Technik), Mathias Schilter (Design)
+**Gruppe:** Mathias Schilter (Design), Felix Steiner (Technik)
 
 **Modul:** STUW1 / Digital Ideation / Herbstsemester 2026
 
